@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import '@yesid/ui/base.css';
 @import '@yesid/ui/station-tabs.css';
+@import '@yesid/ui/article-body.css';
 
 html {
   /* Always reserve a real scrollbar track so a page-height change (e.g. blog
@@ -12,13 +13,6 @@ html {
      measure edge-to-edge (the full-width band invariant holds). On overlay /
      zero-width-scrollbar platforms this reserves 0px and is a no-op. */
   overflow-y: scroll;
-}
-
-/* Light code chips need a stronger border to remain visible on paper. */
-[data-theme="light"] .prose-dark code:not(pre code),
-.theme-light .prose-dark code:not(pre code) {
-	background: var(--muted);
-	border-color: var(--border-strong);
 }
 
 /* App-owned page geometry. */

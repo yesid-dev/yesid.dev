@@ -72,10 +72,9 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 		const h2 = container.querySelector('h2');
 		expect(h2).toBeTruthy();
 		expect(h2?.id).toBe('hello-world');
-		const anchor = h2?.querySelector('a.heading-anchor');
-		expect(anchor?.getAttribute('href')).toBe('#hello-world');
-		expect(anchor?.getAttribute('aria-labelledby')).toBe('hello-world');
-		expect(h2?.textContent).toBe('Hello World#');
+		expect(screen.getByRole('link', { name: 'Link to this section: Hello World' })).toHaveAttribute('href', '#hello-world');
+		// The permalink sits inside the heading without joining its name.
+		expect(screen.getByRole('heading', { level: 2, name: 'Hello World' })).toBe(h2);
 	});
 
 	it('renders paragraph with raw HTML inline marks (AM2)', () => {
