@@ -152,11 +152,18 @@ for (const width of [390, 820, 1440]) {
 				artwork.forEach(svg => getComputedStyle(svg).transform);
 				const transitions = artwork.flatMap(svg => svg.getAnimations().filter((animation): animation is CSSTransition =>
 					animation instanceof CSSTransition && animation.transitionProperty === 'transform'));
+				const stage = artwork[0].closest('.construction-stage')!;
+				const ground = document.querySelector('[data-slot="footer-hazard-edge"]')!;
+				const groundTransitions = [stage, ground].flatMap(element => {
+					getComputedStyle(element).translate;
+					return element.getAnimations().filter(animation =>
+						animation instanceof CSSTransition && animation.transitionProperty === 'translate');
+				});
 				const beam = document.querySelector('.closer-beam')!;
 				getComputedStyle(beam).scale;
 				const beamTransitions = beam.getAnimations().filter((animation): animation is CSSTransition =>
 					animation instanceof CSSTransition && ['scale', '--closer-beam-fold'].includes(animation.transitionProperty));
-				const allTransitions = [...transitions, ...beamTransitions];
+				const allTransitions = [...transitions, ...beamTransitions, ...groundTransitions];
 				// Pause real browser transitions to sample interpolation independently of
 				// runner frame rate. No transition means the old instantaneous jump.
 				allTransitions.forEach(animation => animation.pause());
@@ -166,6 +173,7 @@ for (const width of [390, 820, 1440]) {
 						props: artwork.map(svg => 1 - new DOMMatrixReadOnly(getComputedStyle(svg).transform).m42 / svg.getBoundingClientRect().height),
 						beamScale: Number(getComputedStyle(beam).scale.split(' ').at(-1)),
 						beamHeight: parseFloat(getComputedStyle(beam).height),
+						groundGap: ground.getBoundingClientRect().top - stage.getBoundingClientRect().bottom,
 					};
 				});
 				allTransitions.forEach(animation => animation.finish());
@@ -174,6 +182,9 @@ for (const width of [390, 820, 1440]) {
 			expect(await flow(), 'the reveal holds the closing section and footer in place').toEqual(reservedFlow);
 			expect(samples.count, 'all four props interpolate actual scroll changes').toBe(4);
 			expect(samples.beamCount, 'beam scale and the shared fold length interpolate').toBe(width < 768 ? 1 : 2);
+		for (const { groundGap } of samples.positions) {
+			expect(groundGap, 'the stripe meets the prop cutoff throughout the reveal').toBeCloseTo(0, 1);
+		}
 			for (let prop = 0; prop < 4; prop++) {
 				const positions = samples.positions.map(sample => sample.props[prop]);
 				expect(positions[0]).toBeCloseTo(from, 2);

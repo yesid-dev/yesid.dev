@@ -2,7 +2,7 @@
 	import '@yesid/tokens/fonts.css';
 	import '#lib/styles/site.css';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { onMount, setContext } from 'svelte';
 	import type { Component } from 'svelte';
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
@@ -41,6 +41,7 @@
 	import { initScrollTriggerConfig } from '@yesid/motion/utils/gsap';
 	import { initGlobalRipple } from '@yesid/motion/utils/globalRipple';
 	import { setMorphShapes } from '#lib/utils/shapes.ts';
+	import { closerGroundContext, type SetCloserGroundReveal } from '#lib/components/home/closer-ground.ts';
 	import type { LayoutData } from './$types';
 	import type { NavLink } from '#lib/navigation/types.ts';
 	import type { Locale, MorphShape } from '#lib/types.ts';
@@ -66,6 +67,9 @@
 	// Persistent chrome receives reactive locale props; keyed page subtrees read locale context at initialization.
 	const locale = $derived(data.locale ?? DEFAULT_LOCALE);
 	provideLocale(() => data.locale ?? DEFAULT_LOCALE);
+
+	let closerReveal = $state(1);
+	setContext<SetCloserGroundReveal>(closerGroundContext, (progress) => { closerReveal = progress; });
 
 	// Register navigation hooks during layout initialization; the persistent layout owns locale handoff.
 	attachLocaleHandoff(() => data.seo.localeHandoffId);
@@ -189,6 +193,7 @@
 
 	<div
 		style:overflow-anchor={basePath === '/' ? 'none' : undefined}
+		style:--closer-reveal={basePath === '/' ? closerReveal : undefined}
 		class="site-shell flex min-h-screen flex-col overflow-x-clip font-body text-[var(--foreground)]"
 	>
 		<SiteHeader
@@ -227,7 +232,7 @@
 		{/key}
 
 		<!-- Footer wrapper: z-footer paints over the fixed rail (z-rail) -->
-		<div class="relative z-footer">
+		<div class="relative z-footer" class:home-footer={basePath === '/'}>
 
 			<SiteFooter edge="hazard"
 				brand={footerBrand}
@@ -256,6 +261,19 @@
 	.site-grid { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; pointer-events: none; }
 	.site-shell {
 		--strip-h: 68px; /* Calibration switch: use 70px for the T=70 candidate. */
+		--closer-ground-height: 100px;
+		--closer-ground-fold: 0px;
+	}
+	@media (--tablet-min) and (prefers-reduced-motion: no-preference) {
+		.site-shell {
+			--closer-ground-fold: calc((1 - var(--closer-reveal, 1)) * var(--closer-ground-height));
+		}
+		/* Keep the footer's stripe in flow and paint it at the same baseline as the masks. */
+		.site-shell :global(.construction-stage),
+		.home-footer :global([data-slot="footer-hazard-edge"]) {
+			translate: 0 calc(-1 * var(--closer-ground-fold));
+			transition: translate var(--duration-normal) var(--ease-out);
+		}
 	}
 	:global(.pt-nav-clear) {
 		padding-top: var(--nav-clearance, 5.5rem);
