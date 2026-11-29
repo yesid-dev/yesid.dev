@@ -4,6 +4,7 @@ import boot from '@yesid/ui/boot.json' with { type: 'json' };
 import { createCspDirectives } from './scripts/csp-policy.mjs';
 import globalData from '@csstools/postcss-global-data';
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteTesting } from '@testing-library/svelte/vite';
@@ -18,6 +19,16 @@ const localeScriptHash = `sha256-${createHash('sha256').update(readFileSync(new 
 const weatherScriptHash = `sha256-${createHash('sha256').update(readFileSync(new URL('./src/lib/state/weather-daypart-boot.js', import.meta.url))).digest('base64')}` as const;
 
 // SvelteKit hashes its bootstrap; the theme script hash comes from @yesid/ui/boot.json.
+
+// `vite preview` serves local runs and e2e; Vercel serves production. Playwright's route.fetch pools its
+// connections, and on Node 22 never expires an idle one itself, so the server's idle close (6 s: keepAliveTimeout
+// plus its buffer) can land as a later test reuses it, failing that fetch with ECONNRESET. 0 turns the close off.
+const keepPreviewConnectionsOpen: Plugin = {
+	name: 'keep-preview-connections-open',
+	configurePreviewServer({ httpServer }) {
+		Object.assign(httpServer, { keepAliveTimeout: 0 });
+	},
+};
 
 // svelteTesting() is a Vite plugin from @testing-library/svelte that:
 //   - adds 'browser' to resolve.conditions (makes Svelte use index-client.js)
@@ -38,6 +49,7 @@ export default defineConfig({
 		dedupe: ['bits-ui'],
 	},
 	plugins: [
+		keepPreviewConnectionsOpen,
 		tailwindcss(),
 		sveltekit({
 			extensions: ['.svelte'],
