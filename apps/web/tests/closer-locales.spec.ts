@@ -99,12 +99,12 @@ for (const locale of PUBLISHED_LOCALES) {
 		await page.goto(locale === DEFAULT_LOCALE ? '/' : '/' + locale);
 		// The SSR note is fully inked for no-JS readers. Load and two frames do not
 		// guarantee hydration; wait for scroll-driven props before sampling the note.
-		await expect(page.locator('[data-slot="construction-props"]')).toHaveAttribute('data-state', 'hidden');
+		await expect(page.locator('[data-slot="construction-ground-floor"]')).toHaveAttribute('data-revealed', 'false');
 		const read = () =>
 			page.locator('.closer-note').evaluate(async (note) => {
 				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 				return {
-					progress: Number(document.querySelector('[data-slot="construction-props"]')!.getAttribute('data-progress')),
+					progress: Number(document.querySelector<HTMLElement>('[data-slot="construction-ground-floor"]')!.style.getPropertyValue('--ground-progress')),
 					visible: note.getBoundingClientRect().top < innerHeight,
 					offset: note.getBoundingClientRect().top - document.querySelector('.closer-core')!.getBoundingClientRect().top,
 					animations: note.getAnimations({ subtree: true }).length,
@@ -113,10 +113,10 @@ for (const locale of PUBLISHED_LOCALES) {
 					),
 				};
 			});
-		// 0 puts the ground anchor 170vh down the viewport, 1 at 70vh, where the reveal completes.
+		// 0 puts the footer top 170vh down the viewport, 1 at 70vh, where the reveal completes.
 		const at = async (position: number) => {
-			await page.locator('.ground-anchor').evaluate((anchor, top) => {
-				document.scrollingElement!.scrollTop += anchor.getBoundingClientRect().top - innerHeight * top;
+			await page.locator('[data-slot="construction-ground-floor"]').evaluate((el, bottom) => {
+				document.scrollingElement!.scrollTop += el.getBoundingClientRect().bottom - innerHeight * bottom;
 			}, 1.7 - position);
 			return read();
 		};
@@ -153,32 +153,32 @@ for (const width of [390, 820, 1920]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
+		const groundFloor = page.locator('[data-slot="construction-ground-floor"]');
 		const props = page.locator('[data-slot="construction-props"]');
-		await expect(props).toHaveAttribute('data-state', 'hidden');
+		await expect(groundFloor).toHaveAttribute('data-revealed', 'false');
 		const besideEnding = await page.locator('.closer-note').evaluate(
 			(note) => getComputedStyle(note).position === 'absolute',
 		);
-		const groundHeight = besideEnding ? 100 : 0;
-		await expect(page.locator('.construction-extension')).toHaveCSS('height', groundHeight + 'px');
+		const groundHeight = besideEnding ? 240 : 100;
+		await expect(page.locator('[data-slot="construction-ground"]')).toHaveCSS('height', groundHeight + 'px');
 		const samples = [];
 		for (const fraction of [0.98, 0.825, 0.7, 0.825, 0.98, 0.725, 0.7]) {
-			const requested = await page
-				.locator('.ground-anchor')
-				.evaluate((anchor, fraction) => {
+			const requested = await groundFloor
+				.evaluate((el, fraction) => {
 					document.scrollingElement!.scrollTop +=
-						anchor.getBoundingClientRect().top - innerHeight * fraction;
+						el.getBoundingClientRect().bottom - innerHeight * fraction;
 					return {
 						scroll: document.scrollingElement!.scrollTop,
-						top: anchor.getBoundingClientRect().top,
+						bottom: el.getBoundingClientRect().bottom,
 					};
 				}, fraction);
 			await expect
-				.poll(async () => Number(await props.getAttribute('data-progress')))
+				.poll(() => groundFloor.evaluate(el => Number(el.style.getPropertyValue('--ground-progress'))))
 				.toBeCloseTo(Math.max(0, Math.min(1, (0.95 - fraction) / 0.25)), 2);
 			// The target follows scroll immediately; the scene eases to it. Sample
 			// landed geometry only after the real artwork and floor have settled.
 			await expect.poll(() => props.locator('[data-construction-prop] > svg').evaluateAll(elements => {
-				const progress = Number(document.querySelector('[data-slot="construction-props"]')!.getAttribute('data-progress'));
+				const progress = Number(document.querySelector<HTMLElement>('[data-slot="construction-ground-floor"]')!.style.getPropertyValue('--ground-progress'));
 				return Math.max(...elements.map(el => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 - (1 - progress) * el.getBoundingClientRect().height)));
 			})).toBeLessThan(0.1);
 			// Sample the lettering after its strokes hold still for a frame.
@@ -196,17 +196,16 @@ for (const width of [390, 820, 1920]) {
 						next();
 					}),
 			);
-			const sample = await page
-				.locator('.ground-anchor')
-				.evaluate((anchor) => ({
-					top: anchor.getBoundingClientRect().top,
+			const sample = await groundFloor
+				.evaluate((el) => ({
+					bottom: el.getBoundingClientRect().bottom,
 					scroll: document.scrollingElement!.scrollTop,
 					ground: document
-						.querySelector('.construction-extension')!
+						.querySelector('[data-slot="construction-ground"]')!
 						.getBoundingClientRect().height,
 					sectionHeight: document.querySelector('[data-testid="closer-section"]')!.getBoundingClientRect().height,
 					sectionBottom: document.querySelector('[data-testid="closer-section"]')!.getBoundingClientRect().bottom,
-					groundLine: document.querySelector('.construction-stage-light')!.getBoundingClientRect().bottom,
+					groundLine: el.getBoundingClientRect().bottom,
 					ctaBottom: document.querySelector('[data-testid="closer-cta"]')!.getBoundingClientRect().bottom,
 					note: document.querySelector('.closer-note')!.getBoundingClientRect().toJSON(),
 					lamp: document.querySelector('[data-slot="closer-floodlight"] svg')!.getBoundingClientRect().toJSON(),
@@ -219,7 +218,7 @@ for (const width of [390, 820, 1920]) {
 						0,
 					),
 				}));
-			expect(Math.abs(sample.top - requested.top)).toBeLessThanOrEqual(1);
+			expect(Math.abs(sample.bottom - requested.bottom)).toBeLessThanOrEqual(1);
 			expect(Math.abs(sample.scroll - requested.scroll)).toBeLessThanOrEqual(1);
 			expect(sample.sectionBottom).toBeGreaterThan(sample.ctaBottom);
 			samples.push(sample);
@@ -250,7 +249,7 @@ for (const width of [390, 820, 1920]) {
 		expect(samples[3].written).toBeCloseTo(samples[1].written, 1);
 		expect(samples[4].written).toBeCloseTo(samples[0].written, 1);
 		for (const landed of [samples[2], samples[6]]) expect(landed.written).toBeGreaterThan(letters - 0.1);
-		const groundPainter = await page.locator('.construction-extension').evaluate((ground) => {
+		const groundPainter = await page.locator('[data-slot="construction-ground"]').evaluate((ground) => {
 			for (let element: Element | null = ground; element; element = element.parentElement) {
 				const style = getComputedStyle(element);
 				if (style.backgroundImage !== 'none' || !['transparent', 'rgba(0, 0, 0, 0)'].includes(style.backgroundColor)) {
@@ -316,15 +315,15 @@ test('closer switches from readable server HTML to scroll-driven ink after delay
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	try {
 		await page.goto('/');
-		const props = page.locator('[data-slot="construction-props"]');
+		const groundFloor = page.locator('[data-slot="construction-ground-floor"]');
 		const ink = () => page.locator('.closer-note path').evaluateAll(paths => paths.map(path =>
 			Number(getComputedStyle(path).opacity) && 1 - parseFloat(getComputedStyle(path).strokeDashoffset)));
 		// Server HTML deliberately remains readable until the client takes over.
 		expect((await ink()).every(value => value === 1)).toBe(true);
 		resumeHydration();
-		await expect(props).toHaveAttribute('data-state', 'hidden');
-		await page.locator('.ground-anchor').evaluate(anchor => {
-			document.scrollingElement!.scrollTop += anchor.getBoundingClientRect().top - innerHeight * 1.7;
+		await expect(groundFloor).toHaveAttribute('data-revealed', 'false');
+		await groundFloor.evaluate(el => {
+			document.scrollingElement!.scrollTop += el.getBoundingClientRect().bottom - innerHeight * 1.7;
 		});
 		await expect.poll(async () => (await ink()).every(value => value === 0)).toBe(true);
 	} finally { resumeHydration(); }

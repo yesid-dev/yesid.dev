@@ -24,8 +24,10 @@ for (const locale of ['en', 'fr', 'es']) {
 			await page.evaluate(() => document.fonts.ready);
 			const section = page.getByTestId('closer-section');
 			const board = page.getByTestId('closer-board');
+			const groundFloor = page.locator('[data-slot="construction-ground-floor"]');
 			const props = page.locator('[data-slot="construction-props"]');
-			await expect(props).toHaveAttribute('data-state', 'hidden');
+			const readProgress = () => groundFloor.evaluate(el => Number(el.style.getPropertyValue('--ground-progress')));
+			await expect(groundFloor).toHaveAttribute('data-revealed', 'false');
 			await section.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top));
 			await expect(board).toHaveCSS('opacity', '1');
 			await expect.poll(() => board.evaluate(el => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
@@ -67,10 +69,10 @@ for (const locale of ['en', 'fr', 'es']) {
 			}
 
 			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-			await expect(props).toHaveAttribute('data-progress', '1');
-			await expect(props).toHaveAttribute('data-state', 'visible');
+			await expect.poll(readProgress).toBe(1);
+			await expect(groundFloor).not.toHaveAttribute('data-revealed', 'false');
 			await expect.poll(() => props.locator('[data-construction-prop] > svg').evaluateAll(elements => Math.max(...elements.map(el => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42))))).toBeLessThan(0.1);
-			await expect.poll(() => page.locator('.construction-extension').evaluate(el => Math.abs(el.getBoundingClientRect().height - (innerWidth < 768 ? 0 : 100)))).toBeLessThan(0.1);
+			await expect.poll(() => page.locator('[data-slot="construction-ground"]').evaluate(el => Math.abs(el.getBoundingClientRect().height - (innerWidth < 768 ? 100 : 240)))).toBeLessThan(0.1);
 			await expect.poll(() => page.locator('.closer-note path').evaluateAll(paths => paths.every(path => getComputedStyle(path).strokeDashoffset === '0px'))).toBe(true);
 			const scene = await section.evaluate(el => {
 				const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON();
@@ -103,17 +105,23 @@ for (const locale of ['en', 'fr', 'es']) {
 
 			// Reload with the ending halfway revealed, where scroll restoration must
 			// preserve the anchor instead of resetting the scene to hidden or finished.
-			await page.locator('.ground-anchor').evaluate(anchor => window.scrollBy(0, anchor.getBoundingClientRect().top - innerHeight * 0.825));
-			await expect.poll(async () => Number(await props.getAttribute('data-progress'))).toBeCloseTo(0.5, 2);
+			await groundFloor.evaluate(el => {
+				const vh = document.documentElement.clientHeight;
+				const footerTopDoc = el.getBoundingClientRect().bottom + scrollY;
+				const range = Math.min(vh * 0.25, Math.max(48, document.documentElement.scrollHeight - footerTopDoc - vh * 0.05));
+				const targetBottom = vh * 0.95 - range * 0.5;
+				window.scrollBy(0, el.getBoundingClientRect().bottom - targetBottom);
+			});
+			await expect.poll(readProgress).toBeCloseTo(0.5, 2);
 			const beforeReload = await page.evaluate(() => scrollY);
 			await page.reload();
 			await expect.poll(() => page.evaluate(y => Math.abs(scrollY - y), beforeReload)).toBeLessThanOrEqual(2);
-			await expect.poll(async () => Number(await props.getAttribute('data-progress'))).toBeCloseTo(0.5, 2);
+			await expect.poll(readProgress).toBeCloseTo(0.5, 2);
 			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-			await expect(props).toHaveAttribute('data-progress', '1');
+			await expect.poll(readProgress).toBe(1);
 			await expect.poll(() => page.locator('.closer-note path').evaluateAll(paths => paths.every(path => getComputedStyle(path).strokeDashoffset === '0px'))).toBe(true);
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			await expect(props).toHaveAttribute('data-progress', '1');
+			await expect.poll(readProgress).toBe(1);
 			await expect(page.locator('.closer-note')).toHaveCSS('translate', 'none');
 		});
 	}
@@ -124,13 +132,14 @@ for (const width of [390, 820, 1440]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
+		const groundFloor = page.locator('[data-slot="construction-ground-floor"]');
 		const props = page.locator('[data-slot="construction-props"]');
-		await expect(props).toHaveAttribute('data-state', 'hidden');
-		const move = (fraction: number) => page.locator('.ground-anchor').evaluate((anchor, fraction) => {
-			window.scrollBy(0, anchor.getBoundingClientRect().top - innerHeight * fraction);
+		await expect(groundFloor).toHaveAttribute('data-revealed', 'false');
+		const move = (fraction: number) => groundFloor.evaluate((el, fraction) => {
+			window.scrollBy(0, Math.ceil(el.getBoundingClientRect().bottom - innerHeight * fraction));
 		}, fraction);
 		const settled = () => expect.poll(() => props.locator('[data-construction-prop] > svg').evaluateAll(elements => {
-			const progress = Number(document.querySelector('[data-slot="construction-props"]')!.getAttribute('data-progress'));
+			const progress = Number(document.querySelector<HTMLElement>('[data-slot="construction-ground-floor"]')!.style.getPropertyValue('--ground-progress'));
 			return Math.max(...elements.map(el => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 - (1 - progress) * el.getBoundingClientRect().height)));
 		})).toBeLessThan(0.1);
 		const flow = () => page.getByTestId('closer-section').evaluate(section => {
@@ -142,8 +151,8 @@ for (const width of [390, 820, 1440]) {
 		await settled();
 		const reservedFlow = await flow();
 		for (const [fraction, from, to] of [[0.7, 0, 1], [0.98, 1, 0], [0.7, 0, 1]]) {
-			const samples = await page.locator('.ground-anchor').evaluate(async (anchor, fraction) => {
-				window.scrollBy(0, anchor.getBoundingClientRect().top - innerHeight * fraction);
+			const samples = await groundFloor.evaluate(async (el, fraction) => {
+				window.scrollBy(0, Math.ceil(el.getBoundingClientRect().bottom - innerHeight * fraction));
 				// Deliver the actual new scroll position now, then flush Svelte's
 				// microtask before creating and pausing transitions in this task.
 				window.dispatchEvent(new Event('scroll'));
@@ -233,23 +242,25 @@ for (const viewport of [
 		await page.setViewportSize(viewport);
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
+		const groundFloor = page.locator('[data-slot="construction-ground-floor"]');
 		const props = page.locator('[data-slot="construction-props"]');
-		await expect(props).toHaveAttribute('data-state', 'hidden');
+		const readProgress = () => groundFloor.evaluate(el => Number(el.style.getPropertyValue('--ground-progress')));
+		await expect(groundFloor).toHaveAttribute('data-revealed', 'false');
 		await page.evaluate(() => document.fonts.ready);
 
 		const moveTo = async (fraction: number) => {
-			await page.locator('.ground-anchor').evaluate((anchor, targetFraction) => {
-				window.scrollBy(0, anchor.getBoundingClientRect().top - innerHeight * targetFraction);
+			await groundFloor.evaluate((el, targetFraction) => {
+				window.scrollBy(0, Math.ceil(el.getBoundingClientRect().bottom - innerHeight * targetFraction));
 			}, fraction);
 		};
 		const waitSettled = async () => {
 			await expect.poll(() => props.locator('[data-construction-prop] > svg').evaluateAll(elements => {
-				const progress = Number(document.querySelector('[data-slot="construction-props"]')!.getAttribute('data-progress'));
+				const progress = Number(document.querySelector<HTMLElement>('[data-slot="construction-ground-floor"]')!.style.getPropertyValue('--ground-progress'));
 				return Math.max(...elements.map(el => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 - (1 - progress) * el.getBoundingClientRect().height)));
 			})).toBeLessThan(0.1);
 		};
 		const measureFloor = () => page.evaluate(() => {
-			const stages = [...document.querySelectorAll('.construction-stage')].map(el => el.getBoundingClientRect().bottom);
+			const stages = [...document.querySelectorAll('[data-slot="construction-ground-floor"], [data-slot="construction-ground-stage"]')].map(el => el.getBoundingClientRect().bottom);
 			const propClips = [...document.querySelectorAll('[data-construction-prop]')].map(el => el.getBoundingClientRect().bottom);
 			const stripe = document.querySelector('[data-slot="footer-hazard-edge"]')!.getBoundingClientRect();
 			const footer = document.querySelector('[data-testid="footer"]')!;
@@ -291,7 +302,7 @@ for (const viewport of [
 			[1, 0.66],
 		] as const) {
 			await moveTo(fraction);
-			await expect.poll(async () => Number(await props.getAttribute('data-progress'))).toBeCloseTo(targetProgress, 2);
+			await expect.poll(readProgress).toBeCloseTo(targetProgress, 2);
 			await waitSettled();
 			const sample = await measureFloor();
 			assertFlush(sample, `progress ${targetProgress}`);
@@ -307,7 +318,7 @@ for (const viewport of [
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		for (const fraction of [0.98, 0.66]) {
 			await moveTo(fraction);
-			await expect(props).toHaveAttribute('data-progress', '1');
+			await expect.poll(readProgress).toBe(1);
 			for (const svg of await props.locator('[data-construction-prop] > svg').all()) {
 				await expect(svg).toHaveCSS('opacity', '1');
 				await expect(svg).toHaveCSS('transform', 'none');

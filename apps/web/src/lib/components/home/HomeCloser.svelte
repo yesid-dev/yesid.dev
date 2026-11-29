@@ -17,11 +17,11 @@
 		siteMeta: SiteMeta;
 	} = $props();
 	import { initScrollTriggerConfig, gsap } from '@yesid/motion/utils/gsap';
-	import { isPrefersReducedMotion, prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
+	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import { pressBounce } from '@yesid/motion/actions';
 	import HeroDotAnnotation from './HeroDotAnnotation.svelte';
 	import { getLettering } from './annotation-lettering';
-	import { ConstructionProps } from '@yesid/ui/brand';
+	import { ConstructionGround } from '@yesid/ui/brand';
 	import CloserFloodlight from './CloserFloodlight.svelte';
 	import CloserTerminalBoard from './CloserTerminalBoard.svelte';
 
@@ -50,15 +50,11 @@
 	let sectionEl: HTMLElement | undefined = $state(undefined);
 	let coreEl: HTMLElement;
 	let noteEl: HTMLElement;
+	let groundHost: HTMLElement;
 	let noteDrop = $state(0);
-	let groundAnchor = $state<HTMLElement>();
-	let revealProgress = $state(1);
 	let note = $state(1);
 	let viewportHeight = $state(0);
 	const clamp = (value: number) => Math.min(1, Math.max(0, value));
-	// With the construction reveal the lamp rises, then its beam comes on.
-	const lamp = $derived(clamp(revealProgress / 0.2));
-	const beam = $derived(clamp((revealProgress - 0.1) / 0.2));
 	// The ending rises over the 100vh of scrolling that ends with the reveal, and writes
 	// itself from the moment its rising top enters the viewport.
 	const writeFrom = $derived(viewportHeight && 0.7 * viewportHeight / (viewportHeight + noteDrop));
@@ -78,12 +74,16 @@
 
 	onMount(() => {
 		if (!browser || !sectionEl) return;
-		const fit = new ResizeObserver(() => { noteDrop = coreEl.offsetHeight - noteEl.offsetTop; });
-		fit.observe(coreEl); fit.observe(noteEl);
-		// The reveal completes with the ground anchor at 70% of the viewport; the ending starts 100vh earlier.
+		const fit = new ResizeObserver(() => {
+			noteDrop = sectionEl!.offsetHeight - noteEl.offsetTop;
+		});
+		fit.observe(coreEl);
+		fit.observe(noteEl);
+		fit.observe(groundHost);
+		// The reveal completes with the footer top at 70% of the viewport; the ending starts 100vh earlier.
 		const follow = () => {
 			viewportHeight = document.documentElement.clientHeight;
-			note = clamp(1.7 - groundAnchor!.getBoundingClientRect().top / viewportHeight);
+			note = clamp(1.7 - groundHost.getBoundingClientRect().bottom / viewportHeight);
 		};
 		follow();
 		addEventListener('scroll', follow, { passive: true });
@@ -96,7 +96,8 @@
 				.from('[data-closer-row]', { opacity: 0, x: -10, stagger: 0.05, duration: durationSec('slow') }, '-=0.3');
 		}, sectionEl);
 		return () => {
-			context.revert(); fit.disconnect();
+			context.revert();
+			fit.disconnect();
 			removeEventListener('scroll', follow);
 			removeEventListener('resize', follow);
 		};
@@ -109,73 +110,69 @@
 	bind:this={sectionEl}
 	data-testid="closer-section"
 	class="closer-section relative"
-	style="--closer-lamp: {lamp}; --closer-beam: {beam}; --closer-note: {note}; --closer-note-drop: {noteDrop}px;"
+	style="--closer-note: {note}; --closer-note-drop: {noteDrop}px;"
 >
 	<div class="closer-core" bind:this={coreEl}>
-	<div class="closer-note" bind:this={noteEl} role="img" aria-label={closingLabel}>
-		<HeroDotAnnotation {lettering} width={wordWidth + 14} height={words.length > 1 ? 48 : 30} x={origin.x} y={origin.y} visible progress={ink} />
-	</div>
+		<div class="closer-note" bind:this={noteEl} role="img" aria-label={closingLabel}>
+			<HeroDotAnnotation {lettering} width={wordWidth + 14} height={words.length > 1 ? 48 : 30} x={origin.x} y={origin.y} visible progress={ink} />
+		</div>
 
-	<!-- Content -->
-	<div class="closer-content relative z-10">
-		<!-- Terminal departure board -->
-		<CloserTerminalBoard
-			rows={rows}
-			terminalTitle={resolveLocale(closerContent.terminal.title, locale)}
-			cityLabel={resolveLocale(closerContent.terminal.city, locale)}
-			encodingLabel={resolveLocale(closerContent.terminal.encoding, locale)}
-			destinationsTemplate={resolveLocale(closerContent.terminal.destinationsLabel, locale)}
-			promptLine={resolveLocale(closerContent.terminal.prompt, locale)}
-		/>
+		<!-- Content -->
+		<div class="closer-content relative z-10">
+			<!-- Terminal departure board -->
+			<CloserTerminalBoard
+				rows={rows}
+				terminalTitle={resolveLocale(closerContent.terminal.title, locale)}
+				cityLabel={resolveLocale(closerContent.terminal.city, locale)}
+				encodingLabel={resolveLocale(closerContent.terminal.encoding, locale)}
+				destinationsTemplate={resolveLocale(closerContent.terminal.destinationsLabel, locale)}
+				promptLine={resolveLocale(closerContent.terminal.prompt, locale)}
+			/>
 
-		<!-- CTA -->
-		<a href={ctaHref} data-testid="closer-cta" class="closer-cta tap-press" use:pressBounce>
-			{resolveLocale(closerContent.cta.label, locale)} <span class="closer-cta-arrow">-{'>'}</span>
-		</a>
-
+			<!-- CTA -->
+			<a href={ctaHref} data-testid="closer-cta" class="closer-cta tap-press" use:pressBounce>
+				{resolveLocale(closerContent.cta.label, locale)} <span class="closer-cta-arrow">-{'>'}</span>
+			</a>
+		</div>
 	</div>
-	</div>
-	<div class="ground-anchor" bind:this={groundAnchor} aria-hidden="true"></div>
-	<div class="construction-extension" aria-hidden="true"></div>
-	<div class="construction-stage construction-stage-light">
-		<CloserFloodlight />
-	</div>
-	<div class="construction-stage">
-		<ConstructionProps lighting layout="around-fixture" revealAt={$prefersReducedMotion ? undefined : groundAnchor} bind:progress={revealProgress} />
+	<div class="closer-ground" bind:this={groundHost}>
+		<ConstructionGround lighting layout="around-fixture">
+			{#snippet fixtures()}
+				<CloserFloodlight />
+			{/snippet}
+		</ConstructionGround>
 	</div>
 </section>
 
 <style>
 	/* Keep the section transparent so the page circuit grid shows through the terminal. */
 	.closer-section {
-		--closer-ground-height: 100px;
-		background: transparent; position: relative; overflow-y: clip;
+		background: transparent;
+		position: relative;
+		overflow-y: clip;
 		--construction-end-inset: calc(4% + clamp(160px, 18vw, 260px) + 1rem);
 	}
 	/* Match the conversion band's 4rem gap; the page owns the stacked heading gap.
-	   Natural board height remains. The tallest floor artwork
-	   is 234px: 140px here plus the reserved ground clears it below the CTA. */
-	.closer-core { display: flex; align-items: flex-start; padding: 4rem var(--space-page-x) 140px; position: relative; }
+	   ConstructionGround reserves --size-construction-ground (240px) directly below the CTA. */
+	.closer-core {
+		display: flex;
+		align-items: flex-start;
+		padding: 4rem var(--space-page-x) 0;
+		position: relative;
+	}
 	@media (--desktop-max) {
-		.closer-core { padding-block-start: 0; }
-	}
-	.ground-anchor { height: 0; width: 1px; pointer-events: none; }
-	.construction-extension { height: var(--closer-ground-height); }
-	/* Reserve the ground in flow and pin the clipped stages to the footer edge so props
-	   emerge directly from the hazard stripe without moving the footer. */
-	.construction-stage {
-		position: absolute;
-		inset: 0;
-		overflow-y: clip;
-		pointer-events: none;
-	}
-	.construction-stage-light { z-index: calc(var(--z-content) + 3); }
-	/* Scroll input arrives in steps. Ease the rising artwork so a
-	   wheel notch, touch scroll or reversal cannot teleport the props. */
-	@media (prefers-reduced-motion: no-preference) {
-		.closer-section :global([data-construction-prop] > svg) {
-			transition: transform var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out);
+		.closer-core {
+			padding-block-start: 0;
 		}
+	}
+	.closer-ground {
+		position: relative;
+		width: 100%;
+		--construction-ground-headroom: 42dvh;
+	}
+	/* Scroll input arrives in steps. ConstructionGround eases the moving props;
+	   ease the stationary lamp and beam so wheel notches and reversals stay smooth. */
+	@media (prefers-reduced-motion: no-preference) {
 		.closer-section :global([data-slot="closer-floodlight"]) {
 			transition: translate var(--duration-normal) var(--ease-out);
 		}
@@ -186,12 +183,19 @@
 	/* From tablet width the props spread along the ground beside the ending. */
 	@media (--tablet-min) {
 		.closer-section :global(.around .floor) {
-			position: absolute; inset-inline: clamp(16px, 4vw, 64px) var(--construction-end-inset);
-			bottom: 0; display: flex; align-items: flex-end; justify-content: space-evenly;
+			position: absolute;
+			inset-inline: clamp(16px, 4vw, 64px) var(--construction-end-inset);
+			bottom: 0;
+			display: flex;
+			align-items: flex-end;
+			justify-content: space-evenly;
 			gap: clamp(6px, 1.6vw, 24px);
 		}
 		.closer-section :global(.around [data-construction-prop]) {
-			position: relative; inset: auto; flex: 0 1 auto; min-width: 0;
+			position: relative;
+			inset: auto;
+			flex: 0 1 auto;
+			min-width: 0;
 		}
 		.closer-section :global(.around [data-construction-prop='sign']) { order: 0; }
 		.closer-section :global(.around [data-construction-prop='helmet']) { order: 1; }
@@ -219,7 +223,7 @@
 		);
 	}
 
-	/* Content area — wide, leaves room for the authored wordmark on the right */
+	/* Content area: wide, leaves room for the authored wordmark on the right */
 	.closer-content {
 		max-width: 78%;
 		width: 100%;
@@ -228,21 +232,30 @@
 
 	/* Keep the former square wordmark slot; only its authored lettering changes. */
 	.closer-note {
-		/* 20% of the core plus its 100px ground, where the ending sat before the ground moved out of the core. */
-		position: absolute; right: 4%; bottom: calc(20% - 80px);
-		width: clamp(160px, 18vw, 260px); max-width: 260px; aspect-ratio: 1;
-		z-index: calc(var(--z-content) + 1); overflow: visible;
+		position: absolute;
+		right: 4%;
+		bottom: calc(20% - 192px);
+		width: clamp(160px, 18vw, 260px);
+		max-width: 260px;
+		aspect-ratio: 1;
+		z-index: calc(var(--z-content) + 1);
+		overflow: visible;
 		/* Starts just below the ground and rises linearly over its scroll window. */
 		translate: 0 calc((1 - var(--closer-note, 1)) * var(--closer-note-drop, 0px));
 	}
 	@media (--tablet-max) {
 		.closer-note {
-			position: relative; inset: auto; transform: none;
-			width: clamp(140px, 40vw, 200px); max-width: none;
-			order: 2; margin: 24px auto 0;
+			position: relative;
+			inset: auto;
+			transform: none;
+			width: clamp(140px, 40vw, 200px);
+			max-width: none;
+			order: 2;
+			margin: 24px auto 0;
 		}
-		/* The ending stacks under the board and provides the ground clearance on phones. */
-		.construction-extension { height: 0; }
+		.closer-ground {
+			--construction-ground-headroom: 35dvh;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.closer-note { translate: none; }
@@ -270,7 +283,7 @@
 		transition: background-color var(--duration-normal) var(--ease-default), border-color var(--duration-normal) var(--ease-default), color var(--duration-normal) var(--ease-default);
 		letter-spacing: 0.5px;
 	}
-	/* Color-only hover — pressBounce owns this element's transform. */
+	/* Color-only hover: pressBounce owns this element's transform. */
 	.closer-cta:hover {
 		background: var(--accent-hover);
 		color: var(--signage-bg);
@@ -287,7 +300,7 @@
 		.closer-core {
 			flex-direction: column;
 			align-items: stretch;
-			padding: 0 var(--space-page-x) 100px;
+			padding: 0 var(--space-page-x) 0;
 		}
 
 		.closer-content {
@@ -296,6 +309,4 @@
 			order: 1;
 		}
 	}
-
-	/* Phones stack the ending under the CTA and retain its 100px floor clearance. */
 </style>

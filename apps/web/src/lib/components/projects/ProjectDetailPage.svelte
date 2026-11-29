@@ -80,13 +80,6 @@
 		summary: string;
 	};
 
-	/*
-	 * Full-bleed (owner, 15 November): the story keeps today's share (half of what the columns get,
-	 * 1 : 2 : 1) until it reaches its reading measure, then stays centred at 48rem while the side
-	 * panels take the extra width out to the viewport's edges.
-	 */
-	const STORY_MEASURE = 'min(48rem, (100% - 2 * var(--detail-grid-gap)) / 2)';
-
 	function isImageGalleryDoc(doc: BlockEditorDoc): boolean {
 		// An explicit layout or theme-pair choice asks for inline rendering, so the
 		// section stays in the article (its images still feed the central gallery).
@@ -291,7 +284,7 @@
 		data-testid="project-detail-page"
 		class="reading-detail"
 		rule="none"
-		measure={STORY_MEASURE}
+		measure="story"
 		{right}
 		{after}
 		railScroll

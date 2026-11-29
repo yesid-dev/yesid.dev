@@ -183,7 +183,7 @@
 	{/if}
 </svelte:head>
 
-<SiteRoot lang={locale}>
+<SiteRoot family="marketing" lang={locale}>
 	<SeoHead {...seoHeadProps(seo, locale, data.themeColor)} />
 	<div class="site-grid circuit-grid" data-testid="site-grid" aria-hidden="true"></div>
 
