@@ -155,7 +155,7 @@ for (const width of [390, 820, 1440]) {
 				const beam = document.querySelector('.closer-beam')!;
 				getComputedStyle(beam).scale;
 				const beamTransitions = beam.getAnimations().filter((animation): animation is CSSTransition =>
-					animation instanceof CSSTransition && ['scale', '--closer-beam-fold'].includes(animation.transitionProperty));
+					animation instanceof CSSTransition && animation.transitionProperty === 'scale');
 				const allTransitions = [...transitions, ...beamTransitions];
 				// Pause real browser transitions to sample interpolation independently of
 				// runner frame rate. No transition means the old instantaneous jump.
@@ -173,7 +173,7 @@ for (const width of [390, 820, 1440]) {
 			}, fraction);
 			expect(await flow(), 'the reveal holds the closing section and footer in place').toEqual(reservedFlow);
 			expect(samples.count, 'all four props interpolate actual scroll changes').toBe(4);
-			expect(samples.beamCount, 'beam scale and the shared fold length interpolate').toBe(width < 768 ? 1 : 2);
+			expect(samples.beamCount, 'beam scale interpolates actual scroll changes').toBe(1);
 			for (let prop = 0; prop < 4; prop++) {
 				const positions = samples.positions.map(sample => sample.props[prop]);
 				expect(positions[0]).toBeCloseTo(from, 2);
@@ -190,8 +190,7 @@ for (const width of [390, 820, 1440]) {
 				expect(sample.beamScale).toBeGreaterThan(0);
 				expect(sample.beamScale).toBeLessThan(1);
 				if (width >= 768) {
-					expect(sample.beamHeight).toBeGreaterThan(278);
-					expect(sample.beamHeight).toBeLessThan(378);
+					expect(sample.beamHeight).toBeCloseTo(378, 1);
 				}
 			}
 		}
@@ -222,5 +221,101 @@ for (const width of [390, 820, 1440]) {
 		}
 		await expect(page.locator('.closer-beam')).toHaveCSS('scale', 'none');
 		await expect(page.locator('.closer-beam')).toHaveCSS('transition-duration', '0s');
+	});
+}
+
+for (const viewport of [
+	{ width: 390, height: 844 },
+	{ width: 1024, height: 768 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`${viewport.width}x${viewport.height} closer stage clip edge stays flush with hazard stripe and opaque footer surface`, async ({ page }) => {
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/');
+		const props = page.locator('[data-slot="construction-props"]');
+		await expect(props).toHaveAttribute('data-state', 'hidden');
+		await page.evaluate(() => document.fonts.ready);
+
+		const moveTo = async (fraction: number) => {
+			await page.locator('.ground-anchor').evaluate((anchor, targetFraction) => {
+				window.scrollBy(0, anchor.getBoundingClientRect().top - innerHeight * targetFraction);
+			}, fraction);
+		};
+		const waitSettled = async () => {
+			await expect.poll(() => props.locator('[data-construction-prop] > svg').evaluateAll(elements => {
+				const progress = Number(document.querySelector('[data-slot="construction-props"]')!.getAttribute('data-progress'));
+				return Math.max(...elements.map(el => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 - (1 - progress) * el.getBoundingClientRect().height)));
+			})).toBeLessThan(0.1);
+		};
+		const measureFloor = () => page.evaluate(() => {
+			const stages = [...document.querySelectorAll('.construction-stage')].map(el => el.getBoundingClientRect().bottom);
+			const propClips = [...document.querySelectorAll('[data-construction-prop]')].map(el => el.getBoundingClientRect().bottom);
+			const stripe = document.querySelector('[data-slot="footer-hazard-edge"]')!.getBoundingClientRect();
+			const footer = document.querySelector('[data-testid="footer"]')!;
+			const footerRect = footer.getBoundingClientRect();
+			const footerSurfaceTop = footer.querySelector('.footer-columns')!.getBoundingClientRect().top;
+			return {
+				stages,
+				propClips,
+				hazardStripeTop: stripe.top,
+				hazardStripeBottom: stripe.bottom,
+				footerTop: footerRect.top,
+				footerDocumentTop: footerRect.top + scrollY,
+				footerSurfaceTop,
+				footerBackground: getComputedStyle(footer).backgroundColor,
+				scrollHeight: document.documentElement.scrollHeight,
+			};
+		});
+
+		const assertFlush = (sample: Awaited<ReturnType<typeof measureFloor>>, label: string) => {
+			expect(sample.stages.length, `${label}: both stages present`).toBeGreaterThanOrEqual(2);
+			for (const stageBottom of sample.stages) {
+				expect(Math.abs(sample.hazardStripeTop - stageBottom), `${label}: |hazardStripeTop - stageBottom| <= 0.5px`).toBeLessThanOrEqual(0.5);
+			}
+			for (const propBottom of sample.propClips) {
+				expect(Math.abs(sample.hazardStripeTop - propBottom), `${label}: |hazardStripeTop - propClipBottom| <= 0.5px`).toBeLessThanOrEqual(0.5);
+			}
+			expect(Math.abs(sample.footerSurfaceTop - sample.hazardStripeBottom), `${label}: |footerSurfaceTop - hazardStripeBottom| <= 0.5px`).toBeLessThanOrEqual(0.5);
+			expect(Math.abs(sample.footerTop - sample.hazardStripeTop), `${label}: footer top stays flush with hazard stripe`).toBeLessThanOrEqual(0.5);
+			expect(sample.footerBackground, `${label}: footer surface stays opaque`).not.toMatch(/^(transparent|rgba\(0,\s*0,\s*0,\s*0\))$/);
+		};
+
+		let baselineScrollHeight: number | null = null;
+		let baselineFooterDocumentTop: number | null = null;
+
+		for (const [targetProgress, fraction] of [
+			[0, 0.98],
+			[0.25, 0.8875],
+			[0.5, 0.825],
+			[1, 0.66],
+		] as const) {
+			await moveTo(fraction);
+			await expect.poll(async () => Number(await props.getAttribute('data-progress'))).toBeCloseTo(targetProgress, 2);
+			await waitSettled();
+			const sample = await measureFloor();
+			assertFlush(sample, `progress ${targetProgress}`);
+			if (baselineScrollHeight === null) {
+				baselineScrollHeight = sample.scrollHeight;
+				baselineFooterDocumentTop = sample.footerDocumentTop;
+			} else {
+				expect(sample.scrollHeight, `progress ${targetProgress}: document scroll height stays fixed`).toBe(baselineScrollHeight);
+				expect(Math.abs(sample.footerDocumentTop - baselineFooterDocumentTop!), `progress ${targetProgress}: footer does not travel`).toBeLessThanOrEqual(0.5);
+			}
+		}
+
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		for (const fraction of [0.98, 0.66]) {
+			await moveTo(fraction);
+			await expect(props).toHaveAttribute('data-progress', '1');
+			for (const svg of await props.locator('[data-construction-prop] > svg').all()) {
+				await expect(svg).toHaveCSS('opacity', '1');
+				await expect(svg).toHaveCSS('transform', 'none');
+			}
+			const sample = await measureFloor();
+			assertFlush(sample, `reduced motion at ${fraction}`);
+			expect(sample.scrollHeight, `reduced motion at ${fraction}: document scroll height stays fixed`).toBe(baselineScrollHeight);
+			expect(Math.abs(sample.footerDocumentTop - baselineFooterDocumentTop!), `reduced motion at ${fraction}: footer does not travel`).toBeLessThanOrEqual(0.5);
+		}
 	});
 }

@@ -17,7 +17,7 @@
 		siteMeta: SiteMeta;
 	} = $props();
 	import { initScrollTriggerConfig, gsap } from '@yesid/motion/utils/gsap';
-	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
+	import { isPrefersReducedMotion, prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import { pressBounce } from '@yesid/motion/actions';
 	import HeroDotAnnotation from './HeroDotAnnotation.svelte';
 	import { getLettering } from './annotation-lettering';
@@ -109,7 +109,7 @@
 	bind:this={sectionEl}
 	data-testid="closer-section"
 	class="closer-section relative"
-	style="--closer-reveal: {revealProgress}; --closer-lamp: {lamp}; --closer-beam: {beam}; --closer-note: {note}; --closer-note-drop: {noteDrop}px;"
+	style="--closer-lamp: {lamp}; --closer-beam: {beam}; --closer-note: {note}; --closer-note-drop: {noteDrop}px;"
 >
 	<div class="closer-core" bind:this={coreEl}>
 	<div class="closer-note" bind:this={noteEl} role="img" aria-label={closingLabel}>
@@ -141,7 +141,7 @@
 		<CloserFloodlight />
 	</div>
 	<div class="construction-stage">
-		<ConstructionProps lighting layout="around-fixture" revealAt={groundAnchor} bind:progress={revealProgress} />
+		<ConstructionProps lighting layout="around-fixture" revealAt={$prefersReducedMotion ? undefined : groundAnchor} bind:progress={revealProgress} />
 	</div>
 </section>
 
@@ -149,7 +149,6 @@
 	/* Keep the section transparent so the page circuit grid shows through the terminal. */
 	.closer-section {
 		--closer-ground-height: 100px;
-		--closer-ground-fold: calc((1 - var(--closer-reveal, 1)) * var(--closer-ground-height));
 		background: transparent; position: relative; overflow-y: clip;
 		--construction-end-inset: calc(4% + clamp(160px, 18vw, 260px) + 1rem);
 	}
@@ -162,20 +161,18 @@
 	}
 	.ground-anchor { height: 0; width: 1px; pointer-events: none; }
 	.construction-extension { height: var(--closer-ground-height); }
-	/* Reserve the ground in flow. The clipped stages keep the original visual ground line
-	   as the kit moves the props, without moving the footer. */
+	/* Reserve the ground in flow and pin the clipped stages to the footer edge so props
+	   emerge directly from the hazard stripe without moving the footer. */
 	.construction-stage {
 		position: absolute;
 		inset: 0;
 		overflow-y: clip;
 		pointer-events: none;
-		translate: 0px;
 	}
 	.construction-stage-light { z-index: calc(var(--z-content) + 3); }
-	/* Scroll input arrives in steps. Ease the ground line and artwork together so a
+	/* Scroll input arrives in steps. Ease the rising artwork so a
 	   wheel notch, touch scroll or reversal cannot teleport the props. */
 	@media (prefers-reduced-motion: no-preference) {
-		.construction-stage { transition: translate var(--duration-normal) var(--ease-out); }
 		.closer-section :global([data-construction-prop] > svg) {
 			transition: transform var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out);
 		}
@@ -183,12 +180,11 @@
 			transition: translate var(--duration-normal) var(--ease-out);
 		}
 		.closer-section :global(.closer-beam) {
-			transition: scale var(--duration-normal) var(--ease-out), --closer-beam-fold var(--duration-normal) var(--ease-out);
+			transition: scale var(--duration-normal) var(--ease-out);
 		}
 	}
 	/* From tablet width the props spread along the ground beside the ending. */
 	@media (--tablet-min) {
-		.construction-stage { translate: 0 calc(-1 * var(--closer-ground-fold)); }
 		.closer-section :global(.around .floor) {
 			position: absolute; inset-inline: clamp(16px, 4vw, 64px) var(--construction-end-inset);
 			bottom: 0; display: flex; align-items: flex-end; justify-content: space-evenly;
@@ -249,7 +245,6 @@
 		.construction-extension { height: 0; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.closer-section { --closer-ground-fold: 0px; }
 		.closer-note { translate: none; }
 		.closer-note :global(svg) { visibility: visible; }
 		.closer-note :global(path) { animation: none; stroke-dashoffset: 0; }
