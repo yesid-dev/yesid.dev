@@ -10,6 +10,8 @@
 <style>
 	/* Match the ending slot so the beam stays centered on its painted wordmark. */
 	.closer-floodlight-wrap {
+		--closer-lamp: clamp(0, var(--ground-progress, 1) / 0.2, 1);
+		--closer-beam: clamp(0, (var(--ground-progress, 1) - 0.1) / 0.2, 1);
 		position: absolute;
 		bottom: 0;
 		right: 4%;
@@ -20,7 +22,7 @@
 		z-index: calc(var(--z-content) + 3);
 		line-height: 0;
 		overflow: visible;
-		translate: 0 calc((1 - var(--closer-lamp, 1)) * 100%);
+		translate: 0 calc((1 - var(--closer-lamp)) * 100%);
 	}
 	.closer-floodlight {
 		width: clamp(40px, 5vw, 64px);
