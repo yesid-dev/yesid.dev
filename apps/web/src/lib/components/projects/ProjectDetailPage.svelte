@@ -424,7 +424,7 @@
 	@media (--desktop-min) {
 		.toc-column,
 		.glance-column {
-			max-width: 36rem;
+			max-width: var(--size-detail-rail-max);
 		}
 
 		.glance-column {
