@@ -297,10 +297,11 @@ for (const locale of PUBLISHED_LOCALES) {
 			for (const [index, expectedLabel] of expectedHeadings.entries()) {
 				expect(headingTexts[index]).toContain(expectedLabel);
 			}
-			// All three catalog categories start collapsed on mobile even when one holds the active route.
-			for (const label of [labels.services, labels.clientProjects, labels.myProjects]) {
+			// Catalog categories start collapsed on mobile unless one holds the active route (/projects is in My projects).
+			for (const label of [labels.services, labels.clientProjects]) {
 				await expect(list.getByRole('button', { name: new RegExp(label, 'i') })).toHaveAttribute('aria-expanded', 'false');
 			}
+			await expect(list.getByRole('button', { name: new RegExp(labels.myProjects, 'i') })).toHaveAttribute('aria-expanded', 'true');
 		} else {
 			expect(await headings.allTextContents()).toEqual(expectedHeadings);
 		}
