@@ -161,6 +161,8 @@
 		position: fixed;
 		inset: 0 0 auto;
 		height: 100lvh;
+		contain: strict;
+		will-change: transform;
 		background-image:
 			linear-gradient(90deg, color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px),
 			linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px);
@@ -216,6 +218,7 @@
 	.manifesto__statement {
 		text-align: center;
 		text-transform: uppercase;
+		will-change: transform;
 	}
 
 	.manifesto__line-small {
@@ -234,7 +237,7 @@
 		color: var(--primary);
 		letter-spacing: -0.05em;
 		line-height: 0.85;
-		text-shadow: 0 0 80px color-mix(in srgb, var(--glow) 12%, transparent);
+		text-shadow: 0 0 24px color-mix(in srgb, var(--glow) 18%, transparent);
 		/* One line by default. Wider user text spacing (WCAG 1.4.12) wraps the word inside the viewport instead of clipping it. */
 		width: max-content;
 		overflow-wrap: break-word;

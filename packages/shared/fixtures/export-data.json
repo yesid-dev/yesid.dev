@@ -20137,8 +20137,28 @@
 			],
 			"footerLinks": [
 				{
+					"label": {"en":"Home","fr":"Accueil","es":"Inicio"},
+					"href": "/",
+					"priority": 1
+				},
+				{
+					"label": {"en":"Services","fr":"Services","es":"Servicios"},
+					"href": "/services",
+					"priority": 1
+				},
+				{
+					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
+					"href": "/projects",
+					"priority": 1
+				},
+				{
 					"label": {"en":"Blog","fr":"Blog","es":"Blog"},
 					"href": "/blog",
+					"priority": 1
+				},
+				{
+					"label": {"en":"Personal Corner","fr":"Coin perso","es":"Rincón personal"},
+					"href": "/blog/personal",
 					"priority": 1
 				},
 				{

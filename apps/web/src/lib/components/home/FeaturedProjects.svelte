@@ -125,11 +125,35 @@
 	}
 
 	function reelInputs(node: HTMLElement) {
-		node.addEventListener('keydown', onKeydown);
-		node.addEventListener('wheel', shiftWheel, { capture: true, passive: false });
-		return { destroy() {
-			node.removeEventListener('keydown', onKeydown);
+		// Only attach the non-passive wheel interceptor while Shift is held so normal vertical
+		// scrolling over the carousel stays on Chromium's compositor fast-path.
+		let shiftWheelAttached = false;
+		const attachShiftWheel = () => {
+			if (shiftWheelAttached) return;
+			shiftWheelAttached = true;
+			node.addEventListener('wheel', shiftWheel, { capture: true, passive: false });
+		};
+		const detachShiftWheel = () => {
+			if (!shiftWheelAttached) return;
+			shiftWheelAttached = false;
 			node.removeEventListener('wheel', shiftWheel, true);
+		};
+		const onShiftDown = (event: KeyboardEvent) => {
+			if (event.key === 'Shift') attachShiftWheel();
+		};
+		const onShiftUp = (event: KeyboardEvent) => {
+			if (event.key === 'Shift') detachShiftWheel();
+		};
+		node.addEventListener('keydown', onKeydown);
+		window.addEventListener('keydown', onShiftDown);
+		window.addEventListener('keyup', onShiftUp);
+		window.addEventListener('blur', detachShiftWheel);
+		return { destroy() {
+			detachShiftWheel();
+			node.removeEventListener('keydown', onKeydown);
+			window.removeEventListener('keydown', onShiftDown);
+			window.removeEventListener('keyup', onShiftUp);
+			window.removeEventListener('blur', detachShiftWheel);
 		} };
 	}
 

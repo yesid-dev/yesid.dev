@@ -18,6 +18,7 @@ import type { Locale, MorphShape, PageSeo, SiteSeoDefaults } from '#lib/types.ts
 interface LayoutSlotData {
 	headerLinks: readonly NavLink[];
 	footerLinks: readonly NavLink[];
+	footerServices: readonly NavLink[];
 	menuItems: readonly NavLink[];
 	/** Generated generic error page (status 0 fallback row). Forwarded to
 	 *  +error.svelte via `$page.data.errorPage`. SvelteKit error pages have no
@@ -43,6 +44,7 @@ export const load: LayoutLoad = async ({ data, url }) => {
 	const slotFallback: LayoutSlotData = {
 		headerLinks: staticNavLinks,
 		footerLinks: staticFooterLinks,
+		footerServices: [],
 		menuItems: staticMenuItems,
 		errorPage: staticErrorPageContent,
 	};
@@ -50,6 +52,7 @@ export const load: LayoutLoad = async ({ data, url }) => {
 	const slots: LayoutSlotData = {
 		headerLinks: serverData.headerLinks ?? slotFallback.headerLinks,
 		footerLinks: serverData.footerLinks ?? slotFallback.footerLinks,
+		footerServices: serverData.footerServices ?? slotFallback.footerServices,
 		menuItems: serverData.menuItems ?? slotFallback.menuItems,
 		errorPage: serverData.errorPage ?? slotFallback.errorPage,
 	};

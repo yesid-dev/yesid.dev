@@ -30,8 +30,10 @@
 
 		let cancelled = false;
 		let observer: MutationObserver | null = null;
+		let viewObserver: IntersectionObserver | null = null;
 		let renderToken = 0;
 		let queued = false;
+		let started = false;
 
 		async function renderDiagram(): Promise<void> {
 			const token = ++renderToken;
@@ -65,15 +67,37 @@
 			});
 		}
 
-		void renderDiagram();
-		observer = new MutationObserver(queueRender);
-		observer.observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ['data-theme', 'class'],
-		});
+		function start(): void {
+			if (started || cancelled) return;
+			started = true;
+			viewObserver?.disconnect();
+			viewObserver = null;
+			void renderDiagram();
+			observer = new MutationObserver(queueRender);
+			observer.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ['data-theme', 'class'],
+			});
+		}
+
+		// Defer importing Mermaid until the diagram approaches the viewport so long articles
+		// don't block initial hydration/scrolling; render immediately in headless/unit DOMs.
+		const box = root?.getBoundingClientRect();
+		if (typeof IntersectionObserver !== 'undefined' && root && box && (box.width > 0 || box.height > 0)) {
+			viewObserver = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) start();
+				},
+				{ rootMargin: '400px 0px' },
+			);
+			viewObserver.observe(root);
+		} else {
+			start();
+		}
 
 		return () => {
 			cancelled = true;
+			viewObserver?.disconnect();
 			observer?.disconnect();
 		};
 	});

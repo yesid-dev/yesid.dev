@@ -182,7 +182,7 @@ describe('ServiceListingPage composition (D-M5)', () => {
 		expect(document.body.textContent).not.toMatch(/Service\s*\d+\s*\/\s*\d+/i);
 	});
 
-	it('ends with the closing band without a divider around it', () => {
+	it('separates the service cards from the closing band with one hand-drawn divider and none before the footer', () => {
 		renderPage();
 		const sections = document.querySelectorAll('[data-slot="page-section"]');
 		expect(sections).toHaveLength(2);
@@ -191,7 +191,9 @@ describe('ServiceListingPage composition (D-M5)', () => {
 		expect(band).toHaveAttribute('data-register', 'expressive');
 		expect(screen.getByTestId('services-cta-band-contact')).toBeInTheDocument();
 		const dividers = document.querySelectorAll('[data-slot="page-section-boundary"]');
-		expect(dividers).toHaveLength(0);
+		expect(dividers).toHaveLength(1);
+		expect(dividers[0]).toHaveAttribute('data-variant', 'hand-drawn');
+		expect(band.previousElementSibling).toBe(dividers[0]);
 		expect(document.querySelector('[data-edge-rule]')).toBeNull();
 		expect(band.nextElementSibling, 'nothing follows the last section before the footer').toBeNull();
 	});

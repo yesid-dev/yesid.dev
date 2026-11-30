@@ -288,5 +288,7 @@
 		z-index: -1;
 		pointer-events: none;
 		opacity: 0.75;
+		contain: strict;
+		content-visibility: auto;
 	}
 </style>

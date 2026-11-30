@@ -32,7 +32,8 @@
 <style>
 	:global(.cta-blueprint-background) {
 		pointer-events: none;
-		contain: paint;
+		contain: strict;
+		content-visibility: auto;
 		opacity: var(--cta-blueprint-ink, 0.55);
 	}
 

@@ -48,6 +48,7 @@
 	let { data, children }: { data: LayoutData & {
 		headerLinks?: readonly NavLink[];
 		footerLinks?: readonly NavLink[];
+		footerServices?: readonly NavLink[];
 		menuItems?: readonly NavLink[];
 		morphShapes?: readonly MorphShape[];
 	}; children: import('svelte').Snippet } = $props();
@@ -56,6 +57,7 @@
 	// Passed as props so SiteHeader/Footer don't import from $lib/content directly.
 	const headerLinks = $derived(data.headerLinks ?? []);
 	const footerLinks = $derived(data.footerLinks ?? []);
+	const footerServices = $derived(data.footerServices ?? []);
 	const menuItems = $derived(data.menuItems ?? []);
 
 	// Error renders use the browser tab title of their own status row.
@@ -154,10 +156,47 @@
 			legal: item.href.startsWith('/legal/'),
 		})),
 	);
+	const servicesColumnLabel = $derived.by(() => {
+		const navItem = footerLinks.find((item) => item.href === '/services') ?? menuItems.find((item) => item.href === '/services');
+		return navItem
+			? resolveLocale(navItem.label, locale)
+			: resolveLocale({ en: 'Services', fr: 'Services', es: 'Servicios' }, locale);
+	});
+	const footerServiceLinks = $derived(
+		footerServices.map((service) => ({
+			label: resolveLocale(service.label, locale),
+			href: localizeHref(service.href, locale),
+		})),
+	);
 	const socialLinks = (['GitHub', 'LinkedIn', 'Upwork'] as const).flatMap((label) => {
 		const href = siteMeta.links[label.toLowerCase() as 'github' | 'linkedin' | 'upwork'];
 		return href ? [{ href, label, ariaLabel: label, external: true, me: true }] : [];
 	});
+	const elsewhereLinks = $derived.by(() => {
+		const loginItem = menuItems.find((item) => item.href === CLIENT_LOGIN_URL);
+		if (!loginItem) return socialLinks;
+		const label = resolveLocale(loginItem.label, locale);
+		return [
+			...socialLinks,
+			{ href: menuHref(loginItem.href, locale), label, ariaLabel: label, external: true, me: false },
+		];
+	});
+	const footerGroups = $derived([
+		{
+			label: resolveLocale(footer.exploreLabel, locale),
+			navLabel: resolveLocale(siteNavigationLabels.navChrome.shared.footerNavAria, locale),
+			links: footerNav.filter((link) => !link.legal),
+		},
+		...(footerServiceLinks.length > 0
+			? [{ label: servicesColumnLabel, testId: 'footer-services', links: footerServiceLinks }]
+			: []),
+		{
+			label: resolveLocale(footer.legalLabel, locale),
+			testId: 'footer-legal',
+			links: footerNav.filter((link) => link.legal),
+		},
+		{ label: resolveLocale(footer.connectLabel, locale), links: elsewhereLinks },
+	]);
 
 	let isFullBleed = $derived(basePath === '/' || basePath.startsWith('/projects/') && basePath !== '/projects' || basePath.startsWith('/blog/') && basePath !== '/blog' && basePath !== '/blog/personal');
 
@@ -183,7 +222,7 @@
 	{/if}
 </svelte:head>
 
-<SiteRoot family="marketing" lang={locale}>
+<SiteRoot family="marketing" lang={locale} smoothScroll={false}>
 	<SeoHead {...seoHeadProps(seo, locale, data.themeColor)} />
 	<div class="site-grid circuit-grid" data-testid="site-grid" aria-hidden="true"></div>
 
@@ -232,19 +271,7 @@
 			<SiteFooter edge="hazard"
 				brand={footerBrand}
 				tagline={resolveLocale(footer.tagline, locale).replace(/^\/\/\s*/, '')}
-				groups={[
-					{
-						label: resolveLocale(footer.exploreLabel, locale),
-						navLabel: resolveLocale(siteNavigationLabels.navChrome.shared.footerNavAria, locale),
-						links: footerNav.filter((link) => !link.legal),
-					},
-					{
-						label: resolveLocale(footer.legalLabel, locale),
-						testId: 'footer-legal',
-						links: footerNav.filter((link) => link.legal),
-					},
-					{ label: resolveLocale(footer.connectLabel, locale), links: socialLinks },
-				]}
+				groups={footerGroups}
 			/>
 		</div>
 	</div>
@@ -253,7 +280,15 @@
 <style>
 	/* The page grid stays put while content scrolls over it; section grids scroll with their
 	   sections. Sized to the large viewport so phones don't jump when the URL bar moves. */
-	.site-grid { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; pointer-events: none; }
+	.site-grid {
+		position: fixed;
+		inset: 0 0 auto;
+		height: 100lvh;
+		z-index: -1;
+		pointer-events: none;
+		contain: strict;
+		will-change: transform;
+	}
 	.site-shell {
 		--strip-h: 68px; /* Calibration switch: use 70px for the T=70 candidate. */
 	}
