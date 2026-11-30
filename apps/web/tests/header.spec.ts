@@ -28,8 +28,9 @@ const toggle = (page: Page, locale: Locale) =>
 const menu = (page: Page, locale: Locale) =>
 	page.getByRole('navigation', { name: chrome[locale].navChrome.shared.menuOverlayAria });
 
-// SSR shows the toggle before hydration wires it; retry the click until the menu opens.
+// Wait for hydration before opening the menu so clicks never hit the pre-hydration popover fallback.
 async function openMenu(page: Page, locale: Locale) {
+	await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 	await expect(async () => {
 		if (!(await menu(page, locale).isVisible())) await toggle(page, locale).click();
 		await expect(menu(page, locale)).toBeVisible({ timeout: 1000 });
@@ -92,8 +93,9 @@ for (const locale of PUBLISHED_LOCALES) {
 		const list = await openMenu(page, locale);
 
 		// Open any collapsed mobile category toggles before checking every destination link is visible.
-		for (const button of await list.locator('button[aria-expanded="false"]').all()) {
-			await button.click();
+		const collapsed = list.locator('button[aria-expanded="false"]');
+		while ((await collapsed.count()) > 0) {
+			await collapsed.first().click();
 		}
 		for (const item of menuItems) {
 			const expectedHref = item.href === CLIENT_LOGIN_URL
@@ -295,11 +297,10 @@ for (const locale of PUBLISHED_LOCALES) {
 			for (const [index, expectedLabel] of expectedHeadings.entries()) {
 				expect(headingTexts[index]).toContain(expectedLabel);
 			}
-			// Catalog categories start collapsed on mobile unless they contain the active route (/projects is in My projects).
-			for (const label of [labels.services, labels.clientProjects]) {
+			// All three catalog categories start collapsed on mobile even when one holds the active route.
+			for (const label of [labels.services, labels.clientProjects, labels.myProjects]) {
 				await expect(list.getByRole('button', { name: new RegExp(label, 'i') })).toHaveAttribute('aria-expanded', 'false');
 			}
-			await expect(list.getByRole('button', { name: new RegExp(labels.myProjects, 'i') })).toHaveAttribute('aria-expanded', 'true');
 		} else {
 			expect(await headings.allTextContents()).toEqual(expectedHeadings);
 		}

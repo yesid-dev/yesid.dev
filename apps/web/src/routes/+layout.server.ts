@@ -31,7 +31,7 @@ export const load = (async ({ route, params, url }, content: ContentCatalog = de
 	const footerServices = orderServices(content.services.available(locale)).map((service) => ({
 		href: `/services/${service.id}`,
 		label: service.title,
-		iconSrc: service.svg ? `/svg/services/${service.svg}` : undefined,
+		iconKey: service.svg || undefined,
 		priority: 1 as const,
 	}));
 	const availableProjects = [...content.projects.available(locale)].sort(
@@ -50,7 +50,7 @@ export const load = (async ({ route, params, url }, content: ContentCatalog = de
 		.map((project) => ({
 			href: `/projects/${project.slug}`,
 			label: project.title,
-			iconSrc: '/favicon.svg',
+			iconKey: 'own-project',
 			priority: 1 as const,
 		}));
 	return {

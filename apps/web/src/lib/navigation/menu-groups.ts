@@ -29,6 +29,7 @@ export const MAX_MENU_PROJECTS = 5;
 
 export interface MenuCatalogLink extends NavLink {
 	readonly iconSrc?: string;
+	readonly iconKey?: string;
 }
 
 export interface MenuGroup {

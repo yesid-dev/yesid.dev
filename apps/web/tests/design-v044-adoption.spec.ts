@@ -85,6 +85,10 @@ for (const locale of ['en', 'fr', 'es']) {
    })).toBe(true);
    await page.getByTestId('nav-menu-toggle').filter({ visible: true }).click();
    const menu = page.locator('.menu-content').filter({ visible: true });
+   const collapsed = menu.locator('button[aria-expanded="false"]');
+   while ((await collapsed.count()) > 0) {
+    await collapsed.first().click();
+   }
    await expect(menu.locator('a[href$="/services"]')).toBeVisible();
    await expect(menu.locator('a[href$="/projects"]')).toBeVisible();
    await page.keyboard.press('Escape');

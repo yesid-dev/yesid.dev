@@ -10,6 +10,13 @@
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import Mail from '@lucide/svelte/icons/mail';
 	import LogIn from '@lucide/svelte/icons/log-in';
+	import ServiceDatabaseIcon from '#lib/components/layout/menu-icons/ServiceDatabaseIcon.svelte';
+	import ServicePipelineIcon from '#lib/components/layout/menu-icons/ServicePipelineIcon.svelte';
+	import ServiceReportingIcon from '#lib/components/layout/menu-icons/ServiceReportingIcon.svelte';
+	import ServiceSqlIcon from '#lib/components/layout/menu-icons/ServiceSqlIcon.svelte';
+	import ServiceToolingIcon from '#lib/components/layout/menu-icons/ServiceToolingIcon.svelte';
+	import ServiceWebIcon from '#lib/components/layout/menu-icons/ServiceWebIcon.svelte';
+	import OwnProjectIcon from '#lib/components/layout/menu-icons/OwnProjectIcon.svelte';
 	import { menuHref, visibleMenuItems, CLIENT_LOGIN_URL } from '#lib/navigation/menu.ts';
 	import { groupMenuItems, isMenuItemCurrent, type MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
 	import { browser } from '$app/env';
@@ -132,10 +139,19 @@
 		'/contact': Mail,
 		[CLIENT_LOGIN_URL]: LogIn,
 	};
+	const CATALOG_ICONS: Record<string, Component<{ class?: string }>> = {
+		'service-database.svg': ServiceDatabaseIcon,
+		'service-pipeline.svg': ServicePipelineIcon,
+		'service-reporting.svg': ServiceReportingIcon,
+		'service-sql.svg': ServiceSqlIcon,
+		'service-tooling.svg': ServiceToolingIcon,
+		'service-web.svg': ServiceWebIcon,
+		'own-project': OwnProjectIcon,
+	};
 	const isCurrent = (href: string) => (href === '/' ? basePath === '/' : basePath.startsWith(href));
 	// Up to five non-redundant columns (SERVICES · CLIENT PROJECTS · MY PROJECTS · EXPLORE · CONTACT).
-	// Catalog columns collapse by default on mobile; services use custom SVGs, client projects use
-	// open-net favicons (falling back to FolderOpen offline), and own projects share /favicon.svg.
+	// Catalog columns collapse by default on mobile; services and own projects use stroke-matched inline
+	// SVG icons while client projects use open-net favicons (falling back to FolderOpen offline).
 	const menuGroups = $derived(
 		groupMenuItems(visibleMenuItems(menuItems, locale), locale, {
 			services: visibleMenuItems(footerServices, locale),
@@ -151,6 +167,7 @@
 				current: isMenuItemCurrent(item.href, basePath),
 				iconSrc: item.iconSrc,
 				icon:
+					(item.iconKey ? CATALOG_ICONS[item.iconKey] : undefined) ??
 					MENU_ICONS[item.href] ??
 					(group.key === 'clientProjects' || group.key === 'myProjects'
 						? FolderOpen

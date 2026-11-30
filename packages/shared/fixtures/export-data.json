@@ -16,7 +16,7 @@
 				"name": "Yesid",
 				"jobTitle": {"en":"Freelance Digital Infrastructure Developer","fr":"Développeur d'infrastructure numérique à la pige","es":"Desarrollador freelance de infraestructura digital"},
 				"address": {
-					"locality": "Montreal",
+					"locality": "Gatineau",
 					"region": "QC",
 					"country": "CA"
 				},
@@ -249,7 +249,6 @@
 			],
 			"weather": {
 				"city": {"en":"Montreal","fr":"Montréal","es":"Montreal"},
-				"enabled": true,
 				"conditions": {
 					"clear": {"en":"Clear","fr":"Dégagé","es":"Despejado"},
 					"partly": {"en":"Partly cloudy","fr":"Partiellement nuageux","es":"Parcialmente nublado"},
@@ -267,7 +266,8 @@
 					"haze": {"en":"Haze","fr":"Brume sèche","es":"Calima"},
 					"dust": {"en":"Dust","fr":"Poussière","es":"Polvo"},
 					"sleet": {"en":"Sleet","fr":"Grésil","es":"Aguanieve"}
-				}
+				},
+				"enabled": true
 			},
 			"cta": {
 				"command": "$ yesid --contact",
@@ -330,7 +330,7 @@
 			"infoTerminal": {
 				"title": "yesid@mtl ~ /info",
 				"command": "$ yesid --info",
-				"location": {"en":"Montreal, QC, Canada","fr":"Montréal, QC, Canada","es":"Montreal, QC, Canadá"},
+				"location": {"en":"Based in Gatineau. Serving Québec, including Montréal, remotely.","fr":"Basé à Gatineau. Services à distance au Québec, y compris à Montréal.","es":"Con base en Gatineau. Servicios a distancia en Quebec, incluido Montreal."},
 				"responseTime": {"en":"I usually reply within one business day.","fr":"Je réponds habituellement dans un délai d’un jour ouvrable.","es":"Normalmente respondo en un día hábil."},
 				"languages": {"en":"EN · FR · ES","fr":"EN · FR · ES","es":"EN · FR · ES"},
 				"bestFit": [
@@ -346,9 +346,9 @@
 				}
 			},
 			"formTerminal": {
-				"heading": {"en":"Send a message","fr":"Envoyer un message","es":"Enviar un mensaje"},
 				"title": "yesid@mtl ~ /contact",
 				"command": "$ yesid --contact",
+				"heading": {"en":"Send a message","fr":"Envoyer un message","es":"Enviar un mensaje"},
 				"commandOutput": {"en":"Opening contact form...","fr":"Ouverture du formulaire de contact...","es":"Abriendo formulario de contacto..."},
 				"requiredGuidance": {"en":"All fields are required.","fr":"Tous les champs sont obligatoires.","es":"Todos los campos son obligatorios."},
 				"noScript": {"en":"This form needs JavaScript. You can also email","fr":"Ce formulaire nécessite JavaScript. Vous pouvez aussi écrire à","es":"Este formulario necesita JavaScript. También puedes escribir a"},
@@ -421,12 +421,12 @@
 			"subtitle": {"en":"More productivity for Canadian businesses, without downtime.","fr":"Plus de productivité pour les entreprises canadiennes, sans pannes.","es":"Más productividad para las empresas canadienses, sin caídas."},
 			"ctaWork": {"en":"See how I build","fr":"Vois comment je bâtis","es":"Mira cómo construyo"},
 			"ctaContact": {"en":"Book a call","fr":"Réserver un appel","es":"Agenda una llamada"},
-			"ctaWorkHref": "/projects",
 			"opening": {
 				"sentence": {"en":"Websites and data tools for your business","fr":"Des sites web et des outils de données pour votre entreprise","es":"Sitios web y herramientas de datos para empresas"},
 				"lead": {"en":"I build websites, automate repetitive work and make data easier to use.","fr":"Je crée des sites web, j'automatise les tâches répétitives et je rends les données plus faciles à utiliser.","es":"Creo sitios web, automatizo tareas repetitivas y hago que los datos sean más fáciles de usar."},
 				"ctaProject": {"en":"Tell me about your project","fr":"Parlez-moi de votre projet","es":"Hablar de un proyecto"}
 			},
+			"ctaWorkHref": "/projects",
 			"scene": {
 				"name": {"en":"Montréal metro scene","fr":"Scène du métro de Montréal","es":"Escena del metro de Montreal"},
 				"open": {"en":"Open Montréal metro scene","fr":"Ouvrir la scène du métro de Montréal","es":"Abrir la escena del metro de Montreal"},
@@ -1072,6 +1072,7 @@
 						"type": "table",
 						"data": {
 							"withHeadings": true,
+							"withRowHeadings": true,
 							"stretched": false,
 							"content": [
 								[
@@ -1099,8 +1100,7 @@
 									"Python + PostgreSQL + SvelteKit en Cloudflare",
 									"Un pipeline de datos real con flujos en vivo"
 								]
-							],
-							"withRowHeadings": true
+							]
 						}
 					},
 					{
@@ -1191,6 +1191,7 @@
 						"type": "table",
 						"data": {
 							"withHeadings": true,
+							"withRowHeadings": true,
 							"stretched": false,
 							"content": [
 								[
@@ -1230,6 +1231,7 @@
 						"type": "table",
 						"data": {
 							"withHeadings": true,
+							"withRowHeadings": true,
 							"stretched": false,
 							"content": [
 								[
@@ -1257,8 +1259,7 @@
 									"Python + PostgreSQL + SvelteKit on Cloudflare",
 									"A real data pipeline with live feeds"
 								]
-							],
-							"withRowHeadings": true
+							]
 						}
 					},
 					{
@@ -1349,6 +1350,7 @@
 						"type": "table",
 						"data": {
 							"withHeadings": true,
+							"withRowHeadings": true,
 							"stretched": false,
 							"content": [
 								[
@@ -1388,6 +1390,7 @@
 						"type": "table",
 						"data": {
 							"withHeadings": true,
+							"withRowHeadings": true,
 							"stretched": false,
 							"content": [
 								[
@@ -1415,8 +1418,7 @@
 									"Python + PostgreSQL + SvelteKit sur Cloudflare",
 									"Un vrai pipeline de données avec des flux en direct"
 								]
-							],
-							"withRowHeadings": true
+							]
 						}
 					},
 					{
@@ -1507,6 +1509,7 @@
 						"type": "table",
 						"data": {
 							"withHeadings": true,
+							"withRowHeadings": true,
 							"stretched": false,
 							"content": [
 								[
@@ -3006,7 +3009,7 @@
 						"id": "a4e5c9e4f5a6b703-19",
 						"type": "header",
 						"data": {
-							"text": "Pruébelo",
+							"text": "Pruébalo",
 							"level": 2
 						}
 					}
@@ -4082,14 +4085,14 @@
 								"id": "legal-privacy-en-001",
 								"type": "paragraph",
 								"data": {
-									"text": "Fixture copy (en, text, 5bf108a4)."
+									"text": "Fixture copy (en, text, cdc72b26)."
 								}
 							},
 							{
 								"id": "legal-privacy-en-002",
 								"type": "paragraph",
 								"data": {
-									"text": "Last updated: 2026-11-08"
+									"text": "Last updated: 2026-11-16"
 								}
 							},
 							{
@@ -4230,7 +4233,7 @@
 								"id": "legal-privacy-en-018",
 								"type": "paragraph",
 								"data": {
-									"text": "Fixture copy (en, text, 0186e051)."
+									"text": "Fixture copy (en, text, 82c9b12d)."
 								}
 							},
 							{
@@ -4531,14 +4534,14 @@
 								"id": "legal-privacy-fr-001",
 								"type": "paragraph",
 								"data": {
-									"text": "Fixture copy (fr, text, 834f2aa6)."
+									"text": "Fixture copy (fr, text, 94aca43b)."
 								}
 							},
 							{
 								"id": "legal-privacy-fr-002",
 								"type": "paragraph",
 								"data": {
-									"text": "Dernière mise à jour : 2026-11-08"
+									"text": "Dernière mise à jour : 2026-11-16"
 								}
 							},
 							{
@@ -4679,7 +4682,7 @@
 								"id": "legal-privacy-fr-018",
 								"type": "paragraph",
 								"data": {
-									"text": "Fixture copy (fr, text, 5a453091)."
+									"text": "Fixture copy (fr, text, ccbbeecc)."
 								}
 							},
 							{
@@ -4980,14 +4983,14 @@
 								"id": "legal-privacy-es-001",
 								"type": "paragraph",
 								"data": {
-									"text": "Fixture copy (es, text, 7d2e5673)."
+									"text": "Fixture copy (es, text, a7805fff)."
 								}
 							},
 							{
 								"id": "legal-privacy-es-002",
 								"type": "paragraph",
 								"data": {
-									"text": "Última actualización: 2026-11-08"
+									"text": "Última actualización: 2026-11-16"
 								}
 							},
 							{
@@ -5128,7 +5131,7 @@
 								"id": "legal-privacy-es-018",
 								"type": "paragraph",
 								"data": {
-									"text": "Fixture copy (es, text, e42f323d)."
+									"text": "Fixture copy (es, text, 5f131db0)."
 								}
 							},
 							{
@@ -7282,21 +7285,21 @@
 			{
 				"id": "data-pipeline",
 				"title": {"en":"Automation & AI","fr":"Automatisation et IA","es":"Automatización e IA"},
-				"description": {"en":"Business processes that run themselves: your tools connected, data moving on its own, and AI handling the busywork.","fr":"Des processus d'affaires qui roulent tout seuls : tes outils connectés, tes données qui circulent et l'IA qui s'occupe des tâches répétitives.","es":"Procesos de negocio que corren solos: tus herramientas conectadas, tus datos moviéndose y la IA haciendo el trabajo repetitivo."},
+				"description": {"en":"Business processes that run themselves: your tools connected, data moving on its own, and AI handling the busywork.","fr":"Des processus d’affaires qui roulent tout seuls : vos outils connectés, vos données qui circulent et l’IA qui s’occupe des tâches répétitives.","es":"Procesos de negocio que corren solos: tus herramientas conectadas, tus datos moviéndose y la IA haciendo el trabajo repetitivo."},
 				"station": 2,
 				"svg": "service-pipeline.svg",
 				"visible": true,
 				"relatedProjects": [
 					"transit-data-pipeline"
 				],
-				"valueProposition": {"en":"Next stop: your work moves on its own. Right now someone on your team probably copies information between tools by hand, chases approvals by email, or rebuilds the same file every week. I map how the work actually flows, then automate it: tools connected, data synced every morning, forms and approvals that route themselves, and AI steps that sort requests, summarize documents and draft replies, with a person approving. Everything comes explained in plain words so your team knows how it works.","fr":"Prochain arrêt : ton travail avance tout seul. En ce moment, quelqu'un dans ton équipe recopie probablement de l'information d'un outil à l'autre à la main, court après des approbations par courriel ou refait le même fichier chaque semaine. Je cartographie comment le travail circule vraiment, puis je l'automatise : des outils connectés, des données synchronisées chaque matin, des formulaires et des approbations qui se rendent tout seuls à la bonne personne, et des étapes d'IA qui trient les demandes, résument les documents et préparent les réponses, avec une personne qui approuve. Le tout expliqué en mots simples pour que ton équipe comprenne comment ça marche.","es":"Próxima parada: tu trabajo avanza solo. Ahora mismo alguien en tu equipo seguramente copia información de una herramienta a otra a mano, persigue aprobaciones por correo o rehace el mismo archivo cada semana. Mapeo cómo fluye el trabajo de verdad y luego lo automatizo: herramientas conectadas, datos sincronizados cada mañana, formularios y aprobaciones que llegan solos a la persona correcta, y pasos con IA que clasifican solicitudes, resumen documentos y redactan respuestas, con una persona que aprueba. Todo explicado en palabras sencillas para que tu equipo entienda cómo funciona."},
+				"valueProposition": {"en":"Next stop: your work moves on its own. Right now someone on your team probably copies information between tools by hand, chases approvals by email, or rebuilds the same file every week. I map how the work actually flows, then automate it: tools connected, data synced every morning, forms and approvals that route themselves, and AI steps that sort requests, summarize documents and draft replies, with a person approving. Everything comes explained in plain words so your team knows how it works.","fr":"Prochain arrêt : votre travail avance tout seul. En ce moment, quelqu’un dans votre équipe recopie probablement de l’information d’un outil à l’autre à la main, court après des approbations par courriel ou refait le même fichier chaque semaine. Je cartographie comment le travail circule vraiment, puis je l’automatise : des outils connectés, des données synchronisées chaque matin, des formulaires et des approbations qui se rendent tout seuls à la bonne personne, et des étapes d’IA qui trient les demandes, résument les documents et préparent les réponses, avec une personne qui approuve. Le tout expliqué en mots simples pour que votre équipe comprenne comment ça marche.","es":"Próxima parada: tu trabajo avanza solo. Ahora mismo alguien en tu equipo seguramente copia información de una herramienta a otra a mano, persigue aprobaciones por correo o rehace el mismo archivo cada semana. Mapeo cómo fluye el trabajo de verdad y luego lo automatizo: herramientas conectadas, datos sincronizados cada mañana, formularios y aprobaciones que llegan solos a la persona correcta, y pasos con IA que clasifican solicitudes, resumen documentos y redactan respuestas, con una persona que aprueba. Todo explicado en palabras sencillas para que tu equipo entienda cómo funciona."},
 				"seoDescription": {"en":"No more copying data by hand. Automation and AI, freelance in Montréal. See what’s included.","fr":"Fini le copier-coller. Automatisation et IA, pigiste à Montréal. Voir ce qui est inclus.","es":"Se acabó copiar a mano. Automatización e IA, freelance en Montreal. Ver qué incluye."},
 				"deliverables": [
-					{"en":"A clear map of where your data comes from and where it needs to go","fr":"Un plan clair d'où viennent tes données et où elles doivent aller","es":"Un mapa claro de dónde vienen tus datos y a dónde deben ir"},
-					{"en":"Data moved between your systems automatically","fr":"Tes données transférées automatiquement d'un système à l'autre","es":"Datos que pasan de un sistema a otro solos"},
+					{"en":"A clear map of where your data comes from and where it needs to go","fr":"Un plan clair d’où viennent vos données et où elles doivent aller","es":"Un mapa claro de dónde vienen tus datos y a dónde deben ir"},
+					{"en":"Data moved between your systems automatically","fr":"Vos données transférées automatiquement d’un système à l’autre","es":"Datos que pasan de un sistema a otro solos"},
 					{"en":"Jobs that run on schedule, without anyone clicking","fr":"Des tâches qui roulent à l'heure prévue, sans que personne clique","es":"Tareas que corren a la hora programada, sin que nadie haga clic"},
 					{"en":"Checks that catch bad data before it spreads","fr":"Des vérifications qui bloquent les mauvaises données avant qu'elles se propagent","es":"Validaciones que atrapan datos malos antes de que se propaguen"},
-					{"en":"An alert when something breaks, before your team notices","fr":"Une alerte quand ça brise, avant que ton équipe s'en rende compte","es":"Una alerta cuando algo falla, antes de que tu equipo lo note"},
+					{"en":"An alert when something breaks, before your team notices","fr":"Une alerte quand ça brise, avant que votre équipe s’en rende compte","es":"Una alerta cuando algo falla, antes de que tu equipo lo note"},
 					{"en":"A simple guide and status page so you know it's working","fr":"Un guide simple et une page d'état pour savoir que tout roule","es":"Una guía sencilla y una página de estado para saber que todo funciona"},
 					{"en":"Approvals, forms and reminders that run themselves","fr":"Approbations, formulaires et rappels qui se gèrent tout seuls","es":"Aprobaciones, formularios y recordatorios que se manejan solos"},
 					{"en":"AI steps that sort, summarize and draft, with a person approving","fr":"Des étapes d'IA qui trient, résument et rédigent, avec une personne qui approuve","es":"Pasos con IA que clasifican, resumen y redactan, con una persona que aprueba"}
@@ -7310,8 +7313,8 @@
 				],
 				"sections": [
 					{
-						"title": {"en":"Is this you?","fr":"Ça te ressemble?","es":"¿Te suena?"},
-						"content": {"en":"Fixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).","fr":"Fixture copy (fr, content, f499e4c4).\nFixture copy (fr, content, f499e4c4).\nFixture copy (fr, content, f499e4c4).\nFixture copy (fr, content, f499e4c4).\nFixture copy (fr, content, f499e4c4).","es":"Fixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9)."}
+						"title": {"en":"Is this you?","fr":"Ça vous ressemble?","es":"¿Te suena?"},
+						"content": {"en":"Fixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).","fr":"Fixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).","es":"Fixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9)."}
 					},
 					{
 						"title": {"en":"My Approach","fr":"Mon approche","es":"Mi enfoque"},
@@ -7327,7 +7330,7 @@
 			{
 				"id": "analytics-reporting",
 				"title": {"en":"Reports & Dashboards","fr":"Rapports et tableaux de bord","es":"Reportes y tableros"},
-				"description": {"en":"Numbers scattered across your tools turned into clear reports and dashboards your team trusts.","fr":"Tes chiffres éparpillés dans tes outils transformés en rapports et tableaux de bord clairs, fiables pour ton équipe.","es":"Los números regados en tus herramientas convertidos en reportes y tableros claros en los que tu equipo confía."},
+				"description": {"en":"Numbers scattered across your tools turned into clear reports and dashboards your team trusts.","fr":"Vos chiffres éparpillés dans vos outils transformés en rapports et tableaux de bord clairs, fiables pour votre équipe.","es":"Los números regados en tus herramientas convertidos en reportes y tableros claros en los que tu equipo confía."},
 				"station": 3,
 				"svg": "service-reporting.svg",
 				"visible": true,
@@ -7413,7 +7416,7 @@
 						"content": {"en":"Fixture copy (en, content, cef82833).","fr":"Fixture copy (fr, content, 5e07ad9d).","es":"Fixture copy (es, content, 64e98081)."}
 					}
 				],
-				"benefitHeadline": {"en":"Off the spreadsheets, onto a system that scales","fr":"Fini les fichiers Excel, place à un système qui grandit avec toi","es":"Adiós a las hojas de cálculo, hola a un sistema que crece contigo"},
+				"benefitHeadline": {"en":"Off the spreadsheets, onto a system that scales","fr":"Fini les fichiers Excel, place à un système qui grandit avec vous","es":"Adiós a las hojas de cálculo, hola a un sistema que crece contigo"},
 				"impactMetric": {
 					"value": {"en":"$50–60/mo → $0","fr":"50–60 $/mois → 0 $","es":"$50–60/mes → $0"},
 					"label": {"en":"hosting cost","fr":"coût d’hébergement","es":"costo de alojamiento"}
@@ -7423,8 +7426,6 @@
 		"projects": [
 			{
 				"slug": "transit-data-pipeline",
-				"kind": "own",
-				"cardLine": {"en":"My public dashboard · Montréal and Ottawa","fr":"Mon tableau de bord public · Montréal et Ottawa","es":"Mi panel público · Montreal y Ottawa"},
 				"title": {"en":"Transit","fr":"Transit","es":"Transit"},
 				"oneLiner": {"en":"Is my bus line reliable? A citizen dashboard built on open data.","fr":"Ma ligne d'autobus est-elle fiable? Un tableau de bord citoyen bâti sur des données ouvertes.","es":"¿Mi ruta de bus es confiable? Un tablero ciudadano hecho con datos abiertos."},
 				"description": {
@@ -7627,6 +7628,7 @@
 						"version": "2.31.2"
 					}
 				},
+				"cardLine": {"en":"My public dashboard · Montréal and Ottawa","fr":"Mon tableau de bord public · Montréal et Ottawa","es":"Mi panel público · Montreal y Ottawa"},
 				"stack": [
 					"Python",
 					"PostgreSQL",
@@ -7651,6 +7653,7 @@
 					"Playwright"
 				],
 				"status": "public",
+				"kind": "own",
 				"featured": true,
 				"repoUrl": "https://github.com/yesid-dev/transit",
 				"liveUrl": "https://transit.yesid.dev/",
@@ -7858,7 +7861,7 @@
 												"url": "/assets/d91f5c1d-9e0b-41e2-9fe4-14c17493c70b",
 												"width": 2880,
 												"height": 1800,
-												"size": "812703",
+												"size": "979873",
 												"name": "transit-map-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -7869,12 +7872,12 @@
 													"url": "/assets/3b10c2eb-cc3b-46ce-8bec-3cdaee838b9f",
 													"width": 2880,
 													"height": 1800,
-													"size": "976374",
+													"size": "1128345",
 													"name": "transit-map-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "The live Montréal map on a computer, Nov 9, 2026: every orange marker is a bus the STM reported in the last few seconds. The \"!\" markers carry a service alert.",
+											"caption": "The live Montréal map on a computer, Nov 19, 2026: each marker is a bus the STM reported in the last few seconds, blue if early, neutral if on time, red if late. The \"!\" markers carry a service alert.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -7890,7 +7893,7 @@
 												"url": "/assets/8917d755-a1d5-48e6-9dc2-4023eaf9e971",
 												"width": 780,
 												"height": 1688,
-												"size": "211124",
+												"size": "331093",
 												"name": "transit-map-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -7902,7 +7905,7 @@
 													"url": "/assets/f3d4bd3b-5fb0-4060-8d37-10a2d5541e5c",
 													"width": 780,
 													"height": 1688,
-													"size": "230116",
+													"size": "380106",
 													"name": "transit-map-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -7923,7 +7926,7 @@
 												"url": "/assets/da7be8d5-2120-45ef-913b-33eb738bd937",
 												"width": 780,
 												"height": 1688,
-												"size": "212722",
+												"size": "330793",
 												"name": "transit-map-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -7935,7 +7938,7 @@
 													"url": "/assets/6e847262-5ff5-49e7-ae80-a2bc8f1d0094",
 													"width": 780,
 													"height": 1688,
-													"size": "231782",
+													"size": "379064",
 													"name": "transit-map-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -7956,7 +7959,7 @@
 												"url": "/assets/ad240bb6-0f52-4f9e-9093-26165f1f7fec",
 												"width": 2880,
 												"height": 1800,
-												"size": "308785",
+												"size": "322751",
 												"name": "transit-network-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -7967,12 +7970,12 @@
 													"url": "/assets/e5d37f09-b5fe-4d88-8fbd-9ac6d78d0cd5",
 													"width": 2880,
 													"height": 1800,
-													"size": "338798",
+													"size": "351801",
 													"name": "transit-network-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Network health: 79% on time, 86% coverage, 972 vehicle positions, 91 trips without a signal",
+											"caption": "Network health on Nov 19, 2026: 74% on time, 86% coverage, 1,018 vehicle positions, 76 trips without a signal",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8039,7 +8042,7 @@
 												"url": "/assets/d91f5c1d-9e0b-41e2-9fe4-14c17493c70b",
 												"width": 2880,
 												"height": 1800,
-												"size": "812703",
+												"size": "979873",
 												"name": "transit-map-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8050,12 +8053,12 @@
 													"url": "/assets/3b10c2eb-cc3b-46ce-8bec-3cdaee838b9f",
 													"width": 2880,
 													"height": 1800,
-													"size": "976374",
+													"size": "1128345",
 													"name": "transit-map-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Fixture copy (fr, caption, 22874f70).",
+											"caption": "Fixture copy (fr, caption, 13c28ed2).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8071,7 +8074,7 @@
 												"url": "/assets/8917d755-a1d5-48e6-9dc2-4023eaf9e971",
 												"width": 780,
 												"height": 1688,
-												"size": "211124",
+												"size": "331093",
 												"name": "transit-map-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8083,7 +8086,7 @@
 													"url": "/assets/f3d4bd3b-5fb0-4060-8d37-10a2d5541e5c",
 													"width": 780,
 													"height": 1688,
-													"size": "230116",
+													"size": "380106",
 													"name": "transit-map-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -8104,7 +8107,7 @@
 												"url": "/assets/da7be8d5-2120-45ef-913b-33eb738bd937",
 												"width": 780,
 												"height": 1688,
-												"size": "212722",
+												"size": "330793",
 												"name": "transit-map-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8116,7 +8119,7 @@
 													"url": "/assets/6e847262-5ff5-49e7-ae80-a2bc8f1d0094",
 													"width": 780,
 													"height": 1688,
-													"size": "231782",
+													"size": "379064",
 													"name": "transit-map-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -8137,7 +8140,7 @@
 												"url": "/assets/ad240bb6-0f52-4f9e-9093-26165f1f7fec",
 												"width": 2880,
 												"height": 1800,
-												"size": "308785",
+												"size": "322751",
 												"name": "transit-network-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8148,12 +8151,12 @@
 													"url": "/assets/e5d37f09-b5fe-4d88-8fbd-9ac6d78d0cd5",
 													"width": 2880,
 													"height": 1800,
-													"size": "338798",
+													"size": "351801",
 													"name": "transit-network-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Santé du réseau : 79 % à l'heure, 86 % de couverture, 972 positions de véhicules, 91 trajets sans signal",
+											"caption": "Santé du réseau le 19 novembre 2026 : 74 % à l'heure, 86 % de couverture, 1 018 positions de véhicules, 76 trajets sans signal",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8220,7 +8223,7 @@
 												"url": "/assets/d91f5c1d-9e0b-41e2-9fe4-14c17493c70b",
 												"width": 2880,
 												"height": 1800,
-												"size": "812703",
+												"size": "979873",
 												"name": "transit-map-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8231,12 +8234,12 @@
 													"url": "/assets/3b10c2eb-cc3b-46ce-8bec-3cdaee838b9f",
 													"width": 2880,
 													"height": 1800,
-													"size": "976374",
+													"size": "1128345",
 													"name": "transit-map-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "El mapa de Montréal en vivo en un computador, el 9 de noviembre de 2026: cada marcador naranja es un autobús que la STM reportó en los últimos segundos. Los marcadores «!» llevan un aviso de servicio.",
+											"caption": "Fixture copy (es, caption, 8844e784).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8252,7 +8255,7 @@
 												"url": "/assets/8917d755-a1d5-48e6-9dc2-4023eaf9e971",
 												"width": 780,
 												"height": 1688,
-												"size": "211124",
+												"size": "331093",
 												"name": "transit-map-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8264,7 +8267,7 @@
 													"url": "/assets/f3d4bd3b-5fb0-4060-8d37-10a2d5541e5c",
 													"width": 780,
 													"height": 1688,
-													"size": "230116",
+													"size": "380106",
 													"name": "transit-map-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -8285,7 +8288,7 @@
 												"url": "/assets/da7be8d5-2120-45ef-913b-33eb738bd937",
 												"width": 780,
 												"height": 1688,
-												"size": "212722",
+												"size": "330793",
 												"name": "transit-map-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8297,7 +8300,7 @@
 													"url": "/assets/6e847262-5ff5-49e7-ae80-a2bc8f1d0094",
 													"width": 780,
 													"height": 1688,
-													"size": "231782",
+													"size": "379064",
 													"name": "transit-map-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -8318,7 +8321,7 @@
 												"url": "/assets/ad240bb6-0f52-4f9e-9093-26165f1f7fec",
 												"width": 2880,
 												"height": 1800,
-												"size": "308785",
+												"size": "322751",
 												"name": "transit-network-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8329,12 +8332,12 @@
 													"url": "/assets/e5d37f09-b5fe-4d88-8fbd-9ac6d78d0cd5",
 													"width": 2880,
 													"height": 1800,
-													"size": "338798",
+													"size": "351801",
 													"name": "transit-network-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Salud de la red: 79 % a tiempo, 86 % de cobertura, 972 posiciones de vehículos, 91 viajes sin señal",
+											"caption": "Salud de la red el 19 de noviembre de 2026: 74 % a tiempo, 86 % de cobertura, 1 018 posiciones de vehículos, 76 viajes sin señal",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8368,7 +8371,7 @@
 												"url": "/assets/13e5cc8c-f37e-43cf-8293-5c763217d78c",
 												"width": 2880,
 												"height": 1800,
-												"size": "282534",
+												"size": "353000",
 												"name": "transit-line55-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8379,12 +8382,12 @@
 													"url": "/assets/6b72006f-0206-4c40-9af6-c2a8daf96774",
 													"width": 2880,
 													"height": 1800,
-													"size": "296323",
+													"size": "378111",
 													"name": "transit-line55-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Line 55 Saint-Laurent on Nov 9, 2026: 87% of delay observations in the on-time band, with a 95% confidence range of 83 to 90%.",
+											"caption": "Line 55, 11 to 17 November 2026: 88% on time across 225,637 readings, with daily values from 81.2% to 92.1%.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8433,7 +8436,7 @@
 												"url": "/assets/f474649f-5259-4893-bc78-56622ec3cdfb",
 												"width": 2880,
 												"height": 1800,
-												"size": "348360",
+												"size": "378173",
 												"name": "transit-receipt-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8444,7 +8447,7 @@
 													"url": "/assets/90b15e6a-b8b8-4bc4-ac2f-666fdee02029",
 													"width": 2880,
 													"height": 1800,
-													"size": "361733",
+													"size": "394199",
 													"name": "transit-receipt-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -8478,7 +8481,7 @@
 												"url": "/assets/13e5cc8c-f37e-43cf-8293-5c763217d78c",
 												"width": 2880,
 												"height": 1800,
-												"size": "282534",
+												"size": "353000",
 												"name": "transit-line55-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8489,12 +8492,12 @@
 													"url": "/assets/6b72006f-0206-4c40-9af6-c2a8daf96774",
 													"width": 2880,
 													"height": 1800,
-													"size": "296323",
+													"size": "378111",
 													"name": "transit-line55-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "La ligne 55 Saint-Laurent le 9 novembre 2026 : 87 % des relevés de retard dans la plage de ponctualité, avec un intervalle de confiance à 95 % de 83 à 90 %.",
+											"caption": "La ligne 55, du 11 au 17 novembre 2026 : 88 % à l'heure sur 225 637 relevés, avec des valeurs quotidiennes de 81,2 % à 92,1 %.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8543,7 +8546,7 @@
 												"url": "/assets/f474649f-5259-4893-bc78-56622ec3cdfb",
 												"width": 2880,
 												"height": 1800,
-												"size": "348360",
+												"size": "378173",
 												"name": "transit-receipt-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8554,7 +8557,7 @@
 													"url": "/assets/90b15e6a-b8b8-4bc4-ac2f-666fdee02029",
 													"width": 2880,
 													"height": 1800,
-													"size": "361733",
+													"size": "394199",
 													"name": "transit-receipt-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -8588,7 +8591,7 @@
 												"url": "/assets/13e5cc8c-f37e-43cf-8293-5c763217d78c",
 												"width": 2880,
 												"height": 1800,
-												"size": "282534",
+												"size": "353000",
 												"name": "transit-line55-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8599,12 +8602,12 @@
 													"url": "/assets/6b72006f-0206-4c40-9af6-c2a8daf96774",
 													"width": 2880,
 													"height": 1800,
-													"size": "296323",
+													"size": "378111",
 													"name": "transit-line55-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "La ruta 55 Saint-Laurent el 9 de noviembre de 2026: 87 % de las lecturas de retraso dentro de la franja de puntualidad, con un intervalo de confianza del 95 % de 83 a 90 %.",
+											"caption": "La ruta 55, del 11 al 17 de noviembre de 2026: 88 % a tiempo en 225 637 lecturas, con valores diarios de 81.2 % a 92.1 %.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8653,7 +8656,7 @@
 												"url": "/assets/f474649f-5259-4893-bc78-56622ec3cdfb",
 												"width": 2880,
 												"height": 1800,
-												"size": "348360",
+												"size": "378173",
 												"name": "transit-receipt-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8664,7 +8667,7 @@
 													"url": "/assets/90b15e6a-b8b8-4bc4-ac2f-666fdee02029",
 													"width": 2880,
 													"height": 1800,
-													"size": "361733",
+													"size": "394199",
 													"name": "transit-receipt-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -8783,7 +8786,7 @@
 												"url": "/assets/a109bec5-3483-47b9-92de-acbdfa35a472",
 												"width": 2880,
 												"height": 1800,
-												"size": "642322",
+												"size": "733001",
 												"name": "transit-oc-map-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8794,12 +8797,12 @@
 													"url": "/assets/4281cf52-56be-4be7-80d2-e0a0c2edefb7",
 													"width": 2880,
 													"height": 1800,
-													"size": "780757",
+													"size": "864511",
 													"name": "transit-oc-map-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Ottawa's live map on Nov 9, 2026. The controls say it plainly: \"Filter unavailable: no alert feed connected.\"",
+											"caption": "Ottawa's live map on Nov 19, 2026. The controls say it plainly: \"Filter unavailable: no alert feed connected.\"",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -8908,7 +8911,7 @@
 												"url": "/assets/a109bec5-3483-47b9-92de-acbdfa35a472",
 												"width": 2880,
 												"height": 1800,
-												"size": "642322",
+												"size": "733001",
 												"name": "transit-oc-map-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -8919,12 +8922,12 @@
 													"url": "/assets/4281cf52-56be-4be7-80d2-e0a0c2edefb7",
 													"width": 2880,
 													"height": 1800,
-													"size": "780757",
+													"size": "864511",
 													"name": "transit-oc-map-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "La carte d'Ottawa en direct le 9 novembre 2026. Les contrôles le disent clairement : « Filter unavailable: no alert feed connected. » (« Filtre indisponible : aucune source d'alertes connectée. »)",
+											"caption": "La carte d'Ottawa en direct le 19 novembre 2026. Les contrôles le disent clairement : « Filter unavailable: no alert feed connected. » (« Filtre indisponible : aucune source d'alertes connectée. »)",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -9033,7 +9036,7 @@
 												"url": "/assets/a109bec5-3483-47b9-92de-acbdfa35a472",
 												"width": 2880,
 												"height": 1800,
-												"size": "642322",
+												"size": "733001",
 												"name": "transit-oc-map-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -9044,12 +9047,12 @@
 													"url": "/assets/4281cf52-56be-4be7-80d2-e0a0c2edefb7",
 													"width": 2880,
 													"height": 1800,
-													"size": "780757",
+													"size": "864511",
 													"name": "transit-oc-map-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "El mapa de Ottawa en vivo el 9 de noviembre de 2026. Los controles lo dicen claro: «Filter unavailable: no alert feed connected.» (Filtro no disponible: no hay feed de alertas conectado.)",
+											"caption": "El mapa de Ottawa en vivo el 19 de noviembre de 2026. Los controles lo dicen claro: «Filter unavailable: no alert feed connected.» (Filtro no disponible: no hay feed de alertas conectado.)",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -9214,7 +9217,7 @@
 												"url": "/assets/cdb8e476-1bb4-4c18-a3b1-11a77e7f17d3",
 												"width": 2880,
 												"height": 1800,
-												"size": "328734",
+												"size": "362374",
 												"name": "transit-status-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -9225,12 +9228,12 @@
 													"url": "/assets/49f2b137-e559-4ee9-82ef-52b5ff23f038",
 													"width": 2880,
 													"height": 1800,
-													"size": "350449",
+													"size": "381256",
 													"name": "transit-status-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "The Data health page on Nov 9, 2026: \"2 of 3 lanes passing, worst: Rollups\". A missing signal shows as \"no data\", never a made-up value.",
+											"caption": "The Data health page shows whether live vehicle data is up to date, when the last record was published, and any warnings.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -9273,7 +9276,7 @@
 												"url": "/assets/cdb8e476-1bb4-4c18-a3b1-11a77e7f17d3",
 												"width": 2880,
 												"height": 1800,
-												"size": "328734",
+												"size": "362374",
 												"name": "transit-status-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -9284,12 +9287,12 @@
 													"url": "/assets/49f2b137-e559-4ee9-82ef-52b5ff23f038",
 													"width": 2880,
 													"height": 1800,
-													"size": "350449",
+													"size": "381256",
 													"name": "transit-status-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Fixture copy (fr, caption, 58884451).",
+											"caption": "La page Santé des données indique si les données des véhicules en direct sont à jour, quand le dernier bilan a été publié, et les éventuels avertissements.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -9332,7 +9335,7 @@
 												"url": "/assets/cdb8e476-1bb4-4c18-a3b1-11a77e7f17d3",
 												"width": 2880,
 												"height": 1800,
-												"size": "328734",
+												"size": "362374",
 												"name": "transit-status-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -9343,12 +9346,12 @@
 													"url": "/assets/49f2b137-e559-4ee9-82ef-52b5ff23f038",
 													"width": 2880,
 													"height": 1800,
-													"size": "350449",
+													"size": "381256",
 													"name": "transit-status-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Fixture copy (es, caption, c8b23d06).",
+											"caption": "La página de Salud de los datos muestra si los datos de los vehículos en vivo están al día, cuándo se publicó el último registro y cualquier advertencia.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -9494,7 +9497,6 @@
 					},
 					{
 						"title": {"en":"For developers","fr":"Pour les développeurs","es":"Para desarrolladores"},
-						"summary": {"en":"The tools behind each part of Transit, then the tests and the size of the code, dated.","fr":"Les outils derrière chaque partie de Transit, puis les tests et la taille du code, datés.","es":"Las herramientas detrás de cada parte de Transit, y luego las pruebas y el tamaño del código, con fecha."},
 						"content": {
 							"en": {
 								"time": 1794225600000,
@@ -9649,7 +9651,8 @@
 								],
 								"version": "2.31.2"
 							}
-						}
+						},
+						"summary": {"en":"The tools behind each part of Transit, then the tests and the size of the code, dated.","fr":"Les outils derrière chaque partie de Transit, puis les tests et la taille du code, datés.","es":"Las herramientas detrás de cada parte de Transit, y luego las pruebas y el tamaño del código, con fecha."}
 					},
 					{
 						"title": {"en":"Links","fr":"Liens","es":"Enlaces"},
@@ -9804,7 +9807,6 @@
 			},
 			{
 				"slug": "cafe-arona",
-				"kind": "client",
 				"title": {"en":"Café Arona","fr":"Café Arona","es":"Café Arona"},
 				"oneLiner": {"en":"A complete bilingual Shopify store, custom-built and run by the family.","fr":"Une boutique Shopify bilingue complète, bâtie sur mesure et gérée par la famille.","es":"Una tienda bilingüe completa en Shopify, hecha a la medida y manejada por la familia."},
 				"description": {
@@ -9969,6 +9971,7 @@
 					"Lighthouse"
 				],
 				"status": "public",
+				"kind": "client",
 				"featured": true,
 				"repoPrivate": true,
 				"liveUrl": "https://cafearona.com",
@@ -11195,7 +11198,6 @@
 					},
 					{
 						"title": {"en":"For developers","fr":"Pour les développeurs","es":"Para desarrolladores"},
-						"summary": {"en":"How the theme, content, languages, analytics and delivery are built, with the rule that decides whether a product can be bought.","fr":"Comment le thème, le contenu, les langues, l’analytique et la mise en ligne sont construits, avec la règle qui décide si un produit peut être acheté.","es":"Cómo están hechos el tema, el contenido, los idiomas, la analítica y la publicación, con la regla que decide si un producto se puede comprar."},
 						"content": {
 							"en": {
 								"time": 1794312000000,
@@ -11380,7 +11382,8 @@
 								],
 								"version": "2.31.2"
 							}
-						}
+						},
+						"summary": {"en":"How the theme, content, languages, analytics and delivery are built, with the rule that decides whether a product can be bought.","fr":"Comment le thème, le contenu, les langues, l’analytique et la mise en ligne sont construits, avec la règle qui décide si un produit peut être acheté.","es":"Cómo están hechos el tema, el contenido, los idiomas, la analítica y la publicación, con la regla que decide si un producto se puede comprar."}
 					},
 					{
 						"title": {"en":"Links","fr":"Liens","es":"Enlaces"},
@@ -11474,7 +11477,6 @@
 			},
 			{
 				"slug": "vitreva",
-				"kind": "client",
 				"title": {"en":"Vitreva","fr":"Vitreva","es":"Vitreva"},
 				"oneLiner": {"en":"A windshield business website the owner updates on their own.","fr":"Un site de pare-brise que le propriétaire met à jour lui-même.","es":"Un sitio de parabrisas que el dueño actualiza por su cuenta."},
 				"description": {
@@ -11653,6 +11655,7 @@
 					"Google Tag Manager"
 				],
 				"status": "public",
+				"kind": "client",
 				"featured": true,
 				"repoPrivate": true,
 				"liveUrl": "https://vitreva.ca",
@@ -13398,7 +13401,6 @@
 			},
 			{
 				"slug": "yesid-dev",
-				"kind": "own",
 				"title": {"en":"yesid.dev","fr":"yesid.dev","es":"yesid.dev"},
 				"oneLiner": {"en":"One editor, three languages, a site that never waits on its CMS.","fr":"Un éditeur, trois langues, un site qui n'attend jamais son CMS.","es":"Un editor, tres idiomas, un sitio que nunca espera a su CMS."},
 				"description": {
@@ -13621,6 +13623,7 @@
 					"Playwright"
 				],
 				"status": "public",
+				"kind": "own",
 				"featured": true,
 				"repoUrl": "https://github.com/yesid-dev/yesid.dev",
 				"liveUrl": "https://yesid.dev",
@@ -13628,6 +13631,7 @@
 				"image": "d4cdc908-f43d-4466-bb40-f2c43b6b24c9",
 				"imageLight": "a6b8e30b-db5c-4ceb-9f13-65001fe78673",
 				"imageSecondary": "9ff4e7da-a0e4-45c9-b5e0-c1dab3486ec5",
+				"imageSecondaryLight": "57e13069-cbb2-4314-9665-23b1b750125f",
 				"relatedServices": [
 					"web-development",
 					"database-engineering"
@@ -14373,7 +14377,7 @@
 												"url": "/assets/18c7fb48-0516-4f36-aae6-e98109e04a93",
 												"width": 780,
 												"height": 1688,
-												"size": "137142",
+												"size": "185346",
 												"name": "yesid-dev-home-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14385,7 +14389,7 @@
 													"url": "/assets/b8018acf-c947-4790-abb9-2415e50f6c0b",
 													"width": 780,
 													"height": 1688,
-													"size": "152796",
+													"size": "210803",
 													"name": "yesid-dev-home-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -14406,7 +14410,7 @@
 												"url": "/assets/44ab058c-05c4-4473-b7ad-b3e1a7d24303",
 												"width": 780,
 												"height": 1688,
-												"size": "128244",
+												"size": "182389",
 												"name": "yesid-dev-home-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14418,7 +14422,7 @@
 													"url": "/assets/5114ecf9-75cc-40a0-9f5e-0258bf8721a5",
 													"width": 780,
 													"height": 1688,
-													"size": "143687",
+													"size": "207613",
 													"name": "yesid-dev-home-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -14446,7 +14450,7 @@
 												"url": "/assets/6adc7bf0-e79b-4779-9384-3c19e9252b60",
 												"width": 780,
 												"height": 1688,
-												"size": "104425",
+												"size": "108822",
 												"name": "yesid-dev-contact-typed-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14458,7 +14462,7 @@
 													"url": "/assets/24cb6ebd-1dc1-4709-82ac-77d56b563b56",
 													"width": 780,
 													"height": 1688,
-													"size": "110248",
+													"size": "113908",
 													"name": "yesid-dev-contact-typed-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -14479,7 +14483,7 @@
 												"url": "/assets/6279f60c-8a31-4b6e-8760-beb1b932dbb5",
 												"width": 780,
 												"height": 1688,
-												"size": "98944",
+												"size": "112046",
 												"name": "yesid-dev-contact-after-switch-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14491,7 +14495,7 @@
 													"url": "/assets/ef7e89ac-6ea3-4868-af07-ef79b5acc7d4",
 													"width": 780,
 													"height": 1688,
-													"size": "104633",
+													"size": "116831",
 													"name": "yesid-dev-contact-after-switch-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -14542,7 +14546,7 @@
 										"id": "ydev-en-011",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (en, text, 9728962d).<a href=\"https://github.com/yesid-dev/yesid.dev/blob/main/apps/web/src/lib/components/contact/ContactPage.svelte#L109-L111\">Fixture copy (en, text, 9728962d).</a>"
+											"text": "Fixture copy (en, text, 1a8fd5b3).<a href=\"https://github.com/yesid-dev/yesid.dev/blob/main/apps/web/src/lib/components/contact/ContactPage.svelte#L79-L81\">Fixture copy (en, text, 1a8fd5b3).</a>"
 										}
 									}
 								],
@@ -14568,7 +14572,7 @@
 												"url": "/assets/18c7fb48-0516-4f36-aae6-e98109e04a93",
 												"width": 780,
 												"height": 1688,
-												"size": "137142",
+												"size": "185346",
 												"name": "yesid-dev-home-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14580,7 +14584,7 @@
 													"url": "/assets/b8018acf-c947-4790-abb9-2415e50f6c0b",
 													"width": 780,
 													"height": 1688,
-													"size": "152796",
+													"size": "210803",
 													"name": "yesid-dev-home-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -14601,7 +14605,7 @@
 												"url": "/assets/44ab058c-05c4-4473-b7ad-b3e1a7d24303",
 												"width": 780,
 												"height": 1688,
-												"size": "128244",
+												"size": "182389",
 												"name": "yesid-dev-home-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14613,7 +14617,7 @@
 													"url": "/assets/5114ecf9-75cc-40a0-9f5e-0258bf8721a5",
 													"width": 780,
 													"height": 1688,
-													"size": "143687",
+													"size": "207613",
 													"name": "yesid-dev-home-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -14641,7 +14645,7 @@
 												"url": "/assets/6adc7bf0-e79b-4779-9384-3c19e9252b60",
 												"width": 780,
 												"height": 1688,
-												"size": "104425",
+												"size": "108822",
 												"name": "yesid-dev-contact-typed-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14653,7 +14657,7 @@
 													"url": "/assets/24cb6ebd-1dc1-4709-82ac-77d56b563b56",
 													"width": 780,
 													"height": 1688,
-													"size": "110248",
+													"size": "113908",
 													"name": "yesid-dev-contact-typed-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -14674,7 +14678,7 @@
 												"url": "/assets/6279f60c-8a31-4b6e-8760-beb1b932dbb5",
 												"width": 780,
 												"height": 1688,
-												"size": "98944",
+												"size": "112046",
 												"name": "yesid-dev-contact-after-switch-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14686,7 +14690,7 @@
 													"url": "/assets/ef7e89ac-6ea3-4868-af07-ef79b5acc7d4",
 													"width": 780,
 													"height": 1688,
-													"size": "104633",
+													"size": "116831",
 													"name": "yesid-dev-contact-after-switch-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -14737,7 +14741,7 @@
 										"id": "ydev-fr-011",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (fr, text, f3eae27f).<a href=\"https://github.com/yesid-dev/yesid.dev/blob/main/apps/web/src/lib/components/contact/ContactPage.svelte#L109-L111\">Fixture copy (fr, text, f3eae27f).</a>"
+											"text": "Fixture copy (fr, text, f8b2f1b7).<a href=\"https://github.com/yesid-dev/yesid.dev/blob/main/apps/web/src/lib/components/contact/ContactPage.svelte#L79-L81\">Fixture copy (fr, text, f8b2f1b7).</a>"
 										}
 									}
 								],
@@ -14763,7 +14767,7 @@
 												"url": "/assets/18c7fb48-0516-4f36-aae6-e98109e04a93",
 												"width": 780,
 												"height": 1688,
-												"size": "137142",
+												"size": "185346",
 												"name": "yesid-dev-home-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14775,7 +14779,7 @@
 													"url": "/assets/b8018acf-c947-4790-abb9-2415e50f6c0b",
 													"width": 780,
 													"height": 1688,
-													"size": "152796",
+													"size": "210803",
 													"name": "yesid-dev-home-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -14796,7 +14800,7 @@
 												"url": "/assets/44ab058c-05c4-4473-b7ad-b3e1a7d24303",
 												"width": 780,
 												"height": 1688,
-												"size": "128244",
+												"size": "182389",
 												"name": "yesid-dev-home-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14808,7 +14812,7 @@
 													"url": "/assets/5114ecf9-75cc-40a0-9f5e-0258bf8721a5",
 													"width": 780,
 													"height": 1688,
-													"size": "143687",
+													"size": "207613",
 													"name": "yesid-dev-home-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -14836,7 +14840,7 @@
 												"url": "/assets/6adc7bf0-e79b-4779-9384-3c19e9252b60",
 												"width": 780,
 												"height": 1688,
-												"size": "104425",
+												"size": "108822",
 												"name": "yesid-dev-contact-typed-phone-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14848,7 +14852,7 @@
 													"url": "/assets/24cb6ebd-1dc1-4709-82ac-77d56b563b56",
 													"width": 780,
 													"height": 1688,
-													"size": "110248",
+													"size": "113908",
 													"name": "yesid-dev-contact-typed-phone-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -14869,7 +14873,7 @@
 												"url": "/assets/6279f60c-8a31-4b6e-8760-beb1b932dbb5",
 												"width": 780,
 												"height": 1688,
-												"size": "98944",
+												"size": "112046",
 												"name": "yesid-dev-contact-after-switch-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -14881,7 +14885,7 @@
 													"url": "/assets/ef7e89ac-6ea3-4868-af07-ef79b5acc7d4",
 													"width": 780,
 													"height": 1688,
-													"size": "104633",
+													"size": "116831",
 													"name": "yesid-dev-contact-after-switch-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -14932,7 +14936,7 @@
 										"id": "ydev-es-011",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (es, text, c73ef895).<a href=\"https://github.com/yesid-dev/yesid.dev/blob/main/apps/web/src/lib/components/contact/ContactPage.svelte#L109-L111\">Fixture copy (es, text, c73ef895).</a>"
+											"text": "Fixture copy (es, text, 63218a7a).<a href=\"https://github.com/yesid-dev/yesid.dev/blob/main/apps/web/src/lib/components/contact/ContactPage.svelte#L79-L81\">Fixture copy (es, text, 63218a7a).</a>"
 										}
 									}
 								],
@@ -15000,7 +15004,7 @@
 												"url": "/assets/6ab0441a-8421-471b-9c78-bb1d164023f6",
 												"width": 2880,
 												"height": 1800,
-												"size": "341713",
+												"size": "338643",
 												"name": "yesid-dev-cookies-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -15011,7 +15015,7 @@
 													"url": "/assets/afd5fb27-08fb-4c3a-96aa-3f41bfa65763",
 													"width": 2880,
 													"height": 1800,
-													"size": "393350",
+													"size": "387005",
 													"name": "yesid-dev-cookies-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -15082,7 +15086,7 @@
 												"url": "/assets/6ab0441a-8421-471b-9c78-bb1d164023f6",
 												"width": 2880,
 												"height": 1800,
-												"size": "341713",
+												"size": "338643",
 												"name": "yesid-dev-cookies-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -15093,7 +15097,7 @@
 													"url": "/assets/afd5fb27-08fb-4c3a-96aa-3f41bfa65763",
 													"width": 2880,
 													"height": 1800,
-													"size": "393350",
+													"size": "387005",
 													"name": "yesid-dev-cookies-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -15164,7 +15168,7 @@
 												"url": "/assets/6ab0441a-8421-471b-9c78-bb1d164023f6",
 												"width": 2880,
 												"height": 1800,
-												"size": "341713",
+												"size": "338643",
 												"name": "yesid-dev-cookies-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -15175,7 +15179,7 @@
 													"url": "/assets/afd5fb27-08fb-4c3a-96aa-3f41bfa65763",
 													"width": 2880,
 													"height": 1800,
-													"size": "393350",
+													"size": "387005",
 													"name": "yesid-dev-cookies-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -15207,7 +15211,7 @@
 												"url": "/assets/9e7db9bd-8c8f-43f9-b985-5502da8f2720",
 												"width": 2880,
 												"height": 1800,
-												"size": "631500",
+												"size": "620835",
 												"name": "yesid-dev-projects-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -15218,7 +15222,7 @@
 													"url": "/assets/5d500186-f5c6-408f-9e93-68a23df22c75",
 													"width": 2880,
 													"height": 1800,
-													"size": "749287",
+													"size": "721623",
 													"name": "yesid-dev-projects-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -15269,13 +15273,6 @@
 												]
 											]
 										}
-									},
-									{
-										"id": "ydev-en-02u",
-										"type": "paragraph",
-										"data": {
-											"text": "What's next: keep the shared frame current. The next change arrives through a package release, not a local edit."
-										}
 									}
 								],
 								"version": "2.31.2"
@@ -15293,7 +15290,7 @@
 												"url": "/assets/9e7db9bd-8c8f-43f9-b985-5502da8f2720",
 												"width": 2880,
 												"height": 1800,
-												"size": "631500",
+												"size": "620835",
 												"name": "yesid-dev-projects-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -15304,7 +15301,7 @@
 													"url": "/assets/5d500186-f5c6-408f-9e93-68a23df22c75",
 													"width": 2880,
 													"height": 1800,
-													"size": "749287",
+													"size": "721623",
 													"name": "yesid-dev-projects-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -15355,13 +15352,6 @@
 												]
 											]
 										}
-									},
-									{
-										"id": "ydev-fr-02u",
-										"type": "paragraph",
-										"data": {
-											"text": "La suite : garder le cadre partagé à jour. Le prochain changement arrive par une version de paquet, pas par une retouche locale."
-										}
 									}
 								],
 								"version": "2.31.2"
@@ -15379,7 +15369,7 @@
 												"url": "/assets/9e7db9bd-8c8f-43f9-b985-5502da8f2720",
 												"width": 2880,
 												"height": 1800,
-												"size": "631500",
+												"size": "620835",
 												"name": "yesid-dev-projects-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -15390,7 +15380,7 @@
 													"url": "/assets/5d500186-f5c6-408f-9e93-68a23df22c75",
 													"width": 2880,
 													"height": 1800,
-													"size": "749287",
+													"size": "721623",
 													"name": "yesid-dev-projects-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -15440,13 +15430,6 @@
 													"Su contenido editable puede llegar a una exportación de producción posterior, así que todavía necesita revisión. La política no vuelve cada colección de solo borrador"
 												]
 											]
-										}
-									},
-									{
-										"id": "ydev-es-02u",
-										"type": "paragraph",
-										"data": {
-											"text": "Lo que sigue: mantener el marco compartido al día. El próximo cambio llega en una versión de paquete, no en una edición local."
 										}
 									}
 								],
@@ -15788,7 +15771,6 @@
 			},
 			{
 				"slug": "yesid-design",
-				"kind": "own",
 				"title": {"en":"yesid.design","fr":"yesid.design","es":"yesid.design"},
 				"oneLiner": {"en":"One look for every site.","fr":"Une même apparence pour chaque site.","es":"Una misma apariencia para cada sitio."},
 				"description": {
@@ -15973,6 +15955,7 @@
 					"Playwright"
 				],
 				"status": "public",
+				"kind": "own",
 				"featured": false,
 				"repoUrl": "https://github.com/yesid-dev/yesid.design",
 				"docsUrl": "https://yesid-dev.notion.site/3923e86306908139bbe4e78931cb3dbc?v=4093e8630690805eb12d000c417f4660",
@@ -16038,7 +16021,7 @@
 										"id": "yd-en-n005",
 										"type": "paragraph",
 										"data": {
-											"text": "A design system is hard to picture because nobody visits it. As I put it: \"It doesn't even have a frontend to use. It's a package.\" So the best way to see it is through the sites that use it."
+											"text": "Fixture copy (en, text, da08d51c)."
 										}
 									},
 									{
@@ -16049,9 +16032,9 @@
 												"fileId": "3898622d-765e-4ea0-9806-f7024bccbbc5",
 												"fileURL": "/files/3898622d-765e-4ea0-9806-f7024bccbbc5",
 												"url": "/assets/3898622d-765e-4ea0-9806-f7024bccbbc5",
-												"width": 2314,
-												"height": 926,
-												"size": "82839",
+												"width": 2880,
+												"height": 1800,
+												"size": "216297",
 												"name": "yesid-design-headers-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16060,14 +16043,14 @@
 													"fileId": "c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
 													"fileURL": "/files/c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
 													"url": "/assets/c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
-													"width": 2314,
-													"height": 926,
-													"size": "93239",
+													"width": 2880,
+													"height": 1800,
+													"size": "232296",
 													"name": "yesid-design-headers-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "One header, three sites. The pill, the wordmark with its orange dot, the traffic-light theme switch and the language signpost come from yesid.design. Each site fills it with its own links.",
+											"caption": "Fixture copy (en, caption, 63a74c1f).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16139,9 +16122,9 @@
 												"fileId": "f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
 												"fileURL": "/files/f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
 												"url": "/assets/f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
-												"width": 780,
-												"height": 1688,
-												"size": "143915",
+												"width": 2880,
+												"height": 1800,
+												"size": "265789",
 												"name": "yesid-design-detail-phone-yesid-dev-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16151,14 +16134,14 @@
 													"fileId": "37c0a862-7421-4b55-afdc-97b4a671b66b",
 													"fileURL": "/files/37c0a862-7421-4b55-afdc-97b4a671b66b",
 													"url": "/assets/37c0a862-7421-4b55-afdc-97b4a671b66b",
-													"width": 780,
-													"height": 1688,
-													"size": "160369",
+													"width": 2880,
+													"height": 1800,
+													"size": "281851",
 													"name": "yesid-design-detail-phone-yesid-dev-phone-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "yesid.dev on a phone: the Transit case study.",
+											"caption": "Fixture copy (en, caption, f3cba8ab).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16174,7 +16157,7 @@
 												"url": "/assets/db10e0a8-4199-438c-a68b-8c0f01fd71b0",
 												"width": 780,
 												"height": 1688,
-												"size": "137496",
+												"size": "144941",
 												"name": "yesid-design-detail-phone-transit-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16186,12 +16169,12 @@
 													"url": "/assets/8f6b0e51-7d2e-4a37-9a3e-fcd89dd7ca8a",
 													"width": 780,
 													"height": 1688,
-													"size": "149123",
+													"size": "152264",
 													"name": "yesid-design-detail-phone-transit-phone-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Transit on a phone: \"How we measure\". Same frame, Transit's own words.",
+											"caption": "The system on a phone: the header pill, the four colour plates, a type specimen, buttons, a terminal panel with its yellow rule and a notice, above the hazard strip.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16207,7 +16190,7 @@
 										"id": "yd-fr-n005",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (fr, text, 21c3ec11)."
+											"text": "Fixture copy (fr, text, f1e7c9a8)."
 										}
 									},
 									{
@@ -16218,9 +16201,9 @@
 												"fileId": "3898622d-765e-4ea0-9806-f7024bccbbc5",
 												"fileURL": "/files/3898622d-765e-4ea0-9806-f7024bccbbc5",
 												"url": "/assets/3898622d-765e-4ea0-9806-f7024bccbbc5",
-												"width": 2314,
-												"height": 926,
-												"size": "82839",
+												"width": 2880,
+												"height": 1800,
+												"size": "216297",
 												"name": "yesid-design-headers-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16229,14 +16212,14 @@
 													"fileId": "c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
 													"fileURL": "/files/c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
 													"url": "/assets/c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
-													"width": 2314,
-													"height": 926,
-													"size": "93239",
+													"width": 2880,
+													"height": 1800,
+													"size": "232296",
 													"name": "yesid-design-headers-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Fixture copy (fr, caption, 038f5bda).",
+											"caption": "Fixture copy (fr, caption, 3ba29981).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16308,9 +16291,9 @@
 												"fileId": "f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
 												"fileURL": "/files/f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
 												"url": "/assets/f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
-												"width": 780,
-												"height": 1688,
-												"size": "143915",
+												"width": 2880,
+												"height": 1800,
+												"size": "265789",
 												"name": "yesid-design-detail-phone-yesid-dev-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16320,14 +16303,14 @@
 													"fileId": "37c0a862-7421-4b55-afdc-97b4a671b66b",
 													"fileURL": "/files/37c0a862-7421-4b55-afdc-97b4a671b66b",
 													"url": "/assets/37c0a862-7421-4b55-afdc-97b4a671b66b",
-													"width": 780,
-													"height": 1688,
-													"size": "160369",
+													"width": 2880,
+													"height": 1800,
+													"size": "281851",
 													"name": "yesid-design-detail-phone-yesid-dev-phone-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "yesid.dev sur un téléphone : l'étude de cas de Transit.",
+											"caption": "Fixture copy (fr, caption, 10661daa).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16343,7 +16326,7 @@
 												"url": "/assets/db10e0a8-4199-438c-a68b-8c0f01fd71b0",
 												"width": 780,
 												"height": 1688,
-												"size": "137496",
+												"size": "144941",
 												"name": "yesid-design-detail-phone-transit-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16355,12 +16338,12 @@
 													"url": "/assets/8f6b0e51-7d2e-4a37-9a3e-fcd89dd7ca8a",
 													"width": 780,
 													"height": 1688,
-													"size": "149123",
+													"size": "152264",
 													"name": "yesid-design-detail-phone-transit-phone-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Transit sur un téléphone : « How we measure ». Même cadre, les mots de Transit.",
+											"caption": "Fixture copy (fr, caption, fa75a4be).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16376,7 +16359,7 @@
 										"id": "yd-es-n005",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (es, text, 7cccd8d8)."
+											"text": "Fixture copy (es, text, ad089b23)."
 										}
 									},
 									{
@@ -16387,9 +16370,9 @@
 												"fileId": "3898622d-765e-4ea0-9806-f7024bccbbc5",
 												"fileURL": "/files/3898622d-765e-4ea0-9806-f7024bccbbc5",
 												"url": "/assets/3898622d-765e-4ea0-9806-f7024bccbbc5",
-												"width": 2314,
-												"height": 926,
-												"size": "82839",
+												"width": 2880,
+												"height": 1800,
+												"size": "216297",
 												"name": "yesid-design-headers-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16398,14 +16381,14 @@
 													"fileId": "c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
 													"fileURL": "/files/c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
 													"url": "/assets/c9c89ffb-6bf1-462f-9e79-274e00ebf1d7",
-													"width": 2314,
-													"height": 926,
-													"size": "93239",
+													"width": 2880,
+													"height": 1800,
+													"size": "232296",
 													"name": "yesid-design-headers-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Un encabezado, tres sitios. La píldora, el logotipo con su punto naranja, el selector de tema tipo semáforo y el letrero de idiomas vienen de yesid.design. Cada sitio lo llena con sus propios enlaces.",
+											"caption": "Fixture copy (es, caption, 9277e9e4).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16477,9 +16460,9 @@
 												"fileId": "f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
 												"fileURL": "/files/f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
 												"url": "/assets/f8736fe9-1c27-4b5d-9c17-3b9f7f263ad8",
-												"width": 780,
-												"height": 1688,
-												"size": "143915",
+												"width": 2880,
+												"height": 1800,
+												"size": "265789",
 												"name": "yesid-design-detail-phone-yesid-dev-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16489,14 +16472,14 @@
 													"fileId": "37c0a862-7421-4b55-afdc-97b4a671b66b",
 													"fileURL": "/files/37c0a862-7421-4b55-afdc-97b4a671b66b",
 													"url": "/assets/37c0a862-7421-4b55-afdc-97b4a671b66b",
-													"width": 780,
-													"height": 1688,
-													"size": "160369",
+													"width": 2880,
+													"height": 1800,
+													"size": "281851",
 													"name": "yesid-design-detail-phone-yesid-dev-phone-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "yesid.dev en un celular: el caso de estudio de Transit.",
+											"caption": "Fixture copy (es, caption, d66049a1).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16512,7 +16495,7 @@
 												"url": "/assets/db10e0a8-4199-438c-a68b-8c0f01fd71b0",
 												"width": 780,
 												"height": 1688,
-												"size": "137496",
+												"size": "144941",
 												"name": "yesid-design-detail-phone-transit-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16524,12 +16507,12 @@
 													"url": "/assets/8f6b0e51-7d2e-4a37-9a3e-fcd89dd7ca8a",
 													"width": 780,
 													"height": 1688,
-													"size": "149123",
+													"size": "152264",
 													"name": "yesid-design-detail-phone-transit-phone-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Transit en un celular: “How we measure”. El mismo marco, con las palabras de Transit.",
+											"caption": "El sistema en un celular: la píldora del encabezado, las cuatro placas de color, un espécimen tipográfico, botones, un panel de terminal con su filete amarillo y un aviso, sobre la cinta de peligro.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16597,9 +16580,9 @@
 												"fileId": "2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
 												"fileURL": "/files/2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
 												"url": "/assets/2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
-												"width": 3344,
-												"height": 816,
-												"size": "218813",
+												"width": 2880,
+												"height": 1800,
+												"size": "309922",
 												"name": "yesid-design-three-sites-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16609,14 +16592,14 @@
 													"fileId": "338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
 													"fileURL": "/files/338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
 													"url": "/assets/338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
-													"width": 3344,
-													"height": 816,
-													"size": "279233",
+													"width": 2880,
+													"height": 1800,
+													"size": "323651",
 													"name": "yesid-design-three-sites-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "One release on yesid.dev, Transit and the login page, in whichever theme you're using. Switch it in the header to compare.",
+											"caption": "Fixture copy (en, caption, 14e28680).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16679,9 +16662,9 @@
 												"fileId": "2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
 												"fileURL": "/files/2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
 												"url": "/assets/2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
-												"width": 3344,
-												"height": 816,
-												"size": "218813",
+												"width": 2880,
+												"height": 1800,
+												"size": "309922",
 												"name": "yesid-design-three-sites-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16691,14 +16674,14 @@
 													"fileId": "338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
 													"fileURL": "/files/338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
 													"url": "/assets/338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
-													"width": 3344,
-													"height": 816,
-													"size": "279233",
+													"width": 2880,
+													"height": 1800,
+													"size": "323651",
 													"name": "yesid-design-three-sites-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Une même version sur yesid.dev, Transit et la page de connexion, dans le thème que vous utilisez. Changez-le dans l'en-tête pour comparer.",
+											"caption": "Fixture copy (fr, caption, 68c7dd2e).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16761,9 +16744,9 @@
 												"fileId": "2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
 												"fileURL": "/files/2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
 												"url": "/assets/2dd1a3c4-dc2e-4d11-abc2-9d36f37a52b1",
-												"width": 3344,
-												"height": 816,
-												"size": "218813",
+												"width": 2880,
+												"height": 1800,
+												"size": "309922",
 												"name": "yesid-design-three-sites-desktop-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16773,14 +16756,14 @@
 													"fileId": "338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
 													"fileURL": "/files/338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
 													"url": "/assets/338d7ee8-af91-4f4f-aabb-75ca594a6ab6",
-													"width": 3344,
-													"height": 816,
-													"size": "279233",
+													"width": 2880,
+													"height": 1800,
+													"size": "323651",
 													"name": "yesid-design-three-sites-desktop-en-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Una misma versión en yesid.dev, Transit y la página de inicio de sesión, en el tema que estés usando. Cámbialo en el encabezado para comparar.",
+											"caption": "Fixture copy (es, caption, 04a75489).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16802,6 +16785,70 @@
 										"type": "paragraph",
 										"data": {
 											"text": "Fixture copy (en, text, f548a504)."
+										}
+									},
+									{
+										"id": "yd-en-g01",
+										"type": "image",
+										"data": {
+											"file": {
+												"fileId": "46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"fileURL": "/files/46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"url": "/assets/46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"width": 2880,
+												"height": 1800,
+												"size": "249909",
+												"name": "yesid-design-board-type-dark.png",
+												"extension": "png"
+											},
+											"variants": {
+												"light": {
+													"fileId": "346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"fileURL": "/files/346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"url": "/assets/346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"width": 2880,
+													"height": 1800,
+													"size": "277481",
+													"name": "yesid-design-board-type-light.png",
+													"extension": "png"
+												}
+											},
+											"caption": "Fixture copy (en, caption, 41e2cd45).",
+											"withBorder": false,
+											"withBackground": false,
+											"stretched": false
+										}
+									},
+									{
+										"id": "yd-en-g02",
+										"type": "image",
+										"data": {
+											"file": {
+												"fileId": "01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"fileURL": "/files/01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"url": "/assets/01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"width": 2880,
+												"height": 1800,
+												"size": "259194",
+												"name": "yesid-design-board-signatures-dark.png",
+												"extension": "png"
+											},
+											"variants": {
+												"light": {
+													"fileId": "888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"fileURL": "/files/888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"url": "/assets/888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"width": 2880,
+													"height": 1800,
+													"size": "296249",
+													"name": "yesid-design-board-signatures-light.png",
+													"extension": "png"
+												}
+											},
+											"caption": "The signatures, each with a named job: hazard tape, the hand-drawn section divider, the dimension line, the terminal panel's yellow rule, and the yesid. wordmark with its product brands.",
+											"withBorder": false,
+											"withBackground": false,
+											"stretched": false
 										}
 									},
 									{
@@ -16835,7 +16882,7 @@
 												"url": "/assets/52e91dab-3f00-452e-a780-8d4288eac4f8",
 												"width": 1200,
 												"height": 630,
-												"size": "66384",
+												"size": "55949",
 												"name": "yesid-design-og-project-card-en-single.png",
 												"extension": "png"
 											},
@@ -16850,7 +16897,7 @@
 										"id": "yd-en-n02k",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (en, text, e44850f4).<code>Fixture copy (en, text, e44850f4).</code>Fixture copy (en, text, e44850f4).<code>Fixture copy (en, text, e44850f4).</code>Fixture copy (en, text, e44850f4)."
+											"text": "Fixture copy (en, text, b2ac74c1).<code>Fixture copy (en, text, b2ac74c1).</code>Fixture copy (en, text, b2ac74c1).<code>Fixture copy (en, text, b2ac74c1).</code>Fixture copy (en, text, b2ac74c1)."
 										}
 									},
 									{
@@ -16861,9 +16908,9 @@
 												"fileId": "ecf43240-ab21-4256-b4eb-37609565d2de",
 												"fileURL": "/files/ecf43240-ab21-4256-b4eb-37609565d2de",
 												"url": "/assets/ecf43240-ab21-4256-b4eb-37609565d2de",
-												"width": 1778,
-												"height": 1286,
-												"size": "245304",
+												"width": 2880,
+												"height": 1800,
+												"size": "290761",
 												"name": "yesid-design-languages-phone-multi-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16872,14 +16919,14 @@
 													"fileId": "6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
 													"fileURL": "/files/6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
 													"url": "/assets/6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
-													"width": 1778,
-													"height": 1286,
-													"size": "284173",
+													"width": 2880,
+													"height": 1800,
+													"size": "311112",
 													"name": "yesid-design-languages-phone-multi-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "The yesid.dev home page in English, French and Spanish on a phone. Each language has its own address, and the counter follows each language's number format: 1,247, 1 247 and 1247.",
+											"caption": "Fixture copy (en, caption, 353f3325).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16896,6 +16943,70 @@
 										"type": "paragraph",
 										"data": {
 											"text": "Fixture copy (fr, text, 350eb112)."
+										}
+									},
+									{
+										"id": "yd-fr-g01",
+										"type": "image",
+										"data": {
+											"file": {
+												"fileId": "46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"fileURL": "/files/46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"url": "/assets/46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"width": 2880,
+												"height": 1800,
+												"size": "249909",
+												"name": "yesid-design-board-type-dark.png",
+												"extension": "png"
+											},
+											"variants": {
+												"light": {
+													"fileId": "346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"fileURL": "/files/346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"url": "/assets/346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"width": 2880,
+													"height": 1800,
+													"size": "277481",
+													"name": "yesid-design-board-type-light.png",
+													"extension": "png"
+												}
+											},
+											"caption": "Fixture copy (fr, caption, 4dc64fb3).",
+											"withBorder": false,
+											"withBackground": false,
+											"stretched": false
+										}
+									},
+									{
+										"id": "yd-fr-g02",
+										"type": "image",
+										"data": {
+											"file": {
+												"fileId": "01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"fileURL": "/files/01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"url": "/assets/01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"width": 2880,
+												"height": 1800,
+												"size": "259194",
+												"name": "yesid-design-board-signatures-dark.png",
+												"extension": "png"
+											},
+											"variants": {
+												"light": {
+													"fileId": "888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"fileURL": "/files/888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"url": "/assets/888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"width": 2880,
+													"height": 1800,
+													"size": "296249",
+													"name": "yesid-design-board-signatures-light.png",
+													"extension": "png"
+												}
+											},
+											"caption": "Fixture copy (fr, caption, ac5cc91c).",
+											"withBorder": false,
+											"withBackground": false,
+											"stretched": false
 										}
 									},
 									{
@@ -16929,7 +17040,7 @@
 												"url": "/assets/52e91dab-3f00-452e-a780-8d4288eac4f8",
 												"width": 1200,
 												"height": 630,
-												"size": "66384",
+												"size": "55949",
 												"name": "yesid-design-og-project-card-en-single.png",
 												"extension": "png"
 											},
@@ -16944,7 +17055,7 @@
 										"id": "yd-fr-n02k",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (fr, text, e1da4cca).<code>Fixture copy (fr, text, e1da4cca).</code>Fixture copy (fr, text, e1da4cca).<code>Fixture copy (fr, text, e1da4cca).</code>Fixture copy (fr, text, e1da4cca)."
+											"text": "Fixture copy (fr, text, f066d529).<code>Fixture copy (fr, text, f066d529).</code>Fixture copy (fr, text, f066d529).<code>Fixture copy (fr, text, f066d529).</code>Fixture copy (fr, text, f066d529)."
 										}
 									},
 									{
@@ -16955,9 +17066,9 @@
 												"fileId": "ecf43240-ab21-4256-b4eb-37609565d2de",
 												"fileURL": "/files/ecf43240-ab21-4256-b4eb-37609565d2de",
 												"url": "/assets/ecf43240-ab21-4256-b4eb-37609565d2de",
-												"width": 1778,
-												"height": 1286,
-												"size": "245304",
+												"width": 2880,
+												"height": 1800,
+												"size": "290761",
 												"name": "yesid-design-languages-phone-multi-dark.jpg",
 												"extension": "jpg"
 											},
@@ -16966,14 +17077,14 @@
 													"fileId": "6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
 													"fileURL": "/files/6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
 													"url": "/assets/6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
-													"width": 1778,
-													"height": 1286,
-													"size": "284173",
+													"width": 2880,
+													"height": 1800,
+													"size": "311112",
 													"name": "yesid-design-languages-phone-multi-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "Fixture copy (fr, caption, b4645a68).",
+											"caption": "Fixture copy (fr, caption, 003e328e).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -16990,6 +17101,70 @@
 										"type": "paragraph",
 										"data": {
 											"text": "Fixture copy (es, text, 59710588)."
+										}
+									},
+									{
+										"id": "yd-es-g01",
+										"type": "image",
+										"data": {
+											"file": {
+												"fileId": "46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"fileURL": "/files/46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"url": "/assets/46b7fc5c-abdb-45e6-bed8-2008eba0c26a",
+												"width": 2880,
+												"height": 1800,
+												"size": "249909",
+												"name": "yesid-design-board-type-dark.png",
+												"extension": "png"
+											},
+											"variants": {
+												"light": {
+													"fileId": "346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"fileURL": "/files/346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"url": "/assets/346ade03-5dea-4b95-9f59-c68b284a8dfc",
+													"width": 2880,
+													"height": 1800,
+													"size": "277481",
+													"name": "yesid-design-board-type-light.png",
+													"extension": "png"
+												}
+											},
+											"caption": "Fixture copy (es, caption, fb233fcd).",
+											"withBorder": false,
+											"withBackground": false,
+											"stretched": false
+										}
+									},
+									{
+										"id": "yd-es-g02",
+										"type": "image",
+										"data": {
+											"file": {
+												"fileId": "01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"fileURL": "/files/01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"url": "/assets/01a519cb-dfdc-4b98-a556-663839fdfe07",
+												"width": 2880,
+												"height": 1800,
+												"size": "259194",
+												"name": "yesid-design-board-signatures-dark.png",
+												"extension": "png"
+											},
+											"variants": {
+												"light": {
+													"fileId": "888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"fileURL": "/files/888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"url": "/assets/888183e5-06d2-4a4b-b87a-9aee1e19be5e",
+													"width": 2880,
+													"height": 1800,
+													"size": "296249",
+													"name": "yesid-design-board-signatures-light.png",
+													"extension": "png"
+												}
+											},
+											"caption": "Fixture copy (es, caption, d996ea7e).",
+											"withBorder": false,
+											"withBackground": false,
+											"stretched": false
 										}
 									},
 									{
@@ -17023,7 +17198,7 @@
 												"url": "/assets/52e91dab-3f00-452e-a780-8d4288eac4f8",
 												"width": 1200,
 												"height": 630,
-												"size": "66384",
+												"size": "55949",
 												"name": "yesid-design-og-project-card-en-single.png",
 												"extension": "png"
 											},
@@ -17038,7 +17213,7 @@
 										"id": "yd-es-n02k",
 										"type": "paragraph",
 										"data": {
-											"text": "Fixture copy (es, text, 3a6469a2).<code>Fixture copy (es, text, 3a6469a2).</code>Fixture copy (es, text, 3a6469a2).<code>Fixture copy (es, text, 3a6469a2).</code>Fixture copy (es, text, 3a6469a2)."
+											"text": "Fixture copy (es, text, e43ffbbf).<code>Fixture copy (es, text, e43ffbbf).</code>Fixture copy (es, text, e43ffbbf).<code>Fixture copy (es, text, e43ffbbf).</code>Fixture copy (es, text, e43ffbbf)."
 										}
 									},
 									{
@@ -17049,9 +17224,9 @@
 												"fileId": "ecf43240-ab21-4256-b4eb-37609565d2de",
 												"fileURL": "/files/ecf43240-ab21-4256-b4eb-37609565d2de",
 												"url": "/assets/ecf43240-ab21-4256-b4eb-37609565d2de",
-												"width": 1778,
-												"height": 1286,
-												"size": "245304",
+												"width": 2880,
+												"height": 1800,
+												"size": "290761",
 												"name": "yesid-design-languages-phone-multi-dark.jpg",
 												"extension": "jpg"
 											},
@@ -17060,14 +17235,14 @@
 													"fileId": "6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
 													"fileURL": "/files/6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
 													"url": "/assets/6ab18ad3-58c0-4b82-b3ec-b723960fd57d",
-													"width": 1778,
-													"height": 1286,
-													"size": "284173",
+													"width": 2880,
+													"height": 1800,
+													"size": "311112",
 													"name": "yesid-design-languages-phone-multi-light.jpg",
 													"extension": "jpg"
 												}
 											},
-											"caption": "La página de inicio de yesid.dev en inglés, francés y español en un celular. Cada idioma tiene su propia dirección, y el contador sigue el formato de números de cada idioma: 1,247, 1 247 y 1247.",
+											"caption": "Fixture copy (es, caption, 1ad1d7f7).",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -17124,7 +17299,7 @@
 													"extension": "jpg"
 												}
 											},
-											"caption": "The v0.39.1 release on GitHub: marked Immutable, one tarball per package with its sha256 fingerprint, and a release attestation that ties the files to the workflow that built them.",
+											"caption": "A release on GitHub: marked Immutable, one tarball per package with its sha256 fingerprint, and a release attestation that ties the files to the workflow that built them.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -17227,7 +17402,7 @@
 													"extension": "jpg"
 												}
 											},
-											"caption": "La version v0.39.1 sur GitHub : marquée Immutable, une archive par paquet avec son empreinte sha256, et une attestation qui relie les fichiers au flux de travail qui les a produits.",
+											"caption": "Une version sur GitHub : marquée Immutable, une archive par paquet avec son empreinte sha256, et une attestation qui relie les fichiers au flux de travail qui les a produits.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -17330,7 +17505,7 @@
 													"extension": "jpg"
 												}
 											},
-											"caption": "La versión v0.39.1 en GitHub: marcada como Immutable, un archivo por paquete con su huella sha256, y una atestación que vincula los archivos con el workflow que los generó.",
+											"caption": "Una versión en GitHub: marcada como Immutable, un archivo por paquete con su huella sha256, y una atestación que vincula los archivos con el workflow que los generó.",
 											"withBorder": false,
 											"withBackground": false,
 											"stretched": false
@@ -17720,7 +17895,6 @@
 			},
 			{
 				"slug": "yesid-login",
-				"kind": "own",
 				"title": {"en":"yesid.login","fr":"yesid.login","es":"yesid.login"},
 				"oneLiner": {"en":"Sign in with a code, edit your own website.","fr":"Connectez-vous avec un code, modifiez votre propre site.","es":"Entra con un código, edita tu propio sitio web."},
 				"description": {
@@ -17899,6 +18073,7 @@
 					"Bun"
 				],
 				"status": "public",
+				"kind": "own",
 				"featured": false,
 				"repoUrl": "https://github.com/yesid-dev/yesid.login",
 				"liveUrl": "https://login.yesid.dev",
@@ -17934,7 +18109,7 @@
 												"url": "/assets/26840af2-f975-47df-885d-844512315f75",
 												"width": 780,
 												"height": 1688,
-												"size": "95928",
+												"size": "87035",
 												"name": "yesid-login-email-step-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -17946,7 +18121,7 @@
 													"url": "/assets/18708911-cec3-49f0-b92f-dd51e4f564a5",
 													"width": 780,
 													"height": 1688,
-													"size": "109334",
+													"size": "91274",
 													"name": "yesid-login-email-step-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -17967,7 +18142,7 @@
 												"url": "/assets/7edeb727-a964-40c6-8c0b-204fded64ce5",
 												"width": 780,
 												"height": 1688,
-												"size": "100387",
+												"size": "86381",
 												"name": "yesid-login-code-step-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -17979,7 +18154,7 @@
 													"url": "/assets/1b77535e-4662-4495-bc1e-acf25ebc3842",
 													"width": 780,
 													"height": 1688,
-													"size": "114002",
+													"size": "90530",
 													"name": "yesid-login-code-step-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -18059,7 +18234,7 @@
 												"url": "/assets/26840af2-f975-47df-885d-844512315f75",
 												"width": 780,
 												"height": 1688,
-												"size": "95928",
+												"size": "87035",
 												"name": "yesid-login-email-step-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -18071,7 +18246,7 @@
 													"url": "/assets/18708911-cec3-49f0-b92f-dd51e4f564a5",
 													"width": 780,
 													"height": 1688,
-													"size": "109334",
+													"size": "91274",
 													"name": "yesid-login-email-step-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -18092,7 +18267,7 @@
 												"url": "/assets/7edeb727-a964-40c6-8c0b-204fded64ce5",
 												"width": 780,
 												"height": 1688,
-												"size": "100387",
+												"size": "86381",
 												"name": "yesid-login-code-step-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -18104,7 +18279,7 @@
 													"url": "/assets/1b77535e-4662-4495-bc1e-acf25ebc3842",
 													"width": 780,
 													"height": 1688,
-													"size": "114002",
+													"size": "90530",
 													"name": "yesid-login-code-step-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -18191,7 +18366,7 @@
 												"url": "/assets/26840af2-f975-47df-885d-844512315f75",
 												"width": 780,
 												"height": 1688,
-												"size": "95928",
+												"size": "87035",
 												"name": "yesid-login-email-step-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -18203,7 +18378,7 @@
 													"url": "/assets/18708911-cec3-49f0-b92f-dd51e4f564a5",
 													"width": 780,
 													"height": 1688,
-													"size": "109334",
+													"size": "91274",
 													"name": "yesid-login-email-step-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -18224,7 +18399,7 @@
 												"url": "/assets/7edeb727-a964-40c6-8c0b-204fded64ce5",
 												"width": 780,
 												"height": 1688,
-												"size": "100387",
+												"size": "86381",
 												"name": "yesid-login-code-step-phone-en-dark.jpg",
 												"extension": "jpg"
 											},
@@ -18236,7 +18411,7 @@
 													"url": "/assets/1b77535e-4662-4495-bc1e-acf25ebc3842",
 													"width": 780,
 													"height": 1688,
-													"size": "114002",
+													"size": "90530",
 													"name": "yesid-login-code-step-phone-en-light.jpg",
 													"extension": "jpg"
 												}
@@ -19151,7 +19326,7 @@
 												"url": "/assets/1159180e-26bb-4db8-a877-5ce847b97197",
 												"width": 2880,
 												"height": 1800,
-												"size": "234181",
+												"size": "162955",
 												"name": "yesid-login-signin-desktop-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -19163,7 +19338,7 @@
 													"url": "/assets/ace5994d-baf5-4c72-bdbc-d52a62a1505e",
 													"width": 2880,
 													"height": 1800,
-													"size": "285080",
+													"size": "169584",
 													"name": "yesid-login-signin-desktop-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -19184,7 +19359,7 @@
 												"url": "/assets/68eb8ea7-817a-4141-9c22-0044cb12d3ef",
 												"width": 780,
 												"height": 1688,
-												"size": "95669",
+												"size": "83466",
 												"name": "yesid-login-signin-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -19196,7 +19371,7 @@
 													"url": "/assets/9d7177bd-f17a-48e2-b35f-27d795b24f0a",
 													"width": 780,
 													"height": 1688,
-													"size": "109368",
+													"size": "87073",
 													"name": "yesid-login-signin-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -19223,7 +19398,7 @@
 												"url": "/assets/1159180e-26bb-4db8-a877-5ce847b97197",
 												"width": 2880,
 												"height": 1800,
-												"size": "234181",
+												"size": "162955",
 												"name": "yesid-login-signin-desktop-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -19235,7 +19410,7 @@
 													"url": "/assets/ace5994d-baf5-4c72-bdbc-d52a62a1505e",
 													"width": 2880,
 													"height": 1800,
-													"size": "285080",
+													"size": "169584",
 													"name": "yesid-login-signin-desktop-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -19256,7 +19431,7 @@
 												"url": "/assets/68eb8ea7-817a-4141-9c22-0044cb12d3ef",
 												"width": 780,
 												"height": 1688,
-												"size": "95669",
+												"size": "83466",
 												"name": "yesid-login-signin-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -19268,7 +19443,7 @@
 													"url": "/assets/9d7177bd-f17a-48e2-b35f-27d795b24f0a",
 													"width": 780,
 													"height": 1688,
-													"size": "109368",
+													"size": "87073",
 													"name": "yesid-login-signin-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -19295,7 +19470,7 @@
 												"url": "/assets/1159180e-26bb-4db8-a877-5ce847b97197",
 												"width": 2880,
 												"height": 1800,
-												"size": "234181",
+												"size": "162955",
 												"name": "yesid-login-signin-desktop-fr-dark.jpg",
 												"extension": "jpg"
 											},
@@ -19307,7 +19482,7 @@
 													"url": "/assets/ace5994d-baf5-4c72-bdbc-d52a62a1505e",
 													"width": 2880,
 													"height": 1800,
-													"size": "285080",
+													"size": "169584",
 													"name": "yesid-login-signin-desktop-fr-light.jpg",
 													"extension": "jpg"
 												}
@@ -19328,7 +19503,7 @@
 												"url": "/assets/68eb8ea7-817a-4141-9c22-0044cb12d3ef",
 												"width": 780,
 												"height": 1688,
-												"size": "95669",
+												"size": "83466",
 												"name": "yesid-login-signin-phone-es-dark.jpg",
 												"extension": "jpg"
 											},
@@ -19340,7 +19515,7 @@
 													"url": "/assets/9d7177bd-f17a-48e2-b35f-27d795b24f0a",
 													"width": 780,
 													"height": 1688,
-													"size": "109368",
+													"size": "87073",
 													"name": "yesid-login-signin-phone-es-light.jpg",
 													"extension": "jpg"
 												}
@@ -20338,16 +20513,6 @@
 		],
 		"siteLabels": {
 			"a11y": {
-				"trainRocket": {"en":"Rocket · tap to land it back into a train","fr":"Fusée · clique pour la reposer en train","es":"Cohete · toca para aterrizarlo de vuelta en tren"},
-				"trainLaunch": {"en":"Train · tap to launch it into a rocket","fr":"Train · clique pour le lancer en fusée","es":"Tren · toca para lanzarlo como cohete"},
-				"opensNewTab": {"en":"(opens in a new tab)","fr":"(s'ouvre dans un nouvel onglet)","es":"(se abre en una pestaña nueva)"},
-				"projectLinkCaseStudy": {"en":"{project} case study","fr":"Étude de cas de {project}","es":"Caso de estudio de {project}"},
-				"projectLinkWebsite": {"en":"{project} website","fr":"Site web de {project}","es":"Sitio web de {project}"},
-				"projectLinkRepo": {"en":"{project} repo","fr":"Dépôt de {project}","es":"Repositorio de {project}"},
-				"carouselPosition": {"en":"{from} to {to} of {total}","fr":"{from} à {to} sur {total}","es":"{from} a {to} de {total}"},
-				"carouselPositionOne": {"en":"{from} of {total}","fr":"{from} sur {total}","es":"{from} de {total}"},
-				"quoteDot": {"en":"Quote {index} of {total}","fr":"Citation {index} sur {total}","es":"Cita {index} de {total}"},
-				"phoneView": {"en":"phone view","fr":"vue sur téléphone","es":"vista en el teléfono"},
 				"animationPause": {"en":"Pause animation","fr":"Mettre l'animation en pause","es":"Pausar la animación"},
 				"animationPlay": {"en":"Play animation","fr":"Relancer l'animation","es":"Reanudar la animación"},
 				"navCapabilities": {"en":"Capabilities","fr":"Capacités","es":"Capacidades"},
@@ -20358,11 +20523,19 @@
 				"projectImageClose": {"en":"Close image","fr":"Fermer l'image","es":"Cerrar imagen"},
 				"architectureDiagram": {"en":"Architecture diagram","fr":"Diagramme d'architecture","es":"Diagrama de arquitectura"},
 				"photoCredit": {"en":"Photo credit","fr":"Crédit photo","es":"Crédito de la foto"},
-				"technologyStackTemplate": {"en":"Technology stack: {stack}","fr":"Stack technique : {stack}","es":"Stack tecnológico: {stack}"}
+				"technologyStackTemplate": {"en":"Technology stack: {stack}","fr":"Stack technique : {stack}","es":"Stack tecnológico: {stack}"},
+				"trainRocket": {"en":"Rocket · tap to land it back into a train","fr":"Fusée · clique pour la reposer en train","es":"Cohete · toca para aterrizarlo de vuelta en tren"},
+				"trainLaunch": {"en":"Train · tap to launch it into a rocket","fr":"Train · clique pour le lancer en fusée","es":"Tren · toca para lanzarlo como cohete"},
+				"opensNewTab": {"en":"(opens in a new tab)","fr":"(s'ouvre dans un nouvel onglet)","es":"(se abre en una pestaña nueva)"},
+				"projectLinkCaseStudy": {"en":"{project} case study","fr":"Étude de cas de {project}","es":"Caso de estudio de {project}"},
+				"projectLinkWebsite": {"en":"{project} website","fr":"Site web de {project}","es":"Sitio web de {project}"},
+				"projectLinkRepo": {"en":"{project} repo","fr":"Dépôt de {project}","es":"Repositorio de {project}"},
+				"carouselPosition": {"en":"{from} to {to} of {total}","fr":"{from} à {to} sur {total}","es":"{from} a {to} de {total}"},
+				"carouselPositionOne": {"en":"{from} of {total}","fr":"{from} sur {total}","es":"{from} de {total}"},
+				"quoteDot": {"en":"Quote {index} of {total}","fr":"Citation {index} sur {total}","es":"Cita {index} de {total}"},
+				"phoneView": {"en":"phone view","fr":"vue sur téléphone","es":"vista en el teléfono"}
 			},
 			"ui": {
-				"diagramFailure": {"en":"The diagram could not be displayed. The explanation is available in the text.","fr":"Le diagramme n'a pas pu s'afficher. L'explication reste disponible dans le texte.","es":"No se pudo mostrar el diagrama. La explicación está disponible en el texto."},
-				"tableRegionFallback": {"en":"Table","fr":"Tableau","es":"Tabla"},
 				"topics": {
 					"ai": {"en":"AI","fr":"IA","es":"IA"},
 					"ai-assisted-development": {"en":"AI-assisted development","fr":"Développement assisté par l’IA","es":"Desarrollo asistido por IA"},
@@ -20389,6 +20562,8 @@
 				"watermarkProfessional": {"en":"Blog","fr":"Blogue","es":"Blog"},
 				"metroCaption": {"en":"STM métro + REM","fr":"métro STM + REM","es":"metro STM + REM"},
 				"terminalTitle": {"en":"terminal","fr":"terminal","es":"terminal"},
+				"diagramFailure": {"en":"The diagram could not be displayed. The explanation is available in the text.","fr":"Le diagramme n'a pas pu s'afficher. L'explication reste disponible dans le texte.","es":"No se pudo mostrar el diagrama. La explicación está disponible en el texto."},
+				"tableRegionFallback": {"en":"Table","fr":"Tableau","es":"Tabla"},
 				"resultCount": {
 					"singular": {"en":"{count} result","fr":"{count} résultat","es":"{count} resultado"},
 					"plural": {"en":"{count} results","fr":"{count} résultats","es":"{count} resultados"}
@@ -20559,8 +20734,8 @@
 				"listing": {
 					"heading": {"en":"Services","fr":"Services","es":"Servicios"},
 					"stationLabelTemplate": {"en":"Service {stationNum} / {totalStr}","fr":"Service {stationNum} / {totalStr}","es":"Servicio {stationNum} / {totalStr}"},
-					"stationsAria": {"en":"Services on this page","fr":"Services sur cette page","es":"Servicios en esta página"},
 					"deepDiveLabel": {"en":"Deep dive →","fr":"Voir en détail →","es":"Ver a fondo →"},
+					"stationsAria": {"en":"Services on this page","fr":"Services sur cette page","es":"Servicios en esta página"},
 					"stationShortLabels": {
 						"database-engineering": {"en":"Software","fr":"Logiciels","es":"Software"},
 						"data-pipeline": {"en":"Automation","fr":"Automatisation","es":"Automatización"},
@@ -20569,14 +20744,14 @@
 					}
 				},
 				"detail": {
-					"backToServicesLabel": {"en":"← All Services","fr":"← Tous les services","es":"← Todos los servicios"},
-					"valuePropositionHeading": {"en":"How This Helps You","fr":"Comment ça t'aide","es":"Cómo te ayuda esto"},
-					"deliverablesHeading": {"en":"Typical Deliverables","fr":"Livrables typiques","es":"Entregables típicos"},
-					"relatedProjectsHeading": {"en":"Related Projects","fr":"Projets liés","es":"Proyectos relacionados"},
+					"backToServicesLabel": {"en":"← All services","fr":"← Tous les services","es":"← Todos los servicios"},
+					"valuePropositionHeading": {"en":"How this helps you","fr":"Comment ça vous aide","es":"Cómo te ayuda esto"},
+					"deliverablesHeading": {"en":"Typical deliverables","fr":"Livrables typiques","es":"Entregables típicos"},
+					"relatedProjectsHeading": {"en":"Related projects","fr":"Projets liés","es":"Proyectos relacionados"},
 					"relatedProjectsNavAria": {"en":"Related projects","fr":"Projets liés","es":"Proyectos relacionados"},
-					"otherServicesAria": {"en":"Other services","fr":"Autres services","es":"Otros servicios"},
 					"serviceNavAria": {"en":"Service navigation","fr":"Navigation des services","es":"Navegación de servicios"},
-					"stackHeading": {"en":"Stack","fr":"Stack","es":"Stack"}
+					"stackHeading": {"en":"Stack","fr":"Stack","es":"Stack"},
+					"otherServicesAria": {"en":"Other services","fr":"Autres services","es":"Otros servicios"}
 				}
 			},
 			"navChrome": {
@@ -20597,7 +20772,7 @@
 			"footerChrome": {
 				"footer": {
 					"tagline": {"en":"// digital infrastructure","fr":"// infrastructure numérique","es":"// infraestructura digital"},
-					"location": {"en":"Montreal, QC · Remote","fr":"Montréal, QC · À distance","es":"Montreal, QC · Remoto"},
+					"location": {"en":"Gatineau, QC · Remote","fr":"Gatineau, QC · À distance","es":"Gatineau, QC · Remoto"},
 					"statusPrefix": {"en":"system online ·","fr":"système en ligne ·","es":"sistema en línea ·"},
 					"exploreLabel": {"en":"EXPLORE","fr":"EXPLORER","es":"EXPLORA"},
 					"legalLabel": {"en":"LEGAL","fr":"LÉGAL","es":"LEGAL"},
@@ -20624,10 +20799,10 @@
 			"emptyStateNoPosts": {"en":"Nothing here yet. New posts are in transit.","fr":"Rien ici pour le moment. Les prochains articles sont en transit.","es":"Nada por aquí todavía. Los nuevos artículos están en tránsito."}
 		},
 		"projectsPage": {
-			"emptyStateNoPosts": {"en":"No projects are published yet.","fr":"Aucun projet n'est encore publié.","es":"Todavía no hay proyectos publicados."},
 			"intro": {"en":"Projects, pipelines, and systems I have built.","fr":"Des projets, des pipelines et des systèmes que j'ai bâtis.","es":"Proyectos, pipelines y sistemas que he construido."},
 			"heading": {"en":"Projects","fr":"Projets","es":"Proyectos"},
-			"emptyState": {"en":"No projects match the selected filters.","fr":"Aucun projet ne correspond aux filtres sélectionnés.","es":"Ningún proyecto coincide con los filtros elegidos."}
+			"emptyState": {"en":"No projects match the selected filters.","fr":"Aucun projet ne correspond aux filtres sélectionnés.","es":"Ningún proyecto coincide con los filtros elegidos."},
+			"emptyStateNoPosts": {"en":"No projects are published yet.","fr":"Aucun projet n'est encore publié.","es":"Todavía no hay proyectos publicados."}
 		},
 		"morphShapes": [
 			{

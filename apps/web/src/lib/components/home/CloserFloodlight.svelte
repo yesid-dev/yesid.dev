@@ -22,6 +22,7 @@
 		z-index: calc(var(--z-content) + 3);
 		line-height: 0;
 		overflow: visible;
+		will-change: translate;
 		translate: 0 calc((1 - var(--closer-lamp)) * 100%);
 	}
 	.closer-floodlight {
@@ -46,10 +47,11 @@
 			color-mix(in srgb, var(--accent) 1.5%, transparent) 65%,
 			transparent 100%
 		);
-		filter: blur(4px);
+		-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+		mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
 		pointer-events: none;
 		transform-origin: bottom;
-		will-change: transform;
+		will-change: transform, scale;
 		scale: 1 var(--closer-beam, 1);
 	}
 	:global([data-theme='light']) .closer-beam {

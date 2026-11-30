@@ -160,7 +160,7 @@ test('canonical aliases preserve the 767/768 and 1023/1024 layout boundaries', a
 	await settleLayout(page);
 
 	const at767 = await responsiveState(page);
-	expect(at767.navPaddingInline).toBe('16px');
+	expect(at767.navPaddingInline).toBe('18px 4px');
 	await expectWholeProjectCards(page, 767);
 	const d1bAt767 = await d1bBoundaryState(page);
 	expect(d1bAt767.beckDisplay).toBe('none');
@@ -170,7 +170,7 @@ test('canonical aliases preserve the 767/768 and 1023/1024 layout boundaries', a
 	await page.setViewportSize({ width: 768, height: 900 });
 	await settleLayout(page);
 	const at768 = await responsiveState(page);
-	expect(at768.navPaddingInline).toBe('28px');
+	expect(at768.navPaddingInline).toBe('28px 14px');
 	await expectWholeProjectCards(page, 768);
 	const heroAt768 = await heroBoundaryState(page);
 	for (const rect of heroAt768.rects) {

@@ -15,8 +15,8 @@ import { resolveLocale } from '#lib/utils/locale.ts';
 const all = visibleMenuItems(menuItems, 'en');
 
 const sampleServices: readonly MenuCatalogLink[] = [
-	{ href: '/services/web-development', label: { en: 'Websites & E-commerce', fr: 'Sites web et commerce en ligne', es: 'Sitios web y e-commerce' }, iconSrc: '/svg/services/service-web.svg', priority: 1 },
-	{ href: '/services/data-pipeline', label: { en: 'Automation & AI', fr: 'Automatisation et IA', es: 'Automatización e IA' }, iconSrc: '/svg/services/service-pipeline.svg', priority: 1 },
+	{ href: '/services/web-development', label: { en: 'Websites & E-commerce', fr: 'Sites web et commerce en ligne', es: 'Sitios web y e-commerce' }, iconKey: 'service-web.svg', priority: 1 },
+	{ href: '/services/data-pipeline', label: { en: 'Automation & AI', fr: 'Automatisation et IA', es: 'Automatización e IA' }, iconKey: 'service-pipeline.svg', priority: 1 },
 ];
 
 const sampleClientProjects: readonly MenuCatalogLink[] = [
@@ -25,8 +25,8 @@ const sampleClientProjects: readonly MenuCatalogLink[] = [
 ];
 
 const sampleOwnProjects: readonly MenuCatalogLink[] = [
-	{ href: '/projects/transit-data-pipeline', label: { en: 'Transit', fr: 'Transit', es: 'Transit' }, iconSrc: '/favicon.svg', priority: 1 },
-	{ href: '/projects/yesid-dev', label: { en: 'yesid.dev', fr: 'yesid.dev', es: 'yesid.dev' }, iconSrc: '/favicon.svg', priority: 1 },
+	{ href: '/projects/transit-data-pipeline', label: { en: 'Transit', fr: 'Transit', es: 'Transit' }, iconKey: 'own-project', priority: 1 },
+	{ href: '/projects/yesid-dev', label: { en: 'yesid.dev', fr: 'yesid.dev', es: 'yesid.dev' }, iconKey: 'own-project', priority: 1 },
 ];
 
 describe('menu groups', () => {
