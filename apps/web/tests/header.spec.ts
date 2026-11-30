@@ -59,10 +59,20 @@ async function assertSymmetricNavbarPipes(page: Page) {
 			const items = renderedChildren(parent);
 			const index = items.indexOf(element);
 			const before = items[index - 1]?.getBoundingClientRect();
-			const after = index < 0 ? undefined : items[index + 1]?.getBoundingClientRect();
+			const afterEl = index < 0 ? undefined : items[index + 1];
+			// Trailing icon controls inset their visible glyph inside a 44px hit target and trim the
+			// divider's right margin (clamped at 0px) so visual spacing matches the left side.
+			const isTrimmedTrailing = Boolean(
+				element.parentElement?.classList.contains('nav-trailing') &&
+				afterEl?.matches('.pill-controls, [data-slot="nav-compact-search"], :is(button, a):has(svg)'),
+			);
+			const afterInk = isTrimmedTrailing ? afterEl?.querySelector('svg, .menu-toggle-top') ?? afterEl : afterEl;
+			const after = afterInk?.getBoundingClientRect();
+			const marginEnd = parseFloat(getComputedStyle(element).marginInlineEnd) || 0;
 			return [{
 				left: before ? box.left - before.right : null,
 				right: after ? after.left - box.right : null,
+				clamped: isTrimmedTrailing && marginEnd === 0,
 			}];
 		});
 	});
@@ -70,7 +80,12 @@ async function assertSymmetricNavbarPipes(page: Page) {
 	for (const split of splits) {
 		expect(split.left).not.toBeNull();
 		expect(split.right).not.toBeNull();
-		expect(Math.abs(split.left! - split.right!), 'each navbar pipe has symmetric physical space').toBeLessThanOrEqual(1);
+		if (split.clamped) {
+			// Below --nav-icon-inset, margin-inline-end clamps to 0px so the pipe never overlaps the hit box.
+			expect(split.right!, 'clamped trailing pipe keeps visual clearance').toBeGreaterThanOrEqual(split.left! - 1);
+		} else {
+			expect(Math.abs(split.left! - split.right!), 'each navbar pipe has symmetric physical space').toBeLessThanOrEqual(1);
+		}
 	}
 }
 
