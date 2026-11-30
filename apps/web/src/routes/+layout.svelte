@@ -93,8 +93,7 @@
 
 	// Register ScrollTrigger + apply site-wide config early so
 	// ScrollTrigger.isTouch and pin behavior are available for all
-	// consumers. Runs before SiteRoot mounts: initLenis reads isTouch to skip
-	// touch devices. Plugin-specific loading (DrawSVG, MorphSVG) happens
+	// consumers. Plugin-specific loading (DrawSVG, MorphSVG) happens
 	// lazily per-consumer at mount.
 	if (browser) initScrollTriggerConfig();
 

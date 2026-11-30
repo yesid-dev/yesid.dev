@@ -7,11 +7,10 @@ import { serviceFactory } from '../../../tests/factories';
 // --- mocks ---
 // vi.mock factories are hoisted above the module body, so any state they close
 // over must be created via vi.hoisted (also hoisted) to avoid a TDZ error. Each
-// test mutates the `mocks` holder (url / gotoFn / lenis) before rendering.
+// test mutates the `mocks` holder (url / gotoFn) before rendering.
 const mocks = vi.hoisted(() => ({
 	url: new URL('http://localhost/services'),
 	gotoFn: ((..._a: unknown[]) => {}) as (...a: unknown[]) => void,
-	lenis: null as { scrollTo: (...a: unknown[]) => void } | null,
 }));
 
 vi.mock('$app/navigation', () => ({
@@ -20,12 +19,9 @@ vi.mock('$app/navigation', () => ({
 vi.mock('$app/state', () => ({
 	page: { get url() { return mocks.url; } },
 }));
-vi.mock('@yesid/motion/utils/lenis', () => ({
-	getLenis: () => mocks.lenis,
-}));
 
 const gotoMock = vi.fn();
-const scrollToMock = vi.fn();
+const scrollIntoViewMock = vi.fn();
 
 import ServiceListingPage from './ServiceListingPage.svelte';
 
@@ -48,9 +44,9 @@ function renderPage() {
 
 beforeEach(() => {
 	gotoMock.mockClear();
-	scrollToMock.mockClear();
+	scrollIntoViewMock.mockClear();
+	HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
 	mocks.gotoFn = gotoMock;
-	mocks.lenis = { scrollTo: scrollToMock };
 	mocks.url = new URL('http://localhost/services');
 });
 afterEach(() => cleanup());
@@ -115,13 +111,14 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 		await vi.waitFor(() => expect(document.activeElement).toBe(document.getElementById('svc-title-data-pipeline')));
 	});
 
-	it('triggers the Lenis-aware scroll on an explicit tab click', async () => {
+	it('scrolls the target service card into view on an explicit tab click', async () => {
 		// The clicked station's viewport must exist for querySelector to find it.
 		renderPage();
 		const tabs = stations();
 		await fireEvent.click(tabs[2]!); // web-development
 		// ServiceCard renders #service-<id>; the scroll targets that element.
-		expect(scrollToMock).toHaveBeenCalledTimes(1);
+		expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+		expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
 	});
 
 	it('does NOT write the URL from the IntersectionObserver scroll-spy', () => {
@@ -138,7 +135,7 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 		// onMount awaits a tick before scrolling — flush the microtask queue.
 		await Promise.resolve();
 		await Promise.resolve();
-		expect(scrollToMock).toHaveBeenCalledTimes(1);
+		expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
 		// No URL write on a deep-link mount (the param is already there).
 		expect(gotoMock).not.toHaveBeenCalled();
 	});
@@ -148,20 +145,7 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 		renderPage();
 		await Promise.resolve();
 		await Promise.resolve();
-		expect(scrollToMock).not.toHaveBeenCalled();
-	});
-
-	it('falls back to scrollIntoView when Lenis is unavailable', async () => {
-		mocks.lenis = null;
-		renderPage();
-		const tabs = stations();
-		const target = document.querySelector<HTMLElement>('#service-web-development');
-		expect(target, 'station viewport must render').not.toBeNull();
-		const intoView = vi.fn();
-		target!.scrollIntoView = intoView;
-		await fireEvent.click(tabs[2]!); // web-development
-		expect(intoView).toHaveBeenCalledTimes(1);
-		expect(scrollToMock).not.toHaveBeenCalled();
+		expect(scrollIntoViewMock).not.toHaveBeenCalled();
 	});
 });
 

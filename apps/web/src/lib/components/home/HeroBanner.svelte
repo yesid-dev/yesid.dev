@@ -13,7 +13,6 @@
 	} from '@yesid/motion/utils/gsap';
 	import { createHeroTimeline } from '#lib/motion/scrubs/index.ts';
 	import { isViewportAtMost } from '@yesid/motion/utils/device';
-	import { getLenis } from '@yesid/motion/utils/lenis';
 	import { heroRewindEase } from '#lib/motion/utils/heroRewind.ts';
 	import { siteLabels } from '#lib/content/index.ts';
 	import {
@@ -380,14 +379,7 @@
 	}
 
 	function jumpTo(top: number): void {
-		const lenis = getLenis();
-		if (lenis) {
-			// Resize Lenis before jumping; its debounced geometry cache otherwise clamps against the old track height.
-			lenis.resize();
-			lenis.scrollTo(top, { immediate: true, force: true });
-		} else {
-			window.scrollTo({ top, behavior: 'auto' });
-		}
+		window.scrollTo({ top, behavior: 'auto' });
 	}
 
 	// Rebuild and correct the pin end before paint, then rewind; jumping directly to the end must not arm completion.

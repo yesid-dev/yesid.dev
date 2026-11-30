@@ -3,7 +3,6 @@ import { browser } from '$app/env';
 import { beforeNavigate, afterNavigate } from '$app/navigation';
 import { onMount, tick } from 'svelte';
 import { delocalizePath, isLocaleSwitch, pathLocale } from '#lib/utils/locale-routing.ts';
-import { getLenis } from '@yesid/motion/utils/lenis';
 import type { FocusSnapshot } from './handoff-blob';
 import { clearEarlyLocalePosition, takeEarlyLocalePosition } from './early-locale-position';
 import { createReadingSession, type NavigationIntent, type ScrollContext, type SessionPorts } from './reading-session';
@@ -77,21 +76,12 @@ function restoreFocus(focus: FocusSnapshot | null): void {
 }
 
 /**
- * Lenis-aware instant scroll to `y`. Mirrors HeroBanner.jumpTo — resize() first
- * so Lenis's debounced dimension cache matches the just-remounted page before we
- * target a position past the old (shorter/taller) limit, then an immediate forced
- * scroll so no easing animation plays. Shared by the default restore AND the
- * page-level ScrollContexts (home pin-fraction, prose heading) so all scroll
- * restore goes through one Lenis-safe path.
+ * Instant scroll to `y`, shared by the default restore and page-level
+ * ScrollContexts (home pin-fraction, prose heading) so all scroll restore
+ * goes through one path without smooth-scroll easing.
  */
-export function lenisAwareScrollTo(y: number): void {
-	const lenis = getLenis();
-	if (lenis) {
-		lenis.resize();
-		lenis.scrollTo(y, { immediate: true, force: true });
-	} else {
-		window.scrollTo(0, y);
-	}
+export function instantScrollTo(y: number): void {
+	window.scrollTo(0, y);
 }
 
 function nextFrame(): Promise<void> {
@@ -127,7 +117,7 @@ const history: SessionPorts['history'] = {
 const session = createReadingSession({
 	history,
 	scrollY: () => window.scrollY,
-	scrollTo: lenisAwareScrollTo,
+	scrollTo: instantScrollTo,
 	store: {
 		get: (key) => sessionStorage.getItem(key),
 		set: (key, value) => sessionStorage.setItem(key, value),

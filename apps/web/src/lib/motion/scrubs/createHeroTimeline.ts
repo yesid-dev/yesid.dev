@@ -277,7 +277,7 @@ export function createHeroTimeline(
 	tl.to(s6, { opacity: 1, duration: 0.1, stagger: 0.02, ease: 'power1.out' }, 1.28);
 	tl.to(s7, { opacity: 1, y: 0, duration: 0.1, ease: 'power1.out' }, 1.30);
 
-	// Desktop (Lenis): scrub:true = 1:1 tracking, Lenis provides smoothing.
+	// Desktop (native): scrub:true = 1:1 tracking with compositor scroll.
 	// Mobile (native touch): scrub:0.5 = small buffer for stable touch feel.
 	const isTouch = ScrollTrigger.isTouch > 0;
 

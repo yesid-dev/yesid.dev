@@ -14,7 +14,6 @@
   import { siteLabels } from '#lib/content/index.ts';
   import ProjectImpactCard from './ProjectImpactCard.svelte';
   import ProjectOverviewCard from './ProjectOverviewCard.svelte';
-  import { scrollChain } from '@yesid/motion/actions';
 
   const glanceChrome = siteLabels.projectsChrome.detail.glance;
   const glanceStackTitle = resolveLocale(glanceChrome.stack, locale);
@@ -38,11 +37,10 @@
   const hasServices = $derived(services.length > 0);
 </script>
 
-<!-- Bare rail (no StickyPanel box); scrollChain keeps the nested-scroll exemption on this element. -->
+<!-- Bare rail (no StickyPanel box). -->
 <div
   class="glance-rail scrollbar-hidden reading-support"
   data-testid="project-glance-panel{mobile ? '-mobile' : ''}"
-  use:scrollChain
 >
     {#if !mobile}
       <div class="mb-4"><ProjectOverviewCard {project} {codeHighlights} /></div>

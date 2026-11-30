@@ -232,8 +232,8 @@ test('keyboard activation rewinds without an orange wall and supports repeated p
 	// PAINT-LEVEL rewind probe (regression: the rewind once painted a solid
 	// brand-orange wall — the hero-text container stuck at its 200×+ initial
 	// scale with the replay opacity shield, its giant dot glyph covering the
-	// viewport, because the pre-position jumps were clamped to Lenis' stale
-	// cached limit and the scrub never rendered the track's top segment).
+	// viewport, because pre-position jumps were once clamped to a stale
+	// cached scroll limit and the scrub never rendered the track's top segment).
 	// Scroll assertions alone can't catch that class of bug, so: wait for the
 	// rewind to pass BELOW 40% of the pin distance (timeline time < Phase 5
 	// start ⇒ no legitimate full-viewport orange zoom frame exists), then

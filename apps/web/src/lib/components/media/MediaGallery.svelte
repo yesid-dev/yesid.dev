@@ -41,7 +41,7 @@
 		return projectImageOpenTemplate.replace('{caption}', imageCaption(image));
 	}
 </script>
-<div class="project-image-gallery" class:project-image-gallery--videos={kind === 'video'} data-testid={kind === 'image' ? 'project-image-gallery' : 'article-video-gallery'} data-lenis-prevent>
+<div class="project-image-gallery" class:project-image-gallery--videos={kind === 'video'} data-testid={kind === 'image' ? 'project-image-gallery' : 'article-video-gallery'}>
 	{#each images as image (image.id)}
 		{@const source = imageSource(image, 'hero-1200')}
 		<figure class="project-image-gallery__item">

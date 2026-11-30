@@ -83,8 +83,7 @@ test('replay pins immediately and completes after its visual scrub', async ({ pa
 			const spacer = pin.parentElement!;
 			return spacer.classList.contains('pin-spacer')
 				&& parseFloat(getComputedStyle(spacer).paddingBottom) > window.innerHeight
-				&& window.scrollY < 1
-				&& !document.documentElement.classList.contains('lenis-scrolling');
+				&& window.scrollY < 1;
 		})).toBe(true);
 		await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 15_000 }).toBeLessThan(1);
 		await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));

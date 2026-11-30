@@ -15,7 +15,6 @@
 	import { siteLabels } from '#lib/content/index.ts';
 	import { orderServices } from '#lib/utils/station.ts';
 	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-	import { scrollChain } from '@yesid/motion/actions';
 
 	// Keyed pages remount, so the initialization-time locale stays current.
 	const locale = getLocale();
@@ -103,7 +102,6 @@
 		aria-label={navAria}
 		class="station-strip-nav"
 		class:swipe-lock={swipeActive}
-		use:scrollChain
 		ontouchstart={onTouchStart}
 		ontouchmove={onTouchMove}
 		ontouchend={onTouchEnd}
