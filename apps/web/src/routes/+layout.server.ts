@@ -5,6 +5,7 @@ import { catalog as defaultCatalog, type ContentCatalog } from '#lib/catalog/ind
 import { resolvePageSeo } from '#lib/adapters/page-seo.ts';
 import { localeFromParams, stripLocaleSegment, delocalizePath } from '#lib/utils/locale-routing.ts';
 import { orderServices } from '#lib/utils/station.ts';
+import { clientFaviconUrl } from '#lib/navigation/menu-groups.ts';
 
 export const prerender = true;
 
@@ -30,12 +31,34 @@ export const load = (async ({ route, params, url }, content: ContentCatalog = de
 	const footerServices = orderServices(content.services.available(locale)).map((service) => ({
 		href: `/services/${service.id}`,
 		label: service.title,
+		iconSrc: service.svg ? `/svg/services/${service.svg}` : undefined,
 		priority: 1 as const,
 	}));
+	const availableProjects = [...content.projects.available(locale)].sort(
+		(a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)),
+	);
+	const menuClientProjects = availableProjects
+		.filter((project) => project.kind === 'client')
+		.map((project) => ({
+			href: `/projects/${project.slug}`,
+			label: project.title,
+			iconSrc: clientFaviconUrl(project.liveUrl),
+			priority: 1 as const,
+		}));
+	const menuOwnProjects = availableProjects
+		.filter((project) => project.kind !== 'client')
+		.map((project) => ({
+			href: `/projects/${project.slug}`,
+			label: project.title,
+			iconSrc: '/favicon.svg',
+			priority: 1 as const,
+		}));
 	return {
 		headerLinks: content.nav.byPlacement('header'),
 		footerLinks: content.nav.byPlacement('footer'),
 		footerServices,
+		menuClientProjects,
+		menuOwnProjects,
 		menuItems: content.nav.byPlacement('menu'),
 		errorPage: content.content.errorPage(),
 		morphShapes: content.content.morphShapes(),

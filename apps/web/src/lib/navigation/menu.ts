@@ -11,6 +11,6 @@ export function menuHref(href: string, locale: Locale): string {
 }
 
 /** Missing localized CMS labels stay absent instead of borrowing another language. */
-export function visibleMenuItems(items: readonly NavLink[], locale: Locale): readonly NavLink[] {
+export function visibleMenuItems<T extends NavLink>(items: readonly T[], locale: Locale): readonly T[] {
 	return items.filter((item) => item.href.trim() && item.label[locale]?.trim());
 }

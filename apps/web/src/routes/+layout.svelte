@@ -11,7 +11,7 @@
 	import Mail from '@lucide/svelte/icons/mail';
 	import LogIn from '@lucide/svelte/icons/log-in';
 	import { menuHref, visibleMenuItems, CLIENT_LOGIN_URL } from '#lib/navigation/menu.ts';
-	import { groupMenuItems } from '#lib/navigation/menu-groups.ts';
+	import { groupMenuItems, isMenuItemCurrent, type MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
 	import { browser } from '$app/env';
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
 	import { viewTransition } from '@yesid/motion/utils/viewTransition';
@@ -48,7 +48,9 @@
 	let { data, children }: { data: LayoutData & {
 		headerLinks?: readonly NavLink[];
 		footerLinks?: readonly NavLink[];
-		footerServices?: readonly NavLink[];
+		footerServices?: readonly MenuCatalogLink[];
+		menuClientProjects?: readonly MenuCatalogLink[];
+		menuOwnProjects?: readonly MenuCatalogLink[];
 		menuItems?: readonly NavLink[];
 		morphShapes?: readonly MorphShape[];
 	}; children: import('svelte').Snippet } = $props();
@@ -58,6 +60,8 @@
 	const headerLinks = $derived(data.headerLinks ?? []);
 	const footerLinks = $derived(data.footerLinks ?? []);
 	const footerServices = $derived(data.footerServices ?? []);
+	const menuClientProjects = $derived(data.menuClientProjects ?? []);
+	const menuOwnProjects = $derived(data.menuOwnProjects ?? []);
 	const menuItems = $derived(data.menuItems ?? []);
 
 	// Error renders use the browser tab title of their own status row.
@@ -129,17 +133,30 @@
 		[CLIENT_LOGIN_URL]: LogIn,
 	};
 	const isCurrent = (href: string) => (href === '/' ? basePath === '/' : basePath.startsWith(href));
-	// The menu's organised groups, built from the same visible destinations the flat menu used: the
-	// links, current states, icons, subtitles, locale hrefs and external attributes are unchanged.
+	// Up to five non-redundant columns (SERVICES · CLIENT PROJECTS · MY PROJECTS · EXPLORE · CONTACT).
+	// Catalog columns collapse by default on mobile; services use custom SVGs, client projects use
+	// open-net favicons (falling back to FolderOpen offline), and own projects share /favicon.svg.
 	const menuGroups = $derived(
-		groupMenuItems(visibleMenuItems(menuItems, locale), locale).map((group) => ({
+		groupMenuItems(visibleMenuItems(menuItems, locale), locale, {
+			services: visibleMenuItems(footerServices, locale),
+			clientProjects: visibleMenuItems(menuClientProjects, locale),
+			ownProjects: visibleMenuItems(menuOwnProjects, locale),
+		}).map((group) => ({
 			label: group.label,
+			mobileCollapse: group.mobileCollapse,
 			items: group.items.map((item) => ({
 				href: menuHref(item.href, locale),
 				label: resolveLocale(item.label, locale),
 				subtitle: item.subtitle ? resolveLocale(item.subtitle, locale) : undefined,
-				current: isCurrent(item.href),
-				icon: MENU_ICONS[item.href],
+				current: isMenuItemCurrent(item.href, basePath),
+				iconSrc: item.iconSrc,
+				icon:
+					MENU_ICONS[item.href] ??
+					(group.key === 'clientProjects' || group.key === 'myProjects'
+						? FolderOpen
+						: group.key === 'services'
+							? Wrench
+							: undefined),
 			})),
 		})),
 	);
@@ -221,7 +238,7 @@
 	{/if}
 </svelte:head>
 
-<SiteRoot family="marketing" lang={locale} smoothScroll={false}>
+<SiteRoot family="marketing" lang={locale}>
 	<SeoHead {...seoHeadProps(seo, locale, data.themeColor)} />
 	<div class="site-grid circuit-grid" data-testid="site-grid" aria-hidden="true"></div>
 

@@ -10,6 +10,7 @@ import {
 	errorPageContent as staticErrorPageContent,
 } from '#lib/catalog/chrome.ts';
 import type { NavLink, ErrorPageContent } from '#lib/navigation/types.ts';
+import type { MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
 // Error renders without serialized server data use the same generated chrome as SSR.
 import { morphShapes as generatedMorphShapes } from '#lib/catalog/chrome.ts';
 import type { Locale, MorphShape, PageSeo, SiteSeoDefaults } from '#lib/types.ts';
@@ -18,7 +19,9 @@ import type { Locale, MorphShape, PageSeo, SiteSeoDefaults } from '#lib/types.ts
 interface LayoutSlotData {
 	headerLinks: readonly NavLink[];
 	footerLinks: readonly NavLink[];
-	footerServices: readonly NavLink[];
+	footerServices: readonly MenuCatalogLink[];
+	menuClientProjects: readonly MenuCatalogLink[];
+	menuOwnProjects: readonly MenuCatalogLink[];
 	menuItems: readonly NavLink[];
 	/** Generated generic error page (status 0 fallback row). Forwarded to
 	 *  +error.svelte via `$page.data.errorPage`. SvelteKit error pages have no
@@ -45,6 +48,8 @@ export const load: LayoutLoad = async ({ data, url }) => {
 		headerLinks: staticNavLinks,
 		footerLinks: staticFooterLinks,
 		footerServices: [],
+		menuClientProjects: [],
+		menuOwnProjects: [],
 		menuItems: staticMenuItems,
 		errorPage: staticErrorPageContent,
 	};
@@ -53,6 +58,8 @@ export const load: LayoutLoad = async ({ data, url }) => {
 		headerLinks: serverData.headerLinks ?? slotFallback.headerLinks,
 		footerLinks: serverData.footerLinks ?? slotFallback.footerLinks,
 		footerServices: serverData.footerServices ?? slotFallback.footerServices,
+		menuClientProjects: serverData.menuClientProjects ?? slotFallback.menuClientProjects,
+		menuOwnProjects: serverData.menuOwnProjects ?? slotFallback.menuOwnProjects,
 		menuItems: serverData.menuItems ?? slotFallback.menuItems,
 		errorPage: serverData.errorPage ?? slotFallback.errorPage,
 	};

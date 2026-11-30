@@ -20,7 +20,7 @@ const productionDirectives = {
 	'default-src': ['self'],
 	'script-src': ['self', themeScriptHash, localeScriptHash, weatherScriptHash, 'https://static.cloudflareinsights.com'],
 	'style-src': ['self', 'unsafe-inline'],
-	'img-src': ['self', 'data:', 'blob:', 'https://i.ytimg.com'],
+	'img-src': ['self', 'data:', 'blob:', 'https://i.ytimg.com', 'https://www.google.com', 'https://*.gstatic.com'],
 	'font-src': ['self', 'data:'],
 	'connect-src': ['self', 'https://api.web3forms.com', 'https://transit.yesid.dev'],
 	'manifest-src': ['self'],
@@ -46,7 +46,7 @@ describe('CSP deployment policy', () => {
 			...productionDirectives,
 			'script-src': ['self', themeScriptHash, localeScriptHash, weatherScriptHash, 'https://static.cloudflareinsights.com', 'https://vercel.live'],
 			'style-src': ['self', 'unsafe-inline', 'https://vercel.live'],
-			'img-src': ['self', 'data:', 'blob:', 'https://i.ytimg.com', 'https://vercel.live', 'https://vercel.com'],
+			'img-src': ['self', 'data:', 'blob:', 'https://i.ytimg.com', 'https://www.google.com', 'https://*.gstatic.com', 'https://vercel.live', 'https://vercel.com'],
 			'font-src': ['self', 'data:', 'https://vercel.live', 'https://assets.vercel.com'],
 			'connect-src': [
 				'self',
