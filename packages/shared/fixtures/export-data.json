@@ -20572,11 +20572,9 @@
 				"footer": {
 					"tagline": {"en":"// digital infrastructure","fr":"// infrastructure numérique","es":"// infraestructura digital"},
 					"location": {"en":"Montreal, QC · Remote","fr":"Montréal, QC · À distance","es":"Montreal, QC · Remoto"},
-					"statusPrefix": {"en":"system online ·","fr":"système en ligne ·","es":"sistema en línea ·"},
 					"exploreLabel": {"en":"EXPLORE","fr":"EXPLORER","es":"EXPLORA"},
 					"legalLabel": {"en":"LEGAL","fr":"LÉGAL","es":"LEGAL"},
-					"connectLabel": {"en":"Elsewhere","fr":"Ailleurs","es":"En otros lugares"},
-					"liveLabel": {"en":"Live","fr":"En direct","es":"En vivo"}
+					"connectLabel": {"en":"Elsewhere","fr":"Ailleurs","es":"En otros lugares"}
 				}
 			},
 			"heroDashboard": {
