@@ -25,18 +25,27 @@ export function pillStepsAside(selector: string): PillStepsAside {
 			// A hidden or not-yet-laid-out marker has no visible closing band to clear.
 			aside = (box.width > 0 || box.height > 0) && box.top < window.innerHeight - PILL_CLEARANCE_PX;
 		};
+		let raf = 0;
+		const scheduleUpdate = () => {
+			if (raf) return;
+			raf = requestAnimationFrame(() => {
+				raf = 0;
+				update();
+			});
+		};
 		const observer = new IntersectionObserver(
 			update,
 			{ rootMargin: `0px 0px -${PILL_CLEARANCE_PX}px 0px` },
 		);
 		observer.observe(band);
 		// Instant keyboard or restored-position jumps can skip the observer's intersection range.
-		window.addEventListener('scroll', update, { passive: true });
-		window.addEventListener('resize', update);
+		window.addEventListener('scroll', scheduleUpdate, { passive: true });
+		window.addEventListener('resize', update, { passive: true });
 		update();
 		return () => {
+			if (raf) cancelAnimationFrame(raf);
 			observer.disconnect();
-			window.removeEventListener('scroll', update);
+			window.removeEventListener('scroll', scheduleUpdate);
 			window.removeEventListener('resize', update);
 		};
 	});

@@ -7,9 +7,8 @@
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { siteLabels } from '#lib/content/index.ts';
-	import { getLenis } from '@yesid/motion/utils/lenis';
 	import { RailTitle } from '@yesid/ui/brand';
-	import { PageSection } from '@yesid/ui/layout';
+	import { PageSections, PageSection } from '@yesid/ui/layout';
 	import StationTabs from '#lib/components/shared/StationTabs.svelte';
 	import CtaBand from '#lib/components/shared/CtaBand.svelte';
 	import ServiceCard from './ServiceCard.svelte';
@@ -32,19 +31,13 @@
 	// station clicks own it.
 	let activeId = $state(untrack(() => sorted[0]?.id ?? ''));
 
-	// Lenis-aware scroll to a service card; activeId follows from the IntersectionObserver
+	// Smooth-scroll to a service card; activeId follows from the IntersectionObserver
 	// once the card lands in view. Focus moves to the card's title, below the sticky strip.
 	function scrollToStation(id: string, focus = false) {
-		const lenis = getLenis();
 		const target = document.querySelector<HTMLElement>(`#service-${id}`);
 		if (!target) return;
-		if (lenis) {
-			// Lenis already honours the target's CSS scroll-margin-top.
-			lenis.scrollTo(target);
-		} else {
-			// Native fallback already honours scroll-margin-top.
-			target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		}
+		// Native scrollIntoView honours the target's CSS scroll-margin-top.
+		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		if (focus) document.getElementById(`svc-title-${id}`)?.focus({ preventScroll: true });
 	}
 
@@ -55,9 +48,8 @@
 		if (!browser) return;
 		const url = new URL(page.url.href);
 		url.searchParams.set('station', id);
-		// Await the navigation BEFORE scrolling: on touch devices (no Lenis) a native smooth
-		// scroll fired before goto settled was cancelled mid-animation. replaceState keeps the
-		// jump out of the history stack (a scroll position, not a destination).
+		// Await the navigation BEFORE scrolling: a native smooth scroll fired before goto settles
+		// can be cancelled mid-animation. replaceState keeps the jump out of the history stack.
 		await gotoPreservingScroll(url.toString(), { replaceState: true });
 		scrollToStation(id, true);
 	}
@@ -102,14 +94,14 @@
 
 <!--
   /services (D-M5, DEV-39): the orange top strip, sticky, selects a service; "Services." on the
-  left rail; four alike service cards; the closing band. The owner omits a divider around
-  this page's closing band; its sections keep their semantics without registering a boundary.
+  left rail; four alike service cards; the hand-drawn section boundary; the closing band.
 -->
 <div class="services-page" data-testid="service-listing-page" data-register="reading">
 	<div class="tabs-bar">
 		<StationTabs services={sorted} {activeId} mode="scroll" onSelect={handleStationSelect} />
 	</div>
 
+	<PageSections divider="hand-drawn">
 		<PageSection class="services-list-section" aria-labelledby="services-heading">
 			<RailTitle clipAtHeader={false}
 				{heading}
@@ -131,6 +123,7 @@
 		<PageSection class="services-band" data-register="expressive" data-testid="services-cta">
 			<CtaBand testidPrefix="services-cta-band" leadingRule={false} />
 		</PageSection>
+	</PageSections>
 </div>
 
 <style>

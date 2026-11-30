@@ -86,7 +86,7 @@
 				onCloseAutoFocus={media.restoreOpener}
 			>
 				{#snippet child({ props })}
-					<div {...props} class="project-image-gallery__lightbox-panel" data-lenis-prevent data-card-interactive ontouchstart={startSwipe} ontouchend={endSwipe} ontouchcancel={() => { touchStart = null; }}>
+					<div {...props} class="project-image-gallery__lightbox-panel" data-card-interactive ontouchstart={startSwipe} ontouchend={endSwipe} ontouchcancel={() => { touchStart = null; }}>
 						<button
 							type="button"
 							class="project-image-gallery__close"

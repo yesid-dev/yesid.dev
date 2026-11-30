@@ -81,13 +81,43 @@
 		fit.observe(noteEl);
 		fit.observe(groundHost);
 		// The reveal completes with the footer top at 70% of the viewport; the ending starts 100vh earlier.
+		// Gate scroll tracking to the active window near the section and coalesce to rAF.
+		let active = typeof IntersectionObserver === 'undefined';
+		let raf = 0;
 		const follow = () => {
-			viewportHeight = document.documentElement.clientHeight;
-			note = clamp(1.7 - groundHost.getBoundingClientRect().bottom / viewportHeight);
+			const vh = document.documentElement.clientHeight;
+			if (vh !== viewportHeight) viewportHeight = vh;
+			const next = clamp(1.7 - groundHost.getBoundingClientRect().bottom / vh);
+			if (Math.abs(next - note) > 0.001 || next === 0 || next === 1) {
+				note = next;
+			}
 		};
+		const scheduleFollow = () => {
+			if (!active || raf) return;
+			raf = requestAnimationFrame(() => {
+				raf = 0;
+				follow();
+			});
+		};
+		const onResize = () => {
+			if (raf) cancelAnimationFrame(raf);
+			raf = 0;
+			follow();
+		};
+		let visibilityObserver: IntersectionObserver | undefined;
+		if (typeof IntersectionObserver !== 'undefined') {
+			visibilityObserver = new IntersectionObserver(
+				(entries) => {
+					active = entries.some((entry) => entry.isIntersecting);
+					if (active) follow();
+				},
+				{ rootMargin: '120% 0px 20% 0px' },
+			);
+			visibilityObserver.observe(sectionEl);
+		}
 		follow();
-		addEventListener('scroll', follow, { passive: true });
-		addEventListener('resize', follow);
+		addEventListener('scroll', scheduleFollow, { passive: true });
+		addEventListener('resize', onResize, { passive: true });
 		initScrollTriggerConfig();
 		const context = gsap.context(() => {
 			if (isPrefersReducedMotion()) return;
@@ -96,10 +126,12 @@
 				.from('[data-closer-row]', { opacity: 0, x: -10, stagger: 0.05, duration: durationSec('slow') }, '-=0.3');
 		}, sectionEl);
 		return () => {
+			if (raf) cancelAnimationFrame(raf);
+			visibilityObserver?.disconnect();
 			context.revert();
 			fit.disconnect();
-			removeEventListener('scroll', follow);
-			removeEventListener('resize', follow);
+			removeEventListener('scroll', scheduleFollow);
+			removeEventListener('resize', onResize);
 		};
 	});
 </script>

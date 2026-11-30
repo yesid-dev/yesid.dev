@@ -1,4 +1,4 @@
-import { getNavigationCaptureY, lenisAwareScrollTo, registerScrollContext, type ScrollContext } from './locale-handoff.svelte';
+import { getNavigationCaptureY, instantScrollTo, registerScrollContext, type ScrollContext } from './locale-handoff.svelte';
 import type { SectionBox } from './reading-position-plan';
 import { createDetailReading, type ReadingSection } from './detail-reading';
 import type { SectionJump } from '@yesid/ui/brand';
@@ -60,7 +60,7 @@ export function detailReadingPosition(selector: string, navigation?: Pick<Sectio
 			}),
 		viewportHeight: () => window.innerHeight,
 		scrollY: () => window.scrollY,
-		scrollTo: lenisAwareScrollTo,
+		scrollTo: instantScrollTo,
 		departureY: getNavigationCaptureY,
 		bulkExpanded: () => document.documentElement.dataset.sectionsChoice === 'expanded',
 		jump: navigation ? (id) => navigation.jump(id, { behavior: 'auto' }) : undefined,

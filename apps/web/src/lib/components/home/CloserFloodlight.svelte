@@ -46,9 +46,10 @@
 			color-mix(in srgb, var(--accent) 1.5%, transparent) 65%,
 			transparent 100%
 		);
-		filter: blur(8px);
+		filter: blur(4px);
 		pointer-events: none;
 		transform-origin: bottom;
+		will-change: transform;
 		scale: 1 var(--closer-beam, 1);
 	}
 	:global([data-theme='light']) .closer-beam {

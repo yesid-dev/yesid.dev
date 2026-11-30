@@ -48,6 +48,7 @@ export function createCrescendoScrub(
 	// throws "Ui is not a function" in minified production. Idempotent.
 	initScrollTriggerConfig();
 
+	let lastScale = '';
 	const st = ScrollTrigger.create({
 		trigger: section,
 		start: 'top bottom',
@@ -56,8 +57,11 @@ export function createCrescendoScrub(
 		onUpdate: (self) => {
 			// t ∈ [0, 1, 0] via sin(π·progress) — 0 at edges, 1 at mid-scroll.
 			const t = Math.sin(self.progress * Math.PI);
-			const scale = minScale + t * (maxScale - minScale);
-			target.style.scale = String(scale);
+			const scale = (minScale + t * (maxScale - minScale)).toFixed(4);
+			if (scale !== lastScale) {
+				lastScale = scale;
+				target.style.scale = scale;
+			}
 		},
 	});
 

@@ -44,12 +44,25 @@
 	let place = $state<WeatherPlaceId>('skyline');
 	let reduced = $state(false);
 	let hidden = $state(false);
+	let inView = $state(true);
+	let cardBodyEl = $state<HTMLElement | null>(null);
 
 	onMount(() => {
 		const motion = matchMedia('(prefers-reduced-motion: reduce)');
 		const readMotion = () => (reduced = motion.matches);
 		readMotion();
 		motion.addEventListener('change', readMotion);
+
+		let viewObserver: IntersectionObserver | undefined;
+		if (typeof IntersectionObserver !== 'undefined' && cardBodyEl) {
+			viewObserver = new IntersectionObserver(
+				(entries) => {
+					inView = entries.some((entry) => entry.isIntersecting);
+				},
+				{ rootMargin: '100px' },
+			);
+			viewObserver.observe(cardBodyEl);
+		}
 
 		// Clock-aligned rotation: every visitor sees the same place in the same
 		// minute. Pause holds the place (WCAG 2.2.2); play jumps to the current one.
@@ -96,6 +109,7 @@
 		});
 
 		return () => {
+			viewObserver?.disconnect();
 			clearTimeout(timer);
 			clearTimeout(sunTimer);
 			unsubscribe();
@@ -128,9 +142,9 @@
 	data-phase={known ? scene.phase : undefined}
 	data-register={heading !== undefined ? 'expressive' : undefined}
 >
-	<WeatherScene {scene} {place} pending={!known} {reduced} {hidden} />
+	<WeatherScene {scene} {place} pending={!known} {reduced} hidden={hidden || !inView} />
 
-	<div class="relative flex h-full flex-col">
+	<div class="relative flex h-full flex-col" bind:this={cardBodyEl}>
 		{#if heading !== undefined}
 			<AboutCardHeading text={heading} />
 		{:else}

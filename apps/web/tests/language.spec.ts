@@ -216,7 +216,7 @@ function firstVisibleSectionTrigger(page: Page): Locator {
 
 const PROJECTS_URL = '/projects';
 const SCROLL_TO = 450; // a few hundred px down — clear of the top, within the listing
-const TOLERANCE = 200; // loose: Lenis settle + FR/EN height drift, anti-flake
+const TOLERANCE = 200; // loose: FR/EN height drift, anti-flake
 
 	test('listing: /projects scroll position is preserved across EN→FR toggle', async ({
 		page,
@@ -226,7 +226,7 @@ const TOLERANCE = 200; // loose: Lenis settle + FR/EN height drift, anti-flake
 		await page.goto(PROJECTS_URL);
 		await expect(page.getByTestId('project-listing')).toBeVisible();
 
-		// Scroll down a few hundred px and let Lenis settle.
+		// Scroll down a few hundred px.
 		await page.evaluate((y) => window.scrollTo(0, y), SCROLL_TO);
 		await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(
 			SCROLL_TO - TOLERANCE,

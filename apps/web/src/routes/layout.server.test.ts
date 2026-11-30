@@ -13,6 +13,9 @@ describe('generated layout data', () => {
 		const result = await callLoad();
 		expect(result.headerLinks).toEqual(catalog.nav.byPlacement('header'));
 		expect(result.footerLinks).toEqual(catalog.nav.byPlacement('footer'));
+		expect(result.footerServices.map((service) => service.href)).toEqual(
+			expect.arrayContaining(['/services/web-development', '/services/data-pipeline', '/services/analytics-reporting', '/services/database-engineering']),
+		);
 		expect(result.menuItems).toEqual(catalog.nav.byPlacement('menu'));
 		expect(result.errorPage).toEqual(catalog.content.errorPage());
 		expect(result.morphShapes).toEqual(catalog.content.morphShapes());

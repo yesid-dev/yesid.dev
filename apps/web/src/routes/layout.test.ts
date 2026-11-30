@@ -60,6 +60,7 @@ describe('+layout.ts load', () => {
 		// Each navigation placement falls back to its own export.
 		expect(result.headerLinks).toEqual(staticNavLinks);
 		expect(result.footerLinks).toEqual(staticFooterLinks);
+		expect(result.footerServices).toEqual([]);
 		expect(result.menuItems).toEqual(staticMenuItems);
 		expect(result.errorPage).toEqual(staticErrorPageContent);
 	});

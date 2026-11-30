@@ -28,10 +28,11 @@ test('hovering the train card outside its button morphs its drawing', async ({ p
 	await expect.poll(drawing).not.toBe(before);
 });
 
-test('the Services listing has no divider at its closing band', async ({ page }) => {
+test('the Services listing draws one hand-drawn divider before its closing band', async ({ page }) => {
 	await page.goto('/services');
 	await expect(page.getByTestId('services-cta-band')).toBeVisible();
-	await expect(page.getByTestId('service-listing-page').locator('[data-slot="page-section-boundary"], [data-edge-rule]')).toHaveCount(0);
+	await expect(page.getByTestId('service-listing-page').locator('[data-slot="page-section-boundary"]')).toHaveCount(1);
+	await expect(page.getByTestId('service-listing-page').locator('[data-edge-rule]')).toHaveCount(0);
 });
 
 test('Fun Facts uses an orange drawn cross within its compact quadrants', async ({ page }, info) => {

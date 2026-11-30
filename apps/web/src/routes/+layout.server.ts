@@ -4,6 +4,7 @@ import type { LayoutServerLoad } from './$types';
 import { catalog as defaultCatalog, type ContentCatalog } from '#lib/catalog/index.ts';
 import { resolvePageSeo } from '#lib/adapters/page-seo.ts';
 import { localeFromParams, stripLocaleSegment, delocalizePath } from '#lib/utils/locale-routing.ts';
+import { orderServices } from '#lib/utils/station.ts';
 
 export const prerender = true;
 
@@ -26,9 +27,15 @@ export const load = (async ({ route, params, url }, content: ContentCatalog = de
 		}
 		if (routeId === '/legal/[slug]' && !content.legal.bySlug(params.slug ?? '')) error(404, 'Legal page not found');
 	}
+	const footerServices = orderServices(content.services.available(locale)).map((service) => ({
+		href: `/services/${service.id}`,
+		label: service.title,
+		priority: 1 as const,
+	}));
 	return {
 		headerLinks: content.nav.byPlacement('header'),
 		footerLinks: content.nav.byPlacement('footer'),
+		footerServices,
 		menuItems: content.nav.byPlacement('menu'),
 		errorPage: content.content.errorPage(),
 		morphShapes: content.content.morphShapes(),

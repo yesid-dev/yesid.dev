@@ -14,7 +14,7 @@
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { ScrollTrigger } from '@yesid/motion/utils/gsap';
-	import { registerScrollContext, lenisAwareScrollTo } from '#lib/state/locale-handoff.svelte.ts';
+	import { registerScrollContext, instantScrollTo } from '#lib/state/locale-handoff.svelte.ts';
 	import { siteLabels } from '#lib/content/index.ts';
 	import type { GlanceFact } from '#lib/utils/glance-facts.ts';
 	import type {
@@ -144,7 +144,7 @@
 					const pin = findPinTrigger();
 					if (pin) ScrollTrigger.refresh();
 
-					lenisAwareScrollTo(Math.round(fraction * maxScroll()));
+					instantScrollTo(Math.round(fraction * maxScroll()));
 				},
 			}),
 		);
@@ -288,5 +288,7 @@
 		z-index: -1;
 		pointer-events: none;
 		opacity: 0.75;
+		contain: strict;
+		content-visibility: auto;
 	}
 </style>
