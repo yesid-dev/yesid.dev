@@ -313,10 +313,8 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 			footer: {
 				...toLocalizedFields(tr, [
 					['tagline', 'footer_chrome_footer_tagline'], ['location', 'footer_chrome_footer_location'],
-					['statusPrefix', 'footer_chrome_footer_status_prefix'],
 					['exploreLabel', 'footer_chrome_footer_explore_label'],
 					['legalLabel', 'footer_chrome_footer_legal_label'],
-					['liveLabel', 'footer_chrome_footer_live_label'],
 				]),
 				// Restore the owner's social heading without replacing custom CMS wording.
 				connectLabel: migrateLegacyExact(

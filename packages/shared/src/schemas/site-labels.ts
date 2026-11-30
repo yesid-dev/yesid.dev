@@ -293,12 +293,9 @@ export const SiteLabelsSchema = z.object({
 		footer: z.object({
 			tagline: LocalizedStringSchema,
 			location: LocalizedStringSchema,
-			statusPrefix: LocalizedStringSchema,
 			exploreLabel: LocalizedStringSchema,
 			legalLabel: LocalizedStringSchema,
 			connectLabel: LocalizedStringSchema,
-			/** Screen-reader name of the footer status dot. */
-			liveLabel: LocalizedStringSchema,
 		}),
 	}),
 	heroDashboard: z.object({
