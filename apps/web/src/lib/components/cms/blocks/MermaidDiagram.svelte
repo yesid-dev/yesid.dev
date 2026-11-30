@@ -31,9 +31,24 @@
 		let cancelled = false;
 		let observer: MutationObserver | null = null;
 		let viewObserver: IntersectionObserver | null = null;
+		let idleId: number | null = null;
+		let timeoutId: ReturnType<typeof setTimeout> | null = null;
 		let renderToken = 0;
 		let queued = false;
 		let started = false;
+
+		function cancelDeferredStart(): void {
+			viewObserver?.disconnect();
+			viewObserver = null;
+			if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+				window.cancelIdleCallback(idleId);
+				idleId = null;
+			}
+			if (timeoutId !== null) {
+				clearTimeout(timeoutId);
+				timeoutId = null;
+			}
+		}
 
 		async function renderDiagram(): Promise<void> {
 			const token = ++renderToken;
@@ -70,8 +85,7 @@
 		function start(): void {
 			if (started || cancelled) return;
 			started = true;
-			viewObserver?.disconnect();
-			viewObserver = null;
+			cancelDeferredStart();
 			void renderDiagram();
 			observer = new MutationObserver(queueRender);
 			observer.observe(document.documentElement, {
@@ -80,8 +94,9 @@
 			});
 		}
 
-		// Defer importing Mermaid until the diagram approaches the viewport so long articles
-		// don't block initial hydration/scrolling; render immediately in headless/unit DOMs.
+		// Render immediately once near the viewport, or in idle time when off-screen so
+		// long articles don't block initial paint/scrolling while still settling for
+		// scroll-restoration and accessibility checks without requiring scroll.
 		const box = root?.getBoundingClientRect();
 		if (typeof IntersectionObserver !== 'undefined' && root && box && (box.width > 0 || box.height > 0)) {
 			viewObserver = new IntersectionObserver(
@@ -91,13 +106,18 @@
 				{ rootMargin: '400px 0px' },
 			);
 			viewObserver.observe(root);
+			if (typeof window.requestIdleCallback === 'function') {
+				idleId = window.requestIdleCallback(() => start(), { timeout: 1500 });
+			} else {
+				timeoutId = setTimeout(start, 120);
+			}
 		} else {
 			start();
 		}
 
 		return () => {
 			cancelled = true;
-			viewObserver?.disconnect();
+			cancelDeferredStart();
 			observer?.disconnect();
 		};
 	});
