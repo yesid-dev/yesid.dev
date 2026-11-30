@@ -16,6 +16,7 @@ export const projectFactory = new Factory<Project>(() => ({
 	description: localizedBlockEditorDoc(),
 	stack: ['TypeScript', 'SvelteKit'],
 	status: 'public',
+	kind: 'own',
 	featured: false,
 	relatedServices: [],
 	sections: [

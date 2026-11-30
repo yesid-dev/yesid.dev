@@ -70,6 +70,7 @@ export interface DirectusProjectsServicesRow {
 export interface DirectusProject {
 	id: string;
 	status: 'draft' | 'published' | 'archived';
+	kind?: 'client' | 'own' | null;
 	sort: number | null;
 	featured: boolean;
 	hero_image: string | null;
@@ -170,6 +171,7 @@ export function toProject(row: DirectusProject): Project {
 		description: toLocalizedBlockEditorDoc(translations, 'description'),
 		stack: stackFromTechM2M(row.tech_stack),
 		status: statusFromDirectus(row.status),
+		kind: row.kind === 'client' ? 'client' : 'own',
 		featured: row.featured,
 		relatedServices: (row.services ?? []).map((j) => j.service_id),
 		sections,

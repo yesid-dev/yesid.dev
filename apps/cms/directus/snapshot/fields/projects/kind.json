@@ -1,0 +1,75 @@
+{
+  "collection": "projects",
+  "field": "kind",
+  "type": "string",
+  "meta": {
+    "collection": "projects",
+    "conditions": null,
+    "display": "labels",
+    "display_options": {
+      "choices": [
+        {
+          "background": "#E07800",
+          "foreground": "#FFFFFF",
+          "text": "Client project",
+          "value": "client"
+        },
+        {
+          "background": "#3B82F6",
+          "foreground": "#FFFFFF",
+          "text": "Own project",
+          "value": "own"
+        }
+      ]
+    },
+    "field": "kind",
+    "group": "grp_meta",
+    "hidden": false,
+    "interface": "select-dropdown",
+    "note": "Distinguishes client engagements from own products/systems (used for navigation grouping and homepage ordering).",
+    "options": {
+      "choices": [
+        {
+          "text": "Client project",
+          "value": "client"
+        },
+        {
+          "text": "Own project",
+          "value": "own"
+        }
+      ]
+    },
+    "readonly": false,
+    "required": true,
+    "searchable": true,
+    "sort": 2,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Project kind"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "kind",
+    "table": "projects",
+    "data_type": "character varying",
+    "default_value": "own",
+    "max_length": 32,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": false,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

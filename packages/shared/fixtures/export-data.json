@@ -7423,6 +7423,7 @@
 		"projects": [
 			{
 				"slug": "transit-data-pipeline",
+				"kind": "own",
 				"cardLine": {"en":"My public dashboard · Montréal and Ottawa","fr":"Mon tableau de bord public · Montréal et Ottawa","es":"Mi panel público · Montreal y Ottawa"},
 				"title": {"en":"Transit","fr":"Transit","es":"Transit"},
 				"oneLiner": {"en":"Is my bus line reliable? A citizen dashboard built on open data.","fr":"Ma ligne d'autobus est-elle fiable? Un tableau de bord citoyen bâti sur des données ouvertes.","es":"¿Mi ruta de bus es confiable? Un tablero ciudadano hecho con datos abiertos."},
@@ -9803,6 +9804,7 @@
 			},
 			{
 				"slug": "cafe-arona",
+				"kind": "client",
 				"title": {"en":"Café Arona","fr":"Café Arona","es":"Café Arona"},
 				"oneLiner": {"en":"A complete bilingual Shopify store, custom-built and run by the family.","fr":"Une boutique Shopify bilingue complète, bâtie sur mesure et gérée par la famille.","es":"Una tienda bilingüe completa en Shopify, hecha a la medida y manejada por la familia."},
 				"description": {
@@ -11472,6 +11474,7 @@
 			},
 			{
 				"slug": "vitreva",
+				"kind": "client",
 				"title": {"en":"Vitreva","fr":"Vitreva","es":"Vitreva"},
 				"oneLiner": {"en":"A windshield business website the owner updates on their own.","fr":"Un site de pare-brise que le propriétaire met à jour lui-même.","es":"Un sitio de parabrisas que el dueño actualiza por su cuenta."},
 				"description": {
@@ -13395,6 +13398,7 @@
 			},
 			{
 				"slug": "yesid-dev",
+				"kind": "own",
 				"title": {"en":"yesid.dev","fr":"yesid.dev","es":"yesid.dev"},
 				"oneLiner": {"en":"One editor, three languages, a site that never waits on its CMS.","fr":"Un éditeur, trois langues, un site qui n'attend jamais son CMS.","es":"Un editor, tres idiomas, un sitio que nunca espera a su CMS."},
 				"description": {
@@ -15784,6 +15788,7 @@
 			},
 			{
 				"slug": "yesid-design",
+				"kind": "own",
 				"title": {"en":"yesid.design","fr":"yesid.design","es":"yesid.design"},
 				"oneLiner": {"en":"One look for every site.","fr":"Une même apparence pour chaque site.","es":"Una misma apariencia para cada sitio."},
 				"description": {
@@ -17715,6 +17720,7 @@
 			},
 			{
 				"slug": "yesid-login",
+				"kind": "own",
 				"title": {"en":"yesid.login","fr":"yesid.login","es":"yesid.login"},
 				"oneLiner": {"en":"Sign in with a code, edit your own website.","fr":"Connectez-vous avec un code, modifiez votre propre site.","es":"Entra con un código, edita tu propio sitio web."},
 				"description": {

@@ -5,6 +5,7 @@ import { ImpactMetricSchema } from './impact-metric';
 export { ImpactMetricSchema, type ImpactMetric } from './impact-metric';
 
 export const ProjectStatusSchema = z.enum(['public', 'private', 'wip']);
+export const ProjectKindSchema = z.enum(['client', 'own']);
 
 export const ProjectSectionSchema = z.object({
 	title: LocalizedStringSchema,
@@ -38,6 +39,8 @@ export const ProjectSchema = z.object({
 	/** Tags are not localized. */
 	/** Public projects appear in listings; private projects stay hidden; wip projects are flagged. */
 	status: ProjectStatusSchema,
+	/** Distinguishes client engagements from own products/systems. */
+	kind: ProjectKindSchema.default('own'),
 	featured: z.boolean(),
 	repoUrl: z.string().optional(),
 	/** Render a non-link private-repository state instead of a repository link. */
@@ -71,5 +74,6 @@ export const ProjectSummarySchema = ProjectSchema.omit({ description: true, sect
 
 export type ProjectSection = z.infer<typeof ProjectSectionSchema>;
 export type ProjectStatus = z.infer<typeof ProjectStatusSchema>;
+export type ProjectKind = z.infer<typeof ProjectKindSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type ProjectSummary = z.infer<typeof ProjectSummarySchema>;
