@@ -13,8 +13,10 @@ const LOCALES = [
 	{ path: 'es/', lang: 'es', pause: 'Pausar la animación', play: 'Reanudar la animación', scene: 'Escena del metro de Montreal', condition: 'Parcialmente nublado', temperature: celsius('es') },
 ] as const;
 
-const fulfillWeather = (page: Page, icon: string, id: number, temp = 12, condition = 'API TEXT') =>
-	page.route('**/api/weather*', (r) => r.fulfill({ json: { temp, condition, icon, id } }));
+const fulfillWeather = (page: Page, icon: string, id?: number, temp = 12, condition = 'API TEXT') =>
+	page.route('**/api/weather*', (r) =>
+		r.fulfill({ json: id === undefined ? { temp, condition, icon } : { temp, condition, icon, id } }),
+	);
 
 async function openCard(page: Page, path: string, time: Date, icon: string, id: number, siteTheme: string) {
 	await page.clock.install({ time });
@@ -303,9 +305,12 @@ test.describe('Weather card daypart, scenes, places, and contrast', () => {
 
 		// Unknown icon falls back to offline scene, never invented clear weather.
 		await page.unroute('**/api/weather*');
-		await fulfillWeather(page, '77d', 777, 21, 'meteor shower');
+		await fulfillWeather(page, '77d', undefined, 21, 'meteor shower');
 		await page.goto('/about');
-		await expect(page.locator('[data-testid="about-weather"] .weather-scene')).toHaveAttribute('data-scene', 'offline');
+		const unknownCard = page.getByTestId('about-weather');
+		await expect(unknownCard.locator('.weather-temperature')).toContainText('21');
+		await expect(unknownCard.locator('.weather-condition')).toHaveCount(0);
+		await expect(unknownCard.locator('.weather-scene')).toHaveAttribute('data-scene', 'offline');
 
 		// Minute rotation runs, pause holds, resume catches up, reduced motion swaps instantly.
 		const t0 = Date.UTC(2026, 6, 14, 3, 0); // July: seasonal balise visible
