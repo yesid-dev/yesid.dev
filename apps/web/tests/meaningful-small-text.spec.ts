@@ -51,11 +51,12 @@ for (const width of [390, 1440]) for (const theme of ['dark', 'light']) {
 			const item = aboutPageContent.interests.find(interest => interest.id === (name === 'NASA' ? 'space' : 'transit'))!;
 			await interests.getByRole('button', { name: item.label.en, exact: true }).click();
 			await interests.getByTestId('interest-credit-trigger').click();
-			const dialog = page.getByRole('dialog');
-			const credit = dialog.getByText(name, { exact: true });
+			const popover = page.getByTestId('interest-credit-box');
+			await expect(popover).toHaveAttribute('data-slot', 'popover-content');
+			const credit = popover.getByText(name, { exact: true });
 			await expect(credit).toBeVisible();
 			const size = await credit.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
-			const ratio = await contrast(credit, dialog);
+			const ratio = await contrast(credit, popover);
 			measurements.push({ text: name, size, contrast: ratio });
 			expect(size).toBeGreaterThanOrEqual(12);
 			expect(ratio).toBeGreaterThanOrEqual(4.5);

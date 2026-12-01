@@ -2,9 +2,9 @@
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import AnimationPause from '#lib/components/brand/AnimationPause.svelte';
-	import StopLabel from '#lib/components/brand/StopLabel.svelte';
+	import { StopLabel } from '@yesid/ui/brand';
 	import { animationPaused } from '#lib/state/animation-pause.ts';
-	import type { AboutWeatherConfig } from '#lib/types.ts';
+	import type { AboutWeatherConfig, Locale } from '#lib/types.ts';
 	import type { WeatherData } from '#lib/utils/weather.ts';
 	import { fetchFreshWeather } from '#lib/utils/weather-refresh.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
@@ -32,6 +32,7 @@
 		heading?: string;
 	} = $props();
 
+	const STOP_WORD: Record<Locale, string> = { en: 'STOP', fr: 'ARRÊT', es: 'PARADA' };
 	const locale = getLocale();
 
 	let freshWeather = $state<WeatherData | null>(null);
@@ -148,7 +149,7 @@
 		{#if heading !== undefined}
 			<AboutCardHeading text={heading} />
 		{:else}
-			<StopLabel {stop} {label} as="h2" />
+			<StopLabel prefix={STOP_WORD[locale]} {stop} {label} as="h2" />
 		{/if}
 
 		<!-- Centred as before, nudged up so the landmark below keeps its skyline. -->

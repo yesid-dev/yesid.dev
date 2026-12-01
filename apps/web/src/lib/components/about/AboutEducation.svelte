@@ -5,14 +5,15 @@
   so a program never breaks inside a word.
 -->
 <script lang="ts">
-	import type { AboutEducationItem } from '#lib/types.ts';
+	import type { AboutEducationItem, Locale } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { cursorGlow } from '@yesid/motion/actions';
-	import StopLabel from '#lib/components/brand/StopLabel.svelte';
+	import { StopLabel } from '@yesid/ui/brand';
 	import { Card } from '@yesid/ui/card';
 	import AboutCardHeading from './AboutCardHeading.svelte';
 
+	const STOP_WORD: Record<Locale, string> = { en: 'STOP', fr: 'ARRÊT', es: 'PARADA' };
 	const locale = getLocale();
 
 	let {
@@ -65,7 +66,7 @@
 	<div class="group h-full" use:cursorGlow>
 		<Card class="h-full p-3" data-testid="about-education">
 			<div class="relative flex h-full flex-col">
-				<StopLabel {stop} {label} as="h2" />
+				<StopLabel prefix={STOP_WORD[locale]} {stop} {label} as="h2" />
 				{@render schools()}
 			</div>
 		</Card>

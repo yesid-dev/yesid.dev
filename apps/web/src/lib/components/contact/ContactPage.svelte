@@ -19,6 +19,7 @@
 	import { TerminalPanel } from '@yesid/ui/brand';
 	import { ListingRail, PageSection, PageSections } from '@yesid/ui/layout';
 	import { Button } from '@yesid/ui/button';
+	import { Input, Textarea } from '@yesid/ui/input';
 	import type { WeatherData } from '#lib/utils/weather.ts';
 	import { fetchFreshWeather } from '#lib/utils/weather-refresh.ts';
 	import { bookingHref, directContactChannel } from '#lib/utils/high-intent-links.ts';
@@ -389,9 +390,8 @@
 								name: key,
 								required: true,
 								readonly: sending || undefined,
-								autocomplete: key === 'message' ? undefined : key,
+								invalid: Boolean(error),
 								'data-handoff-focus': `contact-${key}`,
-								'aria-invalid': error ? ('true' as const) : undefined,
 								'aria-describedby': describedBy(key),
 								class: 'contact-input',
 							}}
@@ -402,11 +402,12 @@
 									<p class="contact-hint" id={messageHintId}>
 										{resolveLocale(contactPage.formTerminal.fields.message.placeholder, locale)}
 									</p>
-									<textarea {...attributes} bind:value={state.value} rows="6"></textarea>
+									<Textarea {...attributes} bind:value={state.value} rows={6} />
 								{:else}
-									<input
+									<Input
 										{...attributes}
 										type={key === 'email' ? 'email' : 'text'}
+										autocomplete={key}
 										autocapitalize={key === 'email' ? 'off' : undefined}
 										spellcheck={key === 'email' ? false : undefined}
 										placeholder={resolveLocale(contactPage.formTerminal.fields[key].placeholder, locale)}

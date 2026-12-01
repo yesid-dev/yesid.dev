@@ -18,10 +18,11 @@
 	const glanceStackTitle = resolveLocale(detailChrome.glance.stack, locale);
 	const glanceServicesTitle = resolveLocale(detailChrome.glance.services, locale);
 	import CtaBand from '#lib/components/shared/CtaBand.svelte';
-	import SectionsToggle from '#lib/components/shared/SectionsToggle.svelte';
+	import { localeCopy } from '#lib/locales/index.ts';
 	import {
 		CollapsibleSection,
 		SectionIcon,
+		SectionsToggle,
 		TocNav,
 		useSectionJump,
 		type TocEntry,
@@ -314,7 +315,7 @@
 					<ProjectProofLinks {project} />
 				{/snippet}
 				{#snippet controls()}
-					<SectionsToggle activeEffect="none" />
+					<SectionsToggle copy={localeCopy[locale].sections} activeEffect="none" />
 				{/snippet}
 			</ArticleHeader>
 		{/snippet}
