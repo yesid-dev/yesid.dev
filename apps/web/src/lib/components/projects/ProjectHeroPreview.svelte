@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { ProjectSummary } from '#lib/types.ts';
 	import { assetImage } from '#lib/directus/assets.ts';
-	import { theme } from '@yesid/ui/state';
 	import { resolveThemeMedia } from '#lib/components/media/media-source.ts';
+	import { mediaTheme } from '#lib/components/media/media-theme.svelte.ts';
 
 	let {
 		project,
@@ -32,10 +32,11 @@
 		secondarySizes?: string;
 	} = $props();
 
-	const primaryId = $derived(resolveThemeMedia(theme.current, project.image, project.imageLight));
+	const activeTheme = $derived(mediaTheme());
+	const primaryId = $derived(resolveThemeMedia(activeTheme, project.image, project.imageLight));
 	const secondaryId = $derived(
 		project.imageSecondary
-			? resolveThemeMedia(theme.current, project.imageSecondary, project.imageSecondaryLight)
+			? resolveThemeMedia(activeTheme, project.imageSecondary, project.imageSecondaryLight)
 			: undefined,
 	);
 	const hasSecondary = $derived(Boolean(secondaryId));

@@ -10,12 +10,13 @@
 <script lang="ts">
 	import type { ImageBlock, ImageBlockFile } from '@repo/shared';
 	import { stripHtml } from '@repo/shared/utils/text';
-	import { theme, type Theme } from '@yesid/ui/state';
+	import type { Theme } from '@yesid/ui/state';
 	import {
 		imageFileSource,
 		isPortraitFile,
 		resolveThemeMedia,
 	} from '#lib/components/media/media-source.ts';
+	import { mediaTheme } from '#lib/components/media/media-theme.svelte.ts';
 	import { articleMediaLabels, getArticleMedia } from '#lib/media/article-media.svelte.ts';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
@@ -29,7 +30,8 @@
 	const media = getArticleMedia();
 	const labels = articleMediaLabels[getLocale()];
 	const openTemplate = resolveLocale(sitePageLabels.a11y.projectImageOpen, getLocale());
-	const file = $derived(resolveThemeMedia(theme.current, data.file, data.variants?.light));
+	const activeTheme = $derived(mediaTheme());
+	const file = $derived(resolveThemeMedia(activeTheme, data.file, data.variants?.light));
 	const altText = $derived(data.caption ? stripHtml(data.caption) : '');
 
 	const PORTRAIT_CAP = 400;
@@ -80,7 +82,7 @@
 		{@render capture(data.variants.light, 'light', labels.light)}
 	</div>
 {:else}
-	{@render capture(file, theme.current)}
+	{@render capture(file, activeTheme)}
 {/if}
 
 <style>

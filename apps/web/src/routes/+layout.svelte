@@ -21,6 +21,7 @@
 	import { viewTransition } from '@yesid/motion/utils/viewTransition';
 	import '@yesid/motion/ripple.css';
 	import { SiteFooter, SiteHeader, SiteRoot } from '@yesid/ui/layout';
+	import { syncHydratedTheme } from '#lib/components/media/media-theme.svelte.ts';
 	import { createNavigationLifecycle } from '@yesid/ui/brand';
 	import { localeCopy } from '#lib/locales/index.ts';
 	import { Wordmark } from '@yesid/ui/brand';
@@ -110,10 +111,15 @@
 
 	onMount(() => {
 		if (!browser) return;
+		const stopTheme = syncHydratedTheme();
 		startAnalytics();
 
 		// Reading surfaces (cards, article bodies, metrics, graphics) carry data-ripple-exempt.
-		return initGlobalRipple({ exclude: '[data-ripple-exempt]' });
+		const stopRipple = initGlobalRipple({ exclude: '[data-ripple-exempt]' });
+		return () => {
+			stopTheme();
+			stopRipple?.();
+		};
 	});
 
 	// Registered after the mount above, so the tracker exists when the first navigation reports.

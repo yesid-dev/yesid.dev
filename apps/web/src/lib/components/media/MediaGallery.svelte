@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { stripHtml } from '@repo/shared/utils/text';
-	import { theme } from '@yesid/ui/state';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
@@ -9,6 +8,7 @@
 	import { youtubeLabels } from '#lib/utils/youtube.ts';
 	import { articleMediaLabels, getArticleMedia } from '#lib/media/article-media.svelte.ts';
 	import { galleryImageSource } from './media-source.ts';
+	import { mediaTheme } from './media-theme.svelte.ts';
 
 	let { kind }: { kind: 'image' | 'video' } = $props();
 	const media = getArticleMedia()!;
@@ -36,7 +36,7 @@
 </script>
 <div class="project-image-gallery" class:project-image-gallery--videos={kind === 'video'} data-testid={kind === 'image' ? 'project-image-gallery' : 'article-video-gallery'}>
 	{#each images as image (image.id)}
-		{@const source = galleryImageSource(image, theme.current, 'hero-1200')}
+		{@const source = galleryImageSource(image, mediaTheme(), 'hero-1200')}
 		<figure class="project-image-gallery__item">
 			<button
 				type="button"
