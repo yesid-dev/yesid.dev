@@ -13,7 +13,7 @@
 	import WeatherScene from './WeatherScene.svelte';
 	import { nextRotation, placeAt, type WeatherPlaceId } from './weather-scene';
 	import { sceneState } from './weather/scene-state';
-	import { nextSunEvent } from './weather/sky';
+	import { SUNSET_ALTITUDE, nextSunEvent, sunAt } from './weather/sky';
 	import AboutCardHeading from './AboutCardHeading.svelte';
 
 	let {
@@ -34,6 +34,14 @@
 	// Prerendered pages cannot know the hour. The head boot (weather-daypart-boot.js)
 	// stamps the card's data-theme from Montréal's sun before the first paint; the
 	// drawing stays hidden until mount, when the browser sets the real sky.
+	// Match the stamped daypart during browser hydration so Svelte never removes
+	// data-theme (flashing back to the site theme and starting border/color transitions).
+	const initialTheme =
+		typeof document !== 'undefined'
+			? sunAt(Date.now()).altitude < SUNSET_ALTITUDE
+				? 'dark'
+				: 'light'
+			: undefined;
 	let now = $state<number | null>(null);
 	let place = $state<WeatherPlaceId>('skyline');
 	let hidden = $state(false);
@@ -146,10 +154,10 @@
 
 <!-- The card's light follows Montréal's sun (sunrise to sunset), not the site theme. -->
 <Card
-	class="weather-card relative h-full p-3 {known ? (scene.dark ? 'theme-dark' : 'theme-light') : ''}"
+	class="weather-card relative h-full p-3 {known ? (scene.dark ? 'theme-dark' : 'theme-light') : initialTheme ? `theme-${initialTheme}` : ''}"
 	data-testid="about-weather"
 	data-daypart={known ? (scene.dark ? 'night' : 'day') : undefined}
-	data-theme={known ? (scene.dark ? 'dark' : 'light') : undefined}
+	data-theme={known ? (scene.dark ? 'dark' : 'light') : initialTheme}
 	data-phase={known ? scene.phase : undefined}
 	data-register="expressive"
 >
@@ -189,6 +197,12 @@
 		transition:
 			background-color 0.6s ease,
 			color 0.6s ease;
+	}
+	/* Before mount, weather-daypart-boot stamps data-theme onto the prerendered card;
+	   apply that initial daypart immediately without starting card/button transitions. */
+	:global(.card-surface.weather-card:not([data-daypart])),
+	:global(.weather-card:not([data-daypart]) [data-slot='button']) {
+		transition: none;
 	}
 	:global(.weather-card:is(.theme-dark, [data-theme='dark'])) {
 		--border-brand: color-mix(in srgb, var(--primary) 45%, transparent);
