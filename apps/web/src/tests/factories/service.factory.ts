@@ -1,23 +1,16 @@
-// serviceFactory — test data for Service.
-//
-// Mirrors ServiceSchema in $lib/schemas/service. Only required fields are
-// populated by default; optional detail-page fields (subtitle, sections,
-// etc.) are omitted; pass overrides if a test needs them.
-
-import { Factory } from 'interface-forge';
-import { faker } from '@faker-js/faker';
 import type { Service } from '#lib/types.ts';
+import { createFactory } from './_factory';
 
-const localizedString = () => ({
-	en: faker.lorem.words(3),
-	fr: faker.lorem.words(3),
-	es: faker.lorem.words(3),
+const localizedString = (prefix: string, seq: number) => ({
+	en: `${prefix} ${seq} en`,
+	fr: `${prefix} ${seq} fr`,
+	es: `${prefix} ${seq} es`,
 });
 
-export const serviceFactory = new Factory<Service>(() => ({
-	id: faker.string.alphanumeric(8),
-	title: localizedString(),
-	description: localizedString(),
-	station: faker.number.int({ min: 1, max: 10 }),
+export const serviceFactory = createFactory<Service>((seq) => ({
+	id: `service-${seq}`,
+	title: localizedString('Service title', seq),
+	description: localizedString('Service description', seq),
+	station: ((seq - 1) % 10) + 1,
 	relatedProjects: [],
 }));

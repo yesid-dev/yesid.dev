@@ -6,7 +6,7 @@
 // - The scene faces south: east is on the left, west on the right. The sun rises
 //   on the left and sets on the right; a west wind blows from right to left.
 // - Angles in degrees. Wind direction is where it blows FROM (meteorology).
-import type { WeatherData } from '#lib/utils/weather.ts';
+import type { WeatherData } from '#lib/utils/weather-refresh.ts';
 import { MOON_MIN_FRACTION, MOONRISE_ALTITUDE, SUNSET_ALTITUDE, moonAt, sunAt } from './sky';
 
 export type SkyPhase = 'night' | 'deep-twilight' | 'civil-twilight' | 'golden' | 'day';

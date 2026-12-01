@@ -1,45 +1,43 @@
 /**
  * Timeout + retry wrapper around native fetch for CMS build scripts.
  *
- * This module owns the CMS request queue. It uses the package's existing
- * Bottleneck dependency for bounded concurrency and rate limiting.
- *
- * Inject as:
- *   createDirectus(url, { globals: { fetch: createQueuedFetch() } }).with(rest())
+ * Uses Bottleneck for bounded concurrency and rate limiting. Each attempt
+ * acquires a concurrency slot and releases it before any retry backoff sleep
+ * so retrying requests do not block other work.
  *
  * Defaults:
- *   - 4 concurrent requests
- *   - 50 req / 1 s rolling window (under Directus's 50 pts / 1s server cap)
+ *   - 8 concurrent requests
+ *   - 50 req / 1 s rolling window (under Directus's 50 pts / 1 s server cap)
  *   - 8 s per-attempt timeout (Neon cold-start guard)
- *   - 3 retries, exponential backoff (250ms → 500ms → 1s), jittered
+ *   - 3 retries, exponential backoff (250ms -> 500ms -> 1s), jittered
  *   - Retryable: 429, 500, 502, 503, 504
- *   - Non-retryable: 4xx other (our bug / schema mismatch)
+ *   - Non-retryable: other 4xx responses
  */
 
 import Bottleneck from 'bottleneck';
 
 export interface QueuedFetchOptions {
-	// Concurrency + rate-limiting
 	maxConcurrent?: number;
-	/** Minimum ms between job starts (1000ms / intervalCap gives req/s). */
+	/** Minimum ms between job starts (1000ms / minTime gives req/s). */
 	minTime?: number;
-	// Retry policy
 	retries?: number;
 	baseDelayMs?: number;
 	maxDelayMs?: number;
 	timeoutMs?: number;
 	retryableStatuses?: ReadonlyArray<number>;
-	// Injection seams for testing
 	fetch?: FetchFn;
 	sleep?: (ms: number) => Promise<void>;
 }
 
 /** The callable part of `fetch`, without Bun's `fetch.preconnect`. */
-export type FetchFn = (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => Promise<Response>;
+export type FetchFn = (
+	input: Parameters<typeof fetch>[0],
+	init?: Parameters<typeof fetch>[1],
+) => Promise<Response>;
 
 const DEFAULTS = {
-	maxConcurrent: 4,
-	/** 1000ms / 20ms = 50 req/s — matches Directus RATE_LIMITER cap */
+	maxConcurrent: 8,
+	/** 1000ms / 20ms = 50 req/s, matching the Directus rate-limiter cap. */
 	minTime: 20,
 	retries: 3,
 	baseDelayMs: 250,
@@ -49,7 +47,7 @@ const DEFAULTS = {
 };
 
 /**
- * Factory that returns a fetch-compatible function with concurrency + retry.
+ * Factory that returns a fetch-compatible function with bounded concurrency and retry.
  * Drop-in for the `fetch` slot in `createDirectus(url, { globals: { fetch } })`.
  */
 export function createQueuedFetch(options: QueuedFetchOptions = {}): FetchFn {
@@ -65,34 +63,32 @@ export function createQueuedFetch(options: QueuedFetchOptions = {}): FetchFn {
 
 	const limiter = new Bottleneck({ maxConcurrent, minTime });
 
-	const queuedFetch: FetchFn = (input, init) =>
-		limiter.schedule(async (): Promise<Response> => {
-			let attempt = 0;
+	const queuedFetch: FetchFn = async (input, init): Promise<Response> => {
+		let attempt = 0;
 
-			while (true) {
-				try {
-					const res = await fetchWithTimeout(upstreamFetch, input, init, timeoutMs);
+		while (true) {
+			let delay: number;
+			try {
+				const res = await limiter.schedule(() =>
+					fetchWithTimeout(upstreamFetch, input, init, timeoutMs),
+				);
 
-					if (!retryableStatuses.has(res.status) || attempt >= retries) {
-						return res;
-					}
-
-					const delay = retryAfterDelay(res, attempt, baseDelayMs, maxDelayMs);
-					await sleep(delay);
-				} catch (err: unknown) {
-					if (attempt >= retries) throw err;
-					await sleep(backoffDelay(attempt, baseDelayMs, maxDelayMs));
+				if (!retryableStatuses.has(res.status) || attempt >= retries) {
+					return res;
 				}
-				attempt++;
+
+				delay = retryAfterDelay(res, attempt, baseDelayMs, maxDelayMs);
+			} catch (err: unknown) {
+				if (attempt >= retries) throw err;
+				delay = backoffDelay(attempt, baseDelayMs, maxDelayMs);
 			}
-		});
+			await sleep(delay);
+			attempt++;
+		}
+	};
 
 	return queuedFetch;
 }
-
-// ---------------------------------------------------------------------------
-// Internal helpers
-// ---------------------------------------------------------------------------
 
 function backoffDelay(attempt: number, base: number, max: number): number {
 	const exp = base * Math.pow(2, attempt);

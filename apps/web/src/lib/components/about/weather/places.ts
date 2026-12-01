@@ -4,7 +4,10 @@
 import skyline from './places/skyline.svg?raw';
 import type { WeatherPlaceId } from '../weather-scene';
 
-const LOADERS = import.meta.glob<string>('./places/*.svg', { query: '?raw', import: 'default' });
+const LOADERS = import.meta.glob<string>(['./places/*.svg', '!./places/skyline.svg'], {
+	query: '?raw',
+	import: 'default',
+});
 const cache = new Map<WeatherPlaceId, string>([['skyline', skyline]]);
 
 /** The drawing if it is already here. */

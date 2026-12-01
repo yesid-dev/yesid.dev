@@ -8,12 +8,12 @@
  * disappear, and project columns are capped so the menu stays scannable as the portfolio grows.
  */
 
-import type { Locale, LocalizedString } from '#lib/types.ts';
+import type { Locale, LocalizedString, NavLink } from '@repo/shared/types';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import { siteNavigationLabels } from '#lib/content/site-navigation-labels.ts';
 import { menuItems } from '#lib/content/nav.ts';
-import type { NavLink } from './types.ts';
-import { CLIENT_LOGIN_URL } from './destinations.ts';
+
+export const CLIENT_LOGIN_URL = 'https://login.yesid.dev';
 
 export const MENU_GROUP_KEYS = [
 	'services',

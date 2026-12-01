@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { basename } from 'node:path';
 import type { ExportData } from '../../export-data';
-import { buildEmitConfigs } from './configs';
+import { buildEmitConfigs, EXPORT_MODULES, EXPORTED_MODULE_FILES } from '../export-modules';
 
 const completeExportData = {
 	siteMeta: {},
@@ -53,6 +53,8 @@ describe('export module registry', () => {
 			.map((config) => basename(config.filePath))
 			.sort();
 
+		expect(registeredFiles).toEqual([...EXPORTED_MODULE_FILES].sort());
+		expect(registeredFiles).toEqual(EXPORT_MODULES.flatMap((module) => [...module.files]).sort());
 		expect(registeredFiles).toEqual([
 			'about-page.ts', 'blog-bodies.ts', 'blog-page.ts', 'blog.ts', 'contact-page.ts',
 			'error-pages.ts', 'legal-pages.ts', 'media-assets.ts', 'media-variants.ts', 'morph-shapes.ts',
@@ -131,19 +133,19 @@ describe('export module registry', () => {
 		}
 	});
 
-	it('imports navigation interfaces from the code-owned navigation module', () => {
+	it('imports navigation interfaces from @repo/shared/types', () => {
 		const configs = buildEmitConfigs(completeExportData, '/tmp/out');
 
 		const nav = configs.find((entry) => basename(entry.filePath) === 'nav.ts');
 		const errors = configs.find((entry) => basename(entry.filePath) === 'error-pages.ts');
 		expect(nav?.imports).toContainEqual({
 			symbols: ['NavLink', 'MenuItem', 'ErrorPageContent'],
-			from: '#lib/navigation/types.ts',
+			from: '@repo/shared/types',
 			typeOnly: true,
 		});
 		expect(errors?.imports).toContainEqual({
 			symbols: ['ErrorPageContent'],
-			from: '#lib/navigation/types.ts',
+			from: '@repo/shared/types',
 			typeOnly: true,
 		});
 	});

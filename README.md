@@ -26,13 +26,10 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-The site runs at http://localhost:5173. Local builds read content from a
-committed fixture, so you need no credentials and no CMS access. Only Vercel
-production builds export live content from Directus. Pull requests target
-`main`, and their Vercel preview deployments build from the fixture; that
-preview is the staging environment. Merges go through the `main` merge queue:
-enqueue a green pull request with `gh pr merge --auto --squash`, and the queue
-reruns the required checks on the combined change before squash-merging it.
+The site runs at http://localhost:5173. Local builds and Vercel PR previews read
+content from the committed fixture, requiring no credentials or CMS access. Only
+Vercel production builds export live content from Directus. Merges go through
+the `main` merge queue (`gh pr merge --auto --squash`).
 
 Check, test and build:
 
@@ -50,69 +47,36 @@ bunx playwright install chromium
 bun run test:e2e
 ```
 
-## Admin deploy now
-
-`deploy-now.yml` builds and deploys an explicit ref, without tests or check gates.
-Set Actions secret `VERCEL_TOKEN`, variables `VERCEL_ORG_ID` and
-`VERCEL_PROJECT_ID` for web; set secret `RAILWAY_TOKEN` for CMS.
-Choose `web` (default), `cms`, or `both`; each target queues independently.
-The run summary records the checked-out SHA and deployment receipt.
-All four are set. Without one of them, dispatch fails early.
-
-```bash
-gh workflow run deploy-now.yml -R yesid-dev/yesid.dev --ref main -f ref=<sha> -f target=web
-```
-
-Token-free admin fallback: from an authenticated local Vercel CLI session,
-promote an existing deployment built for the **Production environment**, after
-verifying its project and intended commit. This ships that Production build
-without rebuilding it. Promoting a Preview deployment rebuilds for Production
-and cannot provide this no-rebuild fallback:
-
-```bash
-vercel promote <deployment-url> --scope mgkdantes-projects
-```
-
 ## Architecture
 
 | Path | Owns |
 |---|---|
-| [`apps/web`](apps/web/README.md) | The SvelteKit site: routes, components, SEO and the Vercel build |
+| [`apps/web`](apps/web/README.md) | The SvelteKit site: routes, modules, SEO and the Vercel build |
 | [`apps/cms`](apps/cms/README.md) | Directus schema, the content exporter, fixtures and operator tooling |
-| [`packages/shared`](packages/shared/README.md) | Types, Zod schemas and asset contracts used by both apps |
+| [`packages/shared`](packages/shared/README.md) | Types, Zod schemas and shared content contracts used by both apps |
 
-Content moves one way. Editors publish in Directus. At build time an exporter
-writes typed modules that the SvelteKit build reads, and Vercel serves the
-result. The site never queries Directus for page content at request time.
+Content moves one way:
 
 ```text
-Directus ──► exporter ──► typed modules ──► SvelteKit build ──► Vercel
-                ▲
-                └── shared fixture (local and CI builds)
+Directus -> exporter -> typed modules -> SvelteKit build -> Vercel
+               ^
+               +-- shared fixture (local and CI builds)
 ```
 
-The `@yesid/*` packages come from one exact yesid.design release, installed
-by URL and pinned by integrity in `bun.lock`. A version bump gets its own pull
-request, and the packages are never patched here.
+The `@yesid/*` packages come from one exact yesid.design release, installed by
+URL and pinned by integrity in `bun.lock`. Never patch them here.
 
 ## Documentation
 
-Longer documentation lives in Notion. This README and the per-workspace
-READMEs stay the source for local commands.
+Longer architecture docs, editorial guides, and operational runbooks (including
+`deploy-now.yml`) live in Notion:
 
-| Document | Covers | Access |
-|---|---|---|
-| [Architecture wiki](https://yesid-dev.notion.site/3603e8630690813bbe4ac7adac7d1bd7?v=4093e86306908049b5ee000c3e271459) | As-built system: setup, content model, pipeline, web app, CMS, deployment, security, testing, operations and known limits | Public |
-
-Each page is written against a pinned commit of this repository and names it.
-
-## Links
-
+- [Architecture wiki](https://yesid-dev.notion.site/3603e8630690813bbe4ac7adac7d1bd7?v=4093e86306908049b5ee000c3e271459) (public, pinned by commit)
 - Live site: [yesid.dev](https://yesid.dev)
 - Design system: [yesid-dev/yesid.design](https://github.com/yesid-dev/yesid.design)
 - Contributor guide: [AGENTS.md](AGENTS.md)
-- Security reports: [SECURITY.md](SECURITY.md)
-- Support: [SUPPORT.md](SUPPORT.md)
+- Glossary: [GLOSSARY.md](GLOSSARY.md)
+- Security: [SECURITY.md](SECURITY.md) | Support: [SUPPORT.md](SUPPORT.md)
 
 ## License
 

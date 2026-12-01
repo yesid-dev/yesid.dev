@@ -1,20 +1,27 @@
 <!-- Real slides loop continuously in both directions. No autoplay or duplicate links. -->
+<script lang="ts" module>
+	/** Cards a view: one under 1024px, at most two from there. */
+	export function cardsPerView(total: number, wide: boolean): number {
+		return Math.min(wide ? 2 : 1, Math.max(1, total));
+	}
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import EmblaCarousel, { type EmblaCarouselType } from 'embla-carousel';
 	import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
+	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { fillTemplate } from '#lib/utils/labels.ts';
 	import { persisted } from '@yesid/ui/state';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import type { ProjectSummary, ProofReelContent } from '#lib/types.ts';
 	import type { GlanceFact } from '#lib/utils/glance-facts.ts';
 	import { SliderButton } from '@yesid/ui/brand';
 	import { equalizeRows } from '#lib/utils/equalize-rows.ts';
 	import HomeProjectCard from './HomeProjectCard.svelte';
-	import { cardsPerView } from './carousel-position.ts';
 
 	const locale = getLocale();
 
@@ -28,14 +35,14 @@
 		facts?: Readonly<Record<string, readonly GlanceFact[]>>;
 	} = $props();
 
-	const prevLabel = $derived(resolveLocale(siteLabels.a11y.carouselPrev, locale));
-	const nextLabel = $derived(resolveLocale(siteLabels.a11y.carouselNext, locale));
+	const prevLabel = $derived(resolveLocale(sitePageLabels.a11y.carouselPrev, locale));
+	const nextLabel = $derived(resolveLocale(sitePageLabels.a11y.carouselNext, locale));
 	const viewAllLabel = $derived(resolveLocale(proofReelContent.viewAllLabel, locale));
 	const total = $derived(projects.length);
 
 	let track = $state<HTMLDivElement>();
 	let controls = $state<HTMLDivElement>();
-	/** Cards a view: one under 1024px, at most two from there (owner, 15 November 2026). */
+	/** Cards a view: one under 1024px, at most two from there. */
 	let perView = $state(1);
 	/** The first card in view. */
 	let first = $state(0);
@@ -52,13 +59,9 @@
 	const last = $derived(total ? (first + perView - 1) % total + 1 : 0);
 	const position = $derived(
 		perView > 1
-			? fillTemplate(resolveLocale(siteLabels.a11y.carouselPosition, locale), { from: String(first + 1), to: String(last), total: String(total) })
-			: fillTemplate(resolveLocale(siteLabels.a11y.carouselPositionOne, locale), { from: String(first + 1), total: String(total) }),
+			? fillTemplate(resolveLocale(sitePageLabels.a11y.carouselPosition, locale), { from: String(first + 1), to: String(last), total: String(total) })
+			: fillTemplate(resolveLocale(sitePageLabels.a11y.carouselPositionOne, locale), { from: String(first + 1), total: String(total) }),
 	);
-
-	function reducedMotion(): boolean {
-		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	}
 
 	function syncPosition(api: EmblaCarouselType): void {
 		perView = cardsPerView(api.slideNodes().length, window.matchMedia('(min-width: 1024px)').matches);
@@ -75,9 +78,10 @@
 	function move(direction: -1 | 1): number | null {
 		if (!carousel || !overflows) return null;
 		moved = true;
-		if (direction === 1) carousel.scrollNext(reducedMotion());
-		else carousel.scrollPrev(reducedMotion());
-		if (reducedMotion()) announce();
+		const instant = isPrefersReducedMotion();
+		if (direction === 1) carousel.scrollNext(instant);
+		else carousel.scrollPrev(instant);
+		if (instant) announce();
 		return carousel.selectedScrollSnap();
 	}
 
@@ -87,7 +91,7 @@
 		const index = api.slideNodes().findIndex(card => card.contains(event.target as Node));
 		if (index >= 0) {
 			if (track) track.scrollLeft = 0;
-			api.scrollTo(index, reducedMotion());
+			api.scrollTo(index, isPrefersReducedMotion());
 		}
 		return false;
 	}

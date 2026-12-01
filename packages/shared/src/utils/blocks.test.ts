@@ -2,14 +2,16 @@ import { describe, it, expect } from 'bun:test';
 import {
 	kebabSlug,
 	stripHtml,
-	extractText,
 	wordCount,
 	readingTime,
 	extractHeadings,
-	wrapPlainText,
+} from './text';
+import {
+	extractText,
+	sanitizeDocTables,
 	serializeBlocksToHtml,
 } from './blocks';
-import { BlockEditorDocSchema } from '../types/blocks';
+import { BlockEditorDocSchema } from '../schemas/blocks';
 import type { BlockEditorDoc } from '../types/blocks';
 
 // ---- kebabSlug ----
@@ -368,52 +370,54 @@ describe('extractHeadings', () => {
 	});
 });
 
-// ---- wrapPlainText ----
+// ---- sanitizeDocTables ----
 
-describe('wrapPlainText', () => {
-	it('wraps a single string in a single-paragraph doc', () => {
-		const doc = wrapPlainText('Hello.');
-		expect(doc.blocks.length).toBe(1);
-		expect(doc.blocks[0].type).toBe('paragraph');
-		expect((doc.blocks[0] as { data: { text: string } }).data.text).toBe('Hello.');
+describe('sanitizeDocTables', () => {
+	it('sanitizes table cells immutably and preserves allowed inline marks', () => {
+		const originalCell = '<script>alert(1)</script><b onclick="evil()">Safe</b><a href="javascript:evil()">Link</a>';
+		const doc: BlockEditorDoc = {
+			time: 1,
+			version: '2.31.2',
+			blocks: [
+				{ id: 'p', type: 'paragraph', data: { text: '<b>Unchanged</b>' } },
+				{
+					id: 't',
+					type: 'table',
+					data: {
+						withHeadings: true,
+						content: [[originalCell, '<a href="https://bun.sh">Bun</a>']],
+					},
+				},
+			],
+		};
+
+		const cleaned = sanitizeDocTables(doc);
+		expect(cleaned).not.toBe(doc);
+		expect(cleaned.blocks[0]).toBe(doc.blocks[0]);
+		const cleanedTable = cleaned.blocks[1];
+		expect(cleanedTable?.type).toBe('table');
+		if (cleanedTable?.type === 'table') {
+			expect(cleanedTable.data.content).toEqual([
+				['<b>Safe</b><a>Link</a>', '<a href="https://bun.sh">Bun</a>'],
+			]);
+		}
+		// Original document stays unmutated.
+		const originalTable = doc.blocks[1];
+		if (originalTable?.type === 'table') {
+			expect(originalTable.data.content[0]?.[0]).toBe(originalCell);
+		}
 	});
 
-	it('preserves whitespace within a single paragraph (no normalization)', () => {
-		const doc = wrapPlainText('a   b');
-		expect((doc.blocks[0] as { data: { text: string } }).data.text).toBe('a   b');
-	});
-
-	it('splits on double newlines into multiple paragraphs', () => {
-		const doc = wrapPlainText('First.\n\nSecond.');
-		expect(doc.blocks.length).toBe(2);
-		expect((doc.blocks[0] as { data: { text: string } }).data.text).toBe('First.');
-		expect((doc.blocks[1] as { data: { text: string } }).data.text).toBe('Second.');
-	});
-
-	it('returns an empty-paragraph doc for empty input', () => {
-		const doc = wrapPlainText('');
-		expect(doc.blocks.length).toBe(1);
-		expect((doc.blocks[0] as { data: { text: string } }).data.text).toBe('');
-	});
-
-	it('emits a valid Editor.js doc shape', () => {
-		const doc = wrapPlainText('Hello.');
-		expect(typeof doc.time).toBe('number');
-		expect(doc.version).toBe('2.31.2');
-		expect(Array.isArray(doc.blocks)).toBe(true);
-	});
-
-	it('parses through BlockEditorDocSchema', () => {
-		const doc = wrapPlainText('Hello.\n\nWorld.');
-		const result = BlockEditorDocSchema.safeParse(doc);
-		expect(result.success).toBe(true);
-	});
-
-	it('uses sequential ids p1, p2, ... ', () => {
-		const doc = wrapPlainText('a\n\nb\n\nc');
-		expect(doc.blocks[0].id).toBe('p1');
-		expect(doc.blocks[1].id).toBe('p2');
-		expect(doc.blocks[2].id).toBe('p3');
+	it('returns the same document reference when no table cell changes', () => {
+		const doc: BlockEditorDoc = {
+			time: 1,
+			version: '2.31.2',
+			blocks: [
+				{ id: 'p', type: 'paragraph', data: { text: 'Plain' } },
+				{ id: 't', type: 'table', data: { withHeadings: false, content: [['<b>Clean</b>']] } },
+			],
+		};
+		expect(sanitizeDocTables(doc)).toBe(doc);
 	});
 });
 

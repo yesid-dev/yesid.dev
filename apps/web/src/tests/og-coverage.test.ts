@@ -5,7 +5,7 @@ import { params } from '../params';
 async function ogTypeMatch(value: string): Promise<boolean> {
 	return !(await params.ogType['~standard'].validate(value)).issues;
 }
-import { PUBLISHED_LOCALES } from '#lib/utils/seo-defaults.ts';
+import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '#lib/seo/site.ts';
 import { ogCoverage } from '@yesid/gates';
 import {
 	OG_BASE_SLUG_RE,
@@ -66,13 +66,15 @@ describe('OG coverage gate', () => {
 			return ogImagePath(type, baseSlug, locale);
 		});
 
-		expect(cases).toHaveLength(42);
+		const expectedCount = posts.length + projects.length * PUBLISHED_LOCALES.length;
+		expect(cases.length).toBeGreaterThan(0);
+		expect(cases).toHaveLength(expectedCount);
 		expect(new Set(paths).size).toBe(paths.length);
 	});
 
 	it('rejects unrepresentable base slugs and malformed encoded params', () => {
 		expect(() => ogSlugParam('project', 'bad.slug', 'en')).toThrow(
-			'[og] unencodable slug for project: "bad.slug" — must match /^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+			/\[og\] unencodable slug for project: "bad\.slug".*must match/,
 		);
 		expect(parseOgSlugParam('project', 'valid-slug.en')).toBeNull();
 		expect(parseOgSlugParam('project', 'valid-slug.de')).toBeNull();

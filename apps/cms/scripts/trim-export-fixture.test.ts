@@ -1,7 +1,7 @@
 import { expect, it } from 'bun:test';
 import type { BlockEditorDoc } from '@repo/shared';
 import type { ExportData } from './export-data';
-import { buildEmitConfigs } from './lib/emitters/configs';
+import { buildEmitConfigs } from './lib/export-modules';
 import { readCache } from './lib/cache';
 import { assertTrimmedExportData, FIXTURE_PATH, serializeFixture, trimExportData } from './trim-export-fixture';
 

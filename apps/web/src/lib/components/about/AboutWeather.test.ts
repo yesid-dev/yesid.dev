@@ -18,7 +18,7 @@ const LATE_DARK = Date.UTC(2026, 10, 15, 3);
 
 it.each(['en', 'fr', 'es'] as const)('%s prints the card own words and an Intl temperature', (locale) => {
 	const { container, unmount } = render(AboutWeather, {
-		props: { config, weather: { temp: 12, condition: 'API MUST NOT APPEAR', icon: '01d', id: 800 }, stop: '06', label: 'LOCATION' },
+		props: { config, weather: { temp: 12, condition: 'API MUST NOT APPEAR', icon: '01d', id: 800 }, heading: 'Weather' },
 		context: localeContext(locale),
 	});
 	const temperature = new Intl.NumberFormat(locale, { style: 'unit', unit: 'celsius' }).format(12);
@@ -37,7 +37,7 @@ it.each([
 	[613, 'sleet'],
 ] as const)('prints the new %i word from the CMS fallback table', (id, key) => {
 	const { unmount } = render(AboutWeather, {
-		props: { config, weather: { temp: 3, condition: 'x', icon: '50d', id }, stop: '06', label: 'LOCATION' },
+		props: { config, weather: { temp: 3, condition: 'x', icon: '50d', id }, heading: 'Weather' },
 		context: localeContext('fr'),
 	});
 	expect(screen.getByText(config.conditions[key]!.fr!)).toBeInTheDocument();
@@ -46,7 +46,7 @@ it.each([
 
 it('offline shows the city alone', () => {
 	const { container, unmount } = render(AboutWeather, {
-		props: { config, weather: null, stop: '06', label: 'LOCATION' },
+		props: { config, weather: null, heading: 'Weather' },
 		context: localeContext('fr'),
 	});
 	expect(container.querySelector('.weather-city')?.textContent).toBe(config.city.fr ?? config.city.en);
@@ -62,7 +62,7 @@ it('wears light tokens from sunrise to sunset and dark ones after, whatever the 
 		[LATE_DARK, 'theme-dark', 'night'],
 	] as const) {
 		vi.setSystemTime(time);
-		const { container, unmount } = render(AboutWeather, { props: { config, weather: null, stop: '06', label: 'LOCATION' } });
+		const { container, unmount } = render(AboutWeather, { props: { config, weather: null, heading: 'Weather' } });
 		await tick();
 		const card = container.querySelector('[data-testid="about-weather"]')!;
 		expect(card.classList.contains(theme)).toBe(true);
@@ -120,7 +120,7 @@ it('aligns every visitor to minute boundaries', () => {
 it('rotates on an open page, holds while paused, resumes to the current minute', async () => {
 	vi.useFakeTimers();
 	vi.setSystemTime(new Date('2026-11-14T17:00:00Z'));
-	const { container, unmount } = render(AboutWeather, { props: { config, weather: null, stop: '06', label: 'LOCATION' } });
+	const { container, unmount } = render(AboutWeather, { props: { config, weather: null, heading: 'Weather' } });
 	await tick();
 	const scene = () => container.querySelector('.wx') as HTMLElement;
 	const first = scene().dataset.place;

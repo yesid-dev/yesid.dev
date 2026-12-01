@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
 
-export const ContactTerminalFieldSchema = z.object({
+const ContactTerminalFieldSchema = z.object({
 	label: LocalizedStringSchema,
 	placeholder: LocalizedStringSchema,
 });
 
-export const ContactInfoTerminalSchema = z.object({
+const ContactInfoTerminalSchema = z.object({
 	title: z.string(),
 	command: z.string(),
 	location: LocalizedStringSchema,
@@ -21,10 +21,10 @@ export const ContactInfoTerminalSchema = z.object({
 	}),
 });
 
-export const ContactFormTerminalSchema = z.object({
+const ContactFormTerminalSchema = z.object({
 	title: z.string(),
 	command: z.string(),
-	/** Screen-reader-only form heading (DEV-28 G17). */
+	/** Screen-reader-only form heading. */
 	heading: LocalizedStringSchema,
 	commandOutput: LocalizedStringSchema,
 	requiredGuidance: LocalizedStringSchema,
@@ -39,13 +39,13 @@ export const ContactFormTerminalSchema = z.object({
 	bookingButtonLabel: LocalizedStringSchema,
 });
 
-export const ContactValidationSchema = z.object({
+const ContactValidationSchema = z.object({
 	required: LocalizedStringSchema,
 	invalidEmail: LocalizedStringSchema,
 	errorSummary: LocalizedStringSchema,
 });
 
-export const ContactSuccessSchema = z.object({
+const ContactSuccessSchema = z.object({
 	/** First success line, for example "~ $ send --message". */
 	command: LocalizedStringSchema,
 	validating: LocalizedStringSchema,
@@ -60,7 +60,7 @@ export const ContactSuccessSchema = z.object({
 	blogLinkLabel: LocalizedStringSchema,
 });
 
-export const ContactSocialLinkSchema = z.object({
+const ContactSocialLinkSchema = z.object({
 	label: LocalizedStringSchema,
 	href: z.string(),
 	icon: z.string(),

@@ -3,7 +3,8 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"description": "Shared product types, schemas, asset contracts, and runtime constants with no app-specific imports.",
+	"sideEffects": false,
+	"description": "Shared product types, schemas, and domain utilities with no app-specific imports.",
 	"scripts": {
 		"test": "bun test"
 	},
@@ -11,7 +12,8 @@
 		".": "./src/index.ts",
 		"./types": "./src/types/index.ts",
 		"./schemas": "./src/schemas/index.ts",
-		"./schemas/jsonld": "./src/schemas/jsonld.ts"
+		"./schemas/jsonld": "./src/schemas/jsonld.ts",
+		"./utils/text": "./src/utils/text.ts"
 	},
 	"dependencies": {
 		"sanitize-html": "2.18.1",

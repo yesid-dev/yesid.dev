@@ -110,9 +110,9 @@ describe('ProjectListingPage cards', () => {
 		expect(screen.queryByText('SERVICES')).toBeNull();
 	});
 
-	it('uses the kit consistent style for a chosen filter', () => {
+	it('renders filter selections through the kit FilterGroup', () => {
 		const { container } = renderListing([projectFactory.build()]);
-		expect(container.querySelectorAll('[data-selected-style="consistent"]').length).toBeGreaterThan(0);
+		expect(container.querySelectorAll('[data-slot="toggle-group-item"][aria-checked="true"]').length).toBeGreaterThan(0);
 	});
 });
 

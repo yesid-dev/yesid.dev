@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import AboutPage from './AboutPage.svelte';
 import { aboutPageContent } from '#lib/content/about-page.ts';
-import { siteLabels } from '#lib/content/index.ts';
+import { siteLabels } from '#lib/content/site-labels.ts';
 
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string) => `/test-assets/${id}`,

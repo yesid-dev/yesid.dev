@@ -39,4 +39,26 @@ describe('toLegalPage (OPS1)', () => {
 		expect(out.body.fr).toBeUndefined();
 		expect(() => LegalPageSchema.parse(out)).not.toThrow();
 	});
+
+	it('sanitizes unsafe table cell HTML during export', () => {
+		const tableDoc: BlockEditorDoc = {
+			time: 1751500800000,
+			version: '2.31.2',
+			blocks: [{
+				id: 't1',
+				type: 'table',
+				data: {
+					withHeadings: false,
+					content: [['<script>bad()</script><b onclick="x()">Safe</b>']],
+				},
+			}],
+		};
+		const out = toLegalPage({
+			id: 'privacy',
+			translations: [{ languages_code: 'en', title: 'Privacy', body: tableDoc }],
+		});
+		const block = out.body.en.blocks[0];
+		expect(block?.type === 'table' && block.data.content).toEqual([['<b>Safe</b>']]);
+		expect(() => LegalPageSchema.parse(out)).not.toThrow();
+	});
 });

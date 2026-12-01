@@ -2,16 +2,13 @@
  * Directus admin-token resolution with fallback flow.
  *
  * Supports three auth paths:
- *   1. Vercel build token — DIRECTUS_BUILD_TOKEN on production only. Vercel
+ *   1. Vercel build token: DIRECTUS_BUILD_TOKEN on production only. Vercel
  *      previews are never allowed to resolve a build credential.
- *   2. DIRECTUS_ADMIN_TOKEN — fallback for local development and operator scripts (admin-level
- *      static token, skips network call).
- *   3. DIRECTUS_ADMIN_EMAIL + DIRECTUS_ADMIN_PASSWORD — last resort via
- *      POST /auth/login.
- *
- * CLI scripts read the static token from the environment. Supply it through
- * the operator's chosen secret manager or shell before running an operator command.
+ *   2. DIRECTUS_ADMIN_TOKEN: fallback for local development and operator scripts.
+ *   3. DIRECTUS_ADMIN_EMAIL + DIRECTUS_ADMIN_PASSWORD: last resort via POST /auth/login.
  */
+
+import { assertPinnedCmsOrigin, PINNED_CMS_ORIGIN } from './sdk';
 
 export interface AdminTokenOptions {
 	/** Set false for mutating system scripts that must never authenticate as Build Bot. */
@@ -24,7 +21,10 @@ export async function getAdminToken(
 ): Promise<string> {
 	if (options.allowBuildToken !== false) {
 		if (process.env.VERCEL_ENV === 'production') {
-			assertCmsOrigin(directusUrl, 'cms.yesid.dev', 'production');
+			assertPinnedCmsOrigin(
+				directusUrl,
+				`Refusing a non-canonical CMS URL for production. Expected ${PINNED_CMS_ORIGIN}.`,
+			);
 			if (!process.env.DIRECTUS_BUILD_TOKEN) {
 				throw new Error('Production Vercel builds require DIRECTUS_BUILD_TOKEN.');
 			}
@@ -57,27 +57,9 @@ export async function getAdminToken(
 	});
 	if (!res.ok) {
 		throw new Error(
-			`[auth] ${res.status} ${res.statusText} — check admin creds + ${directusUrl} reachability`,
+			`[auth] ${res.status} ${res.statusText}: check admin creds and ${directusUrl} reachability`,
 		);
 	}
 	const body = (await res.json()) as { data: { access_token: string } };
 	return body.data.access_token;
-}
-
-function assertCmsOrigin(directusUrl: string, expectedHostname: string, target: string): void {
-	let url: URL;
-	try {
-		url = new URL(directusUrl);
-	} catch {
-		throw new Error(
-			`Refusing an invalid CMS URL for the ${target}. Expected https://${expectedHostname}.`,
-		);
-	}
-	const expectedOrigin = `https://${expectedHostname}`;
-	if (url.origin !== expectedOrigin) {
-		throw new Error(`Refusing the CMS origin for the ${target}. Expected ${expectedOrigin}.`);
-	}
-	if (url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
-		throw new Error(`Refusing a non-canonical CMS URL for the ${target}. Expected ${expectedOrigin}.`);
-	}
 }

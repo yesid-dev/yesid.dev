@@ -7,47 +7,78 @@
  * Missing live content and cache fails the export.
  */
 
-import { z } from 'zod';
 import { parseArgs } from 'node:util';
 import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
-import { createClient, defaultDirectusUrl } from './lib/sdk';
-import { getAdminToken } from './lib/auth';
 import { createLogger } from './lib/logger';
-import { buildEmitConfigs } from './lib/emitters/configs';
-import { emitModule, type ModuleEmitConfig } from './lib/emitters/emit-module';
-import { readCache, writeCache as persistCache } from './lib/cache';
-import { createFixtureSource, directusSource, readExport, validateExport, ExportValidationError, type ExportSource } from './lib/export-pipeline';
+import { EXPORTED_MODULE_FILES } from './lib/export-manifest';
+import { VARIANT_ALGORITHM_REVISION } from './lib/variant-config';
+import type { ModuleEmitConfig } from './lib/emitters/emit-module';
+import type { ExportSource } from './lib/export-pipeline';
 import type { ExportData } from './export-data';
-import { EXPORT_MODULES } from './lib/export-modules';
+import type { AssetsManifest } from './lib/assets-manifest';
 import type { CmsSchema } from './lib/fetchers/types';
-import {
-	prepareMediaVariants,
-	writeMediaVariants,
-	type PreparedMediaVariants,
-} from './lib/media-variants';
-import assetIdMap from '../fixtures/assets-id-map.json' with { type: 'json' };
-import assetManifest from '../fixtures/assets-manifest.json' with { type: 'json' };
-import { prepareBuildMedia, type BuildMediaOptions } from './lib/build-media';
-import { fixtureMedia } from './lib/content-media';
+import type { PreparedMediaVariants } from './lib/media-variants';
+import type { BuildMediaOptions } from './lib/build-media';
 
 const log = createLogger('export-fallbacks');
 
-// Anchor output paths to the script's own location so cwd doesn't matter.
-// Script lives at apps/cms/scripts/export-fallbacks.ts; web content lives at
-// apps/web/src/lib/content/. Both work from monorepo root and from apps/cms/.
+// Anchor output paths to the script's own location so cwd does not matter.
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_WEB_CONTENT_DIR = resolve(SCRIPT_DIR, '../../web/src/lib/content');
 const EXPORT_FIXTURE_PATH = resolve(SCRIPT_DIR, '../../../packages/shared/fixtures/export-data.json');
+const ASSETS_MANIFEST_PATH = resolve(SCRIPT_DIR, '../fixtures/assets-manifest.json');
+const ASSETS_ID_MAP_PATH = resolve(SCRIPT_DIR, '../../../packages/shared/fixtures/assets-id-map.json');
+const VARIANT_RECEIPT_PATH = resolve(SCRIPT_DIR, '../fixtures/media-variants-receipt.json');
+const FINGERPRINT_FILE = '.export-fingerprint.json';
+
+function readAssetManifest(): AssetsManifest {
+	return JSON.parse(readFileSync(ASSETS_MANIFEST_PATH, 'utf8')) as AssetsManifest;
+}
+
+function readAssetIdMap(): Record<string, string> {
+	return JSON.parse(readFileSync(ASSETS_ID_MAP_PATH, 'utf8')) as Record<string, string>;
+}
+
+function generatedMediaRoot(opts: RunOptions): string {
+	const staticRoot = opts.mediaOptions?.staticRoot ?? resolve(SCRIPT_DIR, '../../web/static');
+	return resolve(staticRoot, 'images/cms');
+}
 
 /** This directory contains generated media only, never committed mirrors. */
 async function clearGeneratedMedia(opts: RunOptions): Promise<void> {
-	const staticRoot = opts.mediaOptions?.staticRoot ?? resolve(SCRIPT_DIR, '../../web/static');
-	const generatedRoot = resolve(staticRoot, 'images/cms');
-	await rm(generatedRoot, { recursive: true, force: true });
+	await rm(generatedMediaRoot(opts), { recursive: true, force: true });
+}
+
+function sha256File(path: string): string {
+	if (!existsSync(path)) return 'missing';
+	return createHash('sha256').update(readFileSync(path)).digest('hex');
+}
+
+function computeFixtureFingerprint(emitDir: string): string {
+	return JSON.stringify({
+		exportData: sha256File(EXPORT_FIXTURE_PATH),
+		assetsManifest: sha256File(ASSETS_MANIFEST_PATH),
+		assetsIdMap: sha256File(ASSETS_ID_MAP_PATH),
+		variantReceipt: sha256File(VARIANT_RECEIPT_PATH),
+		variantAlgorithmRevision: VARIANT_ALGORITHM_REVISION,
+		emitDir: resolve(emitDir),
+	});
+}
+
+function canSkipFixtureExport(emitDir: string, fingerprint: string, opts: RunOptions): boolean {
+	if (existsSync(generatedMediaRoot(opts))) return false;
+	const fpPath = resolve(emitDir, FINGERPRINT_FILE);
+	if (!existsSync(fpPath)) return false;
+	try {
+		if (readFileSync(fpPath, 'utf8').trim() !== fingerprint) return false;
+	} catch {
+		return false;
+	}
+	return EXPORTED_MODULE_FILES.every((fileName) => existsSync(resolve(emitDir, fileName)));
 }
 
 export interface RunOptions {
@@ -66,10 +97,8 @@ export interface RunOptions {
 }
 
 /**
- * Promise.race against a stall timer that is ALWAYS cleared. The inline
- * setTimeout this replaces was never cleared on success, so every live export
- * held the event loop for the full 60s after finishing (audit 2026-07-01,
- * bucket A #6). Timer fns are injectable so tests can assert the clear.
+ * Promise.race against a stall timer that is always cleared in finally so a
+ * resolved export never holds the event loop open.
  */
 export async function raceWithStallGuard<T>(
 	work: Promise<T>,
@@ -97,23 +126,23 @@ export async function raceWithStallGuard<T>(
 const FETCH_ALL_TIMEOUT_MS = 60_000;
 type Env = Record<string, string | undefined>;
 
-interface MediaMirrorManifest {
-	sourceRoot: string;
-	assets: readonly { legacyPath: string; sha256: string }[];
-}
+type MirroredAssetsManifest = Pick<AssetsManifest, 'sourceRoot'> & {
+	assets: readonly Pick<AssetsManifest['assets'][number], 'legacyPath' | 'sha256'>[];
+};
 
 interface FetchedExport {
 	data: ExportData;
 	preparedMediaVariants?: PreparedMediaVariants;
 }
 
-export function buildMirroredMediaAssetsFromManifest(
-	manifest: MediaMirrorManifest,
+export function verifyMirroredMediaAssetsFromManifest(
+	manifest: MirroredAssetsManifest,
 	ids: Readonly<Record<string, string>>,
 	repoRoot = resolve(SCRIPT_DIR, '../../..'),
-): Readonly<Record<string, string>> {
+): { assets: Readonly<Record<string, string>>; digests: ReadonlyMap<string, string> } {
 	const staticRoot = resolve(repoRoot, manifest.sourceRoot);
 	const mirrored: Record<string, string> = {};
+	const digests = new Map<string, string>();
 	const missingIds: string[] = [];
 	const missingFiles: string[] = [];
 	const mismatchedFiles: string[] = [];
@@ -124,14 +153,14 @@ export function buildMirroredMediaAssetsFromManifest(
 			missingIds.push(item.legacyPath);
 			continue;
 		}
-		if (!existsSync(resolve(staticRoot, item.legacyPath))) {
+		const filePath = resolve(staticRoot, item.legacyPath);
+		if (!existsSync(filePath)) {
 			missingFiles.push(item.legacyPath);
 			continue;
 		}
-		const digest = createHash('sha256')
-			.update(readFileSync(resolve(staticRoot, item.legacyPath)))
-			.digest('hex');
-		if (digest !== item.sha256) mismatchedFiles.push(item.legacyPath);
+		const digest = createHash('sha256').update(readFileSync(filePath)).digest('hex');
+		if (!item.sha256 || digest !== item.sha256) mismatchedFiles.push(item.legacyPath);
+		digests.set(item.legacyPath, digest);
 		mirrored[id] = `/${item.legacyPath}`;
 	}
 
@@ -145,18 +174,24 @@ export function buildMirroredMediaAssetsFromManifest(
 			`[media-assets] missing mirrored static asset file(s) under ${manifest.sourceRoot}: ${missingFiles.join(', ')}`,
 		);
 	}
-
 	if (mismatchedFiles.length > 0) {
-		throw new Error(`[media-assets] sha256 mismatch for mirrored asset(s): ${mismatchedFiles.join(', ')}`);
+		throw new Error(
+			`[media-assets] sha256 mismatch for mirrored asset(s): ${mismatchedFiles.join(', ')}`,
+		);
 	}
-	return mirrored;
+	return { assets: mirrored, digests };
+}
+
+export function buildMirroredMediaAssetsFromManifest(
+	manifest: MirroredAssetsManifest,
+	ids: Readonly<Record<string, string>>,
+	repoRoot = resolve(SCRIPT_DIR, '../../..'),
+): Readonly<Record<string, string>> {
+	return verifyMirroredMediaAssetsFromManifest(manifest, ids, repoRoot).assets;
 }
 
 export function buildMirroredMediaAssets(): Readonly<Record<string, string>> {
-	return buildMirroredMediaAssetsFromManifest(
-		assetManifest as MediaMirrorManifest,
-		assetIdMap as Record<string, string>,
-	);
+	return verifyMirroredMediaAssetsFromManifest(readAssetManifest(), readAssetIdMap()).assets;
 }
 
 function isTrustedVercelExportTarget(env: Env): boolean {
@@ -165,12 +200,16 @@ function isTrustedVercelExportTarget(env: Env): boolean {
 
 export function resolveContentSource(env: Env = process.env): 'live' | 'fixture' {
 	if (env.EXPORT_FALLBACKS_SOURCE === 'fixture' && isTrustedVercelExportTarget(env)) {
-		throw new Error('Trusted CMS builds refuse EXPORT_FALLBACKS_SOURCE=fixture; a live export is required.');
+		throw new Error(
+			'Trusted CMS builds refuse EXPORT_FALLBACKS_SOURCE=fixture; a live export is required.',
+		);
 	}
 	if (isTrustedVercelExportTarget(env)) return 'live';
 	if (env.VERCEL_ENV) {
 		if (env.EXPORT_FALLBACKS_SOURCE === 'live') {
-			log.warn(`Ignoring EXPORT_FALLBACKS_SOURCE=live on untrusted Vercel target ${env.VERCEL_ENV}; using fixture without CMS access.`);
+			log.warn(
+				`Ignoring EXPORT_FALLBACKS_SOURCE=live on untrusted Vercel target ${env.VERCEL_ENV}; using fixture without CMS access.`,
+			);
 		}
 		return 'fixture';
 	}
@@ -189,7 +228,7 @@ export type ContentSource = 'live' | 'cache' | 'fixture' | 'none';
 
 export interface RunOutcome {
 	source: ContentSource;
-	/** Number of modules written to disk. */
+	/** Number of modules emitted (0 when skipped via fingerprint hit or dry-run). */
 	emitted: number;
 }
 
@@ -201,15 +240,8 @@ export function decideExit(outcome: RunOutcome, policy: FallbackPolicy): number 
 	return outcome.source === 'none' || (policy === 'fail' && outcome.source !== 'live') ? 1 : 0;
 }
 
-/**
- * Unmissable stderr banner for soft-policy fallbacks. Local builds keep the
- * graceful degrade, but a boxed block on stderr is much harder to scroll past
- * than a single WARN line. Pure line-builder so tests can assert the content.
- */
-export function fallbackBannerLines(
-	source: 'cache',
-	fetchError: string,
-): string[] {
+/** Unmissable stderr banner for soft-policy fallbacks. */
+export function fallbackBannerLines(source: 'cache', fetchError: string): string[] {
 	const detail = 'emitting from .cms-cache.json (last-known-good snapshot), NOT the live CMS';
 	return [
 		'!!==================================================================!!',
@@ -234,53 +266,104 @@ async function fetchAll(opts: RunOptions): Promise<FetchedExport> {
 		return { data: {} };
 	}
 
-	let preparedMediaVariants: PreparedMediaVariants | undefined;
-	const client = createClient<CmsSchema>(opts.directusUrl, opts.token);
-	const source = opts.contentSource ?? directusSource({
-		client,
-		mediaAssets: buildMirroredMediaAssets,
-		mediaVariants: async () => {
-			preparedMediaVariants = await prepareMediaVariants(assetManifest as MediaMirrorManifest);
-			return preparedMediaVariants.data;
-		},
-	});
-	const fetchAllInner = () => readExport(source, EXPORT_MODULES.filter(module => module.fetchKind === 'network'));
+	const [
+		{ createClient },
+		pipeline,
+		{ EXPORT_MODULES },
+		{ prepareMediaVariants },
+		{ prepareBuildMedia },
+	] = await Promise.all([
+		import('./lib/sdk'),
+		import('./lib/export-pipeline'),
+		import('./lib/export-modules'),
+		import('./lib/media-variants'),
+		import('./lib/build-media'),
+	]);
+	const { directusSource, readExport, validateMediaOutputs, ExportValidationError } = pipeline;
+	const runValidateExport: typeof pipeline.validateExport = pipeline.validateExport;
 
-	// Top-level stall guard: if the entire fetch hasn't completed within
-	// FETCH_ALL_TIMEOUT_MS, reject so the caller falls through to cache. The
-	// timer is cleared in raceWithStallGuard's finally, win or lose.
+	let preparedMediaVariants: PreparedMediaVariants | undefined;
+	let verifiedMirrors: ReturnType<typeof verifyMirroredMediaAssetsFromManifest> | undefined;
+	const assetManifest = readAssetManifest();
+	const getVerifiedMirrors = () => {
+		verifiedMirrors ??= verifyMirroredMediaAssetsFromManifest(assetManifest, readAssetIdMap());
+		return verifiedMirrors;
+	};
+	const client = createClient<CmsSchema>(opts.directusUrl, opts.token);
+	const source =
+		opts.contentSource ??
+		directusSource({
+			client,
+			mediaAssets: () => getVerifiedMirrors().assets,
+			mediaVariants: async () => {
+				preparedMediaVariants = await prepareMediaVariants(assetManifest, undefined, {
+					sourceDigests: getVerifiedMirrors().digests,
+				});
+				return preparedMediaVariants.data;
+			},
+		});
+	const fetchAllInner = () =>
+		readExport(
+			source,
+			EXPORT_MODULES.filter((module) => module.fetchKind === 'network'),
+		);
+
 	const out = await raceWithStallGuard(fetchAllInner(), FETCH_ALL_TIMEOUT_MS);
 
 	// Local image encoding is deliberately outside the CMS network stall budget.
-	const local = await readExport(source, EXPORT_MODULES.filter(module => module.fetchKind === 'local'));
+	const local = await readExport(
+		source,
+		EXPORT_MODULES.filter((module) => module.fetchKind === 'local'),
+	);
 	const data = { ...out, ...local };
-	try { validateExport(data, { source: 'live', warn: message => log.warn(message) }); }
-	catch (error) { throw new ExportValidationError((error as Error).message); }
+	try {
+		runValidateExport(data, { source: 'live', warn: (message) => log.warn(message) });
+	} catch (error) {
+		throw new ExportValidationError((error as Error).message);
+	}
 	const generated = await prepareBuildMedia(data, {
-		directusUrl: opts.directusUrl, token: opts.token,
+		directusUrl: opts.directusUrl,
+		token: opts.token,
 		staticRoot: resolve(SCRIPT_DIR, '../../web/static'),
 		cacheRoot: resolve(SCRIPT_DIR, '../../web/.cache/cms-media'),
 		...opts.mediaOptions,
 	});
-	return { data, preparedMediaVariants: { data: generated.data,
-		writes: [...(preparedMediaVariants?.writes ?? []), ...generated.writes] } };
+	try {
+		validateMediaOutputs(data);
+	} catch (error) {
+		throw new ExportValidationError((error as Error).message);
+	}
+	return {
+		data,
+		preparedMediaVariants: {
+			data: generated.data,
+			writes: [...(preparedMediaVariants?.writes ?? []), ...generated.writes],
+		},
+	};
 }
 
-/** Emit only after the complete registry and live-content validators pass. */
+/** Emit only after the complete registry and live-content validators pass, preserving unchanged mtimes. */
 async function emitAll(
 	configs: readonly ModuleEmitConfig[],
 	opts: RunOptions,
 ): Promise<number> {
+	const { emitModule } = await import('./lib/emitters/emit-module');
 	const emitDir = opts.emitDir ?? DEFAULT_WEB_CONTENT_DIR;
 	log.info(`emit: target=${emitDir}`);
 
 	await mkdir(emitDir, { recursive: true });
+	let written = 0;
 	for (const cfg of configs) {
 		const content = emitModule(cfg);
+		const target = Bun.file(cfg.filePath);
+		if ((await target.exists()) && (await target.text()) === content) {
+			continue;
+		}
 		await Bun.write(cfg.filePath, content);
+		written += 1;
 		log.info(`  ${relative(emitDir, cfg.filePath)} (${content.length} bytes)`);
 	}
-	log.info(`emit: wrote ${configs.length} module(s).`);
+	log.info(`emit: wrote ${written}/${configs.length} module(s).`);
 
 	return configs.length;
 }
@@ -290,32 +373,86 @@ function cachePath(opts: RunOptions): string {
 }
 
 async function writeCache(data: ExportData, opts: RunOptions): Promise<void> {
+	const { writeCache: persistCache } = await import('./lib/cache');
 	const path = cachePath(opts);
 	await persistCache(path, data, opts.directusUrl);
 	log.info(`cache: wrote ${path}`);
 }
 
 export async function run(opts: RunOptions): Promise<RunOutcome> {
-	const source = resolveContentSource({ ...process.env, EXPORT_FALLBACKS_SOURCE: opts.source ?? process.env.EXPORT_FALLBACKS_SOURCE });
+	const source = resolveContentSource({
+		...process.env,
+		EXPORT_FALLBACKS_SOURCE: opts.source ?? process.env.EXPORT_FALLBACKS_SOURCE,
+	});
 	if (source === 'fixture') {
-		// Defense in depth for callers that bypass the CLI's pre-auth gate.
+		// Defense in depth for callers that bypass the CLI pre-auth gate.
 		resolveContentSource({ ...process.env, EXPORT_FALLBACKS_SOURCE: 'fixture' });
 		if (opts.policy === 'fail') throw new Error('Trusted CMS builds refuse fixture exports.');
+
+		const emitDir = opts.emitDir ?? DEFAULT_WEB_CONTENT_DIR;
+		const useFingerprint = !opts.dryRun && !opts.contentSource;
+		const fingerprint = useFingerprint ? computeFixtureFingerprint(emitDir) : undefined;
+		if (fingerprint && canSkipFixtureExport(emitDir, fingerprint, opts)) {
+			log.info(`fixture: unchanged (${emitDir}); skipped re-export.`);
+			return { source: 'fixture', emitted: 0 };
+		}
+
+		const [
+			{ readCache },
+			pipeline,
+			{ buildEmitConfigs },
+			{ prepareMediaVariants, writeMediaVariants },
+			{ fixtureMedia },
+		] = await Promise.all([
+			import('./lib/cache'),
+			import('./lib/export-pipeline'),
+			import('./lib/export-modules'),
+			import('./lib/media-variants'),
+			import('./lib/content-media'),
+		]);
+		const { createFixtureSource, readExport } = pipeline;
+		const runValidateExport: typeof pipeline.validateExport = pipeline.validateExport;
+
 		const snapshot = await readCache(EXPORT_FIXTURE_PATH);
 		if (!snapshot) throw new Error(`Missing export fixture: ${EXPORT_FIXTURE_PATH}`);
-		snapshot.mediaAssets = buildMirroredMediaAssets();
-		const prepared = await prepareMediaVariants(assetManifest as MediaMirrorManifest);
+		const assetManifest = readAssetManifest();
+		const mirrored = verifyMirroredMediaAssetsFromManifest(assetManifest, readAssetIdMap());
+		snapshot.mediaAssets = mirrored.assets;
+		const prepared = await prepareMediaVariants(assetManifest, undefined, {
+			sourceDigests: mirrored.digests,
+		});
 		snapshot.mediaVariants = prepared.data;
 		const data = await readExport(opts.contentSource ?? createFixtureSource(snapshot));
 		fixtureMedia(data);
-		validateExport(data);
-		const configs = buildEmitConfigs(data, opts.emitDir ?? DEFAULT_WEB_CONTENT_DIR);
+		runValidateExport(data);
+		const configs = buildEmitConfigs(data, emitDir);
 		if (opts.dryRun) return { source: 'fixture', emitted: 0 };
 		await clearGeneratedMedia(opts);
 		await writeMediaVariants(prepared);
 		log.info(`fixture media-variants: wrote ${prepared.writes.length} file(s).`);
-		return { source: 'fixture', emitted: await emitAll(configs, opts) };
+		const emitted = await emitAll(configs, opts);
+		if (fingerprint) {
+			await Bun.write(resolve(emitDir, FINGERPRINT_FILE), `${fingerprint}\n`);
+		}
+		return { source: 'fixture', emitted };
 	}
+
+	const [
+		{ z },
+		{ readCache },
+		pipeline,
+		{ buildEmitConfigs },
+		{ writeMediaVariants },
+	] = await Promise.all([
+		import('zod'),
+		import('./lib/cache'),
+		import('./lib/export-pipeline'),
+		import('./lib/export-modules'),
+		import('./lib/media-variants'),
+	]);
+	const { ExportValidationError } = pipeline;
+	const runValidateExport: typeof pipeline.validateExport = pipeline.validateExport;
+
 	const policy = resolveFallbackPolicy() === 'fail' ? 'fail' : (opts.policy ?? 'soft');
 	log.info(`mode=${opts.dryRun ? 'dry-run' : 'live'} target=${opts.directusUrl} policy=${policy}`);
 
@@ -355,16 +492,17 @@ export async function run(opts: RunOptions): Promise<RunOutcome> {
 	}
 
 	if (opts.dryRun) {
-		log.info('dry-run complete — skipped emit + cache write');
+		log.info('dry-run complete: skipped emit and cache write');
 		return { source: 'live', emitted: 0 };
 	}
 
 	const emitDir = opts.emitDir ?? DEFAULT_WEB_CONTENT_DIR;
-	try {
-		validateExport(data, { source: 'live', warn: message => log.warn(message) });
-	} catch (error) {
-		if (dataFromCache) throw new Error(`CMS cache is stale: ${(error as Error).message}`, { cause: error });
-		throw error;
+	if (dataFromCache) {
+		try {
+			runValidateExport(data, { source: 'live', warn: (message) => log.warn(message) });
+		} catch (error) {
+			throw new Error(`CMS cache is stale: ${(error as Error).message}`, { cause: error });
+		}
 	}
 	const configs = buildEmitConfigs(data, emitDir);
 	if (!dataFromCache) await clearGeneratedMedia(opts);
@@ -373,6 +511,7 @@ export async function run(opts: RunOptions): Promise<RunOutcome> {
 		log.info(`media-variants: wrote ${preparedMediaVariants.writes.length} file(s).`);
 	}
 	const emittedCount = await emitAll(configs, opts);
+	await rm(resolve(emitDir, FINGERPRINT_FILE), { force: true });
 	if (dataFromCache) {
 		log.info('cache: skipped re-write (data sourced from cache).');
 	} else {
@@ -402,14 +541,13 @@ async function main(): Promise<void> {
 		return;
 	}
 
+	const [{ defaultDirectusUrl }, { getAdminToken }] = await Promise.all([
+		import('./lib/sdk'),
+		import('./lib/auth'),
+	]);
 	const url = defaultDirectusUrl();
 	const policy = resolveFallbackPolicy();
 
-	// Token resolution: lenient locally, strict on Vercel (live-or-die policy).
-	// On Vercel a missing token is an operator error: fail loud so the build
-	// surfaces the problem instead of shipping stale content silently.
-	// Production uses DIRECTUS_BUILD_TOKEN against cms.yesid.dev.
-	// Default fixture exports return before authentication.
 	let token = '';
 	if (!dryRun) {
 		try {
@@ -424,9 +562,7 @@ async function main(): Promise<void> {
 				process.exit(1);
 			}
 			log.warn(`auth failed: ${(authErr as Error).message}`);
-			log.warn(
-				'continuing without token; will try cache fallback, else fail the export.',
-			);
+			log.warn('continuing without token; will try cache fallback, else fail the export.');
 		}
 	}
 

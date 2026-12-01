@@ -6,21 +6,19 @@ test.skip(({ viewport }) => viewport!.width < 1024, 'Desktop composition or view
 // networkidle is banned in this suite (see tests/_support/helpers.ts): against the
 // live preview the contact info-terminal fires a one-shot fetch('/api/weather') +
 // a DOM clock interval, so "network idle" never settles deterministically. Each
-// listing's beforeEach now waits on its filter-sidebar landmark (web-first,
-// auto-retrying) — that's the element every test in the block depends on.
+// listing's beforeEach waits on its filter-sidebar landmark (web-first,
+// auto-retrying), which is the element every test in the block depends on.
 
-// Ground truth (verified against the live preview + src):
+// Ground truth:
 //   - ProjectFilterSidebar renders FilterGroup with testIdPrefix="service-filter" /
 //     "stack-filter"; FilterGroup emits data-testid=`${prefix}-${key}` on each item
 //     button (so [data-testid^="service-filter-"] is correct).
 //   - The Services group is startOpen (open on load); the Tech Stack group is
-//     startOpen={false} (collapsed) — its buttons are in the DOM but the collapse
+//     startOpen={false} (collapsed): its buttons are in the DOM but the collapse
 //     wrapper intercepts pointer events, so the group header must be expanded first.
-//   - Filter changes call goto({replaceState:true}) asynchronously; networkidle does
-//     NOT wait for the client history update, so we assert with toHaveURL (auto-retry).
+//   - Filter changes call goto({replaceState:true}) asynchronously; assert with toHaveURL.
 //   - Clear control = FilterSummary button labelled "clear filters" (lowercase).
-//   - Blog sidebar: date range and tags only (the redundant one-choice language
-//     group was removed for DEV-15); tag items have NO testIdPrefix and use
+//   - Blog sidebar: date range and tags only; tag items have NO testIdPrefix and use
 //     role="radio" (bits-ui ToggleGroup), so they're targeted via button.filter-btn.
 //   - ListingFrame renders each sidebar once, inside .listing-filter-column (always
 //     shown from 1024px, behind a toggle below it). Every sidebar/item locator below
@@ -38,25 +36,22 @@ test.describe('Project listing filters', () => {
 		});
     await page.goto('/projects');
 		await expect.poll(() => page.evaluate(() => performance.getEntriesByName('app-mounted').length)).toBe(1);
-    // Wait on the filter-sidebar landmark (web-first, auto-retrying) — the element
-    // every test in this block depends on — instead of the banned networkidle.
     await expect(desktopSidebar(page)).toBeVisible();
   });
 
   test('clicking a service filter button updates URL param', async ({ page }) => {
-    // Services group is open by default — its first item button is clickable.
-    // Scope to the desktop sidebar so we hit the visible button.
+    // Services group is open by default; scope to the desktop sidebar.
     const filterBtn = desktopSidebar(page).locator('[data-testid^="service-filter-"]').first();
     await expect(filterBtn).toBeVisible();
 
     await filterBtn.click();
 
-    // goto({replaceState}) runs async after the click — wait for the URL to commit.
+    // goto({replaceState}) runs async after the click; wait for the URL to commit.
     await expect(page).toHaveURL(/[?&]service=/);
   });
 
   test('clicking a stack filter button updates URL param', async ({ page }) => {
-    // The Tech Stack group is collapsed by default — expand it before its items are clickable.
+    // The Tech Stack group is collapsed by default; expand it before clicking items.
     const sidebar = desktopSidebar(page);
     const stackGroup = sidebar.getByRole('button', { name: siteLabels.projectsChrome.listing.filters.techStack.en, exact: true });
     await stackGroup.click();
@@ -71,33 +66,27 @@ test.describe('Project listing filters', () => {
   });
 
   test('typing in project search filters results in real-time', async ({ page }) => {
-    // Baseline: the listing renders real project cards.
     const projectCards = page.locator('[data-testid="project-card"]');
     const initialCount = await projectCards.count();
     expect(initialCount).toBeGreaterThan(0);
 
-    // A term that matches nothing must collapse the grid to zero and surface the
-    // empty state — proving the search input actually drives the filter. The
-    // search input is rendered once, so project-search-sidebar is already unique.
+    // A non-matching term must collapse the grid to zero and show the empty state.
     const searchInput = page.locator('[data-testid="project-search-sidebar"]');
     await searchInput.fill('zzzznomatchterm');
 
     await expect(projectCards).toHaveCount(0);
     await expect(page.locator('[data-testid="work-empty-state"]')).toBeVisible();
 
-    // Clearing the query restores the full set.
     await searchInput.fill('');
     await expect(projectCards).toHaveCount(initialCount);
   });
 
   test('clearing filters removes URL params and shows all results', async ({ page }) => {
-    // Apply a service filter first (Services group is open) — desktop sidebar only.
     const filterBtn = desktopSidebar(page).locator('[data-testid^="service-filter-"]').first();
     await expect(filterBtn).toBeVisible();
     await filterBtn.click();
     await expect(page).toHaveURL(/[?&]service=/);
 
-    // FilterSummary's "clear filters" control resets all params.
     const clearBtn = page.getByRole('button', { name: siteLabels.navChrome.shared.clearFiltersLabel.en });
     await expect(clearBtn).toBeVisible();
     await clearBtn.click();
@@ -108,13 +97,12 @@ test.describe('Project listing filters', () => {
   test('service and stack filters use AND logic', async ({ page }) => {
     const sidebar = desktopSidebar(page);
 
-    // Apply service filter (open group).
     const serviceBtn = sidebar.locator('[data-testid^="service-filter-"]').first();
     await expect(serviceBtn).toBeVisible();
     await serviceBtn.click();
     await expect(page).toHaveURL(/[?&]service=/);
 
-    // Expand Tech Stack, then apply a stack filter — both params must coexist (AND logic).
+    // Expand Tech Stack, then apply a stack filter so both params coexist (AND logic).
     await sidebar.locator('button.label-section', { hasText: siteLabels.projectsChrome.listing.filters.techStack.en }).click();
     const stackBtn = sidebar.locator('[data-testid^="stack-filter-"]').first();
     await expect(stackBtn).toBeVisible();
@@ -126,7 +114,6 @@ test.describe('Project listing filters', () => {
 });
 
 test.describe('Blog listing filters', () => {
-  // Desktop sidebar = the one in .listing-filter-column (always shown >=1024px).
   const desktopSidebar = (page: import('@playwright/test').Page) =>
     page.locator('.listing-filter-column [data-testid="blog-filter-sidebar"]');
 
@@ -134,7 +121,6 @@ test.describe('Blog listing filters', () => {
     await page.goto('/blog');
     const sidebar = desktopSidebar(page);
     await expect(sidebar).toBeVisible();
-    // Date Range is enabled on mount. The Tags toggle is already clickable in SSR HTML.
     await expect(sidebar.getByRole('button', {
       name: siteLabels.blogChrome.listing.filters.dateRange.en,
       exact: true
@@ -144,7 +130,7 @@ test.describe('Blog listing filters', () => {
   test('blog tag filter updates URL and filters posts', async ({ page }) => {
     const sidebar = desktopSidebar(page);
 
-    // The Tags group is collapsed by default — expand it first.
+    // The Tags group is collapsed by default; expand it first.
     const tagsToggle = sidebar.getByRole('button', { name: siteLabels.blogChrome.listing.filters.tags.en, exact: true });
     await tagsToggle.click();
     await expect(tagsToggle).toHaveAttribute('aria-expanded', 'true');
@@ -184,4 +170,35 @@ test.describe('Services listing filters', () => {
     expect(response?.status()).toBe(200);
     await expect(page.locator('[data-testid="nav"]')).toBeVisible();
   });
+});
+
+test.describe('Listing status announcements', () => {
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    test(`listing count announces search changes in ${locale}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'Locale search status check runs once on desktop.');
+      for (const listing of ['projects', 'blog']) {
+        await page.goto(`${locale === 'en' ? '' : `/${locale}`}/${listing}`);
+        await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+        const status = page.getByRole('status').filter({ hasText: /\d/ });
+        await expect(status).toHaveCount(1);
+        const initial = await status.textContent();
+        const search = page.locator('[data-slot="listing-filter-search"] input');
+        await page.keyboard.press('Tab');
+        await search.focus();
+        expect(await search.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe('2px');
+        expect(await search.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
+        const toggle = page.locator('[data-slot="listing-filter-toggle"]');
+        if (await toggle.isVisible()) {
+          await toggle.focus();
+          expect(await toggle.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe('2px');
+        }
+        expect(await page.locator('[data-slot="listing-filter-search"]').evaluate((el) => getComputedStyle(el).borderTopStyle)).not.toBe('dashed');
+        await search.fill('zzzz-no-results');
+        await expect(status).not.toHaveText(initial!);
+        await expect(status).toContainText('0');
+        await search.fill('');
+        await expect(status).toHaveText(initial!);
+      }
+    });
+  }
 });

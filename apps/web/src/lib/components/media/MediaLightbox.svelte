@@ -1,40 +1,40 @@
 <script lang="ts">
-	import { assetImage, type AssetImageSource } from '#lib/directus/assets.ts';
-	import { siteLabels } from '#lib/content/index.ts';
-	import { resolveLocale } from '#lib/utils/locale.ts';
-	import { getLocale } from '#lib/utils/locale-context.ts';
-	import type { Theme } from '@yesid/ui/state';
-	import { resolveThemeValue, watchTheme } from '#lib/utils/theme-media.ts';
-	import { onMount } from 'svelte';
-	import type { GalleryImage } from '#lib/projects/project-images.ts';
-	import { youtubeLabels } from '#lib/utils/youtube.ts';
-
-	import { articleMediaLabels, type ArticleMedia } from '#lib/media/article-media.svelte.ts';
-	import { Dialog as DialogPrimitive } from 'bits-ui';
+	import X from '@lucide/svelte/icons/x';
+	import { stripHtml } from '@repo/shared/utils/text';
+	import { theme } from '@yesid/ui/state';
+	import { Button } from '@yesid/ui/button';
 	import { SliderButton } from '@yesid/ui/brand';
 	import { Separator } from '@yesid/ui/separator';
+	import { Dialog as DialogPrimitive } from 'bits-ui';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
+	import { resolveLocale } from '#lib/utils/locale.ts';
+	import { getLocale } from '#lib/utils/locale-context.ts';
+	import { youtubeLabels } from '#lib/utils/youtube.ts';
+	import { articleMediaLabels, type ArticleMedia } from '#lib/media/article-media.svelte.ts';
 	import YouTubeVideoPlayer from '#lib/components/cms/blocks/YouTubeVideo.svelte';
+	import { galleryImageSource } from './media-source.ts';
+
 	let { media }: { media: ArticleMedia } = $props();
 	const locale = getLocale();
 	const labels = articleMediaLabels[locale];
 	const videoLabels = youtubeLabels[locale];
-	let activeTheme = $state<Theme>('dark');
-	let closeButton: HTMLButtonElement | undefined = $state();
+	let closeButton = $state<HTMLButtonElement | null>(null);
 	let touchStart: { x: number; y: number } | null = null;
 	const activeImage = $derived(media.selection?.kind === 'image' ? media.images[media.index] : null);
 	const activeVideo = $derived(media.selection?.kind === 'video' ? media.videos[media.index] : null);
 	const activeDiagram = $derived(media.selection?.kind === 'diagram' ? media.selection : null);
-	const activeCaption = $derived(activeImage ? `${stripHtml(activeImage.data.caption)}${activeImage.captureTheme ? ` (${labels[activeImage.captureTheme]})` : ''}` : activeDiagram?.label || activeVideo?.caption || videoLabels.title);
-	const closeLabel = $derived(activeVideo ? videoLabels.close : resolveLocale(siteLabels.a11y.projectImageClose, locale));
-	const activeSource = $derived(activeImage ? imageSource(activeImage, 'hero-1200') : undefined);
+	const activeCaption = $derived(
+		activeImage
+			? `${stripHtml(activeImage.data.caption)}${activeImage.captureTheme ? ` (${labels[activeImage.captureTheme]})` : ''}`
+			: activeDiagram?.label || activeVideo?.caption || videoLabels.title,
+	);
+	const closeLabel = $derived(
+		activeVideo ? videoLabels.close : resolveLocale(sitePageLabels.a11y.projectImageClose, locale),
+	);
+	const activeSource = $derived(
+		activeImage ? galleryImageSource(activeImage, theme.current, 'hero-1200') : undefined,
+	);
 	const LIGHTBOX_SIZES = 'min(96vw, 1440px)';
-	onMount(() => watchTheme((theme) => { activeTheme = theme; }));
-
-	function imageSource(image: GalleryImage, preset: string): AssetImageSource {
-		const file = image.captureTheme ? image.data.file : resolveThemeValue(activeTheme, image.data.file, image.data.variants?.light);
-		return file.fileId ? assetImage(file.fileId, preset) : { src: file.url };
-	}
-	function stripHtml(value: string): string { return value.replace(/<[^>]*>/g, ''); }
 
 	function closeImage(event?: Event) { event?.stopPropagation(); media.close(); }
 	function navigateKey(event: KeyboardEvent) {
@@ -87,15 +87,16 @@
 			>
 				{#snippet child({ props })}
 					<div {...props} class="project-image-gallery__lightbox-panel" data-card-interactive ontouchstart={startSwipe} ontouchend={endSwipe} ontouchcancel={() => { touchStart = null; }}>
-						<button
-							type="button"
+						<Button
+							variant="outline"
+							size="icon-tap"
 							class="project-image-gallery__close"
 							aria-label={closeLabel}
-							bind:this={closeButton}
+							bind:ref={closeButton}
 							onclick={closeImage}
 						>
-							<span class="project-image-gallery__close-mark" aria-hidden="true"></span>
-						</button>
+							<X aria-hidden="true" />
+						</Button>
 						{#if media.selection?.kind !== 'diagram'}
 							<div class="article-media-navigation" data-card-interactive>
 								<SliderButton direction="previous" aria-label={labels.previous} disabled={media.count <= 1 || (media.selection?.kind === 'video' && media.index === 0)} onclick={() => media.move(-1)} />
@@ -138,11 +139,8 @@
 </DialogPrimitive.Root>
 
 <style>
-	.project-image-gallery__lightbox { --project-image-gallery-mat: #050505; }
-	:global([data-theme="light"]) .project-image-gallery__lightbox,
-	:global(.theme-light) .project-image-gallery__lightbox { --project-image-gallery-mat: #fff; }
-
 	.project-image-gallery__lightbox {
+		--project-image-gallery-mat: #050505;
 		position: fixed;
 		inset: 0;
 		z-index: var(--z-overlay);
@@ -153,6 +151,9 @@
 			max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 		background: color-mix(in srgb, var(--background) 86%, black);
 	}
+
+	:global([data-theme="light"]) .project-image-gallery__lightbox,
+	:global(.theme-light) .project-image-gallery__lightbox { --project-image-gallery-mat: #fff; }
 
 	.project-image-gallery__backdrop {
 		position: absolute;
@@ -201,11 +202,6 @@
 
 	.article-media-stage :global(.youtube-video) {
 		width: min(100%, 100cqh * 16 / 9);
-		padding-top: 0;
-	}
-
-	.article-media-stage :global(.youtube-video iframe) {
-		max-height: none;
 	}
 
 	.project-image-gallery__lightbox-caption {
@@ -217,53 +213,14 @@
 		color: color-mix(in srgb, var(--foreground) 70%, transparent);
 	}
 
-	.project-image-gallery__close {
+	:global(.project-image-gallery__close) {
 		position: absolute;
 		top: 0.75rem;
 		right: 0.75rem;
 		z-index: 1;
-		display: grid;
-		width: 2.5rem;
-		height: 2.5rem;
-		place-items: center;
-		border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+		border-color: color-mix(in srgb, var(--primary) 42%, transparent);
 		border-radius: var(--radius-pill);
 		background: color-mix(in srgb, var(--surface-2) 90%, transparent);
-		color: var(--foreground);
-		cursor: pointer;
-	}
-	.project-image-gallery__close:focus-visible {
-		outline: 3px solid var(--ring);
-		outline-offset: 3px;
-	}
-
-	.project-image-gallery__close-mark,
-	.project-image-gallery__close-mark::before,
-	.project-image-gallery__close-mark::after {
-		display: block;
-		width: 1rem;
-		height: 2px;
-		border-radius: var(--radius-pill);
-		background: currentColor;
-	}
-
-	.project-image-gallery__close-mark {
-		position: relative;
-		background: transparent;
-	}
-
-	.project-image-gallery__close-mark::before,
-	.project-image-gallery__close-mark::after {
-		position: absolute;
-		content: '';
-	}
-
-	.project-image-gallery__close-mark::before {
-		transform: rotate(45deg);
-	}
-
-	.project-image-gallery__close-mark::after {
-		transform: rotate(-45deg);
 	}
 
 	.article-media-navigation { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.5rem 3.75rem; flex-shrink: 0; }

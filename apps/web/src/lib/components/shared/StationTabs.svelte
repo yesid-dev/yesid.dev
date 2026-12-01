@@ -8,11 +8,12 @@
   whether the strip sticks.
 -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import type { Service } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { orderServices } from '#lib/utils/station.ts';
 	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 
@@ -33,14 +34,16 @@
 
 	const navAria = $derived(
 		resolveLocale(
-			mode === 'navigate' ? siteLabels.servicesChrome.detail.serviceNavAria : siteLabels.servicesChrome.listing.stationsAria,
+			mode === 'navigate'
+				? sitePageLabels.servicesChrome.detail.serviceNavAria
+				: sitePageLabels.servicesChrome.listing.stationsAria,
 			locale,
 		),
 	);
 
 	let sorted = $derived(orderServices(services));
 
-	const stationShortLabels = siteLabels.servicesChrome.listing.stationShortLabels;
+	const stationShortLabels = sitePageLabels.servicesChrome.listing.stationShortLabels;
 
 	function getLabel(service: Service): string {
 		const short = stationShortLabels[service.id as keyof typeof stationShortLabels];
@@ -51,10 +54,15 @@
 	// Disable station clicks during swipes regardless of event ordering.
 	let swipeActive = $state(false);
 	let touchStartX = 0;
+	let swipeTimer: ReturnType<typeof setTimeout> | null = null;
 
 	function onTouchStart(e: TouchEvent) {
 		touchStartX = e.touches[0].clientX;
 		swipeActive = false;
+		if (swipeTimer !== null) {
+			clearTimeout(swipeTimer);
+			swipeTimer = null;
+		}
 	}
 
 	function onTouchMove(e: TouchEvent) {
@@ -65,10 +73,18 @@
 
 	function onTouchEnd() {
 		if (swipeActive) {
-			// Delay reset so the post-touch click event is still blocked
-			setTimeout(() => { swipeActive = false; }, 300);
+			if (swipeTimer !== null) clearTimeout(swipeTimer);
+			// Delay reset so the post-touch click event is still blocked.
+			swipeTimer = setTimeout(() => {
+				swipeActive = false;
+				swipeTimer = null;
+			}, 300);
 		}
 	}
+
+	onDestroy(() => {
+		if (swipeTimer !== null) clearTimeout(swipeTimer);
+	});
 
 	function onStationClick(event: MouseEvent, id: string) {
 		if (mode !== 'scroll' || !onSelect) return;

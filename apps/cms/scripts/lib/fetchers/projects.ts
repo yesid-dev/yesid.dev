@@ -19,9 +19,17 @@ import {
 } from '../locale';
 import { migrationCopyFor } from './copy-migration';
 import { projectCardLineFallback, projectSectionSummaryFallback } from './row-copy';
-import type { BlockEditorDoc, LocalizedString } from '@repo/shared';
+import {
+	sanitizeDocTables,
+	type BlockEditorDoc,
+	type ImpactMetric,
+	type LocalizedBlockEditorDoc,
+	type LocalizedString,
+	type Project,
+	type ProjectSection,
+	type ProjectStatus,
+} from '@repo/shared';
 import { ProjectSchema } from '@repo/shared/schemas';
-import type { ImpactMetric, Project, ProjectSection, ProjectStatus } from '@repo/shared';
 import type { FetcherContext } from './types';
 
 export interface DirectusProjectTranslation {
@@ -136,7 +144,17 @@ function withoutHiddenCopyLocales(
 	return visible;
 }
 
-/** Pure transform — DirectusProject → Project. Switched-off languages fall back to English. */
+function sanitizeLocalizedDoc(doc: LocalizedBlockEditorDoc): LocalizedBlockEditorDoc {
+	const clean = (entry: BlockEditorDoc): BlockEditorDoc =>
+		Array.isArray(entry.blocks) ? sanitizeDocTables(entry) : entry;
+	return {
+		en: clean(doc.en),
+		...(doc.fr ? { fr: clean(doc.fr) } : {}),
+		...(doc.es ? { es: clean(doc.es) } : {}),
+	};
+}
+
+/** Pure transform: DirectusProject -> Project. Switched-off languages fall back to English. */
 export function toProject(row: DirectusProject): Project {
 	const hidden = switchedOffLocales(row.translations);
 	const translations = withoutLocales(row.translations, hidden);
@@ -149,7 +167,7 @@ export function toProject(row: DirectusProject): Project {
 			: toLocalizedStringOrUndef(sectionTranslations, 'summary'), hidden);
 		return {
 			...toLocalizedFields(sectionTranslations, ['title']),
-			content: toLocalizedBlockEditorDoc(sectionTranslations, 'content'),
+			content: sanitizeLocalizedDoc(toLocalizedBlockEditorDoc(sectionTranslations, 'content')),
 			...(summary ? { summary } : {}),
 		};
 	});
@@ -168,7 +186,7 @@ export function toProject(row: DirectusProject): Project {
 	const project: Project = {
 		slug: row.id,
 		...toLocalizedFields(translations, ['title', ['oneLiner', 'one_liner']]),
-		description: toLocalizedBlockEditorDoc(translations, 'description'),
+		description: sanitizeLocalizedDoc(toLocalizedBlockEditorDoc(translations, 'description')),
 		stack: stackFromTechM2M(row.tech_stack),
 		status: statusFromDirectus(row.status),
 		kind: row.kind === 'client' ? 'client' : 'own',

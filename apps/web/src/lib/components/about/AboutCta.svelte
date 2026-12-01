@@ -13,7 +13,7 @@
 
 	const locale = getLocale();
 	import { TerminalPanel } from '@yesid/ui/brand';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { Button } from '@yesid/ui/button';
 	import { Card } from '@yesid/ui/card';
 	import AboutCardHeading from './AboutCardHeading.svelte';
@@ -22,9 +22,9 @@
 	let { cta, heading }: { cta: AboutCta; heading: string } = $props();
 
 	const buttonLabel = $derived(resolveLocale(cta.buttonLabel, locale));
-	const terminalTitle = $derived(resolveLocale(siteLabels.ui.terminalTitle, locale));
+	const terminalTitle = $derived(resolveLocale(sitePageLabels.ui.terminalTitle, locale));
 	const lines = $derived(contactLines(cta.lines, locale));
-	const newTab = $derived(resolveLocale(siteLabels.a11y.opensNewTab, locale));
+	const newTab = $derived(resolveLocale(sitePageLabels.a11y.opensNewTab, locale));
 </script>
 
 <Card interactive class="relative h-full p-3" data-testid="about-cta">

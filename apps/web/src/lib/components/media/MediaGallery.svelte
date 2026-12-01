@@ -1,36 +1,29 @@
 <script lang="ts">
-	import { assetImage, type AssetImageSource } from '#lib/directus/assets.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { onMount } from 'svelte';
+	import { stripHtml } from '@repo/shared/utils/text';
+	import { theme } from '@yesid/ui/state';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
-	import type { Theme } from '@yesid/ui/state';
-	import { resolveThemeValue, watchTheme } from '#lib/utils/theme-media.ts';
-	import { onMount } from 'svelte';
 	import type { GalleryImage } from '#lib/projects/project-images.ts';
 	import { youtubeLabels } from '#lib/utils/youtube.ts';
-
 	import { articleMediaLabels, getArticleMedia } from '#lib/media/article-media.svelte.ts';
+	import { galleryImageSource } from './media-source.ts';
+
 	let { kind }: { kind: 'image' | 'video' } = $props();
 	const media = getArticleMedia()!;
 	const locale = getLocale();
-	let activeTheme = $state<Theme>('dark');
 	let hydrated = $state(false);
 	const images = $derived(kind === 'image' ? media.images : []);
 	const videos = $derived(kind === 'video' ? media.videos : []);
 	const labels = articleMediaLabels[locale];
 	const videoLabels = youtubeLabels[locale];
-	const projectImageOpenTemplate = resolveLocale(siteLabels.a11y.projectImageOpen, locale);
+	const projectImageOpenTemplate = resolveLocale(sitePageLabels.a11y.projectImageOpen, locale);
 	const THUMB_SIZES = '(min-width: 1024px) 28vw, (min-width: 768px) 45vw, 92vw';
+
 	onMount(() => {
 		hydrated = true;
-		return watchTheme((theme) => { activeTheme = theme; });
 	});
-
-	function imageSource(image: GalleryImage, preset: string): AssetImageSource {
-		const file = image.captureTheme ? image.data.file : resolveThemeValue(activeTheme, image.data.file, image.data.variants?.light);
-		return file.fileId ? assetImage(file.fileId, preset) : { src: file.url };
-	}
-	function stripHtml(value: string): string { return value.replace(/<[^>]*>/g, ''); }
 
 	function imageCaption(image: GalleryImage): string {
 		const caption = stripHtml(image.data.caption);
@@ -43,7 +36,7 @@
 </script>
 <div class="project-image-gallery" class:project-image-gallery--videos={kind === 'video'} data-testid={kind === 'image' ? 'project-image-gallery' : 'article-video-gallery'}>
 	{#each images as image (image.id)}
-		{@const source = imageSource(image, 'hero-1200')}
+		{@const source = galleryImageSource(image, theme.current, 'hero-1200')}
 		<figure class="project-image-gallery__item">
 			<button
 				type="button"
@@ -89,9 +82,6 @@
 <style>
 	.project-image-gallery {
 		--project-image-gallery-mat: #050505;
-	}
-
-	.project-image-gallery {
 		display: flex;
 		gap: 1rem;
 		max-width: 100%;
@@ -126,6 +116,8 @@
 
 	.capture-label { position: absolute; bottom: 0.5rem; left: 0.5rem; padding: 0.15rem 0.5rem; border-radius: var(--radius-md); background: var(--surface-2); color: var(--foreground); font-size: 0.75rem; }
 
+	/* An image tile is interactive (it opens the lightbox): it lifts 1px and lights its edge on
+	   hover, the same in light and dark, with no glow and no shadow. */
 	.project-image-gallery__trigger {
 		position: relative;
 		display: block;
@@ -137,6 +129,7 @@
 		background: var(--project-image-gallery-mat);
 		padding: 0;
 		cursor: zoom-in;
+		transition: border-color var(--duration-normal) var(--ease-default), transform var(--duration-normal) var(--ease-default);
 	}
 
 	.project-image-gallery__trigger img {
@@ -146,11 +139,6 @@
 		object-fit: contain;
 	}
 
-	/* An image tile is interactive (it opens the lightbox): it lifts 1px and lights its edge on
-	   hover, the same in light and dark, with no glow and no shadow (D21). */
-	.project-image-gallery__trigger {
-		transition: border-color var(--duration-normal) var(--ease-default), transform var(--duration-normal) var(--ease-default);
-	}
 	.project-image-gallery__trigger:not(:disabled):is(:hover, :focus-visible) {
 		border-color: var(--border-brand-active);
 		transform: translateY(-1px);
@@ -168,11 +156,4 @@
 
 	.project-image-gallery__video-trigger { position: relative; cursor: pointer; }
 	.project-image-gallery__play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; color: #fff; text-shadow: 0 2px 12px #000; }
-
-	@media (--tablet-min) {
-		.project-image-gallery:not(.project-image-gallery--videos) {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
 </style>

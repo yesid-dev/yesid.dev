@@ -1,19 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
-import { siteLabels } from '#lib/content/index.ts';
+import { theme } from '@yesid/ui/state';
+import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import BlockRenderer from './BlockRenderer.svelte';
-// Server-side highlighter (Shiki) — fine to import in vitest (node context);
-// the client bundle guard only applies to app code. Tests build the highlight
-// map with the real helper so the load → BlockRenderer → CodeBlock seam is
-// exercised end-to-end.
 import { collectCodeHighlights } from '#lib/server/code-highlights.ts';
 import type { BlockEditorDoc } from '@repo/shared';
 
-// Stub Directus asset helper — PUBLIC_DIRECTUS_URL is unset in the test env
-// (setup.dom.ts mocks $app/env/public with an empty media URL), so the real asset()
-// throws. Provide a deterministic stub that embeds the UUID in the URL so
-// assertions on src can simply use toContain('uuid-123').
+// Stub Directus asset helper since PUBLIC_DIRECTUS_URL is unset in tests.
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string, _preset?: string) => `/test-assets/${id}`,
 	buildSrcSet: () => '',
@@ -21,12 +15,12 @@ vi.mock('#lib/directus/assets.ts', () => ({
 }));
 
 // Use a distinctive editorial title so a hardcoded "code" cannot pass.
-vi.mock('#lib/content/index.ts', async (importOriginal) => {
-	const content = await importOriginal<typeof import('#lib/content/index.ts')>();
-	const labels = structuredClone(content.siteLabels);
+vi.mock('#lib/content/site-page-labels.ts', async (importOriginal) => {
+	const content = await importOriginal<typeof import('#lib/content/site-page-labels.ts')>();
+	const labels = structuredClone(content.sitePageLabels);
 	labels.blogChrome.detail.code.title = { en: 'CMS code window' };
 	labels.a11y.architectureDiagram = { en: 'CMS architecture label' };
-	return { ...content, siteLabels: labels };
+	return { ...content, sitePageLabels: labels };
 });
 
 vi.mock('$app/env', () => ({ browser: true }));
@@ -169,7 +163,7 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 
 	it('renders a plain escaped <pre> when no server highlight is provided', () => {
 		// Surfaces whose load does not call collectCodeHighlights fall back to
-		// unhighlighted-but-styled output — never client-side Shiki.
+		// unhighlighted-but-styled output, never client-side Shiki.
 		const doc = baseDoc([
 			{ id: 'c-plain', type: 'code', data: { code: '```ts\nconst a = 1 < 2;\n```' } },
 		]);
@@ -194,7 +188,7 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 			{ id: 'c-script', type: 'code', data: { code: script } },
 		]);
 		const { container } = render(BlockRenderer, { doc, codeHighlights: await collectCodeHighlights([doc]) });
-		const button = screen.getByRole('button', { name: resolveLocale(siteLabels.blogChrome.detail.code.copyAria, 'en') });
+		const button = screen.getByRole('button', { name: resolveLocale(sitePageLabels.blogChrome.detail.code.copyAria, 'en') });
 
 		expect(screen.getByText('sh')).toBeInTheDocument();
 		expect(container.textContent).toContain('op run --env-file=apps/cms/.env');
@@ -254,7 +248,7 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 	});
 
 	it('re-renders Mermaid with the active palette when the document theme changes', async () => {
-		const previousTheme = document.documentElement.getAttribute('data-theme');
+		const previousTheme = theme.current;
 		// happy-dom caches descendant styles across ancestor attribute changes.
 		// Supply computed CSS at the browser boundary; use the real theme builder.
 		const computedStyle = vi.spyOn(globalThis, 'getComputedStyle').mockImplementation(() => {
@@ -264,7 +258,7 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 			style.setProperty('--accent', dark ? '#ffcc44' : '#775500');
 			return style;
 		});
-		document.documentElement.dataset.theme = 'dark';
+		theme.set('dark');
 		mermaid.initialize.mockClear();
 		mermaid.render.mockClear();
 		const source = 'flowchart LR\n  cms --> cache';
@@ -279,12 +273,12 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 			expect(mermaid.render).toHaveBeenLastCalledWith(expect.any(String), source);
 			await waitFor(() => expect(container.querySelector('svg')?.textContent).toBe('Diagram'));
 			expect(container.querySelector('[aria-label]')).toHaveAttribute(
-				'aria-label', siteLabels.a11y.architectureDiagram.en,
+				'aria-label', sitePageLabels.a11y.architectureDiagram.en,
 			);
 
 			let finishRender!: (result: { svg: string }) => void;
 			mermaid.render.mockImplementationOnce(() => new Promise((resolve) => { finishRender = resolve; }));
-			document.documentElement.dataset.theme = 'light';
+			theme.set('light');
 			await waitFor(() => expect(mermaid.render).toHaveBeenCalledTimes(2));
 			expect(mermaid.initialize).toHaveBeenLastCalledWith(expect.objectContaining({
 				themeVariables: expect.objectContaining({ primaryBorderColor: '#884400', lineColor: '#775500' }),
@@ -298,8 +292,7 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 		} finally {
 			cleanup();
 			computedStyle.mockRestore();
-			if (previousTheme === null) document.documentElement.removeAttribute('data-theme');
-			else document.documentElement.setAttribute('data-theme', previousTheme);
+			theme.set(previousTheme);
 		}
 	});
 
@@ -335,9 +328,28 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 	});
 
 	it('renders sanitized tables in a named keyboard-focusable region', () => {
-		const { container } = render(BlockRenderer, { doc: baseDoc([{ id: 't1', type: 'table', data: {
-			withHeadings: true, content: [['<b>Name</b>', 'Role'], ['<i>Ada</i>', '<script>evil()</script><a href="https://example.com" onclick="evil()">Engineer</a>']],
-		} }]) });
+		const { container } = render(BlockRenderer, {
+			doc: baseDoc([{
+				id: 't1',
+				type: 'table',
+				data: {
+					withHeadings: true,
+					content: [['<b>Name</b>', 'Role'], ['<i>Ada</i>', '<script>evil()</script><a href="https://example.com" onclick="evil()">Engineer</a>']],
+				},
+			}]),
+			preparedTables: {
+				t1: [
+					[
+						{ html: '<b>Name</b>', standalone: false },
+						{ html: 'Role', standalone: false },
+					],
+					[
+						{ html: '<i>Ada</i>', standalone: false },
+						{ html: '<a href="https://example.com">Engineer</a>', standalone: true },
+					],
+				],
+			},
+		});
 		expect(screen.getByRole('region', { name: 'Name · Role' })).toHaveAttribute('tabindex', '0');
 		expect(screen.getAllByRole('columnheader')).toHaveLength(2);
 		expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('scope', 'col');

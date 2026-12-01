@@ -6,19 +6,46 @@ export const LIVE_KPIS_URL = 'https://transit.yesid.dev/api/v1/kpis';
 
 /* The 45-second poll interval exceeds the endpoint's 30-second cache cadence. */
 export const LIVE_POLL_MS = 45_000;
+const LIVE_FETCH_TIMEOUT_MS = 8_000;
 
-export function startLiveKpiPolling(poll: () => void | Promise<void>): () => void {
+export function startLiveKpiPolling(poll: (signal?: AbortSignal) => void | Promise<void>): () => void {
 	let timer: ReturnType<typeof setInterval> | undefined;
-	const pollAndRearm = () => {
-		if (timer) clearInterval(timer);
-		timer = setInterval(pollAndRearm, LIVE_POLL_MS);
-		if (!document.hidden) void poll();
+	let controller: AbortController | undefined;
+
+	const clearTimer = () => {
+		if (timer !== undefined) {
+			clearInterval(timer);
+			timer = undefined;
+		}
 	};
-	pollAndRearm();
-	document.addEventListener('visibilitychange', pollAndRearm);
+
+	const abortInFlight = () => {
+		controller?.abort();
+		controller = undefined;
+	};
+
+	const runPoll = () => {
+		abortInFlight();
+		controller = new AbortController();
+		void poll(controller.signal);
+	};
+
+	const syncVisibility = () => {
+		clearTimer();
+		if (document.hidden) {
+			abortInFlight();
+			return;
+		}
+		runPoll();
+		timer = setInterval(runPoll, LIVE_POLL_MS);
+	};
+
+	syncVisibility();
+	document.addEventListener('visibilitychange', syncVisibility);
 	return () => {
-		if (timer) clearInterval(timer);
-		document.removeEventListener('visibilitychange', pollAndRearm);
+		clearTimer();
+		abortInFlight();
+		document.removeEventListener('visibilitychange', syncVisibility);
 	};
 }
 
@@ -36,8 +63,6 @@ function num(value: unknown): number | null {
  * Map a raw /api/v1/kpis payload onto the hero's HeroData shape.
  * Returns null unless every aggregate lane is present and finite, with at
  * least one route that has a delay. Null-delay routes are omitted individually.
- * queryTime is left at 0 for the caller (fetchLiveKpis stamps the measured
- * round trip, the live analog of the demo generator's fake query time).
  */
 export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	if (typeof payload !== 'object' || payload === null) return null;
@@ -80,8 +105,7 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 		data: {
 			metrics: [
 				{ value: vehicles, key: 'vehicles' },
-				// coverage arrives as a 0-1 fraction; the CMS delaySub template
-				// interpolates it as "{coverage}% COVERAGE".
+				// coverage arrives as a 0-1 fraction; the CMS delaySub template interpolates "{coverage}% COVERAGE".
 				{ value: avgDelayS, unit: 's', key: 'delay', coverage: Math.round(coverage * 1000) / 10 },
 				{ value: routesLive, key: 'routes', total: routesTotal },
 			],
@@ -92,14 +116,18 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 }
 
 /**
- * Fetch + map one live snapshot. Any failure (network, 503 pipeline-cold,
- * malformed body, missing lane) resolves to null so the caller falls back to
- * the demo generator with DEMO labels.
+ * Fetch and map one live snapshot. Any failure (network, timeout, 503,
+ * malformed body, missing lane) resolves to null so the caller falls back to DEMO.
  */
-export async function fetchLiveKpis(fetchFn: typeof fetch = fetch): Promise<LiveHeroSnapshot | null> {
+export async function fetchLiveKpis(
+	fetchFn: typeof fetch = fetch,
+	signal?: AbortSignal,
+): Promise<LiveHeroSnapshot | null> {
 	try {
 		const started = Date.now();
-		const res = await fetchFn(LIVE_KPIS_URL, { cache: 'no-store' });
+		const timeout = AbortSignal.timeout(LIVE_FETCH_TIMEOUT_MS);
+		const combinedSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+		const res = await fetchFn(LIVE_KPIS_URL, { cache: 'no-store', signal: combinedSignal });
 		if (!res.ok) return null;
 		const snapshot = mapLiveKpis(await res.json());
 		if (!snapshot) return null;

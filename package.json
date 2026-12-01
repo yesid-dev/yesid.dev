@@ -9,14 +9,12 @@
 		"packages/*"
 	],
 	"scripts": {
-		"test:changed": "node scripts/test-changed.mjs",
-		"test:changed:selection": "node --test scripts/test-changed.test.mjs",
 		"dev": "cd apps/web && bun run dev",
 		"dev:op": "op run --env-file=.env -- bun run dev",
 		"dev:local-env": "bun --env-file=apps/web/.env.local run dev",
 		"build": "turbo run build",
 		"build:op": "EXPORT_FALLBACKS_SOURCE=live op run --env-file=.env -- turbo run build --force",
-		"test": "bun run test:changed:selection && turbo run test",
+		"test": "turbo run test",
 		"check": "turbo run check",
 		"cms:sync:diff:op": "op run --env-file=.env -- bun run --cwd apps/cms sync:diff",
 		"cms:sync:push:op": "op run --env-file=.env -- bun run --cwd apps/cms sync:push",
@@ -29,7 +27,7 @@
 	"devDependencies": {
 		"@axe-core/playwright": "4.12.1",
 		"@playwright/test": "^1.58.2",
-		"@yesid/config": "https://github.com/yesid-dev/yesid.design/releases/download/v0.71.0/yesid-config-0.71.0.tgz",
+		"@yesid/config": "https://github.com/yesid-dev/yesid.design/releases/download/v0.72.0/yesid-config-0.72.0.tgz",
 		"turbo": "^2.5.0"
 	},
 	"overrides": {

@@ -38,7 +38,7 @@ describe('article editor image save/load boundary', () => {
 });
 // @ts-expect-error Independently built browser JS package.
 import { normalizeIds, pasteBlocks, componentError, sanitizeClipboardBlocks } from '../extensions/article-editor/src/data.js';
-import { BlockEditorDocSchema } from '../../../packages/shared/src/types/blocks';
+import { BlockEditorDocSchema } from '@repo/shared/schemas';
 
 test('duplicate ids are normalized before editing and controls target only their image', () => {
   const second = { ...image, data: { ...image.data, layout: 'row', variants: { light: { fileId: 'other' } } } };

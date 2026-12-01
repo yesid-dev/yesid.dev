@@ -11,7 +11,7 @@ vi.mock('#lib/og/font-files.ts', () => ({ inlinedOgFontFiles: () => [] }));
 
 import { blogPosts } from '#lib/content/blog.ts';
 import { projects } from '#lib/content/projects.ts';
-import { PUBLISHED_LOCALES } from '#lib/utils/seo-defaults.ts';
+import { AVAILABLE_LOCALES } from '#lib/seo/site.ts';
 import { entries, _createOgHandler } from './+server';
 
 const fixture = { projects: [{ ...projects[0]!, slug: 'p', status: 'wip' as const, title: { en: 'English title', fr: 'Titre français' } }], posts: [{ ...blogPosts[0]!, slug: 'hello-world', lang: 'en' as const, title: 'Hello' }, { ...blogPosts[0]!, slug: 'missing-title', lang: 'en' as const, title: '' }] };
@@ -39,7 +39,7 @@ describe('GET /og/[type]/[slug].png', () => {
       ...projects
         .filter((project) => project.status !== 'private')
         .flatMap((project) =>
-          PUBLISHED_LOCALES.map(
+          AVAILABLE_LOCALES.map(
             (locale) =>
               `/og/project/${project.slug}${locale === 'en' ? '' : `.${locale}`}.png`,
           ),

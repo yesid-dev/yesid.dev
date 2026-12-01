@@ -1,22 +1,19 @@
 <!--
-  Interests (owner live QA, DEV-43): Style A, diagonal strips with background images.
-  B&W by default, turns color on hover (desktop) / tap toggle (mobile).
-  Comic/manga panel energy. Skewed strips with thin diagonal orange dividers.
-  The plain sentence-case heading sits inside the card's top-left, over the first strip, where the
-  old "STOP 0n · NAME" badge stood: no number, lamp or glow, and the photos keep the full height.
+  Interests card: diagonal image strips that turn color on hover/tap.
+  Heading floats top-left over the first strip so photos keep the full card height.
 -->
 <script lang="ts">
 	import type { AboutInterest } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { variantImage } from '#lib/utils/variant-image.ts';
-
-	const locale = getLocale();
 	import { Card } from '@yesid/ui/card';
 	import { Popover } from '@yesid/ui/tooltip';
-	import { Info } from '@lucide/svelte';
-	import { siteLabels } from '#lib/content/index.ts';
+	import Info from '@lucide/svelte/icons/info';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import AboutCardHeading from './AboutCardHeading.svelte';
+
+	const locale = getLocale();
 
 	let { interests, heading }: { interests: readonly AboutInterest[]; heading: string } = $props();
 
@@ -36,7 +33,7 @@
 	let creditContent = $state<HTMLElement | null>(null);
 	const selected = $derived(interests.find(interest => interest.id === activeId) ?? interests[0]);
 	const selectedCredit = $derived((selected?.credit && resolveLocale(selected.credit, locale)) || LEGACY_ATTRIBUTION[selected?.id ?? ''] || '');
-	const creditLabel = $derived(siteLabels.a11y.photoCredit ? resolveLocale(siteLabels.a11y.photoCredit, locale) : selected ? resolveLocale(selected.label, locale) : '');
+	const creditLabel = $derived(sitePageLabels.a11y.photoCredit ? resolveLocale(sitePageLabels.a11y.photoCredit, locale) : selected ? resolveLocale(selected.label, locale) : '');
 
 	function selectInterest(id: string) {
 		creditOpen = false;
@@ -137,7 +134,7 @@
 {/snippet}
 
 <Card class="interests-plain relative h-full !gap-0 !py-0" data-testid="about-interests">
-	<AboutCardHeading text={heading} class="interests-heading" />
+	<AboutCardHeading text={heading} overlay />
 	{@render strips()}
 </Card>
 
@@ -220,19 +217,6 @@
 		z-index: 100; max-inline-size: min(20rem, calc(100vw - 2rem)); padding: 0.75rem;
 		border: 1px solid var(--border); border-radius: var(--radius-sm);
 		background: var(--card); color: var(--foreground); font-size: 14px; line-height: 1.5;
-	}
-
-	/* The heading sits on the first strip, in the card's top-left, above every photo and never
-	   clipped by them. A halo in the card ink keeps it legible over any photo, in both themes. */
-	:global(.interests-heading) {
-		position: absolute;
-		z-index: 20;
-		inset-block-start: 0.75rem;
-		inset-inline-start: 1rem;
-		max-inline-size: calc(100% - 2rem);
-		text-shadow:
-			0 1px 2px var(--background),
-			0 0 10px color-mix(in srgb, var(--background) 88%, transparent);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -1,26 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import {
-	assertDevCms,
-	createClient,
-	defaultDirectusUrl,
-	requireEnv,
-} from './sdk';
+import { assertPinnedCmsOrigin, createClient, defaultDirectusUrl } from './sdk';
 
 describe('scripts/lib/sdk.ts', () => {
-	let originalEnv: Record<string, string | undefined>;
+	let originalUrl: string | undefined;
 
 	beforeEach(() => {
-		originalEnv = {
-			PUBLIC_DIRECTUS_URL: process.env.PUBLIC_DIRECTUS_URL,
-			FOO_TEST: process.env.FOO_TEST,
-		};
+		originalUrl = process.env.PUBLIC_DIRECTUS_URL;
 	});
 
 	afterEach(() => {
-		for (const [k, v] of Object.entries(originalEnv)) {
-			if (v === undefined) delete process.env[k];
-			else process.env[k] = v;
-		}
+		if (originalUrl === undefined) delete process.env.PUBLIC_DIRECTUS_URL;
+		else process.env.PUBLIC_DIRECTUS_URL = originalUrl;
 	});
 
 	describe('defaultDirectusUrl', () => {
@@ -35,60 +25,29 @@ describe('scripts/lib/sdk.ts', () => {
 		});
 	});
 
-	describe('requireEnv', () => {
-		it('returns the value when env var is set', () => {
-			process.env.FOO_TEST = 'bar';
-			expect(requireEnv('FOO_TEST')).toBe('bar');
+	describe('assertPinnedCmsOrigin', () => {
+		it('accepts the pinned production origin', () => {
+			expect(assertPinnedCmsOrigin('https://cms.yesid.dev')).toBe('https://cms.yesid.dev');
+			expect(assertPinnedCmsOrigin('https://cms.yesid.dev/')).toBe('https://cms.yesid.dev');
 		});
 
-		it('throws with name in message when unset', () => {
-			delete process.env.FOO_TEST;
-			expect(() => requireEnv('FOO_TEST')).toThrow(/FOO_TEST/);
-		});
-
-		it('includes hint in error when provided', () => {
-			delete process.env.FOO_TEST;
-			expect(() => requireEnv('FOO_TEST', 'get from 1Password')).toThrow(
-				/get from 1Password/,
-			);
-		});
-	});
-
-	describe('assertDevCms', () => {
-		it('accepts the dev CMS URL in all common spellings', () => {
-			expect(() => assertDevCms('https://cms.dev.yesid.dev')).not.toThrow();
-			expect(() => assertDevCms('https://cms.dev.yesid.dev/')).not.toThrow();
-			expect(() => assertDevCms('https://cms.dev.yesid.dev/items/projects')).not.toThrow();
-		});
-
-		it('refuses the prod CMS', () => {
-			expect(() => assertDevCms('https://cms.yesid.dev')).toThrow(/DEV-ONLY/);
-		});
-
-		it('refuses crafted URLs that merely CONTAIN the dev hostname (pre-sweep substring hole)', () => {
-			expect(() => assertDevCms('https://cms.dev.yesid.dev.attacker.com')).toThrow(/DEV-ONLY/);
-			expect(() => assertDevCms('https://evil.example/cms.dev.yesid.dev')).toThrow(/DEV-ONLY/);
-			expect(() => assertDevCms('https://evil.example/?next=cms.dev.yesid.dev')).toThrow(/DEV-ONLY/);
-		});
-
-		it('refuses localhost and unparseable values', () => {
-			expect(() => assertDevCms('http://localhost:8055')).toThrow(/DEV-ONLY/);
-			expect(() => assertDevCms('not a url')).toThrow(/unparseable/);
-			expect(() => assertDevCms('')).toThrow(/unparseable/);
+		it('refuses non-pinned hosts, paths, queries, credentials, and unparseable values', () => {
+			for (const bad of [
+				'http://cms.yesid.dev',
+				'https://cms.yesid.dev/api',
+				'https://cms.yesid.dev/?x=1',
+				'https://user@cms.yesid.dev',
+				'http://localhost:8055',
+				'not a url',
+			]) {
+				expect(() => assertPinnedCmsOrigin(bad)).toThrow();
+			}
 		});
 	});
 
 	describe('createClient', () => {
 		it('returns a configured client with request method', () => {
 			const client = createClient('http://localhost:8055', 'test-token');
-			expect(typeof client.request).toBe('function');
-		});
-
-		it('is generic over schema type', () => {
-			interface TestSchema {
-				services: Array<{ id: string }>;
-			}
-			const client = createClient<TestSchema>('http://localhost:8055', 'tok');
 			expect(typeof client.request).toBe('function');
 		});
 	});

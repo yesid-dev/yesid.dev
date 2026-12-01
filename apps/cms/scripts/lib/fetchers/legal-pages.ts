@@ -1,14 +1,15 @@
 /**
- * legal-pages fetcher — reads the `legal_pages` collection (OPS1 launch
- * Phase 1) and returns PUBLISHED rows only, ordered by `sort` (then id).
- *
- * Each row is one /legal/[slug] page: per-locale title + Block Editor body on
- * the translations rows. EN body is required (LocalizedBlockEditorDocSchema);
- * FR ships at OPS1, ES lands with the L1 Spanish pass.
+ * legal-pages fetcher: reads the `legal_pages` collection and returns
+ * published rows only, ordered by `sort` (then id), with table cells sanitized.
  */
 
 import { readItems } from '@directus/sdk';
-import { LegalPageSchema, type BlockEditorDoc, type LegalPage } from '@repo/shared';
+import {
+	LegalPageSchema,
+	sanitizeDocTables,
+	type BlockEditorDoc,
+	type LegalPage,
+} from '@repo/shared';
 import { toLocalizedFields } from '../locale';
 import type { FetcherContext } from './types';
 
@@ -25,14 +26,16 @@ export interface DirectusLegalPageRow {
 	translations?: DirectusLegalPageTranslation[];
 }
 
-/** Pure transform — DirectusLegalPageRow → LegalPage. Tested standalone. */
+/** Pure transform: DirectusLegalPageRow -> LegalPage. */
 export function toLegalPage(raw: DirectusLegalPageRow): LegalPage {
 	const tr = raw.translations ?? [];
 	const body: Partial<LegalPage['body']> = {};
 	for (const row of tr) {
 		if (row.body === null || row.body === undefined) continue;
 		if (row.languages_code === 'en' || row.languages_code === 'fr' || row.languages_code === 'es') {
-			body[row.languages_code] = row.body;
+			body[row.languages_code] = Array.isArray(row.body.blocks)
+				? sanitizeDocTables(row.body)
+				: row.body;
 		}
 	}
 	return {
@@ -42,7 +45,7 @@ export function toLegalPage(raw: DirectusLegalPageRow): LegalPage {
 	};
 }
 
-/** Fetch + validate all published legal pages, sort ascending (id tiebreak). */
+/** Fetch and validate all published legal pages, sort ascending (id tiebreak). */
 export async function fetchLegalPages({ client }: FetcherContext): Promise<readonly LegalPage[]> {
 	const rows = (await client.request(
 		readItems('legal_pages', {

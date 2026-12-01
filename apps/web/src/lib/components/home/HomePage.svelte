@@ -15,7 +15,7 @@
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { ScrollTrigger } from '@yesid/motion/utils/gsap';
 	import { registerScrollContext, instantScrollTo } from '#lib/state/locale-handoff.svelte.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import type { GlanceFact } from '#lib/utils/glance-facts.ts';
 	import type {
 		HeroContent,
@@ -29,7 +29,7 @@
 		Service,
 		SiteMeta,
 	} from '#lib/types.ts';
-	import type { HeroData } from '#lib/live/index.ts';
+	import type { HeroData } from '#lib/live/hero-data.ts';
 
 	const locale = getLocale();
 
@@ -71,10 +71,10 @@
 	}: Props = $props();
 
 	// Rail titles from site_labels.
-	const sectionProjects = resolveLocale(siteLabels.pages.homeSectionProjects, locale);
-	const sectionServices = resolveLocale(siteLabels.pages.homeSectionServices, locale);
-	const sectionAbout = resolveLocale(siteLabels.pages.homeSectionAbout, locale);
-	const sectionTerminus = resolveLocale(siteLabels.pages.homeSectionTerminus, locale);
+	const sectionProjects = resolveLocale(sitePageLabels.pages.homeSectionProjects, locale);
+	const sectionServices = resolveLocale(sitePageLabels.pages.homeSectionServices, locale);
+	const sectionAbout = resolveLocale(sitePageLabels.pages.homeSectionAbout, locale);
+	const sectionTerminus = resolveLocale(sitePageLabels.pages.homeSectionTerminus, locale);
 
 	// Transit is the opening's showcase; the carousel shows the other featured work, client work first.
 	const TRANSIT_SLUG = 'transit-data-pipeline';
@@ -216,7 +216,7 @@
 
 	<!-- 6. "Let's build something that moves" on its blueprint, edge to edge. -->
 	<PageSection class="home-band" data-testid="home-section-band" style="--cta-blueprint-ink: 0.75">
-		<CtaBand testidPrefix="home-cta-band" leadingRule={false} {bookingHref} />
+		<CtaBand testidPrefix="home-cta-band" {bookingHref} />
 	</PageSection>
 
 	<!-- 7. Terminus and the closing scene: the last section, so no divider before the footer. The

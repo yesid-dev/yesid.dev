@@ -56,8 +56,6 @@ jobs:
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          # Override only this checkout; preserve the normal build's quality gates.
-          node --input-type=module -e 'import fs from "node:fs"; const p="apps/web/vercel.json"; const c=JSON.parse(fs.readFileSync(p,"utf8")); c.buildCommand="bun run prebuild && bun x vite build"; fs.writeFileSync(p,JSON.stringify(c));'
           vercel pull --yes --environment=production
           vercel build --prod
           vercel deploy --prebuilt --prod --yes --meta githubCommitSha="$sha" | tee "$RUNNER_TEMP/web-deploy.log"

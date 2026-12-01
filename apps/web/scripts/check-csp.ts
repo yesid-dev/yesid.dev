@@ -95,10 +95,11 @@ function htmlFiles(directory: string): string[] {
 }
 
 export function checkBuild(root = process.cwd()): boolean {
-	const files = [
-		...htmlFiles(resolve(root, '.svelte-kit/output/prerendered/pages')),
-		...htmlFiles(resolve(root, '.vercel/output/static')),
-	];
+	const vercelFiles = htmlFiles(resolve(root, '.vercel/output/static'));
+	const files =
+		vercelFiles.length > 0
+			? vercelFiles
+			: htmlFiles(resolve(root, '.svelte-kit/output/prerendered/pages'));
 	if (files.length === 0) {
 		console.error('FAIL: no prerendered HTML found; run the web build first');
 		return false;

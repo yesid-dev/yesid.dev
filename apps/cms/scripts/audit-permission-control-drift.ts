@@ -4,7 +4,6 @@
  * identity. This command is deliberately GET-only and cannot apply changes.
  */
 
-import { type ApplyContext, rest } from './lib/schema-apply';
 import {
 	buildPermissionAudit,
 	formatPermissionAudit,
@@ -14,6 +13,24 @@ import {
 	type PermissionAudit,
 	type RepoPolicyRow,
 } from './lib/permission-control-drift';
+
+async function directusGet(directusUrl: string, token: string, path: string): Promise<ApiResponse> {
+	const res = await fetch(`${directusUrl}${path}`, {
+		method: 'GET',
+		headers: {
+			Authorization: `Bearer ${token}`,
+			'Content-Type': 'application/json',
+		},
+	});
+	const text = await res.text();
+	let json: unknown = null;
+	try {
+		json = text ? JSON.parse(text) : null;
+	} catch {
+		json = { raw: text };
+	}
+	return { status: res.status, json };
+}
 
 export const PROD_CMS_URL = 'https://cms.yesid.dev';
 
@@ -123,14 +140,12 @@ export async function loadPermissionAudit(
 	repoPolicies: readonly RepoPolicyRow[],
 	desiredPermissions: readonly DesiredPermissionRow[],
 ): Promise<PermissionAudit> {
-	const livePolicies = dataRows<LivePolicyRow>(
-		await api('GET', policyQuery()),
-		'GET /policies',
-	);
-	const livePermissions = dataRows<LivePermissionRow>(
-		await api('GET', permissionQuery()),
-		'GET /permissions',
-	);
+	const [policiesRes, permissionsRes] = await Promise.all([
+		api('GET', policyQuery()),
+		api('GET', permissionQuery()),
+	]);
+	const livePolicies = dataRows<LivePolicyRow>(policiesRes, 'GET /policies');
+	const livePermissions = dataRows<LivePermissionRow>(permissionsRes, 'GET /permissions');
 	return buildPermissionAudit(
 		repoPolicies,
 		desiredPermissions,
@@ -161,11 +176,8 @@ async function main(): Promise<void> {
 	const desiredPermissions = await readRepoJson<DesiredPermissionRow[]>(
 		new URL('../directus/collections/permissions.json', import.meta.url),
 	);
-	const ctx: ApplyContext = {
-		directusUrl: options.directusUrl,
-		token: requireStaticAdminToken(),
-	};
-	const api: ReadOnlyApiRequest = (method, path) => rest(ctx, method, path);
+	const token = requireStaticAdminToken();
+	const api: ReadOnlyApiRequest = (_method, path) => directusGet(options.directusUrl, token, path);
 	const audit = await loadPermissionAudit(api, repoPolicies, desiredPermissions);
 	console.log(formatPermissionAudit(audit));
 	if (options.requireConverged) assertPermissionAuditConverged(audit);

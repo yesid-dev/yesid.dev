@@ -1,6 +1,6 @@
 /**
- * Top-level module-emitter: wraps the value serializer with a generated-file
- * header + imports per the per-module config in `configs.ts`.
+ * Top-level module emitter: wraps the value serializer with a generated-file
+ * header and imports per the module registry in `export-modules.ts`.
  *
  * Output structure:
  *

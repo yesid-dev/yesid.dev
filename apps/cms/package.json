@@ -6,14 +6,12 @@
 	"scripts": {
 		"check": "tsc --noEmit -p tsconfig.json",
 		"export:fallbacks": "bun scripts/export-fallbacks.ts",
-		"setup:asset-registry": "bun scripts/setup-asset-registry-schema.ts",
 		"sync:pull": "directus-sync pull",
 		"sync:push": "bun scripts/sync-push.ts",
 		"sync:diff": "directus-sync diff",
 		"test": "bun test"
 	},
 	"devDependencies": {
-		"@aws-sdk/client-s3": "^3.1039.0",
 		"@directus/sdk": "^20.3.0",
 		"@repo/shared": "workspace:*",
 		"bottleneck": "^2.19.5",

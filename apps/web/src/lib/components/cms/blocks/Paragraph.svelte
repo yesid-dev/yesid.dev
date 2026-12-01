@@ -1,6 +1,6 @@
 <!--
-  Paragraph.svelte — renders Editor.js `paragraph` block.
-  AM2: data.text is HTML (inline marks embedded). Render via {@html}.
+  Paragraph.svelte renders Editor.js `paragraph` blocks.
+  Inline marks are embedded in data.text as HTML.
 -->
 <script lang="ts">
 	import type { ParagraphBlock } from '@repo/shared';

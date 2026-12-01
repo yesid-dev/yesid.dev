@@ -1,31 +1,18 @@
 /**
- * nav fetcher — reads the `nav_links` flat collection ONCE, then groups by
- * placement client-side into the shape `content/nav.ts` exports today
- * (`navLinks` for header placement, `menuItems` for menu placement, plus
- * a footer slot).
+ * nav fetcher: reads `nav_links` once, applies the site_pages visibility cascade,
+ * and groups links by placement (header, menu, footer).
  *
- * slice-26.1 (content controls): nav_links rows now carry a `page` M2O FK
- * into the `site_pages` registry plus a `sort` order field. The CASCADE
- * CONTRACT applied here:
- *
- *   - a link renders iff link.status == 'published'
- *     AND (link.page is null OR page.status == 'published')
- *   - label = link label override (optional translations) ?? page title
- *   - href  = page.path ?? link.href (legacy fallback for page-less rows;
- *             null page stays reserved for future external links)
- *   - order = `sort` ascending per placement (`priority` is no longer the
- *             order field but stays in the emitted NavLink shape — components
- *             still use it for adaptive display)
- *
- * Archiving a site_pages row therefore drops every nav/footer/menu
- * link pointing at it on the next build — no nav_links edit required.
- *
- * Output carries label, href, priority, and optional subtitle.
+ * Cascade rules:
+ *   - A link renders only if link.status === 'published' and either page is null
+ *     or page.status === 'published'.
+ *   - Label prefers the link's own translation override, else the linked page title.
+ *   - Href prefers page.path, falling back to link.href for page-less links.
+ *   - Order is sort ascending (nulls last) with id tiebreak.
  */
 
 import { readItems } from '@directus/sdk';
 import { z } from 'zod';
-import { toLocalizedString, toLocalizedStringOrUndef } from '../locale';
+import { sortNullsLast, toLocalizedString, toLocalizedStringOrUndef } from '../locale';
 import { NavLinkSchema } from '@repo/shared/schemas';
 import type { NavLink } from '@repo/shared';
 import type { FetcherContext } from './types';
@@ -48,13 +35,8 @@ export interface DirectusNavLinkRow {
 	placement: 'header' | 'footer' | 'menu';
 	href: string;
 	priority: number;
-	/** slice-26.1: order field within a placement slot (replaces priority for ordering). */
 	sort?: number | null;
-	/**
-	 * slice-26.1: M2O FK → site_pages. Expanded object when fetched with
-	 * page.{path,status,translations}; a bare uuid string means the expansion
-	 * was lost — the cascade treats that as unverifiable and hides the link.
-	 */
+	/** Expanded site_pages FK; a bare UUID string fails closed because status is unknown. */
 	page?: DirectusSitePageRef | string | null;
 	translations?: DirectusNavLinkTranslation[];
 }
@@ -65,37 +47,25 @@ export interface NavData {
 	footerLinks: readonly NavLink[];
 }
 
-/**
- * Cascade visibility — pure, tested standalone.
- *
- * A link renders iff link.status == 'published' AND (page is null OR
- * page.status == 'published'). A non-expanded page FK (bare uuid string)
- * fails CLOSED: we cannot verify the page is published, and leaking a link
- * to an archived page would break the whole point of the registry.
- */
+/** Fail-closed visibility rule for navigation rows. */
 export function isRenderableNavLink(raw: DirectusNavLinkRow): boolean {
 	if (raw.status !== 'published') return false;
 	if (raw.page === null || raw.page === undefined) {
-		return Boolean(raw.href?.trim() && raw.translations?.some((tr) => tr.languages_code === 'en' && tr.label?.trim()));
+		return Boolean(
+			raw.href?.trim() &&
+				raw.translations?.some((tr) => tr.languages_code === 'en' && tr.label?.trim()),
+		);
 	}
 	if (typeof raw.page === 'string') return false;
 	return raw.page.status === 'published';
 }
 
-/**
- * Pure cascade + ordering helper: drops non-renderable links, then orders by
- * `sort` ascending (nulls last) with `id` tiebreak for determinism.
- */
+/** Drop non-renderable links and sort ascending (nulls last) with id tiebreak. */
 export function applyNavCascade(rows: readonly DirectusNavLinkRow[]): DirectusNavLinkRow[] {
-	return rows.filter(isRenderableNavLink).sort((a, b) => {
-		const sa = a.sort ?? Number.MAX_SAFE_INTEGER;
-		const sb = b.sort ?? Number.MAX_SAFE_INTEGER;
-		if (sa !== sb) return sa - sb;
-		return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-	});
+	return sortNullsLast(rows.filter(isRenderableNavLink), (row) => row.id);
 }
 
-/** Pure transform — DirectusNavLinkRow → NavLink. Tested standalone. */
+/** Pure transform: DirectusNavLinkRow -> NavLink. */
 export function toNavLink(raw: DirectusNavLinkRow): NavLink {
 	const tr = (raw.translations ?? []) as ReadonlyArray<{ languages_code: string }>;
 	const priority = raw.priority === 1 || raw.priority === 2 ? (raw.priority as 1 | 2) : 1;
@@ -103,16 +73,9 @@ export function toNavLink(raw: DirectusNavLinkRow): NavLink {
 	const page = raw.page && typeof raw.page === 'object' ? raw.page : null;
 	const pageTr = (page?.translations ?? []) as ReadonlyArray<{ languages_code: string }>;
 
-	// Cascade label: the link's own translations are an OPTIONAL override
-	// (whole-object — a link that overrides supplies its own locale set, e.g.
-	// 'Stack' over page title 'Tech Stack'); otherwise fall back to the
-	// registry page's title.
 	const overrideLabel = toLocalizedStringOrUndef(tr, 'label');
 	const label = overrideLabel ?? toLocalizedString(pageTr, 'title');
-
-	// Cascade href: registry path wins; legacy href only serves page-less rows.
 	const href = page?.path ? page.path : raw.href;
-
 	const subtitleLS = toLocalizedStringOrUndef(tr, 'subtitle');
 
 	const result: NavLink = {
@@ -124,7 +87,7 @@ export function toNavLink(raw: DirectusNavLinkRow): NavLink {
 	return result;
 }
 
-/** Fetch + validate all three placements (header, menu, footer) in one round-trip. */
+/** Fetch and validate all three placements (header, menu, footer) in one request. */
 export async function fetchNavData({ client }: FetcherContext): Promise<NavData> {
 	const rows = (await client.request(
 		readItems('nav_links', {
@@ -143,8 +106,6 @@ export async function fetchNavData({ client }: FetcherContext): Promise<NavData>
 		}),
 	)) as unknown as DirectusNavLinkRow[];
 
-	// Cascade is re-applied client-side: the API filter only covers
-	// link.status; archived-page hiding + deterministic ordering happen here.
 	const visible = applyNavCascade(rows);
 
 	const header = visible.filter((r) => r.placement === 'header').map(toNavLink);

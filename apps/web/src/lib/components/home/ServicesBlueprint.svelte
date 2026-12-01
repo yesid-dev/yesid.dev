@@ -1,7 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { BlueprintShell } from '@yesid/ui/brand';
-	import { BlueprintAzurSide, BlueprintAzurFront, BlueprintAzurTop, BlueprintAzurBogie, BlueprintAzurCross, BlueprintMr73Side, BlueprintDetailBogie, BlueprintDetailDoor, BlueprintDetailInterior, BlueprintDetailHandrails, BlueprintDetailWindow, BlueprintDetailSeat } from '@yesid/ui/blueprints';
+	import {
+		BlueprintShell,
+		BlueprintAzurSide,
+		BlueprintAzurFront,
+		BlueprintAzurTop,
+		BlueprintAzurBogie,
+		BlueprintAzurCross,
+		BlueprintMr73Side,
+		BlueprintDetailBogie,
+		BlueprintDetailDoor,
+		BlueprintDetailInterior,
+		BlueprintDetailHandrails,
+		BlueprintDetailWindow,
+		BlueprintDetailSeat,
+	} from '#lib/components/blueprints/index.ts';
 
 	// SSR renders both responsive layers so first paint matches every viewport; after mount
 	// prune the inactive breakpoint's inline SVGs so hidden drawings don't bloat Layerize/Style.

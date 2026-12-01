@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import { ctaContent, siteMeta } from '#lib/content/index.ts';
+import { ctaContent } from '#lib/content/site-content.ts';
+import { siteMeta } from '#lib/content/site-meta.ts';
 import CtaBand from './CtaBand.svelte';
 
 describe('CtaBand', () => {

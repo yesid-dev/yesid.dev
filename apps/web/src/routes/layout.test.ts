@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { load } from './+layout';
-import { DEFAULT_LOCALE } from '#lib/utils/seo-defaults.ts';
+import type { ErrorPageContent, NavLink } from '@repo/shared/types';
 import {
 	navLinks as staticNavLinks,
 	menuItems as staticMenuItems,
 	footerLinks as staticFooterLinks,
 	errorPageContent as staticErrorPageContent,
 } from '#lib/content/nav.ts';
-import type { ErrorPageContent, NavLink } from '#lib/navigation/types.ts';
 import type { PageSeo } from '#lib/types.ts';
+import { DEFAULT_LOCALE } from '#lib/utils/locale.ts';
+import { load } from './+layout';
 
 const fakeSeo: PageSeo = {
 	title: { en: 'Custom route | yesid.dev' },
@@ -36,16 +36,22 @@ function fakeEvent(data: Record<string, unknown> = {}, pathname = '/') {
 	} as unknown as Parameters<typeof load>[0];
 }
 
+async function runLoad(data: Record<string, unknown> = {}, pathname = '/') {
+	const result = await load(fakeEvent(data, pathname));
+	if (!result) throw new Error('expected layout load to return data');
+	return result;
+}
+
 describe('+layout.ts load', () => {
 	it('forwards seo, theme color, and slots from +layout.server.ts data', async () => {
-		const result = await load(fakeEvent({
+		const result = await runLoad({
 			seo: fakeSeo,
 			themeColor: '#123456',
 			headerLinks: fakeHeaderLinks,
 			footerLinks: [],
 			menuItems: [],
 			errorPage: fakeErrorPage,
-		}));
+		});
 
 		expect(result.seo).toEqual(fakeSeo);
 		expect(result.themeColor).toBe('#123456');
@@ -54,10 +60,9 @@ describe('+layout.ts load', () => {
 		expect(result.footerLinks).toEqual([]);
 	});
 
-	it('uses static fallbacks without touching the adapter when server slots are missing', async () => {
-		const result = await load(fakeEvent({ seo: fakeSeo, themeColor: '#123456' }));
+	it('uses static fallbacks when server slots are missing', async () => {
+		const result = await runLoad({ seo: fakeSeo, themeColor: '#123456' });
 
-		// Each navigation placement falls back to its own export.
 		expect(result.headerLinks).toEqual(staticNavLinks);
 		expect(result.footerLinks).toEqual(staticFooterLinks);
 		expect(result.footerServices).toEqual([]);
@@ -67,23 +72,19 @@ describe('+layout.ts load', () => {
 		expect(result.errorPage).toEqual(staticErrorPageContent);
 	});
 
-	it('falls back to the static error SEO when server SEO is absent', async () => {
-		const result = await load(fakeEvent());
-
-		expect(result.seo.noIndex).toBe(true);
+	it('falls back to static error SEO when server SEO is absent', async () => {
+		const result = await runLoad();
+		expect(result.seo?.noIndex).toBe(true);
 		expect(result.themeColor).toMatch(/^#/);
 	});
 
-	it('uses DEFAULT_LOCALE', () => {
+	it('forwards the server-derived locale and falls back to the URL locale', async () => {
 		expect(DEFAULT_LOCALE).toBe('en');
-	});
-
-	it('forwards the server-derived locale; falls back to the URL locale', async () => {
-		const withServer = await load(fakeEvent({ seo: fakeSeo, themeColor: '#123456', locale: 'fr' }));
+		const withServer = await runLoad({ seo: fakeSeo, themeColor: '#123456', locale: 'fr' });
 		expect(withServer.locale).toBe('fr');
-		const fromUrl = await load(fakeEvent({}, '/fr/about'));
+		const fromUrl = await runLoad({}, '/fr/about');
 		expect(fromUrl.locale).toBe('fr');
-		const plain = await load(fakeEvent({}, '/about'));
+		const plain = await runLoad({}, '/about');
 		expect(plain.locale).toBe('en');
 	});
 });

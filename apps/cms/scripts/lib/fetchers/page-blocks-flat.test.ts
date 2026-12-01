@@ -234,7 +234,6 @@ describe('flat-column recomposition (go2-t1b2)', () => {
 			headshot: '/img/y.jpg', weather_enabled: true,
 			cta_command: 'whoami', cta_button_href: '/contact',
 			cta_lines: [{ text: 'hi', color: 'muted' }],
-			languages: ['English'],
 			translations: [
 				{
 					languages_code: 'en',
@@ -265,7 +264,14 @@ describe('flat-column recomposition (go2-t1b2)', () => {
 				},
 			],
 		};
-		const out = toAboutContent(row);
+		const languages = [
+			{
+				id: 'canada',
+				label: { en: 'English', fr: 'Anglais' },
+				image: '/images/about/languages/canada.svg',
+			},
+		];
+		const out = toAboutContent(row, languages);
 		expect(out.identity.headshot).toBe('/img/y.jpg');
 		expect(out.identity.polaroids[0]?.alt).toEqual({ en: 'me', fr: 'moi' });
 		expect(out.weather).toMatchObject({ city: { en: 'Montreal', fr: 'Montréal' }, enabled: true });

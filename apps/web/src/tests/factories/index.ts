@@ -1,12 +1,4 @@
-export { routeSeoFactory } from './route-seo.factory';
 export { serviceFactory } from './service.factory';
 export { projectFactory } from './project.factory';
 export { blogPostFactory } from './blog-post.factory';
-export { siteMetaFactory } from './site-meta.factory';
-export { navLinkFactory } from './nav-link.factory';
-export { errorPageFactory } from './error-page.factory';
-export { pageSeoFactory } from './page-seo.factory';
-export { morphShapeFactory } from './morph-shape.factory';
-export { heroDataFactory } from './hero-data.factory';
 export { jsonldFactory } from './jsonld.factory';
-export { siteSeoDefaultsFactory } from './site-seo-defaults.factory';

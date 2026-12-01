@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toWeatherData, type WeatherData } from '#lib/utils/weather.ts';
+import { toWeatherData, type WeatherData } from '#lib/server/weather.ts';
 import { classify, cloudBand, intensityFromRate, sceneState, skyPhase, foliageOf, seasonOf, conditionId, project } from './scene-state';
 import { moonAt, moonLitPath, nextSunEvent, sunAt, sunTimes, MOONRISE_ALTITUDE, SUNSET_ALTITUDE } from './sky';
 

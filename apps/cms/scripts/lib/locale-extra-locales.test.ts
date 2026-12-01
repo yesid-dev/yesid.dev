@@ -1,20 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
-	toLocalizedJSON,
+	sortNullsLast,
+	str,
 	toLocalizedString,
 	toLocalizedStringNullable,
 	toLocalizedStringOrUndef,
+	unwrapRelationId,
+	zipLocalizedArray,
 } from './locale';
 
-describe('ordered extra-locale loop', () => {
-	test('uses one ordered locale registry in both localized emitters', () => {
-		const source = readFileSync(join(import.meta.dir, 'locale.ts'), 'utf8');
-		expect(source.match(/const EXTRA_LOCALES = \['fr', 'es'\] as const;/g) ?? []).toHaveLength(1);
-		expect(source.match(/for \(const locale of EXTRA_LOCALES\)/g) ?? []).toHaveLength(2);
-	});
-
+describe('ordered extra-locale transforms', () => {
 	test('keeps en -> fr -> es order and sparse omission independent of row order', () => {
 		const rows = [
 			{ languages_code: 'es', label: 'Hola', missing: '' },
@@ -27,15 +22,24 @@ describe('ordered extra-locale loop', () => {
 		expect(toLocalizedStringNullable(rows, 'missing')).toBeNull();
 	});
 
-	test('keeps ordered sparse string leaves through localized JSON recursion', () => {
+	test('zips per-locale repeater arrays in en -> fr -> es order with sparse omission', () => {
 		const rows = [
-			{ languages_code: 'es', content: { title: '', nested: { body: 'Cuerpo' } } },
-			{ languages_code: 'fr', content: { title: 'Titre', nested: { body: '' } } },
-			{ languages_code: 'en', content: { title: 'Title', nested: { body: 'Body' } } },
+			{ languages_code: 'es', items: [{ label: 'Uno', credit: '  ' }, { label: '', credit: 'ES' }] },
+			{ languages_code: 'fr', items: [{ label: 'Un', credit: ' FR ' }] },
+			{ languages_code: 'en', items: [{ id: 'a', label: 'One', credit: ' EN ' }, { id: 'b', label: 'Two', credit: ' ' }] },
 		];
 
-		expect(JSON.stringify(toLocalizedJSON(rows, 'content'))).toBe(
-			'{"title":{"en":"Title","fr":"Titre"},"nested":{"body":{"en":"Body","es":"Cuerpo"}}}',
+		const zipped = zipLocalizedArray(rows, 'items', (en, loc) => {
+			const credit = loc.optionalText('credit', { trim: true });
+			return {
+				id: str(en.id),
+				label: loc.text('label'),
+				...(credit ? { credit } : {}),
+			};
+		});
+
+		expect(JSON.stringify(zipped)).toBe(
+			'[{"id":"a","label":{"en":"One","fr":"Un","es":"Uno"},"credit":{"en":"EN","fr":"FR"}},{"id":"b","label":{"en":"Two"}}]',
 		);
 	});
 
@@ -52,5 +56,35 @@ describe('ordered extra-locale loop', () => {
 			fr: 'Bonjour',
 			es: 'Hola',
 		});
+	});
+});
+
+describe('sortNullsLast and unwrapRelationId', () => {
+	test('orders ascending by sort with nulls last and deterministic string tiebreak', () => {
+		const input = [
+			{ id: 'b', sort: 2 },
+			{ id: 'z', sort: null },
+			{ id: 'a', sort: 2 },
+			{ id: 'first', sort: 1 },
+			{ id: 'y', sort: undefined },
+		];
+		expect(sortNullsLast(input, (row) => row.id).map((row) => row.id)).toEqual([
+			'first',
+			'a',
+			'b',
+			'y',
+			'z',
+		]);
+		expect(input[0]!.id).toBe('b');
+	});
+
+	test('unwraps raw string ids and expanded relation objects', () => {
+		expect(unwrapRelationId('abc')).toBe('abc');
+		expect(unwrapRelationId({ id: 'def' })).toBe('def');
+		expect(unwrapRelationId('')).toBeNull();
+		expect(unwrapRelationId({ id: '' })).toBeNull();
+		expect(unwrapRelationId({ id: null })).toBeNull();
+		expect(unwrapRelationId(null)).toBeNull();
+		expect(unwrapRelationId(undefined)).toBeNull();
 	});
 });

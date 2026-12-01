@@ -102,7 +102,7 @@ describe('ServiceCard', () => {
 		expect(metric.querySelector('.metric-label')).toHaveTextContent('faster avg query');
 	});
 
-	it('renders ServiceSvgPanel when svgContent is provided', () => {
+	it('renders one ServiceSvgPanel when svgContent is provided', () => {
 		render(ServiceCard, {
 			props: {
 				service: mockService,
@@ -110,7 +110,7 @@ describe('ServiceCard', () => {
 			}
 		});
 		const panels = screen.getAllByTestId('service-svg-panel');
-		expect(panels.length).toBeGreaterThanOrEqual(1);
+		expect(panels).toHaveLength(1);
 	});
 
 	it('renders with data-testid', () => {

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { LocalizedStringSchema, PageSeoSchema } from './seo';
-import { SchemaOrgNodeSchema } from './jsonld';
+import { LocalizedStringSchema, PageSeoSchema } from '@repo/shared/schemas';
+import { SchemaOrgNodeSchema } from '@repo/shared/schemas/jsonld';
 
-const validLocalized = { en: 'Yesid — Digital Infrastructure' };
+const validLocalized = { en: 'Yesid | Digital Infrastructure' };
 const validBase = {
 	title: validLocalized,
-	description: { en: 'A'.repeat(155) }, // within 150–160 target
+	description: { en: 'A'.repeat(155) }, // within 150-160 target
 	canonical: 'https://yesid.dev/about',
 };
 
@@ -58,7 +58,7 @@ describe('PageSeoSchema', () => {
 	});
 
 	it('accepts a full optional payload (relative ogImage.url allowed by design)', () => {
-		// ogImage.url deliberately accepts relative paths — SeoHead resolves
+		// ogImage.url deliberately accepts relative paths; SeoHead resolves
 		// them against SITE_HOST before emitting og:image. canonical, by
 		// contrast, must be absolute (it ships verbatim).
 		const full = {
@@ -128,7 +128,7 @@ describe('LocalizedStringSchema', () => {
 	});
 
 	it('allows empty optional locales (content not yet translated)', () => {
-		// Empty-string fr/es is not a semantic error at the schema level — the
+		// Empty-string fr/es is not a semantic error at the schema level; the
 		// resolveLocale() util handles the "missing translation" fallback.
 		expect(LocalizedStringSchema.safeParse({ en: 'Hello', fr: '' }).success).toBe(true);
 	});

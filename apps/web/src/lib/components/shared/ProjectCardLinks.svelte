@@ -7,26 +7,23 @@
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { fillTemplate } from '#lib/utils/labels.ts';
-	import { SITE_HOST } from '#lib/utils/seo-defaults.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { SITE_HOST } from '#lib/seo/site.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 
 	let {
 		project,
 		testIdPrefix = 'home-project',
-		tabbable = true
 	}: {
 		project: ProjectSummary;
 		/** Prefix for the links' test ids: `{prefix}-case-study`, `-website`, `-repo`. */
 		testIdPrefix?: string;
-		/** False keeps every link out of the tab order (decorative loop copies). */
-		tabbable?: boolean;
 	} = $props();
 
 	const locale = getLocale();
-	const l = siteLabels.projectsCard;
+	const l = sitePageLabels.projectsCard;
 	const name = $derived(resolveLocale(project.title, locale));
-	const newTab = ` ${resolveLocale(siteLabels.a11y.opensNewTab, locale)}`;
-	const named = (template: typeof siteLabels.a11y.projectLinkCaseStudy) =>
+	const newTab = ` ${resolveLocale(sitePageLabels.a11y.opensNewTab, locale)}`;
+	const named = (template: typeof sitePageLabels.a11y.projectLinkCaseStudy) =>
 		fillTemplate(resolveLocale(template, locale), { project: name });
 
 	// This site's own card has no Website link: the visitor is on it.
@@ -41,9 +38,8 @@
 	<li>
 		<a
 			href={localizeHref(`/projects/${project.slug}`, locale)}
-			aria-label={named(siteLabels.a11y.projectLinkCaseStudy)}
+			aria-label={named(sitePageLabels.a11y.projectLinkCaseStudy)}
 			data-testid="{testIdPrefix}-case-study"
-			tabindex={tabbable ? undefined : -1}
 			>{resolveLocale(l.caseStudy, locale)}</a
 		>
 	</li>
@@ -54,9 +50,8 @@
 				{href}
 				target="_blank"
 				rel="noopener noreferrer"
-				aria-label="{named(siteLabels.a11y.projectLinkWebsite)}{newTab}"
+				aria-label="{named(sitePageLabels.a11y.projectLinkWebsite)}{newTab}"
 				data-testid="{testIdPrefix}-website"
-				tabindex={tabbable ? undefined : -1}
 				onclick={(event) => track(event, href, 'live')}
 				onauxclick={(event) => track(event, href, 'live')}>{resolveLocale(l.website, locale)}</a
 			>
@@ -69,9 +64,8 @@
 				{href}
 				target="_blank"
 				rel="noopener noreferrer"
-				aria-label="{named(siteLabels.a11y.projectLinkRepo)}{newTab}"
+				aria-label="{named(sitePageLabels.a11y.projectLinkRepo)}{newTab}"
 				data-testid="{testIdPrefix}-repo"
-				tabindex={tabbable ? undefined : -1}
 				onclick={(event) => track(event, href, 'repo')}
 				onauxclick={(event) => track(event, href, 'repo')}>{resolveLocale(l.repo, locale)}</a
 			>

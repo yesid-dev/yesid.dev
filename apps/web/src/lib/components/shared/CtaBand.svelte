@@ -1,9 +1,10 @@
 <!-- Shared conversion band with localized content and per-surface test IDs. -->
 <script lang="ts">
-	import { ctaContent, heroContent, siteMeta, siteLabels } from '#lib/content/index.ts';
+	import { ctaContent, heroContent } from '#lib/content/site-content.ts';
+	import { siteMeta } from '#lib/content/site-meta.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { trackLinkActivation } from '#lib/analytics/site-events.ts';
 	import { Button } from '@yesid/ui/button';
-	import { Separator } from '@yesid/ui/separator';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
@@ -14,14 +15,11 @@
 
 	let {
 		testidPrefix = 'cta-band',
-		leadingRule = true,
 		bookingHref,
 	}: {
 		testidPrefix?: string;
-		/** False when the caller owns or explicitly omits the leading boundary. */
-		leadingRule?: boolean;
 		/**
-		 * With a booking link the band offers the home's pair (D-M1): "Tell me about your project"
+		 * With a booking link the band offers the home's pair: "Tell me about your project"
 		 * (the one yellow button) and "Book a call" (outlined), instead of Contact and GitHub.
 		 */
 		bookingHref?: string;
@@ -34,11 +32,9 @@
 	const githubLabel = $derived(resolveLocale(ctaContent.ctaGithub, locale));
 	const projectLabel = $derived(resolveLocale(heroContent.opening.ctaProject, locale));
 	const bookingLabel = $derived(resolveLocale(heroContent.ctaContact, locale));
-	const newTabLabel = $derived(` ${resolveLocale(siteLabels.a11y.opensNewTab, locale)}`);
+	const newTabLabel = $derived(` ${resolveLocale(sitePageLabels.a11y.opensNewTab, locale)}`);
 </script>
 
-<!-- Registered sections suppress this edge rule; legacy callers retain their own divider. -->
-{#if leadingRule}<Separator variant="hand-drawn" data-edge-rule />{/if}
 <section class="cta-band-shell" data-testid={testidPrefix}>
 	<CtaBlueprintBackground />
 	<div class="cta-band">

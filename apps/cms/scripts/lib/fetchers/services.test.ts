@@ -95,9 +95,12 @@ describe('services fetcher transform', () => {
 		expect(result.impactMetric).toBeUndefined();
 	});
 
-	it('output (with relatedProjects added) parses through ServiceSchema', () => {
-		const result = toService(FIXTURE);
-		(result as { relatedProjects: string[] }).relatedProjects = ['transit-data-pipeline'];
+	it('output (with relatedProjects expanded) parses through ServiceSchema', () => {
+		const result = toService({
+			...FIXTURE,
+			projects: [{ project_id: 'transit-data-pipeline' }, { project_id: { id: 'yesid-dev' } }],
+		});
+		expect(result.relatedProjects).toEqual(['transit-data-pipeline', 'yesid-dev']);
 		expect(() => ServiceSchema.parse(result)).not.toThrow();
 	});
 });

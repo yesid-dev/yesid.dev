@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { selectContentFixtures, fixturePost, fixtureProject, fixtureService, longTitlePost, type FixtureContent } from '../../tests/_support/content-fixtures';
 import { blogPostFactory, projectFactory, serviceFactory } from './factories';
-import { PUBLISHED_LOCALES } from '#lib/utils/published-locales.ts';
+import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '#lib/utils/locale.ts';
 import { parseCodeFence } from '#lib/utils/code-fences.ts';
 import type { BlockEditorDoc } from '#lib/types.ts';
 

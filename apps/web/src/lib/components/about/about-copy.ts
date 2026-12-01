@@ -1,4 +1,4 @@
-import type { AboutCta, Locale, LocalizedString } from '#lib/types.ts';
+import type { AboutCta, Locale } from '#lib/types.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 
 /**

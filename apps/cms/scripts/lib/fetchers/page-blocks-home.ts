@@ -1,14 +1,16 @@
-import { migrationCopy } from './copy-migration';
 /**
- * Home-page block fetchers — 7 blocks under pages('home'):
- *   hero, manifesto, proof-reel, services-grid, about-intro, cta, closer
- *
- * Each block is queried directly via `fetchBlockSingleton` rather than through
- * the admin-grouping-only pages M2A tree. These fetchers own the build-time
- * block projections; generated-content verification catches output drift.
+ * Home-page block fetchers for the 7 blocks under pages('home'):
+ * hero, manifesto, proof-reel, services-grid, about-intro, cta, closer.
  */
 
-import { hrefOr, str, toLocalizedFields, toLocalizedString } from '../locale';
+import { migrationCopy } from './copy-migration';
+import {
+	hrefOr,
+	str,
+	toLocalizedFields,
+	toLocalizedString,
+	zipLocalizedArray,
+} from '../locale';
 import { fetchBlockSingleton, type BlockRow } from './singleton';
 import {
 	HeroContentSchema,
@@ -18,7 +20,6 @@ import {
 	AboutIntroContentSchema,
 	CtaContentSchema,
 	CloserContentSchema,
-	type LocalizedString,
 	type HeroContent,
 	type ManifestoContent,
 	type ProofReelContent,
@@ -123,63 +124,22 @@ export function toManifestoContent(raw: BlockRow): ManifestoContent {
 	]);
 	const ticks = Array.isArray(raw.ticks) ? (raw.ticks as string[]) : [];
 
-	// pills: serviceId is plain (not translatable); label is LocalizedString
-	const pillsByLocale = new Map<string, Array<Record<string, unknown>>>();
-	for (const row of tr) {
-		const code = row.languages_code as string;
-		const rawPills = row.pills;
-		if (Array.isArray(rawPills)) {
-			pillsByLocale.set(code, rawPills as Array<Record<string, unknown>>);
-		}
-	}
-	const enPills = pillsByLocale.get('en') ?? [];
-	const pills: ManifestoContent['pills'] = enPills.map((enPill, idx) => {
-		const labelLS: LocalizedString = {
-			en: str(enPill.label),
-		};
-		const frPill = pillsByLocale.get('fr')?.[idx];
-		if (frPill && typeof frPill.label === 'string' && frPill.label.length > 0) {
-			labelLS.fr = frPill.label;
-		}
-		const esPill = pillsByLocale.get('es')?.[idx];
-		if (esPill && typeof esPill.label === 'string' && esPill.label.length > 0) {
-			labelLS.es = esPill.label;
-		}
-		return {
-			label: labelLS,
-			serviceId: str(enPill.serviceId),
-		};
-	});
+	const pills: ManifestoContent['pills'] = zipLocalizedArray(tr, 'pills', (enPill, loc) => ({
+		label: loc.text('label'),
+		serviceId: str(enPill.serviceId),
+	}));
 
-	// hiddenTransitLines: name is LocalizedString; color is plain
-	const htlByLocale = new Map<string, Array<Record<string, unknown>>>();
-	for (const row of tr) {
-		const code = row.languages_code as string;
-		const rawLines = row.hidden_transit_lines;
-		if (Array.isArray(rawLines)) {
-			htlByLocale.set(code, rawLines as Array<Record<string, unknown>>);
-		}
-	}
-	const enLines =
-		htlByLocale.get('en') ??
-		(Array.isArray(raw.hidden_transit_lines)
+	const hiddenTransitLines: ManifestoContent['hiddenTransitLines'] = zipLocalizedArray(
+		tr,
+		'hidden_transit_lines',
+		(enLine, loc) => ({
+			name: loc.text('name'),
+			color: str(enLine.color),
+		}),
+		Array.isArray(raw.hidden_transit_lines)
 			? (raw.hidden_transit_lines as Array<Record<string, unknown>>)
-			: []);
-	const hiddenTransitLines: ManifestoContent['hiddenTransitLines'] = enLines.map((enLine, idx) => {
-		const nameLS: LocalizedString = {
-			en: str(enLine.name),
-		};
-		const frLine = htlByLocale.get('fr')?.[idx];
-		if (frLine && typeof frLine.name === 'string' && frLine.name.length > 0) {
-			nameLS.fr = frLine.name;
-		}
-		const esLine = htlByLocale.get('es')?.[idx];
-		if (esLine && typeof esLine.name === 'string' && esLine.name.length > 0) {
-			nameLS.es = esLine.name;
-		}
-		const color = str(enLine.color);
-		return { name: nameLS, color };
-	});
+			: undefined,
+	);
 
 	return {
 		statement,

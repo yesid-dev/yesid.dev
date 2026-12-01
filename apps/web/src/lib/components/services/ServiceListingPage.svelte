@@ -6,13 +6,14 @@
 	import type { Service } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { RailTitle } from '@yesid/ui/brand';
 	import { PageSections, PageSection } from '@yesid/ui/layout';
 	import StationTabs from '#lib/components/shared/StationTabs.svelte';
 	import CtaBand from '#lib/components/shared/CtaBand.svelte';
 	import ServiceCard from './ServiceCard.svelte';
 	import { orderServices } from '#lib/utils/station.ts';
+	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 
 	const locale = getLocale();
 
@@ -25,7 +26,7 @@
 	} = $props();
 
 	let sorted = $derived(orderServices(services));
-	const heading = resolveLocale(siteLabels.servicesChrome.listing.heading, locale);
+	const heading = resolveLocale(sitePageLabels.servicesChrome.listing.heading, locale);
 
 	// untrack: activeId seeds from the first station once, then the IntersectionObserver and
 	// station clicks own it.
@@ -36,8 +37,10 @@
 	function scrollToStation(id: string, focus = false) {
 		const target = document.querySelector<HTMLElement>(`#service-${id}`);
 		if (!target) return;
-		// Native scrollIntoView honours the target's CSS scroll-margin-top.
-		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		target.scrollIntoView({
+			behavior: isPrefersReducedMotion() ? 'instant' : 'smooth',
+			block: 'start',
+		});
 		if (focus) document.getElementById(`svc-title-${id}`)?.focus({ preventScroll: true });
 	}
 
@@ -48,8 +51,6 @@
 		if (!browser) return;
 		const url = new URL(page.url.href);
 		url.searchParams.set('station', id);
-		// Await the navigation BEFORE scrolling: a native smooth scroll fired before goto settles
-		// can be cancelled mid-animation. replaceState keeps the jump out of the history stack.
 		await gotoPreservingScroll(url.toString(), { replaceState: true });
 		scrollToStation(id, true);
 	}
@@ -57,8 +58,6 @@
 	onMount(() => {
 		if (!browser) return;
 
-		// Deep-link / switch-restore: if ?station=<id> names a real station, scroll to it after
-		// the cards have painted.
 		const requested = page.url.searchParams.get('station');
 		if (requested && sorted.some((s) => s.id === requested)) {
 			void tick().then(() => scrollToStation(requested));
@@ -78,7 +77,7 @@
 						if (entry.isIntersecting) activeId = entry.target.id.replace('service-', '');
 					}
 				},
-				{ rootMargin: `-${top}px 0px -${innerHeight - top - 1}px 0px` }
+				{ rootMargin: `-${top}px 0px -${innerHeight - top - 1}px 0px` },
 			);
 			cards.forEach((el) => observer.observe(el));
 		}
@@ -92,10 +91,6 @@
 	});
 </script>
 
-<!--
-  /services (D-M5, DEV-39): the orange top strip, sticky, selects a service; "Services." on the
-  left rail; four alike service cards; the hand-drawn section boundary; the closing band.
--->
 <div class="services-page" data-testid="service-listing-page" data-register="reading">
 	<div class="tabs-bar">
 		<StationTabs services={sorted} {activeId} mode="scroll" onSelect={handleStationSelect} />
@@ -103,7 +98,8 @@
 
 	<PageSections divider="hand-drawn">
 		<PageSection class="services-list-section" aria-labelledby="services-heading">
-			<RailTitle clipAtHeader={false}
+			<RailTitle
+				clipAtHeader={false}
 				{heading}
 				level={1}
 				titleId="services-heading"
@@ -121,7 +117,7 @@
 		</PageSection>
 
 		<PageSection class="services-band" data-register="expressive" data-testid="services-cta">
-			<CtaBand testidPrefix="services-cta-band" leadingRule={false} />
+			<CtaBand testidPrefix="services-cta-band" />
 		</PageSection>
 	</PageSections>
 </div>
@@ -129,7 +125,6 @@
 <style>
 	.services-page {
 		position: relative;
-		/* transparent so the root layout's single .circuit-grid shows through */
 		overflow-x: clip;
 	}
 
@@ -144,7 +139,6 @@
 		padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4rem);
 	}
 
-	/* The cards keep the centred measure between the two rails. */
 	.service-list {
 		display: flex;
 		flex-direction: column;

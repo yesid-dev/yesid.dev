@@ -1,17 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextFrames } from './_support/helpers';
 
-test.skip(({ viewport }) => viewport!.width < 1024, 'Desktop composition or viewport-independent.');
+test.beforeEach(({}, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Explicit viewport boundary matrix runs once on desktop.');
+});
 
 test.use({ colorScheme: 'dark' });
 
-async function settleLayout(page: Page) {
-	await page.evaluate(
-		() =>
-			new Promise<void>((resolve) =>
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-			),
-	);
-}
+const settleLayout = (page: Page) => nextFrames(page, 2);
 
 async function responsiveState(page: Page) {
 	return page.evaluate(() => {
@@ -148,7 +144,6 @@ async function d1bBoundaryState(page: Page) {
 }
 
 test('canonical aliases preserve the 767/768 and 1023/1024 layout boundaries', async ({ page }) => {
-		test.skip(page.viewportSize()!.width < 1024, 'Sets its own viewports.');
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.setViewportSize({ width: 767, height: 900 });
 	await page.goto('/');

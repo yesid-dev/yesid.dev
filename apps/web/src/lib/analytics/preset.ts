@@ -3,7 +3,7 @@ import {
 	type AnalyticsEventName as PresetEventName,
 	type AnalyticsPropValues,
 } from '@yesid/analytics/config';
-import { PUBLISHED_LOCALES } from '#lib/utils/published-locales.ts';
+import { AVAILABLE_LOCALES } from '#lib/utils/locale.ts';
 
 /** Same-origin path the relay route serves; it forwards each event to Plausible once. */
 export const ANALYTICS_ENDPOINT = '/relay/e';
@@ -20,7 +20,7 @@ export const YESID_ANALYTICS_PRESET = defineAnalyticsPreset({
 		'404',
 	],
 	props: {
-		locale: PUBLISHED_LOCALES,
+		locale: AVAILABLE_LOCALES,
 		link: ['live', 'repo', 'docs'],
 		placement: ['hero', 'contact'],
 		channel: ['email', 'phone', 'whatsapp'],

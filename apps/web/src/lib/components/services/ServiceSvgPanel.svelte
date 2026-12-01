@@ -11,7 +11,7 @@
 	export interface ServiceSvgPanelProps {
 		/** Raw SVG content string */
 		svgContent: string;
-		/** "panel" = sized side panel, "banner" = full-width mobile strip */
+		/** "panel" = sized side panel, "banner" = full-width strip */
 		variant?: 'panel' | 'banner';
 		class?: string;
 		[key: string]: unknown;
@@ -24,7 +24,7 @@
 		...rest
 	}: ServiceSvgPanelProps = $props();
 
-	// Single morph switch — hover sets/clears it (mouse/pen only), tap toggles.
+	// Single morph switch: hover sets/clears it (mouse/pen only), tap toggles.
 	let panelMorphed = $state(false);
 
 	// A motion-preference change starts the drawing afresh: no tap carried over.
@@ -37,11 +37,7 @@
 {#if svgContent}
 	<button
 		type="button"
-		class={cn(
-			'svg-panel',
-			variant === 'banner' && 'svg-panel--banner',
-			className
-		)}
+		class={cn('svg-panel', variant === 'banner' && 'svg-panel--banner', className)}
 		data-testid="service-svg-panel"
 		use:pointerHover={(hovering) => (panelMorphed = hovering)}
 		onclick={() => (panelMorphed = !panelMorphed)}
@@ -50,13 +46,18 @@
 		{...rest}
 	>
 		<CornerMarks size="sm" />
-		<!-- pointer-events-none: the panel owns the hover/tap, so the morph
-		     fires across the whole tile (HomeServices wrapper precedent). -->
+		<!-- pointer-events-none: the panel owns hover/tap so the morph fires across the whole tile. -->
 		<div class="svg-art pointer-events-none">
-			<!-- Remounted when the motion preference changes, so the old instance's destroy hooks
-			     cancel its entrance and any morph, and the new one starts in the right form. -->
+			<!-- Remounted when motion preference changes so destroy hooks cancel active animations. -->
 			{#key $prefersReducedMotion}
-				<SvgIcon {svgContent} size={variant === 'banner' ? 120 : 224} hovered={panelMorphed} still={$prefersReducedMotion} />
+				<SvgIcon
+					{svgContent}
+					size={variant === 'banner'
+						? 'var(--service-svg-size, 120px)'
+						: 'var(--service-svg-size, min(224px, 100%))'}
+					hovered={panelMorphed}
+					still={$prefersReducedMotion}
+				/>
 			{/key}
 		</div>
 	</button>
@@ -71,7 +72,6 @@
 		justify-content: center;
 		padding: 1.5rem;
 		overflow: hidden;
-
 		border: none;
 		background: transparent;
 		cursor: pointer;
@@ -88,26 +88,13 @@
 		height: 100%;
 	}
 
-	/* Fluid cap: the panel clamps down to 180px wide (aspect 5/6) — a fixed
-	   icon box would clip there (it already did at the old 200px). min() the
-	   inline size against the padded panel area; !important outranks the
-	   inline style. The inner <svg> tracks its container via viewBox (the
-	   app.css media rule: max-width 100% + height auto).
-	   ≥768px only: phones show the banner variant instead. */
-	@media (--tablet-min) {
-		.svg-panel:not(.svg-panel--banner) .svg-art :global([data-slot='svg-icon']) {
-			width: min(224px, 100%) !important;
-			height: min(224px, 100%) !important;
-		}
-	}
-
 	/* Desktop/tablet: sized panel */
 	.svg-panel:not(.svg-panel--banner) {
 		width: clamp(180px, 20vw, 280px);
 		aspect-ratio: 5 / 6;
 	}
 
-	/* Mobile: full-width banner */
+	/* Full-width strip variant */
 	.svg-panel--banner {
 		width: 100%;
 		padding: 1.5rem;

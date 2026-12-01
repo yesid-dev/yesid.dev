@@ -19,6 +19,11 @@
 
 <ReadingFrame {title} sections={contents.sections} {contentsLabel} contentsRule="hand-drawn" class="reading-detail" data-testid="page-legal" data-ripple-exempt>
 	<div class="article-body legal-body prose-dark" data-testid="legal-body">
-		<BlockRenderer doc={body} headingIds={contents.headingIds} headingAliases={contents.headingAliases} />
+		<BlockRenderer
+			doc={body}
+			headingIds={contents.headingIds}
+			headingAliases={contents.headingAliases}
+			preparedTables={data.preparedTables}
+		/>
 	</div>
 </ReadingFrame>

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { renderGithubReadme } from './markdown';
+import { prepareReadme, renderGithubReadme } from './markdown';
 
 const RAW_README = 'https://raw.githubusercontent.com/yesid-dev/yesid.dev/main/README.md';
 
@@ -52,5 +52,23 @@ describe('markdown renderer', () => {
 
 		const doc = new DOMParser().parseFromString(html, 'text/html');
 		expect(doc.querySelector('iframe')).toBeNull();
+	});
+
+	it('anchors headings and extracts server-side TOC entries without DOMParser', () => {
+		const prepared = prepareReadme([
+			{ html: '<h1>Overview &amp; Goals</h1><h2>Setup <code>CLI</code></h2><h5>Notes</h5>' },
+			{ fence: '```sh\nbun test\n```' },
+		]);
+		expect(prepared.readmeToc).toEqual([
+			{ id: 'readme-h-0', title: 'Overview & Goals', level: 2, children: [] },
+			{ id: 'readme-h-1', title: 'Setup CLI', level: 3, children: [] },
+			{ id: 'readme-h-2', title: 'Notes', level: 6, children: [] },
+		]);
+		const first = prepared.readme?.[0];
+		expect(first && 'html' in first ? first.html : '').toContain('<h1 id="readme-h-0">Overview &amp; Goals</h1>');
+		expect(first && 'html' in first ? first.html : '').toContain(
+			'<h2 id="readme-h-1">Setup <code>CLI</code><a class="heading-anchor" href="#readme-h-1" aria-labelledby="readme-h-1">#</a></h2>',
+		);
+		expect(first && 'html' in first ? first.html : '').toContain('<h5 id="readme-h-2">Notes</h5>');
 	});
 });

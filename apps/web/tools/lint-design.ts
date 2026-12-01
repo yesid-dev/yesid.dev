@@ -1,13 +1,27 @@
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { brandHexViolations, styleRegressionViolations } from '@yesid/gates';
-import { YESID_FORBIDDEN } from './design-gates';
+import {
+	brandHexViolations,
+	collectTextFiles,
+	styleRegressionViolations,
+	type ForbiddenPattern,
+} from '@yesid/gates';
+
+const YESID_FORBIDDEN: readonly ForbiddenPattern[] = [
+	{ pattern: /\bbg-bg-/, reason: 'bg-bg-* is not a token utility (use bg-background / bg-card)' },
+	{ pattern: /\bborder-bg-/, reason: 'border-bg-* is not a token utility (use border-border-subtle)' },
+	{ pattern: /\btext-text-/, reason: 'text-text-* is not a token utility (use text-secondary-foreground)' },
+	{ pattern: /var\(--text-light\)/, reason: '--text-light is undefined (use var(--secondary-foreground))' },
+	{ pattern: /var\(--dim-foreground\)|var\(--light-foreground\)/, reason: 'aliases to undefined vars (archived in app.css)' },
+];
 
 const failures: string[] = [];
 const root = fileURLToPath(new URL('../src', import.meta.url));
+const snapshot = collectTextFiles(root, { extensions: ['.svelte', '.ts', '.css'] });
 
 const brand = brandHexViolations({
 	root,
+	snapshot,
 	hexes: ['#E07800', '#FFB627'],
 	// Existing illustrations and Mermaid's fallback palette. New UI uses tokens.
 	allowlist: new Set([
@@ -21,6 +35,7 @@ failures.push(...brand.violations);
 
 for (const { reason, hits } of styleRegressionViolations({
 	root,
+	snapshot,
 	forbidden: YESID_FORBIDDEN,
 	consolidation: true,
 })) {

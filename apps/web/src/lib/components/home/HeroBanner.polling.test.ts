@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import HeroBanner from './HeroBanner.svelte';
 import { heroContent, heroAnimContent } from '#lib/content/site-content.ts';
-import { INITIAL_HERO_DATA, LIVE_KPIS_URL, LIVE_POLL_MS } from '#lib/live/index.ts';
+import { INITIAL_HERO_DATA } from '#lib/live/hero-data.ts';
+import { LIVE_KPIS_URL, LIVE_POLL_MS } from '#lib/live/live-kpis.ts';
 import { tick } from 'svelte';
 import contract from '../../../../../../contracts/kpis-v1.examples.json';
 
@@ -201,7 +202,10 @@ describe('HeroBanner live KPI polling boundary', () => {
 			bookingHref: 'https://cal.com/fixture',
 		});
 
-		expect(fetchKpis).toHaveBeenCalledExactlyOnceWith(LIVE_KPIS_URL, { cache: 'no-store' });
+		expect(fetchKpis).toHaveBeenCalledExactlyOnceWith(
+			LIVE_KPIS_URL,
+			expect.objectContaining({ cache: 'no-store', signal: expect.any(AbortSignal) }),
+		);
 		await vi.advanceTimersByTimeAsync(LIVE_POLL_MS * 2);
 		expect(fetchKpis).toHaveBeenCalledTimes(3);
 

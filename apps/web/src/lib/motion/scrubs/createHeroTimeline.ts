@@ -2,16 +2,22 @@
 
 import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 import { gsap, ScrollTrigger } from '@yesid/motion/utils/gsap';
-// CustomEase imported directly — plugin is runtime-registered by loadCustomEase()
-// at HeroBanner mount; this import only provides the symbol for CustomEase.create().
-import { CustomEase } from 'gsap/CustomEase';
+
+interface CustomEaseHandle {
+	create: (id: string, data: string) => unknown;
+}
+
+function registeredCustomEase(): CustomEaseHandle | undefined {
+	const globals = (gsap as unknown as { core?: { globals?: () => Record<string, unknown> } }).core?.globals?.();
+	return globals?.CustomEase as CustomEaseHandle | undefined;
+}
 
 export interface HeroTimelineOpts {
 
 	svgWrapper: HTMLElement;
-	/** Hero text + SQL panel container — initially scaled up, zooms back to 1. */
+	/** Hero text + SQL panel container: initially scaled up, zooms back to 1. */
 	heroTextContainer: HTMLElement;
-	/** Inline SVG dot inside heroTextContainer — provides zoom transform-origin. */
+	/** Inline SVG dot inside heroTextContainer: provides zoom transform-origin. */
 	heroDot: SVGSVGElement;
 
 	scrollPrompt: HTMLElement;
@@ -76,11 +82,11 @@ function updateHeroTextOrigin(heroDot: SVGSVGElement, heroTextContainer: HTMLEle
 /**
  * Ensure the Berri-UQAM zoom target is tagged `.metro-berri`. MetroNetwork tags
  * it at mount (the biggest `#E07800` station, found via getBBox), but getBBox
- * returns a ZERO box when the metro is `display:none` at that instant — exactly
+ * returns a ZERO box when the metro is `display:none` at that instant (exactly
  * the case on a same-day reload, where the hero paints collapsed (the wrapper is
- * hidden) before MetroNetwork measures, so `.metro-berri` is never applied. This
+ * hidden) before MetroNetwork measures, so `.metro-berri` is never applied). This
  * factory only ever runs with the metro visible (first visit, or a replay after
- * the track re-enlarges), so re-derive + tag Berri here when it is missing —
+ * the track re-enlarges), so re-derive and tag Berri here when it is missing;
  * otherwise the `!berri` guard below would silently build NO pin and the dot
  * replay would do nothing. The `.metro-station` set is tagged by fill colour, so
  * it is reliable even when the reload classification ran while hidden.
@@ -98,7 +104,7 @@ function ensureBerriTagged(svg: Element): void {
 				biggest = station;
 			}
 		} catch {
-			/* not measurable yet — skip; the !berri guard still handles a total miss */
+			/* not measurable yet: skip; the !berri guard still handles a total miss */
 		}
 	});
 	if (biggest) (biggest as Element).classList.add('metro-berri');
@@ -131,15 +137,14 @@ export function createHeroTimeline(
 
 	const svg = pinContainer.querySelector('[data-testid="metro-network"]');
 	if (!svg) {
-		// SVG hasn't mounted yet (or this container isn't the hero) — no-op.
+		// SVG has not mounted yet (or this container is not the hero): no-op.
 		return () => {};
 	}
 
 	// A same-day reload paints the hero collapsed, so MetroNetwork may have
-	// classified the metro while it was display:none and failed to tag Berri
-	// (getBBox → 0). The metro is visible by the time we build the timeline, so
-	// re-tag it here if needed — otherwise the `!berri` guard below no-ops the
-	// whole pin and the replay does nothing.
+	// classified the metro while it was display:none and failed to tag Berri.
+	// The metro is visible by the time we build the timeline, so re-tag it here
+	// if needed; otherwise the `!berri` guard below no-ops the whole pin.
 	ensureBerriTagged(svg);
 
 	const lines = svg.querySelectorAll('.metro-line');
@@ -149,8 +154,7 @@ export function createHeroTimeline(
 	const labels = svg.querySelectorAll('.metro-label');
 	if (!berri) return () => {};
 
-	// Reduced-motion static preview — matches the existing HeroBanner
-	// reduced-motion branch so the hero is readable without scroll.
+	// Reduced-motion static preview matching HeroBanner so the hero stays readable without scroll.
 	if (isPrefersReducedMotion()) {
 		svg.querySelectorAll(
 			'.metro-line, .metro-station, .metro-bg, .metro-label, .metro-berri',
@@ -164,9 +168,9 @@ export function createHeroTimeline(
 
 	(berri as HTMLElement).style.opacity = '1';
 
-	CustomEase.create('networkDraw', 'M0,0 C0.2,0.6 0.4,1 1,1');
+	registeredCustomEase()?.create('networkDraw', 'M0,0 C0.2,0.6 0.4,1 1,1');
 
-	// Measure origins BEFORE applying scale — HeroBanner reverts transforms
+	// Measure origins before applying scale; HeroBanner reverts transforms
 	// before calling this, so heroTextContainer is at natural scale=1.
 	updateZoomOrigin(pinContainer, svgWrapper);
 	updateHeroTextOrigin(heroDot, heroTextContainer);
@@ -176,7 +180,7 @@ export function createHeroTimeline(
 	const refreshEl = heroTextContainer.querySelector('[data-hero-stagger="7"]');
 	if (refreshEl) gsap.set(refreshEl, { y: 12 });
 
-	// Initial hero text scale — uses gsap.set so the ScrollTrigger can revert it.
+	// Initial hero text scale via gsap.set so the ScrollTrigger can revert it.
 	gsap.set(heroTextContainer, { scale: calcHeroTextScale(heroDot) });
 
 	let introCompleteArmed = false;
@@ -308,7 +312,7 @@ export function createHeroTimeline(
 	});
 
 	// Force-sync timeline to current scroll position after layout settles.
-	// Skipped for the replay rebuild — see skipDeferredRefresh docs above.
+	// Skipped for the replay rebuild; see skipDeferredRefresh docs above.
 	if (!skipDeferredRefresh) {
 		requestAnimationFrame(() => {
 			ScrollTrigger.refresh();

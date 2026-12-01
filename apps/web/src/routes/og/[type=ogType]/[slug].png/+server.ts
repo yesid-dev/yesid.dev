@@ -8,9 +8,7 @@ import { createContentCatalog } from '#lib/catalog/index.ts';
 import { localeFromParams } from '#lib/utils/locale-routing.ts';
 import { type AvailabilityContext } from '#lib/catalog/availability.ts';
 
-// Prerender every known blog/project card into deployment-static PNGs. entries()
-// is exhaustive through the shared available-blog and non-private-project
-// helpers; vercel.json owns the narrow fallback for unknown card paths.
+// Prerender every known blog and project card into deployment-static PNGs.
 export const prerender = entries().length > 0;
 
 export function entries(context: AvailabilityContext = {}): Array<{ type: OgType; slug: string }> {
@@ -27,51 +25,44 @@ export function entries(context: AvailabilityContext = {}): Array<{ type: OgType
 }
 
 const HAPPY_HEADERS = {
-  'content-type': 'image/png',
+	'content-type': 'image/png',
 };
 
 let renderer: OgCardRenderer | undefined;
 const cardRenderer = () => (renderer ??= createOgCardRenderer(inlinedOgFontFiles()));
 
 export function _createOgHandler(context: AvailabilityContext = {}): RequestHandler {
- const content = createContentCatalog(context);
- return async (event) => {
-  const { type, slug } = event.params as { type: OgType; slug: string };
+	const content = createContentCatalog(context);
+	return async (event) => {
+		const { type, slug } = event.params as { type: OgType; slug: string };
 
-  // Locale is path-encoded: project cards use bare EN or .fr/.es suffixes,
-  // while each localized blog slug identifies its own row. Throw on any bad
-  // parse, missing title, or render failure so prerender cannot write HTML at
-  // a .png path.
-  const parsed = parseOgSlugParam(type, slug);
-  if (!parsed) {
-    throw new Error(`[og] invalid slug parameter for ${type}: "${slug}"`);
-  }
-  const { baseSlug } = parsed;
-  const post = type === 'blog' ? content.blog.bySlug(baseSlug) : undefined;
-  const project = type === 'project' ? content.projects.bySlug(baseSlug) : undefined;
-  const locale = post?.lang ?? parsed.locale;
-  if (type === 'blog') {
-    if (!post || !content.isAvailable({ kind: 'post', entity: post }, locale)) error(404, 'Not found');
-  } else {
-    if (!project || !content.isAvailable({ kind: 'project', entity: project }, locale)) error(404, 'Not found');
-  }
+		// Throw on any bad parse, missing title, or render failure so prerender cannot write HTML at a .png path.
+		const parsed = parseOgSlugParam(type, slug);
+		if (!parsed) {
+			throw new Error(`[og] invalid slug parameter for ${type}: "${slug}"`);
+		}
+		const { baseSlug } = parsed;
+		const post = type === 'blog' ? content.blog.bySlug(baseSlug) : undefined;
+		const project = type === 'project' ? content.projects.bySlug(baseSlug) : undefined;
+		const locale = post?.lang ?? parsed.locale;
+		if (type === 'blog') {
+			if (!post || !content.isAvailable({ kind: 'post', entity: post }, locale)) error(404, 'Not found');
+		} else {
+			if (!project || !content.isAvailable({ kind: 'project', entity: project }, locale)) error(404, 'Not found');
+		}
 
-  const titleResult = await loadOgTitle(type, baseSlug, locale, context);
-  if (!titleResult) {
-    throw new Error(`[og] missing title for ${type}: "${baseSlug}" (${locale})`);
-  }
+		const titleResult = loadOgTitle(type, baseSlug, locale, context);
+		if (!titleResult) {
+			throw new Error(`[og] missing title for ${type}: "${baseSlug}" (${locale})`);
+		}
 
-  try {
-    const png = cardRenderer().png(titleResult);
-    // Cast: BodyInit's lib.dom.d.ts shape rejects Uint8Array<ArrayBufferLike>
-    // (only accepts ArrayBufferView<ArrayBuffer>), but Response accepts it at
-    // runtime in both Node and the Web Fetch standard. png is always a finite,
-    // non-shared buffer.
-    return new Response(png as BodyInit, { status: 200, headers: HAPPY_HEADERS });
-  } catch (cause) {
-    throw new Error(`[og] render failed for ${type}: "${baseSlug}" (${locale})`, { cause });
-  }
-};
+		try {
+			const png = cardRenderer().png(titleResult);
+			return new Response(png as BodyInit, { status: 200, headers: HAPPY_HEADERS });
+		} catch (cause) {
+			throw new Error(`[og] render failed for ${type}: "${baseSlug}" (${locale})`, { cause });
+		}
+	};
 }
 
 export const GET: RequestHandler = _createOgHandler();

@@ -7,7 +7,7 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { BlockEditorDocSchema } from '@repo/shared';
 import type { ExportData } from './export-data';
 import { readCache } from './lib/cache';
-import { buildEmitConfigs, withoutOwnerPhone as siteMetaWithoutPhone } from './lib/emitters/configs';
+import { buildEmitConfigs, withoutOwnerPhone as siteMetaWithoutPhone } from './lib/export-modules';
 
 export const FIXTURE_PATH = resolve(import.meta.dir, '../../../packages/shared/fixtures/export-data.json');
 const DEFAULT_SOURCE = resolve(import.meta.dir, '../../web/src/lib/content/.cms-cache.json');

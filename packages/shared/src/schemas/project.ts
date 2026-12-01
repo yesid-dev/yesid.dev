@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
-import { LocalizedBlockEditorDocSchema } from '../types/blocks';
+import { LocalizedBlockEditorDocSchema } from './blocks';
 import { ImpactMetricSchema } from './impact-metric';
 export { ImpactMetricSchema, type ImpactMetric } from './impact-metric';
 
-export const ProjectStatusSchema = z.enum(['public', 'private', 'wip']);
-export const ProjectKindSchema = z.enum(['client', 'own']);
+const ProjectStatusSchema = z.enum(['public', 'private', 'wip']);
+const ProjectKindSchema = z.enum(['client', 'own']);
 
 export const ProjectSectionSchema = z.object({
 	title: LocalizedStringSchema,

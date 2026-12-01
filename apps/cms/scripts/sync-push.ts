@@ -19,7 +19,10 @@
 import { readFileSync, writeFileSync, copyFileSync, unlinkSync, existsSync } from 'node:fs';
 import { join as joinPath, resolve as resolvePath } from 'node:path';
 import { getAdminToken } from './lib/auth';
-import { requireExactAcknowledgement } from './lib/prod-gate';
+
+function requireExactAcknowledgement<T>(actual: T, required: T, error: string): void {
+	if (!Object.is(actual, required)) throw new Error(error);
+}
 
 export const PROD_DIRECTUS_URL = 'https://cms.yesid.dev';
 export const PROD_SCHEMA_PUSH_ACK = 'sync-push-can-delete-cms-data';

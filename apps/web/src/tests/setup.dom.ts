@@ -5,10 +5,6 @@ import '@testing-library/jest-dom/vitest';
 // Must be imported manually because the vite plugin skips auto-setup when globals:true.
 import '@testing-library/svelte/vitest';
 import { afterEach, vi } from 'vitest';
-import { faker } from '@faker-js/faker';
-
-// Seed faker for reproducible CI; individual tests can override the seed.
-faker.seed(42);
 
 // persisted() state lives in sessionStorage; keep it from leaking between tests.
 afterEach(() => sessionStorage.clear());
@@ -48,7 +44,7 @@ HTMLCanvasElement.prototype.getContext = (() => {
 	};
 })() as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
-// NOTE: matchMedia stub REMOVED — happy-dom implements it natively (v9.19.0+).
+// NOTE: matchMedia stub removed because happy-dom implements it natively (v9.19.0+).
 
 // Keep runtime environment imports deterministic and prevent weather requests.
 // Tests that exercise a configured key can override this mock locally.
@@ -137,10 +133,6 @@ vi.mock('gsap/ScrollTrigger', () => ({
 	}
 }));
 
-vi.mock('gsap/MotionPathPlugin', () => ({
-	MotionPathPlugin: {}
-}));
-
 vi.mock('gsap/DrawSVGPlugin', () => ({
 	DrawSVGPlugin: {}
 }));
@@ -196,7 +188,7 @@ vi.stubGlobal('fetch', async (url: string | URL | Request) => {
 		});
 	}
 	throw new Error(
-		`[setup.dom] Unstubbed fetch in DOM test: ${urlStr} — happy-dom has no network. ` +
+		`[setup.dom] Unstubbed fetch in DOM test: ${urlStr} (happy-dom has no network). ` +
 			'Add a branch to the fetch stub in src/tests/setup.dom.ts or vi.stubGlobal("fetch", ...) in the test.',
 	);
 });

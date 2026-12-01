@@ -1,8 +1,18 @@
-// Server-only ($lib/server): fetches and sanitizes GitHub READMEs; code highlighting stays on the server.
+// Server-only ($lib/server): fetches, sanitizes, and anchors GitHub READMEs.
+// Code highlighting and build-time fetch memoization stay on the server.
+import { building } from '$app/env';
+import { parseDocument } from 'htmlparser2';
 import { marked, type Token, type Tokens } from 'marked';
 import sanitizeHtml, { type IOptions } from 'sanitize-html';
 import type { ReadmeSegment } from '#lib/utils/code-fences.ts';
 import { highlightFence } from './code-highlights';
+
+export interface ReadmeTocEntry {
+	id: string;
+	title: string;
+	level: number;
+	children: ReadmeTocEntry[];
+}
 
 const README_DIAGNOSTICS = {
 	invalid: '[project-readme] invalid source; section omitted',
@@ -26,40 +36,11 @@ function safeAbsoluteUrl(value: string, schemes: readonly string[]): boolean {
 
 const README_SANITIZER_OPTIONS: IOptions = {
 	allowedTags: [
-		'h1',
-		'h2',
-		'h3',
-		'h4',
-		'h5',
-		'h6',
-		'p',
-		'a',
-		'img',
-		'strong',
-		'em',
-		'del',
-		'blockquote',
-		'ul',
-		'ol',
-		'li',
-		'hr',
-		'br',
-		'table',
-		'thead',
-		'tbody',
-		'tfoot',
-		'tr',
-		'th',
-		'td',
-		'pre',
-		'code',
-		'input',
-		'details',
-		'summary',
-		'kbd',
-		'samp',
-		'sub',
-		'sup',
+		'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+		'p', 'a', 'img', 'strong', 'em', 'del', 'blockquote',
+		'ul', 'ol', 'li', 'hr', 'br',
+		'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+		'pre', 'code', 'input', 'details', 'summary', 'kbd', 'samp', 'sub', 'sup',
 	],
 	allowedAttributes: {
 		a: ['href', 'title'],
@@ -98,6 +79,47 @@ const README_SANITIZER_OPTIONS: IOptions = {
 
 function sanitizeReadmeHtml(html: string): string {
 	return sanitizeHtml(html, README_SANITIZER_OPTIONS);
+}
+
+function plainText(nodes: ReturnType<typeof parseDocument>['children']): string {
+	let out = '';
+	for (const node of nodes) {
+		if (node.type === 'text') out += node.data;
+		else if ('children' in node && Array.isArray(node.children)) out += plainText(node.children);
+	}
+	return out;
+}
+
+/**
+ * Anchor README headings (`id="readme-h-N"` plus `#` permalinks on h2-h4) and extract
+ * TOC entries on the server so ProjectDetailPage needs no client-side DOMParser.
+ */
+export function prepareReadme(
+	segments: readonly ReadmeSegment[] | undefined,
+): { readme: ReadmeSegment[] | undefined; readmeToc: ReadmeTocEntry[] } {
+	if (!segments?.length) return { readme: segments ? [...segments] : undefined, readmeToc: [] };
+	const readmeToc: ReadmeTocEntry[] = [];
+	let idx = 0;
+	const readme = segments.map((part) => {
+		if (!('html' in part)) return part;
+		const html = part.html.replace(
+			/<(h[1-6])([^>]*)>([\s\S]*?)<\/\1>/gi,
+			(_match, tag: string, attrs: string, inner: string) => {
+				const id = `readme-h-${idx}`;
+				const title = plainText(parseDocument(inner).children).trim() || `Section ${idx + 1}`;
+				const level = Math.min(Number(tag[1]) + 1, 6);
+				readmeToc.push({ id, title, level, children: [] });
+				idx += 1;
+				const anchor = /^h[234]$/i.test(tag)
+					? `<a class="heading-anchor" href="#${id}" aria-labelledby="${id}">#</a>`
+					: '';
+				const cleanAttrs = attrs.replace(/\s+id=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+				return `<${tag}${cleanAttrs} id="${id}">${inner}${anchor}</${tag}>`;
+			},
+		);
+		return { html };
+	});
+	return { readme, readmeToc };
 }
 
 function hasRawUrlAmbiguity(value: string): boolean {
@@ -175,15 +197,15 @@ function githubRawReadmeUrl(value: string): string | null {
 		.join('/')}`;
 }
 
-// Top-level fences become CodeBlock segments; the prose between them is sanitized HTML. A fence
-// inside a raw <details> stays in that prose so the disclosure is sanitized whole.
+// Top-level fences become CodeBlock segments; prose between them is sanitized HTML.
+// A fence inside a raw <details> stays in prose so the disclosure is sanitized whole.
 async function readmeSegments(markdown: string): Promise<ReadmeSegment[]> {
-	const segments: ReadmeSegment[] = [];
+	const rawSegments: Array<{ html: string } | { fence: string }> = [];
 	let prose: Token[] = [];
 	let openDetails = 0;
 	const flush = () => {
 		const html = sanitizeReadmeHtml(marked.parser(prose));
-		if (html.trim()) segments.push({ html });
+		if (html.trim()) rawSegments.push({ html });
 		prose = [];
 	};
 	for (const token of marked.lexer(markdown)) {
@@ -199,23 +221,24 @@ async function readmeSegments(markdown: string): Promise<ReadmeSegment[]> {
 		flush();
 		const { lang, text } = token as Tokens.Code;
 		const fence = lang ? `\`\`\`${lang}\n${text}\n\`\`\`` : text;
-		segments.push({ fence, highlighted: await highlightFence(fence) });
+		rawSegments.push({ fence });
 	}
 	flush();
-	return segments;
+	return Promise.all(
+		rawSegments.map(async (segment) =>
+			'fence' in segment
+				? { fence: segment.fence, highlighted: await highlightFence(segment.fence) }
+				: segment,
+		),
+	);
 }
 
-export async function renderGithubReadme(
-	readmeUrl: string | null | undefined,
+const buildReadmeCache = new Map<string, Promise<ReadmeSegment[] | undefined>>();
+
+async function fetchAndRenderReadme(
+	sourceUrl: string,
 	request: typeof globalThis.fetch,
 ): Promise<ReadmeSegment[] | undefined> {
-	if (!readmeUrl) return undefined;
-	const sourceUrl = githubRawReadmeUrl(readmeUrl);
-	if (!sourceUrl) {
-		console.warn(README_DIAGNOSTICS.invalid);
-		return undefined;
-	}
-
 	let response: Response;
 	try {
 		response = await request(sourceUrl, { credentials: 'omit', redirect: 'manual' });
@@ -238,4 +261,27 @@ export async function renderGithubReadme(
 		console.warn(README_DIAGNOSTICS.render);
 		return undefined;
 	}
+}
+
+export async function renderGithubReadme(
+	readmeUrl: string | null | undefined,
+	request: typeof globalThis.fetch,
+): Promise<ReadmeSegment[] | undefined> {
+	if (!readmeUrl) return undefined;
+	const sourceUrl = githubRawReadmeUrl(readmeUrl);
+	if (!sourceUrl) {
+		console.warn(README_DIAGNOSTICS.invalid);
+		return undefined;
+	}
+
+	if (!building) {
+		return fetchAndRenderReadme(sourceUrl, request);
+	}
+
+	let pending = buildReadmeCache.get(sourceUrl);
+	if (!pending) {
+		pending = fetchAndRenderReadme(sourceUrl, request);
+		buildReadmeCache.set(sourceUrl, pending);
+	}
+	return pending;
 }

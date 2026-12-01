@@ -1,25 +1,19 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
-import type { PageSeo } from '#lib/schemas/seo.ts';
-import type { ErrorPageContent } from '#lib/navigation/types.ts';
+import type { PageSeo } from '@repo/shared/schemas';
+import type { ErrorPageContent } from '@repo/shared/types';
 
 declare global {
 	namespace App {
 		/* Status-specific error copy is attached by handleError. */
 		interface Error {
 			message: string;
-			/** errorPage content matching the response status code. Name is
-			 * historical — post-27.2 it resolves from the static content layer
-			 * (CMS-authored, exported at build time), not a live CMS call.
-			 * Undefined when the adapter read fails (handleError degrades
-			 * gracefully). */
+			/** Error page content matching the response status code, resolved from generated static content. */
 			cmsErrorPage?: ErrorPageContent;
 		}
 		interface Locals {}
 		interface PageData {
 			seo: PageSeo;
 		}
-		// interface Platform {}
 	}
 }
 

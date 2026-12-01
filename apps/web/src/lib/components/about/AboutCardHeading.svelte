@@ -1,19 +1,32 @@
-<!--
-  An About card's heading (D-M6): the card starts with its subject in sentence case and reading
-  ink, where the "STOP 0n · NAME" label and its lamp stood. yesid.design has no card title part
-  yet (kit gap reported in DEV-42), so this is plain heading type on the page.
--->
+<!-- About card heading in sentence case and reading ink. -->
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
+	import { cn } from '@yesid/ui/cn';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { sentenceCase } from './about-copy.ts';
 
-	let { text, class: className = '', ...rest }: { text: string; class?: string } & HTMLAttributes<HTMLHeadingElement> = $props();
+	let {
+		text,
+		overlay = false,
+		class: className = '',
+		...rest
+	}: {
+		text: string;
+		/** Float top-left over card imagery with a subtle text halo. */
+		overlay?: boolean;
+		class?: string;
+	} & HTMLAttributes<HTMLHeadingElement> = $props();
 
 	const locale = getLocale();
 </script>
 
-<h2 class="about-card-heading {className}" data-slot="card-heading" {...rest}>{sentenceCase(text, locale)}</h2>
+<h2
+	class={cn('about-card-heading', overlay && 'about-card-heading--overlay', className)}
+	data-slot="card-heading"
+	{...rest}
+>
+	{sentenceCase(text, locale)}
+</h2>
 
 <style>
 	.about-card-heading {
@@ -25,5 +38,16 @@
 		letter-spacing: -0.005em;
 		color: var(--foreground);
 		text-wrap: balance;
+	}
+
+	.about-card-heading--overlay {
+		position: absolute;
+		z-index: 20;
+		inset-block-start: 0.75rem;
+		inset-inline-start: 1rem;
+		max-inline-size: calc(100% - 2rem);
+		text-shadow:
+			0 1px 2px var(--background),
+			0 0 10px color-mix(in srgb, var(--background) 88%, transparent);
 	}
 </style>

@@ -24,14 +24,14 @@ function post(lang: BlogPost['lang'], slug: string, tags: readonly string[]): Bl
 }
 
 describe('loadBlogCategory', () => {
-	it('filters posts to the request locale before deriving facets and SVG content', async () => {
+	it('filters posts to the request locale before deriving facets and SVG content', () => {
 		const posts = [
 			post('en', 'article-en', ['english']),
 			post('fr', 'article-fr', ['francais', 'partage']),
 			post('es', 'article-es', ['espanol']),
 		];
 
-		const result = await loadBlogCategory(
+		const result = loadBlogCategory(
 			'professional',
 			'fr',
 			createContentCatalog({ posts }),

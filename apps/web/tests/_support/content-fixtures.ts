@@ -3,8 +3,7 @@ import { blogPosts } from '../../src/lib/content/blog';
 import { blogBodies } from '../../src/lib/content/blog-bodies';
 import { projects } from '../../src/lib/content/projects';
 import { services } from '../../src/lib/content/services';
-import { DEFAULT_LOCALE } from '../../src/lib/utils/locale';
-import { PUBLISHED_LOCALES } from '../../src/lib/utils/published-locales';
+import { AVAILABLE_LOCALES as PUBLISHED_LOCALES, DEFAULT_LOCALE } from '../../src/lib/utils/locale';
 import { parseCodeFence } from '../../src/lib/utils/code-fences';
 import type { BlockEditorDoc, BlogPost, Locale, LocalizedString, Project, Service } from '../../src/lib/types';
 

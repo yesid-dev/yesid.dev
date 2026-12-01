@@ -1,8 +1,6 @@
 /**
- * site-meta fetcher — reads the Directus `site_meta` singleton, flattens its
- * translations into LocalizedString, and returns a SiteMeta object matching
- * the shape `apps/web/src/lib/content/site-meta.ts` exports today.
- * This module owns the build-time SiteMeta projection.
+ * site-meta fetcher: reads the Directus `site_meta` singleton once, flattens its
+ * translations into LocalizedString, and derives both SiteMeta and SiteSeoDefaults.
  */
 
 import { readSingleton } from '@directus/sdk';
@@ -11,7 +9,6 @@ import { SiteMetaSchema, SiteSeoDefaultsSchema } from '@repo/shared/schemas';
 import type { SiteMeta, SiteSeoDefaults } from '@repo/shared';
 import type { FetcherContext } from './types';
 
-// CMS input row kept local to the fetcher boundary.
 export interface DirectusSiteMetaTranslation {
 	languages_code: string;
 	tagline?: string | null;
@@ -38,7 +35,12 @@ export interface DirectusSiteMetaRow {
 	translations?: DirectusSiteMetaTranslation[];
 }
 
-/** Pure transform — DirectusSiteMetaRow → SiteMeta. Tested standalone. */
+export interface SiteMetaBundle {
+	siteMeta: SiteMeta;
+	siteSeoDefaults: SiteSeoDefaults;
+}
+
+/** Pure transform: DirectusSiteMetaRow -> SiteMeta. */
 export function toSiteMeta(row: DirectusSiteMetaRow): SiteMeta {
 	const links: SiteMeta['links'] = {
 		email: row.email,
@@ -46,13 +48,12 @@ export function toSiteMeta(row: DirectusSiteMetaRow): SiteMeta {
 		...(row.linkedin_url && { linkedin: row.linkedin_url }),
 		...(row.upwork_url && { upwork: row.upwork_url }),
 	};
-	// Directus' cast-csv returns string[] in REST; tolerate the raw string fallback
-	// for non-SDK paths and gracefully handle a null/undefined column.
+	// Directus cast-csv returns string[] in REST; tolerate a raw CSV fallback too.
 	const rawKnowsSource = row.owner_knows_about ?? [];
 	const rawKnows: readonly string[] =
 		typeof rawKnowsSource === 'string' ? rawKnowsSource.split(',') : rawKnowsSource;
 	const knowsAbout = rawKnows.map((s) => s.trim()).filter(Boolean);
-	// Public on purpose: the phone is published in the search-engine data only.
+	// Public on purpose: the phone is published in search-engine JSON-LD only.
 	const phone = row.owner_phone?.trim();
 	return {
 		name: row.name,
@@ -72,41 +73,17 @@ export function toSiteMeta(row: DirectusSiteMetaRow): SiteMeta {
 	};
 }
 
-/**
- * SiteSeoDefaults transform — DirectusSiteMetaRow → SiteSeoDefaults.
- * Sourced from the same singleton row as toSiteMeta — no extra network call.
- */
+/** Pure transform: DirectusSiteMetaRow -> SiteSeoDefaults. */
 export function toSiteSeoDefaults(row: DirectusSiteMetaRow): SiteSeoDefaults {
 	return {
 		defaultOgImage: row.default_og_image,
 		themeColor: row.theme_color,
-		...toLocalizedFields(row.translations, [
-			['defaultDescription', 'default_description'],
-		]),
+		...toLocalizedFields(row.translations, [['defaultDescription', 'default_description']]),
 	};
 }
 
-/** Fetch + validate the SiteSeoDefaults shape. Re-uses the same singleton row as fetchSiteMeta. */
-export async function fetchSiteSeoDefaults({ client }: FetcherContext): Promise<SiteSeoDefaults> {
-	const row = (await client.request(
-		readSingleton('site_meta', {
-			fields: [
-				'default_og_image',
-				'theme_color',
-				{
-					translations: [
-						'languages_code',
-						'default_description',
-					],
-				} as unknown as string,
-			],
-		}),
-	)) as unknown as DirectusSiteMetaRow;
-	return SiteSeoDefaultsSchema.parse(toSiteSeoDefaults(row));
-}
-
-/** Fetch + validate. Throws on Zod parse failure (loud over silent corruption). */
-export async function fetchSiteMeta({ client }: FetcherContext): Promise<SiteMeta> {
+/** Fetch `site_meta` once and validate both SiteMeta and SiteSeoDefaults. */
+export async function fetchSiteMetaBundle({ client }: FetcherContext): Promise<SiteMetaBundle> {
 	const row = (await client.request(
 		readSingleton('site_meta', {
 			fields: [
@@ -136,5 +113,8 @@ export async function fetchSiteMeta({ client }: FetcherContext): Promise<SiteMet
 			],
 		}),
 	)) as unknown as DirectusSiteMetaRow;
-	return SiteMetaSchema.parse(toSiteMeta(row));
+	return {
+		siteMeta: SiteMetaSchema.parse(toSiteMeta(row)),
+		siteSeoDefaults: SiteSeoDefaultsSchema.parse(toSiteSeoDefaults(row)),
+	};
 }

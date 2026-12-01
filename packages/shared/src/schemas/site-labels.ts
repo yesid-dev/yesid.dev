@@ -1,17 +1,17 @@
-// SiteLabelsSchema — global UI microcopy singleton (go2-t1c).
+// Global UI microcopy singleton.
 // CMS columns are prefix-grouped (a11y_/ui_/pages_/email_); this schema
 // regroups them into nested objects for ergonomic component reads.
 
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
 
-export const BlogEntryRailLinkSchema = z.object({
+const BlogEntryRailLinkSchema = z.object({
 	label: LocalizedStringSchema,
 	href: z.string().min(1),
 });
 
 /** Boxes beside each blog article: a work-with-me prompt and route links. */
-export const BlogEntryRailSchema = z.object({
+const BlogEntryRailSchema = z.object({
 	workWithMe: z.object({
 		title: LocalizedStringSchema,
 		prompt: LocalizedStringSchema,

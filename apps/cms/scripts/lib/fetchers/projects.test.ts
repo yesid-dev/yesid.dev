@@ -163,6 +163,30 @@ describe('projects fetcher transform', () => {
 		const result = toProject(FIXTURE);
 		expect(() => ProjectSchema.parse(result)).not.toThrow();
 	});
+
+	it('sanitizes unsafe HTML in project description and section table cells', () => {
+		const tableDoc: BlockEditorDoc = {
+			time: 0,
+			version: '2.31.2',
+			blocks: [{
+				id: 't1',
+				type: 'table',
+				data: {
+					withHeadings: true,
+					content: [['<script>x()</script><b>Col</b>', '<a href="javascript:bad()">Click</a>']],
+				},
+			}],
+		};
+		const result = toProject({
+			...FIXTURE,
+			translations: [{ ...FIXTURE.translations![0]!, description: tableDoc }],
+			sections: [{ id: 1, sort: 1, translations: [{ languages_code: 'en', title: 'Why', content: tableDoc }] }],
+		});
+		const descBlock = result.description.en.blocks[0];
+		const secBlock = result.sections[0]!.content.en.blocks[0];
+		expect(descBlock?.type === 'table' && descBlock.data.content).toEqual([['<b>Col</b>', '<a>Click</a>']]);
+		expect(secBlock?.type === 'table' && secBlock.data.content).toEqual([['<b>Col</b>', '<a>Click</a>']]);
+	});
 });
 
 describe('projects per-language Show on site', () => {

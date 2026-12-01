@@ -1,8 +1,6 @@
 <!--
   Related-projects + stack fragment shared by the service detail desktop rail
   and mobile block.
-  The duplicate related-projects nav aria-label across variants is intentional:
-  display:none removes the inactive variant from the accessibility tree.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -12,6 +10,7 @@
 	import { boop, pressBounce } from '@yesid/motion/actions';
 	import { CollapsibleSection, SectionIcon } from '@yesid/ui/brand';
 	import { Separator } from '@yesid/ui/separator';
+	import TechStackSlabs from '#lib/components/shared/TechStackSlabs.svelte';
 
 	let {
 		variant,
@@ -34,7 +33,6 @@
 	} = $props();
 
 	const mountVariant = untrack(() => variant);
-
 	const stackAnchor = mountVariant === 'mobile' ? 'svc-stack' : undefined;
 	const relatedAnchor = mountVariant === 'mobile' ? 'svc-related' : undefined;
 </script>
@@ -62,65 +60,26 @@
 			{/each}
 		</nav>
 		<a href={localizeHref('/projects', locale)} class="projects-all tap-feedback">
-			<Separator variant="hand-drawn" class="absolute inset-x-0 -top-[4px]" data-testid="content-divider" />
+			<Separator
+				variant="hand-drawn"
+				class="absolute inset-x-0 -top-[4px]"
+				data-testid="content-divider"
+			/>
 			{seeAllProjectsLabel}
 		</a>
 	</CollapsibleSection>
 {/if}
+
 {#if stack?.length}
-	<CollapsibleSection
-		title="{stackLabel} ({stack.length})"
-		anchor={stackAnchor}
-		open={true}
-	>
+	<CollapsibleSection title="{stackLabel} ({stack.length})" anchor={stackAnchor} open={true}>
 		{#snippet icon()}
 			<SectionIcon name="layers" class="h-4 w-4 shrink-0 text-primary" />
 		{/snippet}
-		<div class="stack-pills">
-			{#each stack as tech}
-				<span class="stack-pill">{tech}</span>
-			{/each}
-		</div>
+		<TechStackSlabs items={stack} class="mb-3" />
 	</CollapsibleSection>
 {/if}
 
 <style>
-	/* Stack pills — visual pun: rendered as a literal vertical STACK of layers.
-	   Connected slabs (shared edges, square middles, rounded top/bottom) read as
-	   one stack rather than scattered tags. Shown inside the Stack
-	   CollapsibleSection, under Related projects (right rail / mobile). */
-	.stack-pills {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		gap: 0;
-		margin-bottom: 0.75rem;
-	}
-
-	.stack-pill {
-		font-family: var(--font-mono);
-		font-size: var(--text-caption);
-		padding: 0.5rem 0.75rem;
-		border: 1.5px solid var(--primary);
-		border-bottom-width: 0;
-		border-radius: 0;
-		color: var(--primary);
-		background: color-mix(in srgb, var(--primary) 5%, transparent);
-		cursor: default;
-		text-align: left;
-	}
-
-	.stack-pill:first-child {
-		border-top-left-radius: var(--radius-md);
-		border-top-right-radius: var(--radius-md);
-	}
-
-	.stack-pill:last-child {
-		border-bottom-width: 1.5px;
-		border-bottom-left-radius: var(--radius-md);
-		border-bottom-right-radius: var(--radius-md);
-	}
-
 	.projects-list {
 		display: flex;
 		flex-direction: column;
@@ -169,12 +128,5 @@
 	}
 	.projects-all:hover {
 		text-decoration: underline;
-	}
-
-	@media (--tablet-max) {
-		.stack-pill {
-			font-size: var(--text-caption);
-			padding: 0.4rem 0.625rem;
-		}
 	}
 </style>

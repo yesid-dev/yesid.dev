@@ -1,7 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { mockWeb3Forms, visibleContactTerminal } from './_support/helpers';
+import { mockWeb3Forms, nextFrames, visibleContactTerminal } from './_support/helpers';
 
-test.skip(({ viewport }) => viewport!.width < 1024, 'Desktop composition or viewport-independent.');
+test.beforeEach(({}, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Analytics relay contracts are viewport- and theme-independent.');
+});
 
 // Events go to this site's own relay route, never straight to plausible.io.
 const RELAY_PATH = '/relay/e';
@@ -68,14 +70,7 @@ function expectExactPageviewCount(payloads: Payload[], count: number): void {
 	expect(pageviews(payloads)).toHaveLength(count);
 }
 
-async function settleBrowser(page: Page): Promise<void> {
-	await page.evaluate(
-		() =>
-			new Promise<void>((resolve) => {
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-			}),
-	);
-}
+const settleBrowser = (page: Page) => nextFrames(page, 2);
 
 let drainSequence = 0;
 
@@ -332,7 +327,7 @@ test('query-only service filtering does not emit a duplicate pageview', async ({
 	await filter.click();
 
 	await expect(page).toHaveURL(/[?&]service=/);
-	await expect(filter).toHaveClass(/tag-active/);
+	await expect(filter).toHaveAttribute('aria-checked', 'true');
 	await waitForPageviews(payloads, 1);
 	await settleBrowser(page);
 	await drainCapturedRequests(page, payloads);
@@ -410,10 +405,11 @@ test('an aborted provider request does not block navigation', async ({ page, bas
 
 test('starting measurement raises no page errors', async ({ page, baseURL }) => {
 	const productionOrigin = await proxyProductionHostnameToPreview(page, baseURL);
-	await capturePlausible(page);
+	const payloads = await capturePlausible(page);
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(`${productionOrigin}/projects`);
-	await page.waitForLoadState('networkidle');
+	await waitForPageviews(payloads, 1);
+	await settleBrowser(page);
 	expect(errors).toEqual([]);
 });

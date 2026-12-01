@@ -1,22 +1,14 @@
-// SitePageSchema — one row of the `site_pages` registry (slice-26.1).
-//
-// site_pages is the single editor-facing switchboard for page visibility:
-// a row's PRESENCE in the emitted registry (published rows only) is the
-// "this page exists" signal consumed by the route gate, sitemap, and nav
-// cascade. Archived rows are simply absent — there is no status field here.
-//
-// Shared between apps/cms (export-fallbacks fetcher validation) and apps/web
-// (emitted $lib/content/site-pages.ts + availability module) so the two
-// sides cannot drift.
+// One row of the `site_pages` registry.
+// A row's presence in the emitted registry (published rows only) is the
+// availability signal consumed by the route gate, sitemap, and nav cascade.
 
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
 
-// 'listing'  — has detail child routes (/services/[id], /blog/[slug], ...).
-//              Detail paths resolve to their longest listing prefix.
-// 'freeform' — standalone editorial page (/about, ...).
-// 'system'   — structural page the site cannot run without (e.g. '/').
-export const SitePageTypeSchema = z.enum(['freeform', 'listing', 'system']);
+// 'listing': has detail child routes (/services/[id], /blog/[slug], ...).
+// 'freeform': standalone editorial page (/about, ...).
+// 'system': structural page the site cannot run without (e.g. '/').
+const SitePageTypeSchema = z.enum(['freeform', 'listing', 'system']);
 
 export const SitePageSchema = z.object({
 	/** Absolute route path, no trailing slash (except '/'), e.g. '/blog/personal'. */

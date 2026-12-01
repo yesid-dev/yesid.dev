@@ -17,6 +17,7 @@ describe('emitValue — primitives', () => {
 		expect(emitValue("it's")).toBe("'it\\'s'");
 		expect(emitValue('a\nb')).toBe("'a\\nb'");
 		expect(emitValue('back\\slash')).toBe("'back\\\\slash'");
+		expect(emitValue('line\u2028sep\u2029end')).toBe("'line\\u2028sep\\u2029end'");
 	});
 });
 

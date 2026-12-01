@@ -1,3 +1,2 @@
-export * from './blocks';
-export * from './content';
-export type { BlogPageContent, ProjectsPageContent } from '../schemas';
+export type * from './blocks';
+export type * from './content';

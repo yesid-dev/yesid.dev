@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { llmsTxt, llmsFullTxt } from './llms';
 import { blogPosts, projects, services } from '#lib/content/index.ts';
-import { canonicalFor } from '#lib/utils/seo-defaults.ts';
+import { canonicalFor } from '#lib/seo/site.ts';
 import { sitePages } from '#lib/content/site-pages.ts';
 
-describe('llms.txt — Spanish section (L2 Phase 4)', () => {
+describe('llms.txt Spanish section', () => {
 	it('keeps service and project metric values but omits source and date proof', () => {
 		const metric = { value: { en: '30 s' }, label: { en: 'synthetic test claim' }, sourceUrl: 'https://example.org/evidence', asOf: '2026-11-04' };
 		const body = llmsFullTxt({ locales: ['en', 'fr', 'es'], projects: [{ ...projects[0], impactMetrics: [metric] }], services: [{ ...services[0], impactMetric: metric }] });
@@ -17,7 +17,7 @@ describe('llms.txt — Spanish section (L2 Phase 4)', () => {
 	it.each([llmsTxt, llmsFullTxt])('groups project rows by locale, preserving source project order within each locale', (render) => {
 		const rows = projects.slice(0, 2).map((project) => ({ ...project, status: 'public' as const }));
 		const body = render({ projects: rows, locales: ['fr', 'en'] });
-		const urls = body.split('## Projects (personal builds, documented like case studies)')[1].split('## Blog')[0]
+		const urls = body.split('## Projects')[1].split('## Blog')[0]
 			.match(/https:\/\/yesid\.dev\/(?:fr\/)?projects\/[a-z0-9-]+/g);
 		expect(urls).toEqual(['fr', 'en'].flatMap((locale) => rows.map((project) =>
 			`https://yesid.dev/${locale === 'en' ? '' : 'fr/'}projects/${project.slug}`)));

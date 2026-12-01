@@ -80,14 +80,22 @@ describe('blog language availability', () => {
 		expect(Object.keys(bodies)).toEqual(['why-bun-is-fast']);
 	});
 
-	it('exports a table body through validation and HTML serialization', () => {
+	it('exports a table body through validation, table sanitization, and HTML serialization', () => {
 		const body: BlockEditorDoc = { ...BODY, blocks: [{ id: 'table', type: 'table', data: {
-			withHeadings: true, stretched: false, content: [['Tool', 'Use'], ['Bun', '<b>Runtime</b>']],
+			withHeadings: true, stretched: false,
+			content: [
+				['Tool', 'Use'],
+				['<script>alert(1)</script>Bun', '<b onclick="evil()">Runtime</b><a href="javascript:evil()">Link</a>'],
+			],
 		} }] };
 		const { bodies } = toBlogExport([{ ...POST, translations: [{ ...ENGLISH, body }] }]);
-		expect(bodies[ENGLISH.slug]).toEqual(body);
+		const tableBlock = bodies[ENGLISH.slug]!.blocks[0];
+		expect(tableBlock?.type).toBe('table');
+		if (tableBlock?.type === 'table') {
+			expect(tableBlock.data.content[1]).toEqual(['Bun', '<b>Runtime</b><a>Link</a>']);
+		}
 		expect(serializeBlocksToHtml(bodies[ENGLISH.slug]!)).toContain('<th scope="col">Tool</th>');
-		expect(serializeBlocksToHtml(bodies[ENGLISH.slug]!)).toContain('<td><b>Runtime</b></td>');
+		expect(serializeBlocksToHtml(bodies[ENGLISH.slug]!)).toContain('<td><b>Runtime</b><a>Link</a></td>');
 	});
 
 	it('drops a post with no available language', () => {

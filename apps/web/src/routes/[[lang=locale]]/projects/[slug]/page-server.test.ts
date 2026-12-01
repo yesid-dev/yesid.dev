@@ -92,7 +92,10 @@ describe('project README server boundary', () => {
 			redirect: 'manual',
 		});
 		const doc = new DOMParser().parseFromString(readmeHtml(result.readme)!, 'text/html');
+		expect(doc.querySelector('h1')?.id).toBe('readme-h-0');
 		expect(doc.querySelector('h1')?.textContent).toBe('Safe heading');
+		expect(result.readmeToc).toEqual([{ id: 'readme-h-0', title: 'Safe heading', level: 2, children: [] }]);
+		expect(result.preparedTables).toEqual({});
 		expect(doc.querySelector('a[href="https://example.com/docs"]')).not.toBeNull();
 		expect(doc.querySelector('a[href="mailto:contact@example.com"]')).not.toBeNull();
 		expect(doc.querySelector('img[src="https://images.example.com/readme.png"]')).not.toBeNull();

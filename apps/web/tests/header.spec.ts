@@ -1,6 +1,8 @@
 import { headerLanguageLink, pillControls } from './_support/header-controls';
+import { blockExternalRequests } from './_support/helpers';
 import { localeCopy } from '../src/lib/locales';
 import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from '@yesid/config/playwright';
 
 import { menuItems } from '../src/lib/content/nav';
 import { menuGroupLabels } from '../src/lib/navigation/menu-groups';
@@ -8,7 +10,7 @@ import { menuGroupLabels } from '../src/lib/navigation/menu-groups';
 const CLIENT_LOGIN_URL = 'https://login.yesid.dev';
 import type { Locale } from '../src/lib/types';
 import { DEFAULT_LOCALE, resolveLocale } from '../src/lib/utils/locale';
-import { PUBLISHED_LOCALES } from '../src/lib/utils/published-locales';
+import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '../src/lib/utils/locale';
 
 const chrome = localeCopy;
 
@@ -193,7 +195,9 @@ const controlBoxes = (page: Page) => page.evaluate(() =>
 
 for (const locale of PUBLISHED_LOCALES) {
 	test.describe(`${locale}: pill controls`, () => {
-		test.skip(({ viewport }) => viewport!.width !== 390 && viewport!.width !== 1440, 'Phone and desktop projects resize through every width');
+		test.beforeEach(({}, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'Explicit width resize sweep runs once on desktop.');
+	});
 
 		test('stay in the pill at every width after hydration', async ({ page }) => {
 			for (const width of CONTROL_WIDTHS) {
@@ -258,7 +262,9 @@ for (const locale of PUBLISHED_LOCALES) {
 
 	test.describe(`${locale}: pill controls without JavaScript`, () => {
 		test.use({ javaScriptEnabled: false });
-		test.skip(({ viewport }) => viewport!.width !== 390 && viewport!.width !== 1440, 'Phone and desktop projects resize through every width');
+		test.beforeEach(({}, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'Explicit width resize sweep runs once on desktop.');
+	});
 
 		test('stay in the pill at every width', async ({ page }) => {
 			for (const width of CONTROL_WIDTHS) {
@@ -359,4 +365,65 @@ test('a language link landing on a router redirect closes the menu with the Kit 
 	await expect(page).toHaveURL(samePath('/fr/projects'));
 	await expect(menu(page, 'fr')).toBeHidden();
 	await expect(page.locator('[data-testid="language-toggle"]:focus')).toHaveCount(0);
+});
+
+test('CMS client login link and social footer wording stay accessible and distinct across locales', async ({ page }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Explicit locale/width/theme nav wording and login check runs once on desktop.');
+	await blockExternalRequests(page);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.route('https://login.yesid.dev/**', (route) =>
+		route.fulfill({ body: '<title>Login destination</title>', contentType: 'text/html' }),
+	);
+	const copy = {
+		en: { path: '/', social: 'Elsewhere', contact: 'CONTACT', stamp: 'NAVIGATION · ALL ROUTES' },
+		fr: { path: '/fr', social: 'Ailleurs', contact: 'CONTACT', stamp: 'NAVIGATION · TOUTES LES ROUTES' },
+		es: { path: '/es', social: 'En otros lugares', contact: 'CONTACTO', stamp: 'NAVEGACIÓN · TODAS LAS RUTAS' },
+	} as const;
+	const entry = menuItems.find((item) => item.href === CLIENT_LOGIN_URL)!;
+
+	for (const locale of PUBLISHED_LOCALES) {
+		const words = copy[locale];
+		for (const width of [390, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(words.path);
+			await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+
+			// Footer social nav stays separate from menu groups.
+			const social = page.getByRole('contentinfo').getByRole('navigation', { name: words.social, exact: true });
+			await expect(social).toBeVisible();
+			for (const name of ['GitHub', 'LinkedIn', 'Upwork']) {
+				await expect(social.getByRole('link', { name, exact: true })).toBeVisible();
+			}
+
+			// CMS login link stays out of the top pill and inside the menu with locale query param.
+			await expect(page.getByTestId('nav-pill').getByRole('link', { name: /login|client|clientes/i })).toHaveCount(0);
+			const list = await openMenu(page, locale);
+			const dialog = page.getByRole('dialog');
+			await expect(dialog.getByText(words.stamp, { exact: true })).toHaveCount(0);
+			const groups = dialog.locator('[data-slot="menu-group"]');
+			await expect(groups).toHaveCount(5);
+			await expect(groups.getByRole('heading', { name: words.social, exact: true })).toHaveCount(0);
+			await expect(groups.getByRole('heading', { name: words.contact, exact: true })).toBeVisible();
+
+			const loginLink = list.getByRole('link', {
+				name: `${resolveLocale(entry.label, locale)} ${resolveLocale(entry.subtitle!, locale)}`,
+				exact: true,
+			});
+			await expect(loginLink).toBeVisible();
+			await expect(loginLink).toHaveAttribute('href', `${CLIENT_LOGIN_URL}/?lang=${locale}`);
+			await expect(loginLink).not.toHaveAttribute('target', '_blank');
+			const box = (await loginLink.boundingBox())!;
+			expect(box.width).toBeGreaterThanOrEqual(44);
+			expect(box.height).toBeGreaterThanOrEqual(44);
+			if (width === 1440) {
+				await expectAccessible(page, { include: '[role="dialog"]' });
+				await loginLink.focus();
+				await page.keyboard.press('Enter');
+				await expect(page).toHaveURL(`${CLIENT_LOGIN_URL}/?lang=${locale}`);
+			} else {
+				await page.keyboard.press('Escape');
+				await expect(dialog).toBeHidden();
+			}
+		}
+	}
 });

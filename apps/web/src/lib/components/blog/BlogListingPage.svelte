@@ -1,17 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/env';
-	import { page } from '$app/state';
-	import { gotoPreservingScroll } from '#lib/utils/navigation-focus.ts';
 	import type { BlogPost } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
-
-	const locale = getLocale();
-	import { siteLabels } from '#lib/content/index.ts';
-	import { captureFlipState, animateFlipTransition } from '#lib/motion/utils/flip.ts';
+	import { siteLabels } from '#lib/content/site-labels.ts';
 	import { blueprintScrub } from '@yesid/motion/utils/blueprintScrub';
-	import { tick } from 'svelte';
+	import { createListingFilters } from '#lib/components/shared/listing-filters.svelte.ts';
 	import BlogRow from './BlogRow.svelte';
 	import BlogFilterSidebar from './BlogFilterSidebar.svelte';
 	import BlogBlueprint from './BlogBlueprint.svelte';
@@ -19,6 +13,8 @@
 	import { ListingFrame } from '@yesid/ui/layout';
 	import { StateNotice } from '@yesid/ui/feedback';
 	import { persisted } from '@yesid/ui/state';
+
+	const locale = getLocale();
 
 	let {
 		posts,
@@ -29,7 +25,7 @@
 		emptyStateNoPosts,
 		accentColor = 'var(--primary)',
 		cornerLink = null,
-		svgContents = {}
+		svgContents = {},
 	}: {
 		posts: readonly BlogPost[];
 		allTags: readonly string[];
@@ -47,26 +43,36 @@
 	const searchPlaceholder = resolveLocale(listingChrome.searchPlaceholder, locale);
 	const countLabel = {
 		singular: resolveLocale(siteLabels.ui.resultCount.singular, locale),
-		plural: resolveLocale(siteLabels.ui.resultCount.plural, locale)
+		plural: resolveLocale(siteLabels.ui.resultCount.plural, locale),
 	};
 	const clearLabel = resolveLocale(siteLabels.navChrome.shared.clearFiltersLabel, locale);
 
-	// Prerendering cannot read query parameters, so the tag filter applies after hydration.
-	let activeTag = $derived(browser ? page.url.searchParams.get('tag') : null);
 	const searchQuery = persisted('blog-q', '');
 	const dateFrom = persisted('blog-from', '');
 	const dateTo = persisted('blog-to', '');
+
+	const listing = createListingFilters({
+		params: ['tag'] as const,
+		batchSelector: '[data-batch="blog-item"]',
+		getResults: () => filteredPosts,
+		onClearLocal: () => {
+			searchQuery.value = '';
+			dateFrom.value = '';
+			dateTo.value = '';
+		},
+	});
+
+	// Prerendering cannot read query parameters, so the tag filter applies after hydration.
+	let activeTag = $derived(listing.param('tag'));
 
 	// Apply all filters. The route loader already hands the list only its own locale's posts.
 	let filteredPosts = $derived.by(() => {
 		let result = [...posts];
 
-		// Tag filter
 		if (activeTag) {
-			result = result.filter((p) => p.tags.includes(activeTag!));
+			result = result.filter((p) => p.tags.includes(activeTag));
 		}
 
-		// Search filter (title, excerpt, tags)
 		if (searchQuery.value.trim()) {
 			const q = searchQuery.value.trim().toLowerCase();
 			result = result.filter((p) => {
@@ -77,7 +83,6 @@
 			});
 		}
 
-		// Date range filter
 		if (dateFrom.value) {
 			result = result.filter((p) => p.date >= dateFrom.value);
 		}
@@ -88,47 +93,12 @@
 		return result;
 	});
 
-	function handleTagSelect(tag: string | null) {
-		flipState = captureFlipState();
-		const url = new URL(page.url.href);
-		if (tag) {
-			url.searchParams.set('tag', tag);
-		} else {
-			url.searchParams.delete('tag');
-		}
-		return gotoPreservingScroll(url.toString(), { replaceState: true });
-	}
-
-	async function clearFilters() {
-		flipState = captureFlipState();
-		searchQuery.value = '';
-		dateFrom.value = '';
-		dateTo.value = '';
-		await handleTagSelect(null);
-		// The search field is where "clear filters" returns the visitor (DEV-15).
-		await tick();
-		searchRef?.focus();
-	}
-
-	let searchRef = $state<HTMLInputElement | null>(null);
-
 	let hasActiveFilters = $derived(
 		!!activeTag ||
 			searchQuery.value.trim() !== '' ||
 			dateFrom.value !== '' ||
-			dateTo.value !== ''
+			dateTo.value !== '',
 	);
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let flipState: any = null;
-
-	$effect(() => {
-		filteredPosts;
-		animateFlipTransition('[data-batch="blog-item"]', flipState, () => {
-			flipState = null;
-		});
-	});
-
 </script>
 
 <!--
@@ -139,10 +109,11 @@
 
 <div
 	data-testid="blog-listing"
-	class="w-full"
+	class="blog-listing w-full"
 	style={accentColor !== 'var(--accent)' ? `--accent: ${accentColor};` : ''}
 >
-	<ListingFrame clipAtHeader={false}
+	<ListingFrame
+		clipAtHeader={false}
 		resultCountText={filterCountText(filteredPosts.length, countLabel, locale)}
 		{heading}
 		edgeTitle={heading}
@@ -156,21 +127,23 @@
 		{/snippet}
 
 		{#snippet search()}
-			<SearchInput
-				label={searchPlaceholder}
-				placeholder={searchPlaceholder}
-				bind:value={searchQuery.value}
-				bind:ref={searchRef}
-				textSize="body"
-				testId="blog-search-sidebar"
-			/>
+			<div class="blog-search-field">
+				<SearchInput
+					label={searchPlaceholder}
+					placeholder={searchPlaceholder}
+					bind:value={searchQuery.value}
+					bind:ref={listing.searchRef}
+					textSize="body"
+					testId="blog-search-sidebar"
+				/>
+			</div>
 			{#if cornerLink}
-				<!-- Phones show the corner link under the search, clear of the closed panel. -->
-				<div class="blog-corner blog-corner--phone">
+				{@const cornerTone = cornerLink.href.includes('personal') ? 'var(--accent)' : 'var(--primary)'}
+				<div class="blog-corner">
 					<a
 						href={localizeHref(cornerLink.href, locale)}
 						class="blog-corner__link"
-						style="border-color: {cornerLink.href.includes('personal') ? 'var(--accent)' : 'var(--primary)'}; color: {cornerLink.href.includes('personal') ? 'var(--accent)' : 'var(--primary)'};"
+						style="border-color: {cornerTone}; color: {cornerTone};"
 					>
 						{cornerLink.label}
 					</a>
@@ -182,24 +155,11 @@
 		{#snippet filters()}
 			<BlogFilterSidebar
 				tags={allTags}
-				activeTag={activeTag}
-				onTagSelect={handleTagSelect}
+				{activeTag}
+				onTagSelect={(tag) => listing.setParam('tag', tag)}
 				bind:dateFrom={dateFrom.value}
 				bind:dateTo={dateTo.value}
 			/>
-			{#if cornerLink}
-				<!-- Desktop keeps the corner link at the foot of the filter column, as today. -->
-				<div class="blog-corner blog-corner--sidebar mt-5 divider-dashed pt-3">
-					<a
-						href={localizeHref(cornerLink.href, locale)}
-						class="blog-corner__link"
-						style="border-color: {cornerLink.href.includes('personal') ? 'var(--accent)' : 'var(--primary)'}; color: {cornerLink.href.includes('personal') ? 'var(--accent)' : 'var(--primary)'};"
-					>
-						{cornerLink.label}
-					</a>
-					<p class="blog-corner__sub">{cornerLink.subtitle}</p>
-				</div>
-			{/if}
 		{/snippet}
 
 		{#if hasActiveFilters}
@@ -208,7 +168,7 @@
 				{countLabel}
 				{locale}
 				{clearLabel}
-				onClear={clearFilters}
+				onClear={() => listing.clearAll()}
 			/>
 		{/if}
 
@@ -224,9 +184,9 @@
 			<div class="flex flex-col gap-4" data-ripple-exempt>
 				{#each filteredPosts as post (post.slug)}
 					<BlogRow
-						post={post}
+						{post}
 						svgContent={svgContents[post.slug] ?? ''}
-						accentColor={accentColor}
+						{accentColor}
 						data-flip-id={post.slug}
 					/>
 				{/each}
@@ -236,8 +196,7 @@
 </div>
 
 <style>
-	.blog-corner--phone {
-		display: none;
+	.blog-corner {
 		margin-top: 0.75rem;
 	}
 
@@ -263,13 +222,31 @@
 		color: var(--muted-foreground);
 	}
 
-	@media (max-width: 1023.98px) {
-		.blog-corner--phone {
-			display: block;
+	@media (--desktop-min) {
+		.blog-listing :global(.listing-filter-sticky) {
+			display: flex;
+			flex-direction: column;
 		}
 
-		.blog-corner--sidebar {
-			display: none;
+		.blog-listing :global([data-slot='listing-filter-search']) {
+			display: contents;
+		}
+
+		.blog-search-field {
+			order: 1;
+			margin-bottom: 1.5rem;
+			padding: 0.75rem 0 1.25rem;
+		}
+
+		.blog-listing :global([data-slot='listing-filter-panel']) {
+			order: 2;
+		}
+
+		.blog-corner {
+			order: 3;
+			margin-top: 1.25rem;
+			padding-top: 0.75rem;
+			border-top: 2px dashed var(--border-rule);
 		}
 	}
 </style>

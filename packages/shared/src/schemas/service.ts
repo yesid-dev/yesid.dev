@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
 import { ImpactMetricSchema } from './impact-metric';
 
-export const ServiceSectionSchema = z.object({
+const ServiceSectionSchema = z.object({
 	title: LocalizedStringSchema,
 	content: LocalizedStringSchema,
 });

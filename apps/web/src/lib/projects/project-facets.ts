@@ -2,14 +2,20 @@ import { isEntityAvailable, type AvailabilityOptions } from '#lib/catalog/availa
 import type { Locale, ProjectSummary } from '#lib/types.ts';
 import { uniqueSorted } from '#lib/utils/collections.ts';
 
-export function deriveProjectFacets(projects: readonly ProjectSummary[], locale: Locale = 'en', options: AvailabilityOptions = {}): {
+export function deriveProjectFacets(
+	projects: readonly ProjectSummary[],
+	locale: Locale = 'en',
+	options: AvailabilityOptions = {},
+): {
 	stackItems: readonly string[];
 	serviceIds: readonly string[];
 } {
-	const visibleProjects = projects.filter((project) => isEntityAvailable({ kind: 'project', entity: project }, locale, options));
+	const availableProjects = projects.filter((project) =>
+		isEntityAvailable({ kind: 'project', entity: project }, locale, options),
+	);
 
 	return {
-		stackItems: uniqueSorted(visibleProjects.flatMap((project) => project.stack)),
-		serviceIds: uniqueSorted(visibleProjects.flatMap((project) => project.relatedServices)),
+		stackItems: uniqueSorted(availableProjects.flatMap((project) => project.stack)),
+		serviceIds: uniqueSorted(availableProjects.flatMap((project) => project.relatedServices)),
 	};
 }

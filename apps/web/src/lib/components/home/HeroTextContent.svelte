@@ -1,13 +1,12 @@
 <!--
-  HeroTextContent: the offer in the opening (D-M1, DEV-38): the heading ending on the orange dot
-  ("click me" replays the metro scene), the lead and the two actions. HeroBanner coordinates the
-  scroll-driven intro through the data-hero-stagger attributes.
+  HeroTextContent: the opening offer, heading ending on the orange replay dot, lead copy, and
+  primary actions. HeroBanner coordinates scroll intro elements via data-hero-stagger attributes.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import HeroDotAnnotation from './HeroDotAnnotation.svelte';
-	import { getLettering } from './annotation-lettering';
-	import { siteLabels } from '#lib/content/index.ts';
+	import HeroDotAnnotation from '#lib/components/shared/HeroDotAnnotation.svelte';
+	import { getLettering } from '#lib/components/shared/annotation-lettering.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { Button } from '@yesid/ui/button';
 	import { getLocale } from '#lib/utils/locale-context.ts';
@@ -47,7 +46,7 @@
 		onReplay?: () => void;
 	} = $props();
 
-	const lettering = getLettering(resolveLocale(siteLabels.annotation.clickMe, locale));
+	const lettering = getLettering(resolveLocale(sitePageLabels.annotation.clickMe, locale));
 	// The dot is glued to the last letter only, so a long last word can still wrap at 200% text.
 	const head = $derived(heading.slice(0, -1));
 	const lastLetter = $derived(heading.slice(-1));

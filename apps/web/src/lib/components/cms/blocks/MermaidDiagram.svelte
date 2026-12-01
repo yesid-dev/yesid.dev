@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { theme } from '@yesid/ui/state';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { buildMermaidThemeVariables } from '#lib/utils/mermaid-theme.ts';
@@ -10,15 +11,17 @@
 	let { code }: { code: string } = $props();
 
 	const locale = getLocale();
-	const failureMessage = siteLabels.ui.diagramFailure;
+	const failureMessage = sitePageLabels.ui.diagramFailure;
 	const media = getArticleMedia();
 
 	let svg = $state('');
 	let renderError = $state('');
+	let ready = $state(false);
 	let root: HTMLElement | null = null;
+	let renderToken = 0;
 
 	const source = $derived(cleanMermaidSource(code));
-	const architectureDiagramLabel = $derived(resolveLocale(siteLabels.a11y.architectureDiagram, locale));
+	const architectureDiagramLabel = $derived(resolveLocale(sitePageLabels.a11y.architectureDiagram, locale));
 
 	function cleanMermaidSource(value: string): string {
 		const trimmed = value.trim();
@@ -28,14 +31,9 @@
 	onMount(() => {
 		if (!browser || !source) return;
 
-		let cancelled = false;
-		let observer: MutationObserver | null = null;
 		let viewObserver: IntersectionObserver | null = null;
 		let idleId: number | null = null;
 		let timeoutId: ReturnType<typeof setTimeout> | null = null;
-		let renderToken = 0;
-		let queued = false;
-		let started = false;
 
 		function cancelDeferredStart(): void {
 			viewObserver?.disconnect();
@@ -50,48 +48,9 @@
 			}
 		}
 
-		async function renderDiagram(): Promise<void> {
-			const token = ++renderToken;
-			try {
-				renderError = '';
-				const mermaid = (await import('mermaid')).default;
-				mermaid.initialize({
-					startOnLoad: false,
-					securityLevel: 'strict',
-					theme: 'base',
-					themeVariables: buildMermaidThemeVariables(root),
-					flowchart: {
-						curve: 'basis',
-						htmlLabels: false,
-					},
-				});
-				const id = `mermaid-${Math.random().toString(36).slice(2)}`;
-				const rendered = await mermaid.render(id, source);
-				if (!cancelled && token === renderToken) svg = rendered.svg;
-			} catch {
-				if (!cancelled && token === renderToken) renderError = resolveLocale(failureMessage, locale);
-			}
-		}
-
-		function queueRender(): void {
-			if (queued) return;
-			queued = true;
-			requestAnimationFrame(() => {
-				queued = false;
-				void renderDiagram();
-			});
-		}
-
 		function start(): void {
-			if (started || cancelled) return;
-			started = true;
 			cancelDeferredStart();
-			void renderDiagram();
-			observer = new MutationObserver(queueRender);
-			observer.observe(document.documentElement, {
-				attributes: true,
-				attributeFilter: ['data-theme', 'class'],
-			});
+			ready = true;
 		}
 
 		// Render immediately once near the viewport, or in idle time when off-screen so
@@ -115,10 +74,40 @@
 			start();
 		}
 
+		return cancelDeferredStart;
+	});
+
+	$effect(() => {
+		if (!browser || !ready || !source) return;
+		void theme.current;
+		const currentSource = source;
+		const token = ++renderToken;
+		let cancelled = false;
+
+		void (async () => {
+			try {
+				renderError = '';
+				const mermaid = (await import('mermaid')).default;
+				mermaid.initialize({
+					startOnLoad: false,
+					securityLevel: 'strict',
+					theme: 'base',
+					themeVariables: buildMermaidThemeVariables(root),
+					flowchart: {
+						curve: 'basis',
+						htmlLabels: false,
+					},
+				});
+				const id = `mermaid-${Math.random().toString(36).slice(2)}`;
+				const rendered = await mermaid.render(id, currentSource);
+				if (!cancelled && token === renderToken) svg = rendered.svg;
+			} catch {
+				if (!cancelled && token === renderToken) renderError = resolveLocale(failureMessage, locale);
+			}
+		})();
+
 		return () => {
 			cancelled = true;
-			cancelDeferredStart();
-			observer?.disconnect();
 		};
 	});
 </script>

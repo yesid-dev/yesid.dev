@@ -42,8 +42,7 @@
 							width={headshotMedia.width}
 							height={headshotMedia.height}
 							alt={name}
-							class="block h-full w-full scale-[1.08] rounded-full object-cover object-[50%_42%]"
-							style="width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 42%; scale: 1.08;"
+							class="block aspect-square h-full w-full scale-[1.08] rounded-full object-cover object-[50%_42%]"
 							data-testid="about-headshot"
 						/>
 					</div>

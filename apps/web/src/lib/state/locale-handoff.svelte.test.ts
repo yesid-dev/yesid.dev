@@ -10,8 +10,7 @@ vi.mock('svelte', async (original) => ({
 	...await original<typeof import('svelte')>(),
 	onMount: (callback: () => () => void) => { hooks.unmount = callback(); },
 }));
-import { attachLocaleHandoff, getNavigationCaptureY, localeHandoffKey, isLocaleHandoffNavigation } from './locale-handoff.svelte';
-import { detailReadingPosition } from './detail-reading-position';
+import { attachLocaleHandoff, detailReadingPosition, getNavigationCaptureY, localeHandoffKey, isLocaleHandoffNavigation } from './locale-handoff.svelte';
 
 afterEach(() => { hooks.unmount(); vi.unstubAllGlobals(); });
 

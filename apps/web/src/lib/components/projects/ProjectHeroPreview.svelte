@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { ProjectSummary } from '#lib/types.ts';
 	import { assetImage } from '#lib/directus/assets.ts';
-	import type { Theme } from '@yesid/ui/state';
-	import { resolveThemeValue, watchTheme } from '#lib/utils/theme-media.ts';
-	import { onMount } from 'svelte';
+	import { theme } from '@yesid/ui/state';
+	import { resolveThemeMedia } from '#lib/components/media/media-source.ts';
 
 	let {
 		project,
@@ -25,29 +24,18 @@
 		decorative?: boolean;
 		class?: string;
 		imageClass?: string;
-		/** First-card/LCP treatment: loading=eager + fetchpriority=high.
-		 *  Everything else stays lazy. */
+		/** First-card/LCP treatment: loading=eager + fetchpriority=high. Everything else stays lazy. */
 		eager?: boolean;
-		/** Rendered-width hint for srcset selection — set per surface. */
+		/** Rendered-width hint for srcset selection, set per surface. */
 		sizes?: string;
 		/** Width hint for the narrower phone-screenshot pane of a split preview. */
 		secondarySizes?: string;
 	} = $props();
 
-	// Start from the server markup's dark theme: hydration keeps the server's src,
-	// so the mount-time sync must be a real change for light variants to load.
-	let activeTheme = $state<Theme>('dark');
-
-	onMount(() => {
-		return watchTheme((theme) => {
-			activeTheme = theme;
-		});
-	});
-
-	const primaryId = $derived(resolveThemeValue(activeTheme, project.image, project.imageLight));
+	const primaryId = $derived(resolveThemeMedia(theme.current, project.image, project.imageLight));
 	const secondaryId = $derived(
 		project.imageSecondary
-			? resolveThemeValue(activeTheme, project.imageSecondary, project.imageSecondaryLight)
+			? resolveThemeMedia(theme.current, project.imageSecondary, project.imageSecondaryLight)
 			: undefined,
 	);
 	const hasSecondary = $derived(Boolean(secondaryId));
@@ -145,11 +133,5 @@
 	.project-hero-preview[data-layout='single'] .project-hero-preview__image {
 		object-fit: contain;
 		object-position: center;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.project-hero-preview__image {
-			transition: none;
-		}
 	}
 </style>

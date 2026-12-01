@@ -9,7 +9,7 @@ import {
 	proofReelContent,
 	closerContent,
 } from './site-content.js';
-import { getVisibleServices } from '#lib/catalog/index.ts';
+import { getAvailableServices } from '#lib/catalog/index.ts';
 
 describe('heroContent', () => {
 	it('has non-empty headline lines (both English)', () => {
@@ -138,24 +138,24 @@ describe('proofReelContent', () => {
 	});
 });
 
-describe('services — home grid fields (Slice 13g)', () => {
-	it('every visible service has a benefitHeadline', () => {
-		for (const service of getVisibleServices()) {
+describe('services home grid fields', () => {
+	it('every available service has a benefitHeadline', () => {
+		for (const service of getAvailableServices()) {
 			expect(service.benefitHeadline, `${service.id} missing benefitHeadline`).toBeDefined();
 			expect(service.benefitHeadline!.en.length, `${service.id} benefitHeadline is empty`).toBeGreaterThan(0);
 		}
 	});
 
-	it('every visible service has an impactMetric with value and label', () => {
-		for (const service of getVisibleServices()) {
+	it('every available service has an impactMetric with value and label', () => {
+		for (const service of getAvailableServices()) {
 			expect(service.impactMetric, `${service.id} missing impactMetric`).toBeDefined();
 			expect(service.impactMetric!.value.en.length, `${service.id} metric value is empty`).toBeGreaterThan(0);
 			expect(service.impactMetric!.label.en.length, `${service.id} metric label is empty`).toBeGreaterThan(0);
 		}
 	});
 
-	it('every visible service has an svg filename', () => {
-		for (const service of getVisibleServices()) {
+	it('every available service has an svg filename', () => {
+		for (const service of getAvailableServices()) {
 			expect(service.svg, `${service.id} missing svg`).toBeDefined();
 			expect(service.svg!.length, `${service.id} svg is empty`).toBeGreaterThan(0);
 		}

@@ -1,4 +1,4 @@
-<!-- Project status and proof links, shared by both card variants and the page header. -->
+<!-- Project status and proof links rendered in the project detail header. -->
 <script lang="ts">
 	import { trackLinkActivation } from '#lib/analytics/site-events.ts';
 	import type { ProjectSummary } from '#lib/types.ts';
@@ -6,13 +6,13 @@
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localeCopy } from '#lib/locales/index.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { SectionIcon } from '@yesid/ui/brand';
 	import Globe from '@lucide/svelte/icons/globe';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 
 	const locale = getLocale();
-	const glanceChrome = siteLabels.projectsChrome.detail.glance;
+	const glanceChrome = sitePageLabels.projectsChrome.detail.glance;
 	const linksLabel = resolveLocale(glanceChrome.links, locale);
 	const liveSiteLabel = resolveLocale(glanceChrome.liveSiteLabel, locale);
 	const githubLabel = resolveLocale(glanceChrome.githubLabel, locale);
@@ -20,15 +20,21 @@
 	const repoPrivateLabel = resolveLocale(glanceChrome.repoPrivateLabel, locale);
 	const progressLabel = localeCopy[locale].projects.workInProgress;
 
-	let { project, tabbable = true }: { project: ProjectSummary; tabbable?: boolean } = $props();
+	let { project }: { project: ProjectSummary } = $props();
 
-	function handleProjectProofClick(event: MouseEvent, href: string | undefined, link: 'live' | 'repo' | 'docs'): void {
+	function handleProjectProofClick(
+		event: MouseEvent,
+		href: string | undefined,
+		link: 'live' | 'repo' | 'docs',
+	): void {
 		if (href && isProjectProofHref(href)) {
 			trackLinkActivation(event, 'project_proof_click', { link });
 		}
 	}
 
-	const hasLinks = $derived(!!project.liveUrl || !!project.repoUrl || !!project.docsUrl || !!project.repoPrivate);
+	const hasLinks = $derived(
+		!!project.liveUrl || !!project.repoUrl || !!project.docsUrl || !!project.repoPrivate,
+	);
 </script>
 
 {#if project.status === 'wip'}
@@ -40,7 +46,6 @@
 		{#if project.liveUrl}
 			<li>
 				<a
-					tabindex={tabbable ? undefined : -1}
 					href={project.liveUrl}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -55,7 +60,6 @@
 		{#if project.repoUrl && !project.repoPrivate}
 			<li>
 				<a
-					tabindex={tabbable ? undefined : -1}
 					href={project.repoUrl}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -78,7 +82,6 @@
 		{#if project.docsUrl}
 			<li>
 				<a
-					tabindex={tabbable ? undefined : -1}
 					href={project.docsUrl}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -117,6 +120,11 @@
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
-	.project-links a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-	.project-links__private { color: var(--secondary-foreground); }
+	.project-links a:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+	.project-links__private {
+		color: var(--secondary-foreground);
+	}
 </style>

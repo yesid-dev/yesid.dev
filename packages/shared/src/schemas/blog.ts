@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { LocaleSchema } from './shared';
 
-export const BlogCategorySchema = z.enum(['professional', 'personal']);
+const BlogCategorySchema = z.enum(['professional', 'personal']);
 
-export const BlogAnimationSchema = z.enum(['draw', 'morph', 'draw-fill']);
+const BlogAnimationSchema = z.enum(['draw', 'morph', 'draw-fill']);
 
 // One entry per language a post is available in; translationKey groups a post's languages.
 export const BlogPostSchema = z.object({

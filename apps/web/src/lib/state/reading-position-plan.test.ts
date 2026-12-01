@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignTarget, measurePosition, planRestore, type SectionBox } from './reading-position-plan';
+import { alignTarget, measurePosition, planRestore, type SectionBox } from './reading-session';
 
 const saved = {
 	kind: 'detail-section', index: 1, count: 2, progress: 0.5, y: 800,

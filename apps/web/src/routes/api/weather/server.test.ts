@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const fetchMontrealWeatherMock = vi.fn();
 
-vi.mock('#lib/utils/weather.ts', () => ({
+vi.mock('#lib/server/weather.ts', () => ({
 	fetchMontrealWeather: (...args: unknown[]) => fetchMontrealWeatherMock(...args),
 }));
 
@@ -36,18 +36,18 @@ describe('GET /api/weather', () => {
 		expect(body).toEqual({ temp: -3, condition: 'light snow', icon: '13d' });
 	});
 
-	it('sets the 30-minute edge cache-control header', async () => {
+	it('sets the 30-minute edge cache-control header on valid weather', async () => {
 		fetchMontrealWeatherMock.mockResolvedValueOnce({ temp: 20, condition: 'clear sky', icon: '01d' });
 		const { cacheControl } = await call();
 		expect(cacheControl).toBe('public, max-age=0, s-maxage=1800, stale-while-revalidate=3600');
 	});
 
-	it('returns JSON null (200, still cacheable) when the util has no data', async () => {
+	it('returns JSON null with cache-control: no-store when weather is unavailable', async () => {
 		fetchMontrealWeatherMock.mockResolvedValueOnce(null);
 		const { status, body, cacheControl } = await call();
 		expect(status).toBe(200);
 		expect(body).toBeNull();
-		expect(cacheControl).toBe('public, max-age=0, s-maxage=1800, stale-while-revalidate=3600');
+		expect(cacheControl).toBe('no-store');
 	});
 
 	it('never exposes anything beyond the public weather fields', async () => {
