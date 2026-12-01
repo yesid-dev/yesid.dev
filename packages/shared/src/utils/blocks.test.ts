@@ -72,6 +72,15 @@ describe('stripHtml', () => {
 	it('passes through non-HTML', () => {
 		expect(stripHtml('plain text')).toBe('plain text');
 	});
+
+	it('decodes entities in a single pass without double-unescaping', () => {
+		expect(stripHtml('&amp;lt;script&amp;gt;')).toBe('&lt;script&gt;');
+	});
+
+	it('preserves unclosed angle brackets in linear time', () => {
+		expect(stripHtml('a < b')).toBe('a < b');
+		expect(stripHtml('<'.repeat(5000))).toBe('<'.repeat(5000));
+	});
 });
 
 // ---- extractText ----

@@ -1,30 +1,54 @@
 import type { BlockEditorDoc, TocHeading } from '../types/blocks';
 
+const HTML_ENTITIES: Readonly<Record<string, string>> = {
+	'&amp;': '&',
+	'&lt;': '<',
+	'&gt;': '>',
+	'&quot;': '"',
+	'&#39;': "'",
+	'&nbsp;': ' ',
+};
+const HTML_ENTITY_RE = /&(amp|lt|gt|quot|#39|nbsp);/g;
+
 /**
  * Slugify a heading or label into kebab-case ASCII.
  * Used for deterministic heading ids in BlockRenderer and extractHeadings.
  */
 export function kebabSlug(text: string): string {
-	return text
+	const collapsed = text
 		.toLowerCase()
 		.replace(/[^a-z0-9\s-]/g, '')
 		.trim()
-		.replace(/[\s-]+/g, '-')
-		.replace(/^-+|-+$/g, '');
+		.replace(/[\s-]+/g, '-');
+	let start = 0;
+	let end = collapsed.length;
+	while (start < end && collapsed[start] === '-') start++;
+	while (end > start && collapsed[end - 1] === '-') end--;
+	return collapsed.slice(start, end);
 }
 
 /**
  * Strip inline HTML tags and decode common entities from Editor.js text fields.
+ * Plain-text output only; never inject the return value as raw HTML.
  */
 export function stripHtml(html: string): string {
-	return html
-		.replace(/<[^>]*>/g, '')
-		.replace(/&amp;/g, '&')
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&quot;/g, '"')
-		.replace(/&#39;/g, "'")
-		.replace(/&nbsp;/g, ' ');
+	let plain = '';
+	let cursor = 0;
+	while (cursor < html.length) {
+		const open = html.indexOf('<', cursor);
+		if (open === -1) {
+			plain += html.slice(cursor);
+			break;
+		}
+		plain += html.slice(cursor, open);
+		const close = html.indexOf('>', open + 1);
+		if (close === -1) {
+			plain += html.slice(open);
+			break;
+		}
+		cursor = close + 1;
+	}
+	return plain.replace(HTML_ENTITY_RE, (entity) => HTML_ENTITIES[entity] ?? entity);
 }
 
 /**
