@@ -29,8 +29,7 @@ concurrency:
 # near-instant on unchanged inputs (even on a fresh PR). The credential is
 # scoped only to the steps that invoke Turbo; every action and other step
 # stays outside that trust boundary. Empty values degrade gracefully to the
-# local .turbo/cache. One-time setup: `bunx turbo login && bunx turbo link`,
-# then add the TURBO_TOKEN secret + TURBO_TEAM variable.
+# local .turbo/cache.
 
 jobs:
   prerelease-guard:
@@ -42,7 +41,7 @@ jobs:
         with:
           bun-version-file: .bun-version
       - name: Test prerelease guard
-        run: bun .github/scripts/design-prerelease-guard.mjs --self-test
+        run: bun test ./.github/scripts/design-prerelease-guard.test.ts
       - name: Require stable design dependencies
         run: bun .github/scripts/design-prerelease-guard.mjs
 
@@ -55,51 +54,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      # Keep policy dependencies and load-time data under .github/scripts. The
-      # current closure uses only node:fs and git; never resolve PR config/modules.
       - name: Materialize trusted policy
         id: policy
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          force_e2e=false
-          if [[ "$EVENT_NAME" == merge_group ]]; then
-            if [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] &&
-              git merge-base --is-ancestor "$BASE_SHA" origin/main &&
-              git cat-file -e "$BASE_SHA:.github/scripts/web-ci.ts" &&
-              git cat-file -e "$BASE_SHA:.bun-version"; then
-              revision="$BASE_SHA"
-            else
-              echo '::warning::Unreadable or untrusted merge-group base; use main policy and run everything.'
-              revision="$(git rev-parse origin/main)"
-              force_e2e=true
-            fi
-          elif [[ "$EVENT_NAME" == pull_request ]]; then
-            [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
-            git merge-base --is-ancestor "$BASE_SHA" origin/main
-            revision="$BASE_SHA"
-          else
-            revision="$(git rev-parse origin/main)"
-          fi
-          policy_dir="$(mktemp -d "$RUNNER_TEMP/web-ci.XXXXXX")"
-          git ls-tree -r --name-only -z "$revision" -- .github/scripts > "$policy_dir/paths"
-          while IFS= read -r -d '' path; do
-            mkdir -p "$policy_dir/$(dirname "$path")"
-            git show "$revision:$path" > "$policy_dir/$path"
-          done < "$policy_dir/paths"
-          git show "$revision:.bun-version" > "$policy_dir/.bun-version"
-          test -s "$policy_dir/.github/scripts/web-ci.ts"
-          echo "directory=$policy_dir" >> "$GITHUB_OUTPUT"
-          echo "git_dir=$(git rev-parse --absolute-git-dir)" >> "$GITHUB_OUTPUT"
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
-          echo "force_e2e=$force_e2e" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        uses: ./.github/actions/materialize-policy
         with:
-          bun-version-file: ${{ steps.policy.outputs.directory }}/.bun-version
+          event-name: ${{ github.event_name }}
+          base-sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
       - name: Select e2e
         id: select
         env:
@@ -119,26 +79,24 @@ jobs:
           fi
 
   build:
+    if: ${{ needs.classify.outputs.e2e != 'false' }}
+    needs: [classify]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
-      - name: Build site and run build contracts
+      - name: Build site
         env:
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           TURBO_TEAM: ${{ vars.TURBO_TEAM }}
           EXPORT_FALLBACKS_SOURCE: "fixture"
           PUBLIC_PLAUSIBLE_DOMAIN: "yesid.dev"
         run: bun x turbo run build --filter=@repo/web
-      - name: Client payload budgets
-        working-directory: apps/web
-        run: bun run check:client-payload
-      - name: Content-Security-Policy check
-        working-directory: apps/web
-        run: bun run check:csp
+      - name: Run build contracts
+        run: bun run --cwd apps/web check:build
       - name: Package preview output
-        run: tar -czf "$RUNNER_TEMP/web-build.tar.gz" -C apps/web .svelte-kit/output
+        run: tar -czf "$RUNNER_TEMP/web-build.tar.gz" -C apps/web .svelte-kit/output src/lib/content
       - name: Upload prebuilt site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -157,8 +115,8 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Test CI decisions
-        run: bun test ./.github/scripts/web-ci*.test.ts ./.github/scripts/e2e-shards.test.ts
+      - name: Test CI scripts
+        run: bun test ./.github/scripts/web-ci*.test.ts ./.github/scripts/e2e-shards.test.ts ./.github/scripts/design-prerelease-guard.test.ts
 
       # A stall must leave evidence (#760). In CI, Turbo holds each task's output until the task
       # ends, so stream it. A step limit fails only its step, which keeps the log and lets the
@@ -185,7 +143,7 @@ jobs:
           -- --reporter=default --reporter=hanging-process
 
       - name: Upload Turbo run summaries
-        if: ${{ !cancelled() }}
+        if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ci-work-turbo-runs
@@ -199,7 +157,7 @@ jobs:
       - name: Product shared-package tests
         run: bun run --cwd packages/shared test
 
-  # ── E2E (Playwright) against a local hermetic preview ──────────────────────
+  # E2E (Playwright) against a local hermetic preview
   # The webServer previews the fixture build on :4173: no CMS calls and no
   # Vercel edge requests.
   e2e:
@@ -274,65 +232,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      # Keep policy dependencies and load-time data under .github/scripts. The
-      # current closure uses only node:fs and git; never resolve PR config/modules.
       - name: Materialize trusted policy
         id: policy
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          force_e2e=false
-          if [[ "$EVENT_NAME" == merge_group ]]; then
-            if [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] &&
-              git merge-base --is-ancestor "$BASE_SHA" origin/main &&
-              git cat-file -e "$BASE_SHA:.github/scripts/web-ci.ts" &&
-              git cat-file -e "$BASE_SHA:.bun-version"; then
-              revision="$BASE_SHA"
-            else
-              echo '::warning::Unreadable or untrusted merge-group base; use main policy and run everything.'
-              revision="$(git rev-parse origin/main)"
-              force_e2e=true
-            fi
-          elif [[ "$EVENT_NAME" == pull_request ]]; then
-            [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
-            git merge-base --is-ancestor "$BASE_SHA" origin/main
-            revision="$BASE_SHA"
-          else
-            revision="$(git rev-parse origin/main)"
-          fi
-          policy_dir="$(mktemp -d "$RUNNER_TEMP/web-ci.XXXXXX")"
-          git ls-tree -r --name-only -z "$revision" -- .github/scripts > "$policy_dir/paths"
-          while IFS= read -r -d '' path; do
-            mkdir -p "$policy_dir/$(dirname "$path")"
-            git show "$revision:$path" > "$policy_dir/$path"
-          done < "$policy_dir/paths"
-          git show "$revision:.bun-version" > "$policy_dir/.bun-version"
-          test -s "$policy_dir/.github/scripts/web-ci.ts"
-          echo "directory=$policy_dir" >> "$GITHUB_OUTPUT"
-          echo "git_dir=$(git rev-parse --absolute-git-dir)" >> "$GITHUB_OUTPUT"
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
-          echo "force_e2e=$force_e2e" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        uses: ./.github/actions/materialize-policy
         with:
-          bun-version-file: ${{ steps.policy.outputs.directory }}/.bun-version
+          event-name: ${{ github.event_name }}
+          base-sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
       - name: Required CI decision
         env:
           NEEDS: ${{ toJSON(needs) }}
-          BUILD_RESULT: ${{ needs.build.result }}
         working-directory: ${{ steps.policy.outputs.directory }}
-        run: |
-          # Enforce the new dependency even while main still has the old policy.
-          if [ "$BUILD_RESULT" != success ]; then
-            echo 'Required artifact build did not succeed'
-            exit 1
-          fi
-          bun .github/scripts/web-ci.ts required
+        run: bun .github/scripts/web-ci.ts required
 
-  # ── Merge the shard blob reports into one HTML report when a shard fails ────
+  # Merge the shard blob reports into one HTML report when a shard fails
   e2e-merge-reports:
     if: ${{ !cancelled() && needs.e2e.result == 'failure' }}
     needs: [e2e]

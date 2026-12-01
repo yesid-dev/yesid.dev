@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { BlockEditorDocSchema, type BlockEditorDoc } from '../types/blocks';
+import { BlockEditorDocSchema } from '../schemas/blocks';
+import type { BlockEditorDoc } from '../types/blocks';
 import { serializeBlocksToHtml } from './blocks';
 
 const document = (withHeadings: boolean, withRowHeadings?: boolean): BlockEditorDoc => ({

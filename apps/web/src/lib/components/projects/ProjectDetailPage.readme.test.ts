@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
-import { siteLabels } from '#lib/content/index.ts';
+import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import { projectFactory } from '../../../tests/factories';
-import ProjectDetailPage from './ProjectDetailPage.svelte';
+import ProjectDetailPage, { isForDevelopersSection } from './ProjectDetailPage.svelte';
 
 const mermaid = vi.hoisted(() => ({
 	initialize: vi.fn(),
@@ -37,14 +37,28 @@ describe('ProjectDetailPage README', () => {
 		expect(heading).toHaveAttribute('id', 'readme-h-0');
 		expect(within(heading).getByRole('link')).toHaveAttribute('href', '#readme-h-0');
 
-		const labels = siteLabels.blogChrome.detail.code;
+		const labels = sitePageLabels.blogChrome.detail.code;
 		const button = screen.getByRole('button', { name: resolveLocale(labels.copyAria, 'en') });
 		await fireEvent.click(button);
 		expect(writeText).toHaveBeenCalledWith('bun test');
 		await vi.waitFor(() =>
-			expect(within(button.parentElement!).getByRole('status')).toHaveTextContent(resolveLocale(labels.copiedLabel, 'en')),
+			expect(within(button.parentElement!).getByRole('status')).toHaveTextContent(
+				resolveLocale(labels.copiedLabel, 'en'),
+			),
 		);
 
 		expect(await screen.findByRole('img', { name: 'README diagram' })).toBeInTheDocument();
+	});
+
+	it('identifies the "For developers" section by its English CMS title in any locale', () => {
+		expect(
+			isForDevelopersSection({
+				en: 'For developers',
+				fr: 'Pour les développeurs',
+				es: 'Para desarrolladores',
+			}),
+		).toBe(true);
+		expect(isForDevelopersSection({ en: '  for Developers ' })).toBe(true);
+		expect(isForDevelopersSection({ en: 'Links', fr: 'For developers' })).toBe(false);
 	});
 });

@@ -1,7 +1,6 @@
 <!--
-		ImageBlock.svelte renders Editor.js `image` blocks.
-		data.file.fileId is the Directus file UUID; data.file.url is the asset URL.
-		AM2: caption is HTML, rendered via {@html}.
+  ImageBlock.svelte renders Editor.js `image` blocks.
+  data.file.fileId is the Directus file UUID; data.file.url is the asset URL.
 -->
 <script lang="ts" module>
 	/** Article column width on desktop (px). */
@@ -10,12 +9,16 @@
 
 <script lang="ts">
 	import type { ImageBlock, ImageBlockFile } from '@repo/shared';
-	import { assetImage } from '#lib/directus/assets.ts';
-	import { onMount } from 'svelte';
+	import { stripHtml } from '@repo/shared/utils/text';
 	import type { Theme } from '@yesid/ui/state';
-	import { resolveThemeValue, watchTheme } from '#lib/utils/theme-media.ts';
+	import {
+		imageFileSource,
+		isPortraitFile,
+		resolveThemeMedia,
+	} from '#lib/components/media/media-source.ts';
+	import { mediaTheme } from '#lib/components/media/media-theme.svelte.ts';
 	import { articleMediaLabels, getArticleMedia } from '#lib/media/article-media.svelte.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 
@@ -26,16 +29,13 @@
 	} = $props();
 	const media = getArticleMedia();
 	const labels = articleMediaLabels[getLocale()];
-	const openTemplate = resolveLocale(siteLabels.a11y.projectImageOpen, getLocale());
-	let activeTheme = $state<Theme>('dark');
-	onMount(() => watchTheme((theme) => { activeTheme = theme; }));
-	const file = $derived(resolveThemeValue(activeTheme, data.file, data.variants?.light));
-
-	const altText = $derived(data.caption ? data.caption.replace(/<[^>]*>/g, '') : '');
+	const openTemplate = resolveLocale(sitePageLabels.a11y.projectImageOpen, getLocale());
+	const activeTheme = $derived(mediaTheme());
+	const file = $derived(resolveThemeMedia(activeTheme, data.file, data.variants?.light));
+	const altText = $derived(data.caption ? stripHtml(data.caption) : '');
 
 	const PORTRAIT_CAP = 400;
 	const PAIR_GAP = 24;
-	const isPortrait = (f: ImageBlockFile) => (f.height ?? 0) > (f.width ?? Infinity);
 	const pair = $derived(Boolean(data.showBothThemes && data.variants?.light));
 	/**
 	 * `auto` lets the browser use the measured layout width (these images are
@@ -46,25 +46,25 @@
 	 */
 	function sizesFor(f: ImageBlockFile): string {
 		const desktop = Math.round(pair ? (slot - PAIR_GAP) / 2 : slot);
-		if (!isPortrait(f)) return `auto, (min-width: 768px) ${desktop}px, 94vw`;
+		if (!isPortraitFile(f)) return `auto, (min-width: 768px) ${desktop}px, 94vw`;
 		const cap = Math.min(PORTRAIT_CAP, f.width!);
 		return `auto, (min-width: 768px) ${Math.min(desktop, cap)}px, (max-width: ${Math.ceil(cap / 0.94)}px) 94vw, ${cap}px`;
 	}
 </script>
 
 {#snippet image(file: ImageBlockFile)}
-	{@const source = file.fileId ? assetImage(file.fileId, 'card-600') : { src: file.url, srcset: undefined, width: undefined, height: undefined }}
+	{@const source = imageFileSource(file, 'card-600')}
 	<img src={source.src} srcset={source.srcset} sizes={sizesFor(file)}
 		width={file.width ?? source.width} height={file.height ?? source.height}
 		alt={altText} loading="lazy" decoding="async" />
 {/snippet}
 
-{#snippet capture(file: ImageBlockFile, theme: Theme, label?: string)}
-	{@const portrait = isPortrait(file)}
+{#snippet capture(file: ImageBlockFile, captureTheme: Theme, label?: string)}
+	{@const portrait = isPortraitFile(file)}
 	<figure class:bordered={data.withBorder} class:bg={data.withBackground} class:stretched={data.stretched}
 		class:portrait style={portrait ? `--portrait-width: ${Math.min(file.width!, PORTRAIT_CAP)}px` : undefined}>
 		{#if media}
-			<button type="button" class="article-image-open" aria-label={openTemplate.replace('{caption}', label ? `${altText} · ${label}` : altText)} onclick={(event) => { event.stopPropagation(); media.openImage(data, event.currentTarget, undefined, theme); }}>
+			<button type="button" class="article-image-open" aria-label={openTemplate.replace('{caption}', label ? `${altText} · ${label}` : altText)} onclick={(event) => { event.stopPropagation(); media.openImage(data, event.currentTarget, undefined, captureTheme); }}>
 				{@render image(file)}
 			</button>
 		{:else}

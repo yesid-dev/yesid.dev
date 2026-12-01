@@ -1,11 +1,14 @@
 import { defineConfig } from '@playwright/test';
 import { yesidProjects } from '@yesid/config/playwright';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Specs import ignored content modules during collection, before globalSetup or
-// webServer runs. Emit them here so fresh local runs and --list work too.
-if (process.env.TEST_WORKER_INDEX === undefined) {
+// webServer runs. Emit them here so fresh local runs and --list work too,
+// unless running against a prebuilt CI artifact whose content modules already exist.
+const generatedContentIndex = fileURLToPath(new URL('./src/lib/content/index.ts', import.meta.url));
+if (process.env.TEST_WORKER_INDEX === undefined && !(process.env.E2E_PREBUILT === '1' && existsSync(generatedContentIndex))) {
 	execFileSync('bun', ['run', '--cwd', fileURLToPath(new URL('../cms', import.meta.url)), 'export:fallbacks'], {
 		env: { ...process.env, EXPORT_FALLBACKS_SOURCE: 'fixture' },
 		stdio: 'inherit'
@@ -59,9 +62,5 @@ export default defineConfig({
 			}),
 	testDir: 'tests',
 	testMatch: '**/*.spec.ts',
-	projects: yesidProjects(baseURL).sort((a, b) => rank(a) - rank(b)).map(project =>
-		['phone', 'tablet'].includes(project.name ?? '')
-			? project
-			: { ...project, testIgnore: '**/accessibility-responsive.spec.ts' }
-	)
+	projects: yesidProjects(baseURL).sort((a, b) => rank(a) - rank(b))
 });

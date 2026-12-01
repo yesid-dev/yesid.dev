@@ -1,16 +1,7 @@
 import { fixtureProject, longTitlePostPath } from './_support/content-fixtures';
 import { localeCopy } from '../src/lib/locales';
-// go2 integration regression locks — two operator-reported deploy bugs.
-//
-// BUG 1 — service SVGs "nowhere to be found" on /services + /services/[id].
-//   Root cause: server loads fetched /svg/services/* via SvelteKit fetch; on
-//   Vercel the static dir isn't in the function bundle, so kit fell back to a
-//   network self-fetch that 401s behind preview deployment protection →
-//   every svgContent was '' → {#if svgContent} rendered nothing. Fixed by
-//   build-time import.meta.glob(?raw) inlining in $lib/utils/service-svg.ts.
-//   The lock asserts PAINT-level visibility (computed style + non-zero box),
-//   not DOM presence — DOM-presence checks passed while the user saw nothing.
-//
+// Integration regression locks for deploy bugs:
+// - Service SVGs must inline at build time and paint with computed visibility + non-zero size.
 import { test, expect, type Page } from '@playwright/test';
 
 async function openMenu(page: Page, key = 'Enter') {
@@ -23,8 +14,11 @@ async function openMenu(page: Page, key = 'Enter') {
 }
 
 test.describe('responsive shell and interrupted menu', () => {
+	test.beforeEach(({}, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'Explicit viewport checks run once on desktop.');
+	});
+
 	test('mobile TOC leaves the section reached by Tab visibly focused after collapse-all', async ({ page }) => {
-		test.skip(page.viewportSize()!.width < 1024, 'Sets its own viewports.');
 		await page.setViewportSize({ width: 683, height: 300 });
 		await page.goto('/projects/transit-data-pipeline');
 		await openMenu(page);
@@ -42,7 +36,6 @@ test.describe('responsive shell and interrupted menu', () => {
 	test('listing summary owns its readable size independently of inherited title sizing', async ({
 		page,
 	}) => {
-		test.skip(page.viewportSize()!.width < 1024, 'Sets its own viewports.');
 		await page.setViewportSize({ width: 375, height: 667 });
 		await page.goto('/blog');
 		await page.locator('.listing-header-text').evaluate((el) => {
@@ -57,7 +50,6 @@ test.describe('responsive shell and interrupted menu', () => {
 	test('long listing rail labels fit the short viewport without consuming the content column', async ({
 		page,
 	}) => {
-		test.skip(page.viewportSize()!.width < 1024, 'Sets its own viewports.');
 		await page.setViewportSize({ width: 1366, height: 600 });
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/blog');
@@ -77,7 +69,6 @@ test.describe('responsive shell and interrupted menu', () => {
 	test('wrapped listing titles and summaries stay below the narrow-screen pill', async ({
 		page,
 	}) => {
-		test.skip(page.viewportSize()!.width < 1024, 'Sets its own viewports.');
 		await page.setViewportSize({ width: 320, height: 568 });
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		for (const route of ['/blog', '/blog/personal', '/projects']) {
@@ -95,7 +86,6 @@ test.describe('responsive shell and interrupted menu', () => {
 		test(`short-laptop headers expose title, summary or action, and content at ${width}x600`, async ({
 			page,
 		}) => {
-		test.skip(page.viewportSize()!.width < 1024, 'Sets its own viewports.');
 			await page.setViewportSize({ width, height: 600 });
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await page.goto('/');
@@ -148,9 +138,7 @@ async function collectPanelPaint(page: Page): Promise<PanelPaint[]> {
 		for (const panel of document.querySelectorAll<HTMLElement>(
 			'[data-testid="service-svg-panel"]',
 		)) {
-			// Skip wrappers hidden by responsive design (e.g. the desktop panel
-			// on mobile detail and vice versa) — zero client rects means a
-			// display:none ancestor, which is intentional there.
+			// Skip wrappers hidden by responsive design (zero client rects means display:none ancestor).
 			if (panel.getClientRects().length === 0) continue;
 			const cs = getComputedStyle(panel);
 			const icon = panel.querySelector<HTMLElement>('[data-slot="svg-icon"]');
@@ -174,7 +162,8 @@ async function collectPanelPaint(page: Page): Promise<PanelPaint[]> {
 for (const route of SVG_ROUTES) {
 	test(`service SVG art paints on ${route} (both themes, computed visibility + non-zero size)`, async ({
 		page,
-	}) => {
+	}, testInfo) => {
+		test.skip(testInfo.project.name === 'light' || testInfo.project.name === 'dark', 'Test explicitly toggles both themes.');
 		await page.goto(route);
 		await page
 			.locator('[data-testid="service-svg-panel"] svg')
@@ -209,8 +198,7 @@ for (const route of SVG_ROUTES) {
 				expect(p.display, `${label} display`).not.toBe('none');
 				expect(p.visibility, `${label} visibility`).toBe('visible');
 				expect(p.opacity, `${label} opacity`).toBeGreaterThan(0.5);
-				// Non-zero painted size — the mobile listing icon is ~30px, the
-				// desktop panel ~224px; anything under 24px is a collapse.
+				// Non-zero painted size (mobile icon ~30px, desktop panel ~224px); under 24px is a collapse.
 				expect(p.iconW, `${label} icon width`).toBeGreaterThanOrEqual(24);
 				expect(p.iconH, `${label} icon height`).toBeGreaterThanOrEqual(24);
 				// The art itself made it into the document (raw svg inlined).

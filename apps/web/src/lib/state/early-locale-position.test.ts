@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearEarlyLocalePosition, takeEarlyLocalePosition } from './early-locale-position';
+import { clearEarlyLocalePosition, takeEarlyLocalePosition } from './reading-session';
 
 const href = 'https://yesid.dev/fr/projects/translated-slug';
 const sourceHref = 'https://yesid.dev/projects/english-slug';

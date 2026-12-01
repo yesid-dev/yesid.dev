@@ -10,9 +10,11 @@ operations.
 
 | Import | Use |
 |---|---|
-| `@repo/shared` | Compatibility aggregate for existing consumers, including content and asset contracts. Prefer a narrower subpath in new code. |
-| `@repo/shared/types` | Type-only product content interfaces. |
-| `@repo/shared/schemas` | Zod validation schemas for CMS inputs and generated content. This interface carries a runtime Zod dependency. |
+| `@repo/shared` | Compatibility aggregate for existing consumers. Prefer a narrower subpath in new code. |
+| `@repo/shared/types` | Type-only product content interfaces with zero runtime imports. |
+| `@repo/shared/schemas` | Zod validation schemas for CMS inputs and generated content. Carries a runtime Zod dependency. |
+| `@repo/shared/schemas/jsonld` | Zod validation schemas and types for JSON-LD structured data nodes. |
+| `@repo/shared/utils/text` | Browser-safe, dependency-free text helpers (`kebabSlug`, `stripHtml`, `wordCount`, `readingTime`, `extractHeadings`). |
 
 The dependency direction is always applications to shared contracts:
 

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createDetailReading, type DetailReadingPorts } from './detail-reading';
+import { createDetailReading, type DetailReadingPorts } from './reading-session';
 
 function setup() {
 	const state = { y: 800, top: 400, height: 1200, expanded: false,

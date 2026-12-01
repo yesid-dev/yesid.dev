@@ -9,12 +9,20 @@
 
 import { readItems } from '@directus/sdk';
 import { z } from 'zod';
-import type { BlockEditorDoc } from '@repo/shared';
-import { BlogPostSchema, LocaleSchema } from '@repo/shared/schemas';
-import type { BlogAnimation, BlogCategory, BlogPost } from '@repo/shared';
-import { BlockEditorDocSchema } from '@repo/shared';
+import {
+	BlockEditorDocSchema,
+	BlogPostSchema,
+	LocaleSchema,
+} from '@repo/shared/schemas';
+import {
+	sanitizeDocTables,
+	type BlockEditorDoc,
+	type BlogAnimation,
+	type BlogCategory,
+	type BlogPost,
+} from '@repo/shared';
 import type { FetcherContext } from './types';
-import { mapLocalizedRepeater } from '../locale';
+import { mapLocalizedRepeater, unwrapRelationId } from '../locale';
 
 /** blog_posts_tags junction row, expanded to the tag slug. */
 interface DirectusTagJunctionRow {
@@ -96,9 +104,7 @@ function dateOnly(value: string | null | undefined): string | undefined {
 }
 
 function coverImageId(value: DirectusBlogPostRow['cover_image']): string | undefined {
-	if (typeof value === 'string') return value;
-	if (value && typeof value === 'object') return value.id;
-	return undefined;
+	return unwrapRelationId(value) ?? undefined;
 }
 
 function coverImageAlt(value: DirectusBlogPostRow['cover_image']): string | undefined {
@@ -119,12 +125,10 @@ export function isAvailableTranslation(
 	return row.external ? Boolean(compact(row.url)) : (translation.body?.blocks?.length ?? 0) > 0;
 }
 
-/** Pure transform: one post language → BlogPost. */
+/** Pure transform: one post language -> BlogPost. */
 export function toBlogPost(row: DirectusBlogPostRow, translation: DirectusBlogPostTranslation): BlogPost {
 	const svgId =
-		typeof row.svg_illustration === 'object' && row.svg_illustration !== null
-			? row.svg_illustration.id
-			: (row.svg_illustration ?? resolveSvgFallbackName(row.id, row.category));
+		unwrapRelationId(row.svg_illustration) ?? resolveSvgFallbackName(row.id, row.category);
 	return {
 		coverImage: coverImageId(row.cover_image),
 		coverImageAlt: coverImageAlt(row.cover_image),
@@ -156,7 +160,9 @@ export function toBlogExport(rows: readonly DirectusBlogPostRow[]): BlogExport {
 			.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
 		for (const translation of available) {
 			posts.push(toBlogPost(row, translation));
-			if (translation.body) bodies[translation.slug] = BlockEditorDocSchema.parse(translation.body);
+			if (translation.body) {
+				bodies[translation.slug] = sanitizeDocTables(BlockEditorDocSchema.parse(translation.body));
+			}
 		}
 	}
 	return { posts: z.array(BlogPostSchema).parse(posts), bodies };

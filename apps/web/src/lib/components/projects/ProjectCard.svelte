@@ -16,46 +16,40 @@
 </script>
 
 <!--
-  A listing project card in the home project card's family (D-M1, DEV-15): the kit's interactive
-  Card with its 2px edge, the screenshots framed in the image area, the home's title, the services
-  below, and the card's own Case study / Website / Repo links, each named with its project. The card
-  is not a link: it contains them (D21), so the edge lights up and the card lifts 1px on hover and
-  while one of its links has the focus, with no halo, shadow or image zoom.
+  Listing project card built on ProjectCardShell: interactive Card with framed screenshots (or
+  digital-infrastructure blueprint fallback), title, excerpt, services list, and named proof links.
 -->
 <script lang="ts">
-	import { Separator } from '@yesid/ui/separator';
 	import type { ProjectSummary, Service } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
-
-	const locale = getLocale();
 	import { pointerHover } from '#lib/motion/actions/pointerHover.ts';
 	import SvgIcon from '#lib/components/brand/SvgIcon.svelte';
-	import { Card } from '@yesid/ui/card';
 	import { cn } from '@yesid/ui/cn';
 	import { serviceLineColor } from '#lib/utils/service-colors.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { localeCopy } from '#lib/locales/index.ts';
 	import ProjectHeroPreview from './ProjectHeroPreview.svelte';
-	import ProjectCardLinks from '#lib/components/shared/ProjectCardLinks.svelte';
+	import ProjectCardShell from './ProjectCardShell.svelte';
 	import digitalDesktopBlueprint from '#lib/assets/project-fallbacks/digital-desktop.svg?raw';
 	import digitalMobileBlueprint from '#lib/assets/project-fallbacks/digital-mobile.svg?raw';
 
-	type ProjectCardPlacement = 'listing' | 'proof';
+	const locale = getLocale();
+
+	// Rendered pane widths per breakpoint on /projects: a split card gives the phone screenshot
+	// ~25vw on mobile, so sizing per pane avoids over-downloading the LCP image.
+	const MEDIA_SIZES = {
+		single: '(min-width: 1280px) 35vw, (min-width: 1024px) 63vw, (min-width: 768px) 90vw, 82vw',
+		primary: '(min-width: 1280px) 26vw, (min-width: 1024px) 52vw, 72vw',
+		secondary: '(min-width: 1280px) 12vw, (min-width: 1024px) 18vw, (min-width: 768px) 24vw, 30vw',
+	} as const;
 
 	export interface ProjectCardProps {
-
 		project: ProjectSummary;
-
 		services?: readonly Service[];
-
 		serviceSvgContents?: Record<string, string>;
-		/** Selects image sizes and test ids; both placements share one layout. */
-		placement?: ProjectCardPlacement;
 		/** Forward first-card loading priority to the media preview. */
 		eager?: boolean;
-		/** False keeps every link out of the tab order (decorative loop copies). */
-		tabbable?: boolean;
 		class?: string;
 		[key: string]: unknown;
 	}
@@ -64,76 +58,59 @@
 		project,
 		services = [],
 		serviceSvgContents = {},
-		placement = 'listing',
 		eager = false,
-		tabbable = true,
 		class: className = '',
 		...rest
 	}: ProjectCardProps = $props();
-	const titleId = $props.id();
-
-	const PLACEMENT = {
-		listing: { testId: 'project-card', mediaTestId: 'project-card-image', titleTestId: 'project-card-title', excerptTestId: 'project-card-excerpt', linksTestId: 'project-card-links', linkIdPrefix: 'project-card', mediaPreset: 'card-600' },
-		proof: { testId: 'proof-card', mediaTestId: 'proof-card-image', titleTestId: 'proof-card-title', excerptTestId: 'proof-excerpt', linksTestId: 'proof-card-links', linkIdPrefix: 'proof-card', mediaPreset: 'hero-1200' },
-	} as const;
-	const v = $derived(PLACEMENT[placement]);
-
-	// Rendered pane widths per breakpoint. Listing values are measured on /projects:
-	// a split card gives the phone screenshot ~25vw on mobile, so asking for the
-	// whole card width there downloads twice the pixels for the LCP image.
-	const MEDIA_SIZES = {
-		listing: {
-			single: '(min-width: 1280px) 35vw, (min-width: 1024px) 63vw, (min-width: 768px) 90vw, 82vw',
-			primary: '(min-width: 1280px) 26vw, (min-width: 1024px) 52vw, 72vw',
-			secondary: '(min-width: 1280px) 12vw, (min-width: 1024px) 18vw, (min-width: 768px) 24vw, 30vw',
-		},
-		proof: {
-			single: '(min-width: 768px) 50vw, 92vw',
-			primary: '(min-width: 768px) 50vw, 92vw',
-			secondary: '(min-width: 768px) 16vw, 40vw',
-		},
-	} as const;
-	const mediaSizes = $derived(MEDIA_SIZES[placement]);
 
 	let cardHovered = $state(false);
 
 	let projectServices = $derived(
 		project.relatedServices
 			.map((id) => services.find((s) => s.id === id))
-			.filter((s): s is Service => !!s)
+			.filter((s): s is Service => !!s),
 	);
 
-	const listingChrome = siteLabels.projectsChrome.listing;
-	const servicesLabel = listingChrome.filters.services;
+	const servicesLabel = sitePageLabels.projectsChrome.listing.filters.services;
 	const progressLabel = localeCopy[locale].projects.workInProgress;
 	const title = $derived(resolveLocale(project.title, locale));
-	const secondaryAlt = $derived(`${title} ${resolveLocale(siteLabels.a11y.phoneView, locale)}`);
+	const excerpt = $derived(resolveLocale(project.oneLiner, locale));
+	const secondaryAlt = $derived(`${title} ${resolveLocale(sitePageLabels.a11y.phoneView, locale)}`);
 </script>
 
 <article
 	class={cn('project-card group relative block h-full', className)}
-	data-testid={v.testId}
+	data-testid="project-card"
 	data-flip-id={project.slug}
 	data-batch="project-item"
 	use:pointerHover={(hovering) => (cardHovered = hovering)}
 	{...rest}
 >
-	<Card
-		interactive
-		class="project-card-surface h-full gap-0 py-0"
-		role="group"
-		aria-labelledby={titleId}
+	<ProjectCardShell
+		{title}
+		{excerpt}
+		{project}
+		cardClass="project-card-surface h-full"
+		mediaTestId="project-card-image"
+		bodyTestId="project-card-body"
+		titleTestId="project-card-title"
+		excerptTestId="project-card-excerpt"
+		linksTestId="project-card-links"
+		linkIdPrefix="project-card"
+		titleClass="project-card-title"
+		excerptClass="project-card-excerpt"
+		linksClass="project-card-links"
 	>
-		<div class="project-card-frame" data-testid={v.mediaTestId}>
+		{#snippet media()}
 			{#if project.image}
 				<ProjectHeroPreview
 					{project}
-					preset={v.mediaPreset}
+					preset="card-600"
 					alt={title}
 					{secondaryAlt}
 					{eager}
-					sizes={project.imageSecondary ? mediaSizes.primary : mediaSizes.single}
-					secondarySizes={mediaSizes.secondary}
+					sizes={project.imageSecondary ? MEDIA_SIZES.primary : MEDIA_SIZES.single}
+					secondarySizes={MEDIA_SIZES.secondary}
 				/>
 			{:else}
 				<div class="project-card-blueprint relative">
@@ -149,96 +126,58 @@
 					</div>
 				</div>
 			{/if}
-		</div>
+		{/snippet}
 
-		<div class="project-card-body" data-testid="project-card-body">
-			<h2
-				id={titleId}
-				class="project-card-title"
-				data-testid={v.titleTestId}
-			>
-				{title}
-			</h2>
-
-			<p class="project-card-excerpt" data-testid={v.excerptTestId}>
-				{resolveLocale(project.oneLiner, locale)}
-			</p>
-
+		{#snippet bodyExtra()}
 			{#if project.status === 'wip'}
 				<p class="project-card-status">{progressLabel}</p>
 			{/if}
-		</div>
+		{/snippet}
 
-		{#if projectServices.length > 0}
-			<div class="project-card-services-wrap">
-				<ul
-					class="project-card-services"
-					data-testid="project-card-services"
-					aria-label={resolveLocale(servicesLabel, locale)}
-				>
-					{#each projectServices as service}
-						<li
-							class="project-card-service"
-							data-testid="project-card-service"
-							style="border-color: color-mix(in srgb, var(--primary) 35%, transparent);"
-						>
-							{#if serviceSvgContents[service.id]}
-								<div class="service-badge-icon" aria-hidden="true">
-									<SvgIcon
-										svgContent={serviceSvgContents[service.id]}
-										size={28}
-										hovered={cardHovered}
-									/>
-								</div>
-							{/if}
-							<span class="project-card-meta">
-								<span
-									class="first-line-bullet"
-									style="background: {serviceLineColor(service.id)};"
-									aria-hidden="true"
-								></span>
-								<span>{resolveLocale(service.title, locale)}</span>
-							</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{/if}
-
-		<div class="project-card-links" data-testid={v.linksTestId}>
-			<Separator variant="hand-drawn" class="absolute inset-x-0 -top-[4px]" data-testid="content-divider" />
-			<ProjectCardLinks {project} testIdPrefix={v.linkIdPrefix} {tabbable} />
-		</div>
-	</Card>
+		{#snippet details()}
+			{#if projectServices.length > 0}
+				<div class="project-card-services-wrap">
+					<ul
+						class="project-card-services"
+						data-testid="project-card-services"
+						aria-label={resolveLocale(servicesLabel, locale)}
+					>
+						{#each projectServices as service}
+							<li
+								class="project-card-service"
+								data-testid="project-card-service"
+								style="border-color: color-mix(in srgb, var(--primary) 35%, transparent);"
+							>
+								{#if serviceSvgContents[service.id]}
+									<div class="service-badge-icon" aria-hidden="true">
+										<SvgIcon
+											svgContent={serviceSvgContents[service.id]}
+											size={28}
+											framed={false}
+											hovered={cardHovered}
+										/>
+									</div>
+								{/if}
+								<span class="project-card-meta">
+									<span
+										class="first-line-bullet"
+										style="background: {serviceLineColor(service.id)};"
+										aria-hidden="true"
+									></span>
+									<span>{resolveLocale(service.title, locale)}</span>
+								</span>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		{/snippet}
+	</ProjectCardShell>
 </article>
 
 <style>
-	/* The screenshots: a framed zone, natural on phones and 16rem tall from tablet width,
-	   as on the home's project card. */
-	.project-card-frame {
-		padding: 1rem 1rem 0.75rem;
-	}
-
-	.project-card-frame :global([data-testid='project-hero-preview']) {
-		aspect-ratio: 2.2857;
-		height: auto;
-		border-radius: var(--radius-md);
-	}
-
-	.project-card-title {
-		margin: 0;
-		font-family: var(--font-heading);
-		font-size: var(--text-card-title);
-		font-weight: 800;
-		line-height: 1.1;
-		color: var(--foreground);
-	}
-
-	.project-card-excerpt {
-		margin-top: 0.4rem;
-		font-size: var(--text-card-body);
-		line-height: 1.5;
-		color: var(--foreground);
+	.project-card {
+		--shell-links-tablet-py: 1rem;
 	}
 
 	.project-card-status {
@@ -248,17 +187,9 @@
 		color: var(--muted-foreground);
 	}
 
-	.project-card-body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-		padding: 1.25rem 1.5rem 0.25rem;
-	}
-
 	/* From tablet up: a fixed 2x2, filled column by column. One service sits in the first cell,
-	   two stack, three or four fill both columns. Pills fill their cell's width; the listing's
-	   alignProjectCards gives every pill the tallest pill's height, so all pills match. Rows stay
-	   natural (no stretch) so that measurement is stable. */
+	   two stack, three or four fill both columns. Pills fill their cell's width; alignProjectCards
+	   gives every pill the tallest pill's height, so all pills match. */
 	.project-card-services {
 		display: grid;
 		grid-auto-flow: column;
@@ -310,13 +241,6 @@
 		}
 	}
 
-	/* Strip SvgIcon container border/bg when nested in card badges */
-	.service-badge-icon :global([data-slot="svg-icon"]) {
-		border: none;
-		background: transparent;
-		border-radius: 0;
-	}
-
 	.project-card-blueprint {
 		aspect-ratio: 2.2857;
 		color: var(--primary);
@@ -365,49 +289,14 @@
 		.blueprint-art--mobile {
 			display: none;
 		}
-	}
-
-	.project-card-links {
-		position: relative;
-		margin-top: auto;
-		padding: 0.25rem 1.5rem;
-	}
-
-	.project-card-links:not(:has(li)) {
-		display: none;
-	}
-
-	@media (--tablet-min) {
-		.project-card-frame {
-			height: 16rem;
-			padding: 1.25rem 1.25rem 1rem;
-			overflow: hidden;
-		}
-
-		.project-card-frame :global([data-testid='project-hero-preview']) {
-			aspect-ratio: auto;
-			height: 100%;
-		}
 
 		.project-card-blueprint {
 			aspect-ratio: auto;
 			height: 100%;
 		}
 
-		.project-card-body {
-			padding: 1.5rem 1.75rem 0.25rem;
-		}
-
-		.project-card-title {
-			font-size: calc(var(--text-card-title) + 0.25rem);
-		}
-
 		.project-card-services-wrap {
 			padding: 0.5rem 1.75rem 1rem;
-		}
-
-		.project-card-links {
-			padding: 1rem 1.75rem;
 		}
 	}
 </style>

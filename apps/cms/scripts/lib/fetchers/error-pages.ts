@@ -1,16 +1,12 @@
 /**
- * error-pages fetcher owns both build-time projections from published rows:
- * `errorPageContent` for the status_code=0 generic fallback and `errorPagesById`
- * for the complete status-code map consumed by static content.
- *
- * Both projections use the same validated transform below.
+ * error-pages fetcher: reads all published `error_pages` rows once and returns
+ * a map keyed by status_code (status_code=0 serves as the generic fallback).
  */
 
 import { readItems } from '@directus/sdk';
-import { str, toLocalizedFields } from '../locale';
+import { str, toLocalizedFields, zipLocalizedArray } from '../locale';
 import { ErrorPageContentSchema } from '@repo/shared/schemas';
 import type { ErrorPageContent } from '@repo/shared';
-import type { LocalizedString } from '@repo/shared';
 import type { FetcherContext } from './types';
 
 export interface DirectusErrorPageTranslation {
@@ -30,72 +26,27 @@ export interface DirectusErrorPageRow {
 	translations?: DirectusErrorPageTranslation[];
 }
 
-/** Pure transform — DirectusErrorPageRow → ErrorPageContent. Tested standalone. */
+/** Pure transform: DirectusErrorPageRow -> ErrorPageContent. */
 export function toErrorPageContent(raw: DirectusErrorPageRow): ErrorPageContent {
-	// suggestions: per-locale JSON arrays. label is LocalizedString; href is plain
-	// (taken from the en row, same across locales). Merge locale rows by index.
-	const rawTr = (raw.translations ?? []) as ReadonlyArray<DirectusErrorPageTranslation>;
-	const suggestionsByLocale = new Map<string, Array<{ label: string; href: string }>>();
-	for (const row of rawTr) {
-		if (Array.isArray(row.suggestions) && row.suggestions.length > 0) {
-			suggestionsByLocale.set(row.languages_code, row.suggestions);
-		}
-	}
-	const enSuggestions = suggestionsByLocale.get('en') ?? [];
-	const suggestions: readonly { label: LocalizedString; href: string }[] = enSuggestions.map(
-		(enSug, idx) => {
-			const labelLS: LocalizedString = {
-				en: str(enSug.label),
-			};
-			const frSug = suggestionsByLocale.get('fr')?.[idx];
-			if (frSug && typeof frSug.label === 'string' && frSug.label.length > 0) {
-				labelLS.fr = frSug.label;
-			}
-			const esSug = suggestionsByLocale.get('es')?.[idx];
-			if (esSug && typeof esSug.label === 'string' && esSug.label.length > 0) {
-				labelLS.es = esSug.label;
-			}
-			return {
-				label: labelLS,
-				href: str(enSug.href),
-			};
-		},
-	);
+	const suggestions = zipLocalizedArray(raw.translations, 'suggestions', (enSug, loc) => ({
+		label: loc.text('label'),
+		href: str(enSug.href),
+	}));
 
 	return {
 		...toLocalizedFields(raw.translations ?? [], [
-			'label', 'heading', 'description', ['browserTitle', 'browser_title', 'optional'],
+			'label',
+			'heading',
+			'description',
+			['browserTitle', 'browser_title', 'optional'],
 		]),
 		suggestions,
 	};
 }
 
-/** Fetch + validate the status_code=0 generic fallback row. */
-export async function fetchErrorPageFallback({ client }: FetcherContext): Promise<ErrorPageContent> {
-	const rows = (await client.request(
-		readItems('error_pages', {
-			filter: {
-				status_code: { _eq: 0 },
-				status: { _eq: 'published' },
-			} as unknown as Record<string, unknown>,
-			fields: ['*', 'translations.*'] as unknown as (keyof DirectusErrorPageRow)[],
-			limit: 1,
-		}),
-	)) as unknown as DirectusErrorPageRow[];
-
-	const [row] = rows;
-	if (!row) {
-		throw new Error(
-			'[fetchErrorPageFallback] no error_pages row found with status_code=0 (status=published). Seed it.',
-		);
-	}
-
-	return ErrorPageContentSchema.parse(toErrorPageContent(row));
-}
-
 /**
- * Fetch ALL published error_pages rows and return a Record keyed by status_code.
- * The static consumer falls back from a requested status code to status_code=0.
+ * Fetch all published error_pages rows and return a Record keyed by status_code.
+ * Callers derive the generic fallback from status_code=0 without a second query.
  */
 export async function fetchAllErrorPages({
 	client,

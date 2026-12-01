@@ -5,7 +5,7 @@ import { migrationCopy, migrateLegacyExact } from './copy-migration';
  */
 
 import { readItems } from '@directus/sdk';
-import { str, toLocalizedFields, toLocalizedString } from '../locale';
+import { sortNullsLast, str, toLocalizedFields, toLocalizedString } from '../locale';
 import { fetchBlockSingleton, type BlockRow } from './singleton';
 import {
 	ContactContentSchema,
@@ -55,18 +55,16 @@ function isPrivatePhoneChannel(href: string): boolean {
 }
 
 export function toContactChannels(rows: readonly ContactChannelRow[]): ContactContent['socials'] {
-	return [...rows]
-		.filter(
-			(row) =>
-				(row.status === undefined || row.status === 'published') &&
-				!isPrivatePhoneChannel(str(row.href)),
-		)
-		.sort((a, b) => (a.sort ?? Number.MAX_SAFE_INTEGER) - (b.sort ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id))
-		.map((row) => ({
-			...toLocalizedFields(row.translations ?? [], ['label']),
-			href: str(row.href),
-			icon: str(row.icon),
-		}));
+	const visible = rows.filter(
+		(row) =>
+			(row.status === undefined || row.status === 'published') &&
+			!isPrivatePhoneChannel(str(row.href)),
+	);
+	return sortNullsLast(visible, (row) => row.id).map((row) => ({
+		...toLocalizedFields(row.translations ?? [], ['label']),
+		href: str(row.href),
+		icon: str(row.icon),
+	}));
 }
 
 export function toContactContent(

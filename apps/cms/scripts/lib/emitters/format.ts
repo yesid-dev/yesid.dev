@@ -24,13 +24,15 @@ function emitKey(key: string): string {
 }
 
 function emitString(s: string): string {
-	// Single-quote strings; escape backslashes, single quotes, and template-literal characters.
+	// Single-quote strings; escape backslashes, quotes, control chars, and JS line separators.
 	const escaped = s
 		.replace(/\\/g, '\\\\')
 		.replace(/'/g, "\\'")
 		.replace(/\n/g, '\\n')
 		.replace(/\r/g, '\\r')
-		.replace(/\t/g, '\\t');
+		.replace(/\t/g, '\\t')
+		.replace(/\u2028/g, '\\u2028')
+		.replace(/\u2029/g, '\\u2029');
 	return `'${escaped}'`;
 }
 

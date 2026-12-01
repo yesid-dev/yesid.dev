@@ -2,28 +2,22 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-	import { gsap } from '@yesid/motion/utils/gsap';
 	import { pointerCardHover } from '#lib/motion/actions/pointerHover.ts';
 	import { createMorphGate } from '#lib/motion/utils/morphGate.ts';
 	import { Card } from '@yesid/ui/card';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import {
 		TRAIN_ROCKET_SHAPES,
 		TRAIN_ROCKET_VIEWBOX,
 	} from './train-rocket-shapes.js';
 
 	const locale = getLocale();
+	const trainAria = sitePageLabels.a11y;
 
-	// Accessible name for the morph toy, CMS-primary (DEV-28 G2). The approved
-	// strings stay as the build-time fallback until the columns are published.
-	const trainAria = siteLabels.a11y;
-
-	// ── Pre-parse each shape into a number-stripped skeleton + the train and
-	//    rocket number vectors. Structural parity (verified at authoring time)
-	//    guarantees equal-length vectors; a mismatch falls back to a snap at
-	//    t≥0.5 instead of producing a garbled path. ──
+	// Pre-parse each shape into a number-stripped skeleton plus train/rocket number vectors.
+	// Structural parity guarantees equal-length vectors; a mismatch snaps at t >= 0.5.
 	const NUM = /-?\d+\.?\d*/g;
 	const nums = (d: string): number[] => (d.match(NUM) ?? []).map(Number);
 	const skeleton = (d: string): string[] => d.split(NUM);
@@ -49,8 +43,16 @@
 	});
 
 	const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+	const DURATION_MS = 700;
+	const BACK_OVERSHOOT = 1.6 * 1.525;
+	const backInOut = (t: number): number => {
+		const p = t * 2;
+		if (p < 1) return 0.5 * p * p * ((BACK_OVERSHOOT + 1) * p - BACK_OVERSHOOT);
+		const q = p - 2;
+		return 0.5 * (q * q * ((BACK_OVERSHOOT + 1) * q + BACK_OVERSHOOT) + 2);
+	};
 
-	// progress: 0 = train, 1 = rocket. Driven by GSAP; read reactively.
+	// progress: 0 = train, 1 = rocket.
 	let progress = $state(0);
 
 	const shapes = $derived(
@@ -79,27 +81,37 @@
 	let tapped = $state(false);
 	let launched = $derived(hovered || tapped);
 
-	const tweenState = { p: 0 };
-	let activeTween: gsap.core.Tween | null = null;
+	let rafId: number | null = null;
+	function cancelFrame(): void {
+		if (rafId !== null) {
+			cancelAnimationFrame(rafId);
+			rafId = null;
+		}
+	}
 
 	const gate = createMorphGate({
 		play(launch, done) {
 			const target = launch ? 1 : 0;
+			cancelFrame();
 			if (reduced) {
 				progress = target;
 				done();
 				return;
 			}
-			activeTween = gsap.to(tweenState, {
-				p: target,
-				duration: 0.7,
-				// back.inOut → a little anticipatory crouch, then an overshoot on launch.
-				ease: 'back.inOut(1.6)',
-				onUpdate: () => {
-					progress = tweenState.p;
-				},
-				onComplete: done,
-			});
+			const from = progress;
+			const startedAt = performance.now();
+			const step = (now: number) => {
+				const elapsed = Math.min(1, (now - startedAt) / DURATION_MS);
+				progress = lerp(from, target, backInOut(elapsed));
+				if (elapsed < 1) {
+					rafId = requestAnimationFrame(step);
+				} else {
+					rafId = null;
+					progress = target;
+					done();
+				}
+			};
+			rafId = requestAnimationFrame(step);
 		},
 	});
 
@@ -116,7 +128,7 @@
 	});
 	onDestroy(() => {
 		gate.destroy();
-		activeTween?.kill();
+		cancelFrame();
 	});
 </script>
 
@@ -124,7 +136,6 @@
 	<button
 		type="button"
 		class="train-rocket"
-		class:is-launched={launched}
 		data-testid="about-train-button"
 		aria-pressed={tapped}
 		aria-label={launched
@@ -164,10 +175,8 @@
 		outline-offset: 4px;
 	}
 
-	/* No glow under the train and no halo at launch (D-M6): the morph is the whole show. */
 	.train-rocket svg {
 		display: block;
 		overflow: visible;
 	}
-
 </style>

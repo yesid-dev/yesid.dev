@@ -70,8 +70,12 @@ const needs = (selected = 'true', e2e = 'success') => ({
 });
 
 describe('required CI', () => {
-	test.each(['failure', 'cancelled', 'skipped', ''])('an artifact build with result %s cannot pass', result => {
+	test.each(['failure', 'cancelled', ''])('an artifact build with result %s cannot pass', result => {
 		expect(required({ ...needs('false', 'skipped'), build: { result } })).toBe(false);
+	});
+	test('a skipped artifact build passes only for docs-only PRs', () => {
+		expect(required({ ...needs('false', 'skipped'), build: { result: 'skipped' } })).toBe(true);
+		expect(required({ ...needs('true', 'skipped'), build: { result: 'skipped' } })).toBe(false);
 	});
 	test('a successful artifact build is accepted', () => {
 		expect(required({ ...needs(), build: { result: 'success' } })).toBe(true);

@@ -10,13 +10,10 @@
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import Mail from '@lucide/svelte/icons/mail';
 	import LogIn from '@lucide/svelte/icons/log-in';
-	import ServiceDatabaseIcon from '#lib/components/layout/menu-icons/ServiceDatabaseIcon.svelte';
-	import ServicePipelineIcon from '#lib/components/layout/menu-icons/ServicePipelineIcon.svelte';
-	import ServiceReportingIcon from '#lib/components/layout/menu-icons/ServiceReportingIcon.svelte';
-	import ServiceSqlIcon from '#lib/components/layout/menu-icons/ServiceSqlIcon.svelte';
-	import ServiceToolingIcon from '#lib/components/layout/menu-icons/ServiceToolingIcon.svelte';
-	import ServiceWebIcon from '#lib/components/layout/menu-icons/ServiceWebIcon.svelte';
-	import OwnProjectIcon from '#lib/components/layout/menu-icons/OwnProjectIcon.svelte';
+	import MenuCatalogIcon, {
+		CATALOG_ICON_SHAPES,
+		type CatalogIconKey,
+	} from '#lib/components/layout/menu-icons/MenuCatalogIcon.svelte';
 	import { menuHref, visibleMenuItems, CLIENT_LOGIN_URL } from '#lib/navigation/menu.ts';
 	import { groupMenuItems, isMenuItemCurrent, type MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
 	import { browser } from '$app/env';
@@ -24,6 +21,7 @@
 	import { viewTransition } from '@yesid/motion/utils/viewTransition';
 	import '@yesid/motion/ripple.css';
 	import { SiteFooter, SiteHeader, SiteRoot } from '@yesid/ui/layout';
+	import { syncHydratedTheme } from '#lib/components/media/media-theme.svelte.ts';
 	import { createNavigationLifecycle } from '@yesid/ui/brand';
 	import { localeCopy } from '#lib/locales/index.ts';
 	import { Wordmark } from '@yesid/ui/brand';
@@ -37,20 +35,23 @@
 	import { menuItems as staticMenuItems } from '#lib/content/nav.ts';
 	import { siteNavigationLabels } from '#lib/content/site-navigation-labels.ts';
 	import { errorPagesById } from '#lib/content/error-pages.ts';
-	import { appendBrandPerLocale } from '#lib/adapters/compose-page-seo.ts';
-	import { errorTitleBody } from '#lib/adapters/error-seo-fallback.ts';
 	import { DEFAULT_LOCALE, resolveLocale } from '#lib/utils/locale.ts';
 	import { provideLocale } from '#lib/utils/locale-context.ts';
 	import { delocalizePath, localizeHref } from '#lib/utils/locale-routing.ts';
-	import { PUBLISHED_LOCALES, languageHref, pageRobots, seoHeadProps } from '#lib/utils/seo-defaults.ts';
-	import { attachLocaleHandoff } from '#lib/state/locale-handoff.svelte.ts';
-	import { guardHistoryDuringTransitions } from '#lib/state/history-reload-guard.ts';
+	import {
+		appendBrandPerLocale,
+		AVAILABLE_LOCALES,
+		errorTitleBody,
+		languageHref,
+		pageRobots,
+		seoHeadProps,
+	} from '#lib/seo/site.ts';
+	import { attachLocaleHandoff, guardHistoryDuringTransitions } from '#lib/state/locale-handoff.svelte.ts';
 	import { initScrollTriggerConfig } from '@yesid/motion/utils/gsap';
 	import { initGlobalRipple } from '@yesid/motion/utils/globalRipple';
-	import { setMorphShapes } from '#lib/utils/shapes.ts';
 	import type { LayoutData } from './$types';
-	import type { NavLink } from '#lib/navigation/types.ts';
-	import type { Locale, MorphShape } from '#lib/types.ts';
+	import type { NavLink } from '@repo/shared/types';
+	import type { Locale } from '#lib/types.ts';
 
 	let { data, children }: { data: LayoutData & {
 		headerLinks?: readonly NavLink[];
@@ -59,10 +60,9 @@
 		menuClientProjects?: readonly MenuCatalogLink[];
 		menuOwnProjects?: readonly MenuCatalogLink[];
 		menuItems?: readonly NavLink[];
-		morphShapes?: readonly MorphShape[];
 	}; children: import('svelte').Snippet } = $props();
 
-	// Header slots — threaded from +layout.server.ts via the adapter.nav port.
+	// Header slots, threaded from +layout.server.ts via the adapter.nav port.
 	// Passed as props so SiteHeader/Footer don't import from $lib/content directly.
 	const headerLinks = $derived(data.headerLinks ?? []);
 	const footerLinks = $derived(data.footerLinks ?? []);
@@ -96,12 +96,6 @@
 	// A Back or Forward during that transition reloads the target entry (#557).
 	onMount(() => guardHistoryDuringTransitions(window, () => pendingTransitions > 0));
 
-	$effect(() => {
-		if (data.morphShapes) {
-			setMorphShapes(data.morphShapes);
-		}
-	});
-
 	// Register ScrollTrigger + apply site-wide config early so
 	// ScrollTrigger.isTouch and pin behavior are available for all
 	// consumers. Plugin-specific loading (DrawSVG, MorphSVG) happens
@@ -117,10 +111,15 @@
 
 	onMount(() => {
 		if (!browser) return;
+		const stopTheme = syncHydratedTheme();
 		startAnalytics();
 
 		// Reading surfaces (cards, article bodies, metrics, graphics) carry data-ripple-exempt.
-		return initGlobalRipple({ exclude: '[data-ripple-exempt]' });
+		const stopRipple = initGlobalRipple({ exclude: '[data-ripple-exempt]' });
+		return () => {
+			stopTheme();
+			stopRipple?.();
+		};
 	});
 
 	// Registered after the mount above, so the tracker exists when the first navigation reports.
@@ -139,15 +138,16 @@
 		'/contact': Mail,
 		[CLIENT_LOGIN_URL]: LogIn,
 	};
-	const CATALOG_ICONS: Record<string, Component<{ class?: string }>> = {
-		'service-database.svg': ServiceDatabaseIcon,
-		'service-pipeline.svg': ServicePipelineIcon,
-		'service-reporting.svg': ServiceReportingIcon,
-		'service-sql.svg': ServiceSqlIcon,
-		'service-tooling.svg': ServiceToolingIcon,
-		'service-web.svg': ServiceWebIcon,
-		'own-project': OwnProjectIcon,
-	};
+	const CATALOG_ICONS = Object.fromEntries(
+		(Object.keys(CATALOG_ICON_SHAPES) as CatalogIconKey[]).map((icon) => [
+			icon,
+			((target: unknown, props: { class?: string }) =>
+				(MenuCatalogIcon as unknown as (t: unknown, p: { icon: CatalogIconKey; class?: string }) => unknown)(
+					target,
+					{ ...props, icon },
+				)) as Component<{ class?: string }>,
+		]),
+	) as Record<string, Component<{ class?: string }>>;
 	const isCurrent = (href: string) => (href === '/' ? basePath === '/' : basePath.startsWith(href));
 	// Up to five non-redundant columns (SERVICES · CLIENT PROJECTS · MY PROJECTS · EXPLORE · CONTACT).
 	// Catalog columns collapse by default on mobile; services and own projects use stroke-matched inline
@@ -178,7 +178,7 @@
 		})),
 	);
 	const nextLocale = $derived(
-		PUBLISHED_LOCALES[(Math.max(0, PUBLISHED_LOCALES.indexOf(locale)) + 1) % PUBLISHED_LOCALES.length],
+		AVAILABLE_LOCALES[(Math.max(0, AVAILABLE_LOCALES.indexOf(locale)) + 1) % AVAILABLE_LOCALES.length],
 	);
 
 	const footer = siteNavigationLabels.footerChrome.footer;
@@ -283,7 +283,7 @@
 			}}
 			language={{
 				locale,
-				locales: PUBLISHED_LOCALES,
+				locales: AVAILABLE_LOCALES,
 				names: navChrome.languageNames,
 				href: (next) => languageHref(new URL(page.url.href), next as Locale, data.seo.localeAlternates),
 				label: navChrome.localeSwitcherAria,

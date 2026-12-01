@@ -16,7 +16,7 @@ const PNG_EXTENSION = '.png';
 export function ogSlugParam(type: OgType, baseSlug: string, locale: OgLocale): string {
 	if (!OG_BASE_SLUG_RE.test(baseSlug)) {
 		throw new Error(
-			`[og] unencodable slug for ${type}: "${baseSlug}" — must match /^[a-z0-9]+(?:-[a-z0-9]+)*$/`,
+			`[og] unencodable slug for ${type}: "${baseSlug}" (must match /^[a-z0-9]+(?:-[a-z0-9]+)*$/)`,
 		);
 	}
 	if (type === 'blog' || locale === 'en') return baseSlug;

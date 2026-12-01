@@ -2,13 +2,15 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
 	GET,
+	prerender,
 	_blogUrlEntries,
 	_buildSitemapEntries,
 	_emitSitemapDocument,
 	_exactUrlEntries,
 } from './+server';
 import { sitePages } from '#lib/content/site-pages.ts';
-import { canonicalFor } from '#lib/utils/seo-defaults.ts';
+import { canonicalFor } from '#lib/seo/site.ts';
+import { catalog } from '#lib/catalog/index.ts';
 import type { BlogPost } from '#lib/types.ts';
 
 function fingerprint(body: string) {
@@ -46,13 +48,17 @@ describe('GET /sitemap.xml', () => {
 		};
 	}
 
+	it('is prerendered at build time', () => {
+		expect(prerender).toBe(true);
+	});
+
 	it('returns 200 with XML content-type', async () => {
 		const { status, contentType } = await fetchBody();
 		expect(status).toBe(200);
 		expect(contentType).toMatch(/application\/xml/);
 	});
 
-	it('edge-caches a day with a week of SWR (slice-28.1, audit #18)', async () => {
+	it('sets daily edge cache-control headers', async () => {
 		const { cacheControl } = await fetchBody();
 		expect(cacheControl).toBe(
 			'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
@@ -76,8 +82,7 @@ describe('GET /sitemap.xml', () => {
 	});
 
 	it('includes dynamic blog routes for every published post', async () => {
-		const { catalog } = await import('#lib/catalog/index.ts');
-		const posts = await catalog.blog.all();
+		const posts = catalog.blog.all();
 		const { body } = await fetchBody();
 		for (const post of posts) {
 			expect(body, `missing blog post ${post.slug}`).toContain(
@@ -91,7 +96,7 @@ describe('GET /sitemap.xml', () => {
 		expect(body).not.toContain('__error');
 	});
 
-	it('emits xhtml:link hreflang for every published locale', async () => {
+	it('emits xhtml:link hreflang for every available locale', async () => {
 		const { body } = await fetchBody();
 		expect(body).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
 		expect(body).toContain('<xhtml:link rel="alternate" hreflang="en"');
@@ -118,13 +123,13 @@ describe('GET /sitemap.xml', () => {
 		});
 	});
 
-	it('emits no <lastmod> (request-time noise, dropped in slice-28.1 — audit #19)', async () => {
+	it('emits no <lastmod> timestamps', async () => {
 		const { body } = await fetchBody();
 		expect(body).not.toContain('<lastmod>');
 	});
 
-	it('emits en + fr alternates with x-default for chrome routes (fr published)', async () => {
-		const entries = await _buildSitemapEntries();
+	it('emits en + fr alternates with x-default for chrome routes', () => {
+		const entries = _buildSitemapEntries();
 		const joined = entries.join('\n');
 		expect(joined).toContain('hreflang="fr"');
 		expect(joined).toContain('x-default');
@@ -132,9 +137,8 @@ describe('GET /sitemap.xml', () => {
 		expect(joined).toContain('<loc>https://yesid.dev/fr/about</loc>');
 	});
 
-	// ── launch flip: es published — /es variants + es alternates join the map ──
-	it('emits /es route variants + es alternates (es published)', async () => {
-		const entries = await _buildSitemapEntries();
+	it('emits /es route variants and es alternates', () => {
+		const entries = _buildSitemapEntries();
 		const joined = entries.join('\n');
 		expect(joined).toContain('hreflang="es"');
 		expect(joined).toContain('<loc>https://yesid.dev/es</loc>');
@@ -143,8 +147,8 @@ describe('GET /sitemap.xml', () => {
 		expect(joined).toContain('hreflang="es" href="https://yesid.dev/es/about"');
 	});
 
-	it('every trilingual entry carries the full en/fr/es/x-default cluster', async () => {
-		const entries = await _buildSitemapEntries();
+	it('every trilingual entry carries the full en/fr/es/x-default cluster', () => {
+		const entries = _buildSitemapEntries();
 		const about = entries.find((e) => e.includes('<loc>https://yesid.dev/about</loc>'));
 		expect(about).toBeDefined();
 		expect(about).toContain('hreflang="en"');
@@ -189,8 +193,8 @@ describe('GET /sitemap.xml', () => {
 		}
 	});
 
-	it('every published blog post entry carries its exact translation cluster', async () => {
-		const entries = await _buildSitemapEntries();
+	it('every published blog post entry carries its exact translation cluster', () => {
+		const entries = _buildSitemapEntries();
 		const post = entries.find(
 			(e) => e.includes('/blog/') && !e.includes('/blog</loc>') && !e.includes('/blog/personal'),
 		);
@@ -202,8 +206,8 @@ describe('GET /sitemap.xml', () => {
 	});
 });
 
-// Inject the page registry to test publication gating without changing content.
-describe('_buildSitemapEntries — site_pages registry gating (slice-26.1)', () => {
+// Inject the site pages registry to test publication gating without changing content.
+describe('_buildSitemapEntries: site pages registry gating', () => {
 	function pathnamesOf(entries: string[]): string[] {
 		return entries
 			.map((e) => e.match(/<loc>([^<]+)<\/loc>/)?.[1])
@@ -214,42 +218,41 @@ describe('_buildSitemapEntries — site_pages registry gating (slice-26.1)', () 
 			});
 	}
 
-	it('full registry → every static route present (parity with today)', async () => {
-		const paths = pathnamesOf(await _buildSitemapEntries({ pages: sitePages }));
+	it('full registry includes every static route', () => {
+		const paths = pathnamesOf(_buildSitemapEntries({ pages: sitePages }));
 		for (const p of ['/', '/about', '/contact', '/services', '/projects', '/blog', '/blog/personal']) {
 			expect(paths).toContain(p);
 		}
 	});
 
-	it('archiving /blog drops the listing AND its posts, but NOT /blog/personal (own row)', async () => {
+	it('archiving /blog drops the listing and its posts, but keeps /blog/personal', () => {
 		const registry = sitePages.filter((p) => p.path !== '/blog');
-		const paths = pathnamesOf(await _buildSitemapEntries({ pages: registry }));
+		const paths = pathnamesOf(_buildSitemapEntries({ pages: registry }));
 
 		expect(paths).not.toContain('/blog');
 		expect(paths.filter((p) => p.startsWith('/blog/'))).toEqual(['/blog/personal']);
 	});
 
-	it('archiving /services drops the listing and every service detail page', async () => {
+	it('archiving /services drops the listing and every service detail page', () => {
 		const registry = sitePages.filter((p) => p.path !== '/services');
-		const paths = pathnamesOf(await _buildSitemapEntries({ pages: registry }));
+		const paths = pathnamesOf(_buildSitemapEntries({ pages: registry }));
 
 		expect(paths).not.toContain('/services');
 		expect(paths.some((p) => p.startsWith('/services/'))).toBe(false);
-		// untouched sections keep their entries
 		expect(paths).toContain('/projects');
 		expect(paths.some((p) => p.startsWith('/projects/'))).toBe(true);
 	});
 
-	it('archiving a freeform page drops exactly that path', async () => {
+	it('archiving a freeform page drops exactly that path', () => {
 		const registry = sitePages.filter((p) => p.path !== '/about');
-		const paths = pathnamesOf(await _buildSitemapEntries({ pages: registry }));
+		const paths = pathnamesOf(_buildSitemapEntries({ pages: registry }));
 
 		expect(paths).not.toContain('/about');
 		expect(paths).toContain('/contact');
 	});
 
-	it('/ stays in the sitemap regardless (system root always resolves)', async () => {
-		const paths = pathnamesOf(await _buildSitemapEntries({ pages: [] }));
+	it('/ stays in the sitemap regardless (system root always resolves)', () => {
+		const paths = pathnamesOf(_buildSitemapEntries({ pages: [] }));
 		expect(paths).toContain('/');
 	});
 });

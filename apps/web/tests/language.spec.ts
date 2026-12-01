@@ -13,7 +13,7 @@ const FIRST_ARTICLE = {
   es: '/es/blog/cuatro-proyectos-cuatro-stacks',
 } as const;
 
-test.describe('Language toggle — click navigation + content change', () => {
+test.describe('Language toggle: click navigation + content change', () => {
 
   test('language toggle preserves path across all routes (en → fr → es → en cycle)', async ({ page }) => {
     const testPaths = [
@@ -61,7 +61,7 @@ test.describe('Language toggle — click navigation + content change', () => {
 
 });
 
-test.describe('State across languages — foundation (URL state survives the switch)', () => {
+test.describe('State across languages: foundation (URL state survives the switch)', () => {
 
 	test('the query survives the FR→ES and ES→EN directions too (3-locale cycle)', async ({ page }) => {
 		// en → fr → es → en: FR now points at ES; ES closes the cycle back to EN.
@@ -77,19 +77,20 @@ test.describe('State across languages — foundation (URL state survives the swi
 	});
 });
 
-test.describe('State across languages — search survives a locale switch (session-scoped)', () => {
+test.describe('State across languages: search survives a locale switch (session-scoped)', () => {
 
 	test('projects: search persists FR→ES→EN (click-twice cycle)', async ({ page }) => {
 		await page.goto('/fr/projects');
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 		const search = page.getByTestId('project-search-sidebar');
 		await expect(search).toBeVisible();
 		await search.fill('sveltekit');
 		await expect(search).toHaveValue('sveltekit');
-		// Click 1: FR → ES — the draft survives the first remount.
+		// Click 1: FR -> ES: the draft survives the first remount.
 		await page.getByTestId('language-toggle').click();
 		await page.waitForURL('**/es/projects');
 		await expect(page.getByTestId('project-search-sidebar')).toHaveValue('sveltekit');
-		// Click 2: ES → EN — and the second one.
+		// Click 2: ES -> EN: and the second one.
 		await page.getByTestId('language-toggle').click();
 		await page.waitForURL((url) => url.pathname === '/projects');
 		await expect(page.getByTestId('project-search-sidebar')).toHaveValue('sveltekit');
@@ -97,6 +98,7 @@ test.describe('State across languages — search survives a locale switch (sessi
 
 	test('blog: typed search text persists EN→FR', async ({ page }) => {
 		await page.goto('/blog');
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 		const search = page.getByTestId('blog-search-sidebar');
 		await expect(search).toBeVisible();
 		await search.fill('infrastructure');
@@ -107,22 +109,23 @@ test.describe('State across languages — search survives a locale switch (sessi
 	});
 });
 
-test.describe('State across languages — contact form (session survives the switch)', () => {
+test.describe('State across languages: contact form (session survives the switch)', () => {
 
 	test('name + email also survive, and FR reaches EN via ES (click-twice)', async ({ page }) => {
 		await page.goto('/fr/contact');
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 		const terminal = visibleContactTerminal(page);
 		await expect(terminal).toBeVisible();
 		await terminal.getByLabel(new RegExp(`^(?:${Object.values(contactContent.formTerminal.fields.name.label).join('|')}):$`, 'i')).fill('Ada Lovelace');
 		await terminal.getByLabel(new RegExp(`^(?:${Object.values(contactContent.formTerminal.fields.email.label).join('|')}):$`, 'i')).fill('ada@example.com');
 		await terminal.getByLabel(new RegExp(`^(?:${Object.values(contactContent.formTerminal.fields.message.label).join('|')}):$`, 'i')).fill('Bonjour, parlons projet.');
-		// Click 1: FR → ES — the draft survives the first remount.
+		// Click 1: FR -> ES: the draft survives the first remount.
 		await page.getByTestId('language-toggle').click();
 		await page.waitForURL('**/es/contact');
 		await expect(visibleContactTerminal(page).getByLabel(new RegExp(`^(?:${Object.values(contactContent.formTerminal.fields.message.label).join('|')}):$`, 'i'))).toHaveValue(
 			'Bonjour, parlons projet.',
 		);
-		// Click 2: ES → EN — and the second one, all three fields intact.
+		// Click 2: ES -> EN: all three fields stay intact.
 		await page.getByTestId('language-toggle').click();
 		await page.waitForURL((url) => url.pathname === '/contact');
 		const after = visibleContactTerminal(page);
@@ -134,6 +137,7 @@ test.describe('State across languages — contact form (session survives the swi
 	test('a SENT message does not resurrect after the switch', async ({ page }) => {
 		await mockWeb3Forms(page, { success: true });
 		await page.goto('/contact');
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 		const terminal = visibleContactTerminal(page);
 		await expect(terminal).toBeVisible();
 		await terminal.getByLabel(new RegExp(`^(?:${Object.values(contactContent.formTerminal.fields.name.label).join('|')}):$`, 'i')).fill('John Doe');
@@ -159,16 +163,17 @@ test.describe('State across languages — contact form (session survives the swi
 
 	test('the /about polaroid index survives FR→ES→EN (click-twice cycle)', async ({ page }) => {
 		await page.goto('/fr/about');
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 		const counter = page.getByTestId('about-polaroid-counter');
 		await expect(counter).toBeVisible();
 		const total = await polaroidTotal(counter);
 		await page.getByTestId('about-polaroid-next').click();
 		await expect(counter).toHaveText(`2/${total}`);
-		// Click 1: FR → ES — the index survives the first remount.
+		// Click 1: FR -> ES: the index survives the first remount.
 		await page.getByTestId('language-toggle').click();
 		await page.waitForURL('**/es/about');
 		await expect(page.getByTestId('about-polaroid-counter')).toHaveText(`2/${total}`);
-		// Click 2: ES → EN — and the second one.
+		// Click 2: ES -> EN: and the second one.
 		await page.getByTestId('language-toggle').click();
 		await page.waitForURL((url) => url.pathname === '/about');
 		await expect(page.getByTestId('about-polaroid-counter')).toHaveText(`2/${total}`);
@@ -215,7 +220,7 @@ function firstVisibleSectionTrigger(page: Page): Locator {
 	});
 
 const PROJECTS_URL = '/projects';
-const SCROLL_TO = 450; // a few hundred px down — clear of the top, within the listing
+const SCROLL_TO = 450; // clear of the top, within the listing
 const TOLERANCE = 200; // loose: FR/EN height drift, anti-flake
 
 	test('listing: /projects scroll position is preserved across EN→FR toggle', async ({
@@ -242,7 +247,7 @@ const TOLERANCE = 200; // loose: FR/EN height drift, anti-flake
 		await expect(page).toHaveURL(/\/fr\/projects/);
 		await expect(page.getByTestId('project-listing')).toBeVisible();
 
-		// The position must be RESTORED — near where we left it, NOT reset to ~0.
+		// The position must be restored near where we left it, not reset to 0.
 		// Loose bounds: only assert "still meaningfully scrolled", anti-flake.
 		await expect
 			.poll(() => page.evaluate(() => Math.round(window.scrollY)), {

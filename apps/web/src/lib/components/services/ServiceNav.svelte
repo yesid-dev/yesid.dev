@@ -1,28 +1,26 @@
 <!--
   Prev/next service navigation for the bottom of /services/[id] detail pages.
-  Shows directional links to adjacent services with arrows, labels, and titles.
-  Omits either side when the current service is first or last.
+  Shows directional links to adjacent services; omits either side at the ends.
 -->
 <script lang="ts">
 	import type { Service } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
-
-	const locale = getLocale();
-	import { siteLabels } from '#lib/content/index.ts';
+	import { siteLabels } from '#lib/content/site-labels.ts';
 	import { boop } from '@yesid/motion/actions';
 	import { SectionLabel } from '@yesid/ui/brand';
 
+	const locale = getLocale();
+
 	let {
 		prev,
-		next
+		next,
 	}: {
 		prev?: Service;
 		next?: Service;
 	} = $props();
 
-	// Resolve titles reactively so locale changes propagate without remounting
 	let prevTitle = $derived(prev ? resolveLocale(prev.title, locale) : '');
 	let nextTitle = $derived(next ? resolveLocale(next.title, locale) : '');
 	// Its own name, so it never shares one with the station strip's navigation.
@@ -81,7 +79,6 @@
 		transition: color var(--duration-normal);
 	}
 
-	/* Push the "next" link to the right when prev is absent */
 	.nav-link--next {
 		text-align: right;
 		margin-left: auto;
@@ -99,17 +96,13 @@
 		gap: 0.125rem;
 	}
 
-
 	.nav-title {
 		font-weight: 600;
 		color: var(--foreground);
 		transition: color var(--duration-normal);
 	}
 
-	.nav-link:hover .nav-title {
-		color: var(--primary);
-	}
-
+	.nav-link:hover .nav-title,
 	.nav-link:hover .nav-arrow {
 		color: var(--primary);
 	}

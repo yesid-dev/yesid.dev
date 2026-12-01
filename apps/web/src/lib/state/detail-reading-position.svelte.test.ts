@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { detailReadingPosition } from './detail-reading-position';
-import { instantScrollTo } from './locale-handoff.svelte';
-
-vi.mock('./locale-handoff.svelte', () => ({ instantScrollTo: vi.fn(), getNavigationCaptureY: () => undefined }));
+import { detailReadingPosition } from './locale-handoff.svelte';
 
 function section(top: number, height: number): HTMLElement {
 	const el = document.createElement('section');
@@ -17,13 +14,17 @@ function section(top: number, height: number): HTMLElement {
 
 describe('detail reading position', () => {
 	const context = detailReadingPosition('.reading-section');
+	let scrollToSpy: ReturnType<typeof vi.spyOn>;
+
 	beforeEach(() => {
 		vi.clearAllMocks();
+		scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 		vi.stubGlobal('innerHeight', 800);
 		vi.stubGlobal('scrollY', 800);
 	});
 	afterEach(() => {
 		context.dispose();
+		scrollToSpy.mockRestore();
 		document.body.replaceChildren();
 		delete document.documentElement.dataset.sectionsChoice;
 		vi.unstubAllGlobals();
@@ -37,7 +38,7 @@ describe('detail reading position', () => {
 		section(100, 400);
 		section(600, 1800);
 		context.restore(saved);
-		expect(instantScrollTo).toHaveBeenCalledWith(1300);
+		expect(scrollToSpy).toHaveBeenCalledWith(0, 1300);
 	});
 
 	it('reveals a body reading target before measuring its translated progress without changing the bulk choice', async () => {
@@ -56,7 +57,7 @@ describe('detail reading position', () => {
 		localStorage.setItem('sections-choice', 'collapsed');
 		await restoring.restore(saved);
 		expect(jump).toHaveBeenCalledWith('section-0', { behavior: 'auto' });
-		expect(instantScrollTo).toHaveBeenLastCalledWith(1300);
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 1300);
 		expect(localStorage.getItem('sections-choice')).toBe('collapsed');
 		restoring.dispose();
 		localStorage.removeItem('sections-choice');
@@ -67,7 +68,7 @@ describe('detail reading position', () => {
 		const saved = context.capture();
 		section(1700, 200);
 		context.restore(saved);
-		expect(instantScrollTo).toHaveBeenCalledWith(800);
+		expect(scrollToSpy).toHaveBeenCalledWith(0, 800);
 	});
 
 	it('restores captured expanded offsets while locale handoff maps progress', async () => {
@@ -79,17 +80,17 @@ describe('detail reading position', () => {
 		document.body.replaceChildren();
 		section(600, 1800);
 		await context.restoreHistory(saved);
-		expect(instantScrollTo).toHaveBeenLastCalledWith(800);
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 800);
 		await context.restore(saved);
-		expect(instantScrollTo).toHaveBeenLastCalledWith(1300);
-		vi.mocked(instantScrollTo).mockClear();
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 1300);
+		scrollToSpy.mockClear();
 		document.documentElement.dataset.sectionsChoice = 'collapsed';
 		await context.restoreHistory(saved);
-		expect(instantScrollTo).toHaveBeenLastCalledWith(1300);
-		vi.mocked(instantScrollTo).mockClear();
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 1300);
+		scrollToSpy.mockClear();
 		document.documentElement.dataset.sectionsChoice = 'expanded';
 		await context.restoreHistory({ insideBody: true, bulkExpanded: true, y: NaN });
-		expect(instantScrollTo).not.toHaveBeenCalled();
+		expect(scrollToSpy).not.toHaveBeenCalled();
 	});
 
 	it('follows late diagram layout, then stops on reader input and disposal', () => {
@@ -102,30 +103,30 @@ describe('detail reading position', () => {
 		});
 		const el = section(400, 1200);
 		context.restore(context.capture());
-		expect(instantScrollTo).toHaveBeenLastCalledWith(800);
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 800);
 		vi.mocked(el.getBoundingClientRect).mockReturnValue({
 			top: -200, bottom: 1800, height: 2000, width: 600,
 			left: 0, right: 600, x: 0, y: -200, toJSON() {},
 		});
 		resized();
-		expect(instantScrollTo).toHaveBeenLastCalledWith(1400);
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 1400);
 		window.dispatchEvent(new Event('wheel'));
-		vi.mocked(instantScrollTo).mockClear();
+		scrollToSpy.mockClear();
 		resized();
-		expect(instantScrollTo).not.toHaveBeenCalled();
+		expect(scrollToSpy).not.toHaveBeenCalled();
 		expect(disconnect).toHaveBeenCalled();
 		context.restore(context.capture());
 		context.dispose();
-		vi.mocked(instantScrollTo).mockClear();
+		scrollToSpy.mockClear();
 		resized();
-		expect(instantScrollTo).not.toHaveBeenCalled();
+		expect(scrollToSpy).not.toHaveBeenCalled();
 	});
 
 	it('keeps the offset outside section content, including above the article', () => {
 		section(1400, 1200);
 		const saved = context.capture();
 		context.restore(saved);
-		expect(instantScrollTo).toHaveBeenCalledWith(800);
+		expect(scrollToSpy).toHaveBeenCalledWith(0, 800);
 	});
 
 	it('does not reveal a closed section while restoring its header position', () => {
@@ -134,7 +135,7 @@ describe('detail reading position', () => {
 		const click = vi.fn();
 		el.addEventListener('click', click);
 		context.restore(context.capture());
-		expect(instantScrollTo).toHaveBeenCalledWith(800);
+		expect(scrollToSpy).toHaveBeenCalledWith(0, 800);
 		expect(click).not.toHaveBeenCalled();
 		expect(el.querySelector('button')).toHaveAttribute('aria-expanded', 'false');
 	});
@@ -142,8 +143,8 @@ describe('detail reading position', () => {
 	it('degrades old and invalid snapshots to a finite offset', () => {
 		section(400, 1200);
 		context.restore({ kind: 'heading-index', index: 0, count: 1, y: 700 });
-		expect(instantScrollTo).toHaveBeenLastCalledWith(700);
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 700);
 		context.restore({ kind: 'detail-section', index: 0, count: 1, progress: NaN, y: NaN });
-		expect(instantScrollTo).toHaveBeenLastCalledWith(0);
+		expect(scrollToSpy).toHaveBeenLastCalledWith(0, 0);
 	});
 });

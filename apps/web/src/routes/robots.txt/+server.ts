@@ -1,13 +1,12 @@
 import { robotsTxt } from '@yesid/seo-kit/sitemap';
 import type { RequestHandler } from './$types';
 import { isProductionHostname, NOINDEX_POLICY } from '#lib/server/indexing.ts';
-import { SITE_HOST } from '#lib/utils/seo-defaults.ts';
+import { SITE_HOST } from '#lib/seo/site.ts';
 
-// Stays on the lambda (edge-cached via s-maxage); explicit opt-out matching
-// sitemap.xml — the two crawl surfaces keep one caching model.
+// Stays on the lambda because host-based noindex depends on the request hostname.
 export const prerender = false;
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = ({ url }) => {
 	if (!isProductionHostname(url.hostname)) {
 		return new Response(robotsTxt({ indexing: false }), {
 			headers: {
@@ -26,7 +25,6 @@ export const GET: RequestHandler = async ({ url }) => {
 	return new Response(body, {
 		headers: {
 			'content-type': 'text/plain; charset=utf-8',
-
 			'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
 		},
 	});

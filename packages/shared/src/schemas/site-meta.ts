@@ -1,20 +1,20 @@
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
 
-export const SiteLinksSchema = z.object({
+const SiteLinksSchema = z.object({
 	email: z.string(),
 	github: z.string(),
 	linkedin: z.string().optional(),
 	upwork: z.string().optional(),
 });
 
-export const SiteAddressSchema = z.object({
+const SiteAddressSchema = z.object({
 	locality: z.string(),
 	region: z.string(),
 	country: z.string(),
 });
 
-export const SiteOwnerSchema = z.object({
+const SiteOwnerSchema = z.object({
 	name: z.string(),
 	jobTitle: LocalizedStringSchema,
 	/** Published only as the telephone in the search-engine data. */

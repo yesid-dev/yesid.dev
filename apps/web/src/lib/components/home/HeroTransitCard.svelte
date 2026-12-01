@@ -1,23 +1,24 @@
 <!--
-  Transit in the opening (D-M1, DEV-38): the home's showcase on the kit's interactive card, with
-  Transit's live figures, the words of their state (live with its age, held, demonstration,
-  failure) and Refresh. HeroBanner owns the reading and the requests; this card draws them.
+  Transit showcase card in the home opening: displays live or demo figures, reading status,
+  and refresh actions. HeroBanner owns polling and request state.
 -->
+<script lang="ts" module>
+	export type ReadingState = 'demo' | 'live' | 'held' | 'failure';
+</script>
+
 <script lang="ts">
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { Separator } from '@yesid/ui/separator';
-	import { Card } from '@yesid/ui/card';
 	import { Button } from '@yesid/ui/button';
-	import type { HeroData, HeroMetric } from '#lib/live/index.ts';
+	import type { HeroData, HeroMetric } from '#lib/live/hero-data.ts';
 	import type { ProjectSummary } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale, intl } from '#lib/utils/locale-context.ts';
 	import { fillTemplate } from '#lib/utils/labels.ts';
 	import ProjectHeroPreview from '#lib/components/projects/ProjectHeroPreview.svelte';
-	import ProjectCardLinks from '#lib/components/shared/ProjectCardLinks.svelte';
-	import { siteLabels } from '#lib/content/index.ts';
+	import ProjectCardShell from '#lib/components/projects/ProjectCardShell.svelte';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { homeLabels } from './home-labels.ts';
-
-	export type ReadingState = 'demo' | 'live' | 'held' | 'failure';
 
 	let {
 		project,
@@ -44,8 +45,8 @@
 	} = $props();
 
 	const locale = getLocale();
-	const t = siteLabels.transit;
-	const dashboard = siteLabels.heroDashboard;
+	const t = sitePageLabels.transit;
+	const dashboard = sitePageLabels.heroDashboard;
 	const cardLine = $derived(
 		project?.cardLine
 			? resolveLocale(project.cardLine, locale)
@@ -57,7 +58,9 @@
 	const title = $derived(project ? resolveLocale(project.title, locale) : 'Transit');
 
 	function figure(metric: HeroMetric): { label: string; value: string; unit?: string } {
-		if (metric.key === 'vehicles') return { label: resolveLocale(dashboard.vehiclesLabel, locale), value: intl.number(locale).format(metric.value) };
+		if (metric.key === 'vehicles') {
+			return { label: resolveLocale(dashboard.vehiclesLabel, locale), value: intl.number(locale).format(metric.value) };
+		}
 		if (metric.key === 'delay') {
 			const digits = metric.value % 1 ? 1 : 0;
 			return {
@@ -69,91 +72,99 @@
 		return {
 			label: resolveLocale(dashboard.routesLabel, locale),
 			value: intl.number(locale).format(metric.value),
-			unit: metric.total == null ? undefined : fillTemplate(resolveLocale(t.routesOf, locale), { value: '', total: intl.number(locale).format(metric.total) }).trim(),
+			unit:
+				metric.total == null
+					? undefined
+					: fillTemplate(resolveLocale(t.routesOf, locale), {
+							value: '',
+							total: intl.number(locale).format(metric.total),
+						}).trim(),
 		};
 	}
 	const figures = $derived(heroData.metrics.map(figure));
 </script>
 
-<Card interactive class="hero-transit gap-0 py-0" data-testid="hero-transit-card" aria-labelledby={titleId} role="group">
+{#snippet transitMedia()}
 	{#if project?.image}
-		<div class="hero-transit__zone" data-testid="hero-transit-shots">
-			<div class="hero-transit__shots">
-				<ProjectHeroPreview
-					{project}
-					preset="hero-1200"
-					alt={resolveLocale(t.shotAlt, locale)}
-					eager
-					sizes="(min-width: 1024px) 34vw, 92vw"
-					secondarySizes="(min-width: 1024px) 12vw, 30vw"
-				/>
-			</div>
+		<div class="hero-transit__shots">
+			<ProjectHeroPreview
+				{project}
+				preset="hero-1200"
+				alt={resolveLocale(t.shotAlt, locale)}
+				eager
+				sizes="(min-width: 1024px) 34vw, 92vw"
+				secondarySizes="(min-width: 1024px) 12vw, 30vw"
+			/>
 		</div>
 	{/if}
+{/snippet}
 
-	<div class="hero-transit__body">
-		<h2 id={titleId} class="hero-transit__title">{title}</h2>
-		<p class="hero-transit__line">{cardLine}</p>
-		{#if project}<p class="hero-transit__text">{resolveLocale(project.oneLiner, locale)}</p>{/if}
+{#snippet transitSubtitle()}
+	<p class="hero-transit__line">{cardLine}</p>
+{/snippet}
 
-		<div class="hero-transit__proof" data-testid="hero-transit-proof" data-state={readingState} aria-busy={refreshing}>
-			<Separator variant="hand-drawn" class="absolute inset-x-0 -top-[4px]" data-testid="content-divider" />
-			<div class="hero-transit__top">
-				<p class="hero-transit__state" data-testid="hero-transit-state" id="{titleId}-state">
-					{#if stateLine.word}<span class="hero-transit__word">{stateLine.word}</span>{" · "}{/if}{stateLine.text}
-				</p>
-				{#if readingState !== 'demo'}
-					<Button
-						variant="outline"
-						size="cta"
-						class="hero-transit__refresh"
-						data-testid="hero-refresh"
-						aria-label={resolveLocale(refreshing ? t.refreshingName : t.refreshName, locale)}
-						aria-disabled={refreshing ? 'true' : undefined}
-						data-busy={refreshing ? 'true' : undefined}
-						onclick={() => { if (!refreshing) onRefresh(); }}
-					>
-						<svg class="hero-transit__refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg>
-						<span>{resolveLocale(refreshing ? t.refreshing : t.refresh, locale)}</span>
-					</Button>
-				{/if}
-			</div>
-
-			<dl class="hero-transit__figs" data-testid="hero-transit-figures" aria-describedby="{titleId}-state">
-				{#each figures as fig (fig.label)}
-					<div class="hero-transit__fig" data-testid="hero-transit-figure">
-						<dt>{fig.label}</dt>
-						<dd><Separator variant="hand-drawn" class="transit-figure-divider absolute inset-x-0 -top-[4px]" data-testid="content-divider" />{fig.value}{#if fig.unit}<small>&nbsp;{fig.unit}</small>{/if}</dd>
-					</div>
-				{/each}
-			</dl>
-
-			{#if readingState === 'demo' || readingState === 'failure'}
-				<p class="hero-transit__regen">
-					<Button variant="outline" size="cta" data-testid="hero-regenerate" onclick={onRegenerate}>{regenerateLabel}</Button>
-				</p>
+{#snippet transitProof()}
+	<div class="hero-transit__proof" data-testid="hero-transit-proof" data-state={readingState} aria-busy={refreshing}>
+		<Separator variant="hand-drawn" class="absolute inset-x-0 -top-[4px]" data-testid="content-divider" />
+		<div class="hero-transit__top">
+			<p class="hero-transit__state" data-testid="hero-transit-state" id="{titleId}-state">
+				{#if stateLine.word}<span class="hero-transit__word">{stateLine.word}</span>{' · '}{/if}{stateLine.text}
+			</p>
+			{#if readingState !== 'demo'}
+				<Button
+					variant="outline"
+					size="cta"
+					class="hero-transit__refresh"
+					data-testid="hero-refresh"
+					aria-label={resolveLocale(refreshing ? t.refreshingName : t.refreshName, locale)}
+					aria-disabled={refreshing ? 'true' : undefined}
+					data-busy={refreshing ? 'true' : undefined}
+					onclick={() => { if (!refreshing) onRefresh(); }}
+				>
+					<RefreshCw class="hero-transit__refresh-icon size-[18px]" aria-hidden="true" focusable="false" />
+					<span>{resolveLocale(refreshing ? t.refreshing : t.refresh, locale)}</span>
+				</Button>
 			{/if}
-			<p class="sr-only" aria-live="polite" data-testid="hero-transit-announcement">{announcement}</p>
 		</div>
-	</div>
 
-	{#if project}
-		<div class="hero-transit__foot">
-			<Separator variant="hand-drawn" class="absolute inset-x-0 -top-[4px]" data-testid="content-divider" />
-			<ProjectCardLinks {project} />
-		</div>
-	{/if}
-</Card>
+		<dl class="hero-transit__figs" data-testid="hero-transit-figures" aria-describedby="{titleId}-state">
+			{#each figures as fig (fig.label)}
+				<div class="hero-transit__fig" data-testid="hero-transit-figure">
+					<dt>{fig.label}</dt>
+					<dd><Separator variant="hand-drawn" class="transit-figure-divider absolute inset-x-0 -top-[4px]" data-testid="content-divider" />{fig.value}{#if fig.unit}<small>&nbsp;{fig.unit}</small>{/if}</dd>
+				</div>
+			{/each}
+		</dl>
+
+		{#if readingState === 'demo' || readingState === 'failure'}
+			<p class="hero-transit__regen">
+				<Button variant="outline" size="cta" data-testid="hero-regenerate" onclick={onRegenerate}>{regenerateLabel}</Button>
+			</p>
+		{/if}
+		<p class="sr-only" aria-live="polite" data-testid="hero-transit-announcement">{announcement}</p>
+	</div>
+{/snippet}
+
+<ProjectCardShell
+	{title}
+	excerpt={project ? resolveLocale(project.oneLiner, locale) : undefined}
+	{project}
+	fixedMediaHeight={false}
+	cardClass="hero-transit"
+	cardTestId="hero-transit-card"
+	mediaTestId="hero-transit-shots"
+	bodyClass="hero-transit__body"
+	titleClass="hero-transit__title"
+	excerptClass="hero-transit__text"
+	media={project?.image ? transitMedia : undefined}
+	afterTitle={transitSubtitle}
+	bodyExtra={transitProof}
+/>
 
 <style>
 	/* The card's words and figures follow its own width, not the window's. */
 	:global(.hero-transit) {
 		container: hero-transit / inline-size;
-	}
-
-	.hero-transit__zone {
-		padding: 1rem 1rem 0.75rem;
-		border-radius: calc(var(--radius-lg) - 2px) calc(var(--radius-lg) - 2px) 0 0;
 	}
 
 	.hero-transit__shots {
@@ -163,31 +174,13 @@
 		border-radius: var(--radius-md);
 	}
 
-	.hero-transit__body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-		padding: 1.25rem 1.5rem 0.875rem;
-	}
-
-	.hero-transit__title {
-		margin: 0;
-		font-family: var(--font-heading);
-		font-size: var(--text-card-title);
-		font-weight: 800;
-		line-height: 1.1;
-		color: var(--foreground);
+	:global(.hero-transit__body) {
+		padding-bottom: 0.875rem;
 	}
 
 	.hero-transit__line {
 		font-size: var(--text-small);
 		color: var(--muted-foreground);
-	}
-
-	.hero-transit__text {
-		font-size: var(--text-card-body);
-		line-height: 1.5;
-		color: var(--foreground);
 	}
 
 	/* A ruled group inside the card, closed by the card's foot rule (never a second frame). */
@@ -219,12 +212,7 @@
 		font-weight: 600;
 	}
 
-	.hero-transit__refresh-icon {
-		width: 18px;
-		height: 18px;
-	}
-
-	:global(.hero-transit__refresh[data-busy='true']) .hero-transit__refresh-icon {
+	:global(.hero-transit__refresh[data-busy='true'] .hero-transit__refresh-icon) {
 		animation: hero-transit-turn 0.9s cubic-bezier(0.45, 0, 0.55, 1) 1;
 	}
 
@@ -235,7 +223,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		:global(.hero-transit__refresh[data-busy='true']) .hero-transit__refresh-icon {
+		:global(.hero-transit__refresh[data-busy='true'] .hero-transit__refresh-icon) {
 			animation: none;
 		}
 	}
@@ -297,12 +285,6 @@
 		color: var(--secondary-foreground);
 	}
 
-	.hero-transit__foot {
-		position: relative;
-		margin-top: auto;
-		padding: 0.25rem 1.5rem;
-	}
-
 	/* A narrow card: one row per figure, the name beside its value. */
 	.hero-transit__fig :global(.transit-figure-divider) { display: none; }
 	@container hero-transit (max-width: 459px) {
@@ -331,16 +313,10 @@
 
 	/* Desktop: the showcase a size up, to match the heading. */
 	@media (--desktop-min) {
-		.hero-transit__zone {
-			padding: 1.25rem 1.25rem 1rem;
+		:global(.hero-transit__body) {
+			padding-bottom: 1rem;
 		}
-		.hero-transit__body {
-			padding: 1.5rem 1.75rem 1rem;
-		}
-		.hero-transit__foot {
-			padding: 0.25rem 1.75rem;
-		}
-		.hero-transit__title {
+		:global(.hero-transit__title) {
 			font-size: clamp(1.75rem, 2.2vw, 2.5rem);
 		}
 		.hero-transit__line,
@@ -348,7 +324,7 @@
 		.hero-transit__fig dt {
 			font-size: var(--text-body);
 		}
-		.hero-transit__text {
+		:global(.hero-transit__text) {
 			font-size: clamp(1.125rem, 1.3vw, 1.375rem);
 			line-height: 1.45;
 		}

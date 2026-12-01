@@ -1,9 +1,21 @@
-import type { NavLink } from './types';
-import type { Locale } from '#lib/types.ts';
+import type { Locale, NavLink } from '@repo/shared/types';
 import { localizeHref } from '#lib/utils/locale-routing.ts';
-import { CLIENT_LOGIN_URL } from './destinations.ts';
+import { CLIENT_LOGIN_URL } from './menu-groups.ts';
 
-export { CLIENT_LOGIN_URL } from './destinations.ts';
+export {
+	CLIENT_LOGIN_URL,
+	groupMenuItems,
+	groupMenuItems as getMenuGroups,
+	isMenuItemCurrent,
+	menuGroupLabels,
+	clientFaviconUrl,
+	MENU_GROUP_KEYS,
+	MAX_MENU_PROJECTS,
+	type MenuGroupKey,
+	type MenuCatalogLink,
+	type MenuGroup,
+	type MenuCatalogInput,
+} from './menu-groups.ts';
 
 export function menuHref(href: string, locale: Locale): string {
 	if (href.replace(/\/$/, '') === CLIENT_LOGIN_URL) return `${CLIENT_LOGIN_URL}/?lang=${locale}`;

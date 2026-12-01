@@ -10,7 +10,7 @@ import {
 	ProfilePageSchema,
 	CollectionPageSchema,
 	SchemaOrgNodeSchema,
-} from './jsonld';
+} from '@repo/shared/schemas/jsonld';
 
 const PERSON_ID = 'https://yesid.dev/#person';
 const WEBSITE_ID = 'https://yesid.dev/#website';
@@ -271,7 +271,7 @@ describe('CollectionPageSchema', () => {
 });
 
 describe('SchemaOrgNodeSchema (discriminated union)', () => {
-	it('narrows by @type — Person', () => {
+	it('narrows by @type (Person)', () => {
 		const result = SchemaOrgNodeSchema.parse(validPerson);
 		expect(result['@type']).toBe('Person');
 	});

@@ -2,6 +2,68 @@
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"installCommand": "cd ../.. && npx --yes --allow-scripts=bun --package=bun@1.4.4 -- bun install --frozen-lockfile",
 	"buildCommand": "npx --yes --allow-scripts=bun --package=bun@1.4.4 -- bun run build",
+	"redirects": [
+		{
+			"source": "/work",
+			"destination": "/projects",
+			"statusCode": 301
+		},
+		{
+			"source": "/tech-stack",
+			"destination": "/services",
+			"statusCode": 301
+		},
+		{
+			"source": "/:lang(fr|es)/tech-stack",
+			"destination": "/:lang/services",
+			"statusCode": 301
+		},
+		{
+			"source": "/projects/yesid-dev-design",
+			"destination": "/projects/yesid-design",
+			"statusCode": 301
+		},
+		{
+			"source": "/:lang(fr|es)/projects/yesid-dev-design",
+			"destination": "/:lang/projects/yesid-design",
+			"statusCode": 301
+		},
+		{
+			"source": "/services/internal-tooling",
+			"destination": "/services/data-pipeline",
+			"statusCode": 301
+		},
+		{
+			"source": "/:lang(fr|es)/services/internal-tooling",
+			"destination": "/:lang/services/data-pipeline",
+			"statusCode": 301
+		},
+		{
+			"source": "/services/sql-development",
+			"destination": "/services/database-engineering",
+			"statusCode": 301
+		},
+		{
+			"source": "/:lang(fr|es)/services/sql-development",
+			"destination": "/:lang/services/database-engineering",
+			"statusCode": 301
+		},
+		{
+			"source": "/blog/:slug(one-brain-for-five-ai-tools-t3-code-and-notion|un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion|un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion)",
+			"destination": "/blog/one-brain-for-four-ai-tools-t3-code-and-notion",
+			"statusCode": 301
+		},
+		{
+			"source": "/fr/blog/:slug(one-brain-for-five-ai-tools-t3-code-and-notion|un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion|un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion)",
+			"destination": "/fr/blog/un-seul-cerveau-pour-quatre-outils-dia-t3-code-et-notion",
+			"statusCode": 301
+		},
+		{
+			"source": "/es/blog/:slug(one-brain-for-five-ai-tools-t3-code-and-notion|un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion|un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion)",
+			"destination": "/es/blog/un-solo-cerebro-para-cuatro-herramientas-de-ia-t3-code-y-notion",
+			"statusCode": 301
+		}
+	],
 	"rewrites": [
 		{
 			"source": "/og/blog/(.*)",

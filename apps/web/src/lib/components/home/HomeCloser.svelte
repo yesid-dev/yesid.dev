@@ -4,10 +4,17 @@
 	import { browser } from '$app/env';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
+	import { localizeHref } from '#lib/utils/locale-routing.ts';
+	import type { CloserContent, SiteMeta } from '#lib/types.ts';
+	import { initScrollTriggerConfig, gsap } from '@yesid/motion/utils/gsap';
+	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
+	import HeroDotAnnotation from '#lib/components/shared/HeroDotAnnotation.svelte';
+	import { getLettering } from '#lib/components/shared/annotation-lettering.ts';
+	import { Button } from '@yesid/ui/button';
+	import { ConstructionFloodlight, ConstructionGround } from '@yesid/ui/brand';
+	import CloserTerminalBoard from './CloserTerminalBoard.svelte';
 
 	const locale = getLocale();
-
-	import type { CloserContent, SiteMeta } from '#lib/types.ts';
 
 	let {
 		closer: closerContent,
@@ -16,16 +23,8 @@
 		closer: CloserContent;
 		siteMeta: SiteMeta;
 	} = $props();
-	import { initScrollTriggerConfig, gsap } from '@yesid/motion/utils/gsap';
-	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-	import { pressBounce } from '@yesid/motion/actions';
-	import HeroDotAnnotation from './HeroDotAnnotation.svelte';
-	import { getLettering } from './annotation-lettering';
-	import { ConstructionGround } from '@yesid/ui/brand';
-	import CloserFloodlight from './CloserFloodlight.svelte';
-	import CloserTerminalBoard from './CloserTerminalBoard.svelte';
 
-	const ctaHref = $derived(closerContent.cta.href);
+	const ctaHref = $derived(localizeHref(closerContent.cta.href, locale));
 
 	type BoardRow = {
 		label: string;
@@ -34,18 +33,22 @@
 		href: string;
 		primary: boolean;
 	};
-	const rows = $derived(([
-		['contact', closerContent.rows.contact.href, true],
-		['about', closerContent.rows.about.href, false],
-		['read', closerContent.rows.read.href, false],
-		['connect', siteMeta.links.github, true],
-	] as const).map(([key, href, primary]) => ({
-		label: resolveLocale(closerContent.rows[key].label, locale),
-		description: resolveLocale(closerContent.rows[key].description, locale),
-		action: resolveLocale(closerContent.rows[key].action, locale),
-		href,
-		primary,
-	})) satisfies BoardRow[]);
+	const rows = $derived(
+		(
+			[
+				['contact', closerContent.rows.contact.href, true],
+				['about', closerContent.rows.about.href, false],
+				['read', closerContent.rows.read.href, false],
+				['connect', siteMeta.links.github, true],
+			] as const
+		).map(([key, href, primary]) => ({
+			label: resolveLocale(closerContent.rows[key].label, locale),
+			description: resolveLocale(closerContent.rows[key].description, locale),
+			action: resolveLocale(closerContent.rows[key].action, locale),
+			href,
+			primary,
+		})) satisfies BoardRow[],
+	);
 
 	let sectionEl: HTMLElement | undefined = $state(undefined);
 	let coreEl: HTMLElement;
@@ -57,19 +60,26 @@
 	const clamp = (value: number) => Math.min(1, Math.max(0, value));
 	// The ending rises over the 100vh of scrolling that ends with the reveal, and writes
 	// itself from the moment its rising top enters the viewport.
-	const writeFrom = $derived(viewportHeight && 0.7 * viewportHeight / (viewportHeight + noteDrop));
+	const writeFrom = $derived(viewportHeight && (0.7 * viewportHeight) / (viewportHeight + noteDrop));
 	const ink = $derived(clamp((note - writeFrom) / (1 - writeFrom)));
 	const closingLabel = resolveLocale(untrack(() => closerContent.closingLabel), locale);
 	const words = closingLabel.split(' ').map(getLettering);
-	const wordWidth = Math.max(...words.map(word => word.width));
+	const wordWidth = Math.max(...words.map((word) => word.width));
 	// Authored SVG origins preserve the former localized wordmarks' painted centers.
 	const origin = { en: { x: 6.245, y: 23.587 }, fr: { x: 4.533, y: 20.236 }, es: { x: 9.127, y: 22.279 } }[locale];
 	let strokeIndex = 0;
 	const lettering = {
-		...getLettering(closingLabel), width: wordWidth, tilt: -12,
-		letters: words.flatMap((word, row) => word.letters.map(letter => ({
-			...letter, x: letter.x + (wordWidth - word.width) / (2 * word.scale), y: row * 26, index: strokeIndex++,
-		}))),
+		...getLettering(closingLabel),
+		width: wordWidth,
+		tilt: -12,
+		letters: words.flatMap((word, row) =>
+			word.letters.map((letter) => ({
+				...letter,
+				x: letter.x + (wordWidth - word.width) / (2 * word.scale),
+				y: row * 26,
+				index: strokeIndex++,
+			})),
+		),
 	};
 
 	onMount(() => {
@@ -121,9 +131,14 @@
 		initScrollTriggerConfig();
 		const context = gsap.context(() => {
 			if (isPrefersReducedMotion()) return;
-			gsap.timeline({ scrollTrigger: { trigger: sectionEl, start: 'top 80%', once: true } })
+			gsap
+				.timeline({ scrollTrigger: { trigger: sectionEl, start: 'top 80%', once: true } })
 				.from('[data-closer-board]', { opacity: 0, scale: 0.98, duration: durationSec('slower') })
-				.from('[data-closer-row]', { opacity: 0, x: -10, stagger: 0.05, duration: durationSec('slow') }, '-=0.3');
+				.from(
+					'[data-closer-row]',
+					{ opacity: 0, x: -10, stagger: 0.05, duration: durationSec('slow') },
+					'-=0.3',
+				);
 		}, sectionEl);
 		return () => {
 			if (raf) cancelAnimationFrame(raf);
@@ -162,15 +177,18 @@
 			/>
 
 			<!-- CTA -->
-			<a href={ctaHref} data-testid="closer-cta" class="closer-cta tap-press" use:pressBounce>
+			<Button variant="conversion" size="cta" href={ctaHref} data-testid="closer-cta" class="closer-cta font-mono">
 				{resolveLocale(closerContent.cta.label, locale)} <span class="closer-cta-arrow">-{'>'}</span>
-			</a>
+			</Button>
 		</div>
 	</div>
 	<div class="closer-ground" bind:this={groundHost}>
 		<ConstructionGround lighting layout="around-fixture">
 			{#snippet fixtures()}
-				<CloserFloodlight />
+				<div class="closer-floodlight-wrap" data-slot="closer-floodlight" aria-hidden="true">
+					<div class="closer-beam"></div>
+					<div class="closer-floodlight"><ConstructionFloodlight lit /></div>
+				</div>
 			{/snippet}
 		</ConstructionGround>
 	</div>
@@ -205,10 +223,10 @@
 	/* Scroll input arrives in steps. ConstructionGround eases the moving props;
 	   ease the stationary lamp and beam so wheel notches and reversals stay smooth. */
 	@media (prefers-reduced-motion: no-preference) {
-		.closer-section :global([data-slot="closer-floodlight"]) {
+		.closer-floodlight-wrap {
 			transition: translate var(--duration-normal) var(--ease-out);
 		}
-		.closer-section :global(.closer-beam) {
+		.closer-beam {
 			transition: scale var(--duration-normal) var(--ease-out);
 		}
 	}
@@ -278,7 +296,84 @@
 		will-change: translate;
 		translate: 0 calc((1 - var(--closer-note, 1)) * var(--closer-note-drop, 0px));
 	}
+
+	/* Match the ending slot so the beam stays centered on its painted wordmark. */
+	.closer-floodlight-wrap {
+		--closer-lamp: clamp(0, var(--ground-progress, 1) / 0.2, 1);
+		--closer-beam: clamp(0, (var(--ground-progress, 1) - 0.1) / 0.2, 1);
+		position: absolute;
+		bottom: 0;
+		right: 4%;
+		width: clamp(160px, 18vw, 260px);
+		display: flex;
+		justify-content: center;
+		pointer-events: none;
+		z-index: calc(var(--z-content) + 3);
+		line-height: 0;
+		overflow: visible;
+		will-change: translate;
+		translate: 0 calc((1 - var(--closer-lamp)) * 100%);
+	}
+	.closer-floodlight {
+		width: clamp(40px, 5vw, 64px);
+		height: auto;
+		display: block;
+	}
+	.closer-beam {
+		position: absolute;
+		left: 50%;
+		transform: translateX(-50%);
+		bottom: 100%;
+		width: clamp(400px, 45vw, 650px);
+		height: 42dvh;
+		/* Narrow base matches the lens; the wide top covers the ending. */
+		clip-path: polygon(49% 100%, 51% 100%, 100% 0%, 0% 0%);
+		background: linear-gradient(
+			to top,
+			color-mix(in srgb, var(--accent) 8%, transparent) 0%,
+			color-mix(in srgb, var(--accent) 4%, transparent) 35%,
+			color-mix(in srgb, var(--accent) 1.5%, transparent) 65%,
+			transparent 100%
+		);
+		-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+		mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+		pointer-events: none;
+		transform-origin: bottom;
+		will-change: transform, scale;
+		scale: 1 var(--closer-beam, 1);
+	}
+	:global([data-theme='light']) .closer-beam {
+		background: linear-gradient(
+			to top,
+			color-mix(in srgb, var(--accent) 20%, transparent) 0%,
+			color-mix(in srgb, var(--accent) 11%, transparent) 35%,
+			color-mix(in srgb, var(--accent) 4%, transparent) 65%,
+			transparent 100%
+		);
+	}
+
+	:global(.closer-cta) {
+		margin-block-end: 28px;
+		letter-spacing: 0.5px;
+	}
+	.closer-cta-arrow {
+		transition: transform var(--duration-normal);
+	}
+	:global(.closer-cta:hover) .closer-cta-arrow {
+		transform: translateX(4px);
+	}
+
 	@media (--tablet-max) {
+		.closer-core {
+			flex-direction: column;
+			align-items: stretch;
+			padding: 0 var(--space-page-x) 0;
+		}
+		.closer-content {
+			max-width: 100%;
+			padding-inline-start: 0;
+			order: 1;
+		}
 		.closer-note {
 			position: relative;
 			inset: auto;
@@ -291,57 +386,25 @@
 		.closer-ground {
 			--construction-ground-headroom: 35dvh;
 		}
+		.closer-floodlight-wrap {
+			right: auto;
+			left: 50%;
+			transform: translateX(-50%);
+			width: auto;
+		}
+		.closer-beam {
+			display: block;
+			width: clamp(280px, 80vw, 400px);
+			height: 35dvh;
+			clip-path: polygon(48.5% 100%, 51.5% 100%, 100% 0%, 0% 0%);
+		}
 	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.closer-note { translate: none; }
+		.closer-note,
+		.closer-floodlight-wrap { translate: none; }
+		.closer-beam { scale: none; }
 		.closer-note :global(svg) { visibility: visible; }
 		.closer-note :global(path) { animation: none; stroke-dashoffset: 0; }
-	}
-
-	/* ===== CTA ===== */
-
-	.closer-cta {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		font-family: var(--font-mono);
-		font-size: var(--text-control);
-		font-weight: 600;
-		color: var(--signage-bg);
-		background: var(--accent);
-		text-decoration: none;
-		padding: 16px 28px;
-		min-height: 44px;
-		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
-		margin-block-end: 28px;
-		transition: background-color var(--duration-normal) var(--ease-default), border-color var(--duration-normal) var(--ease-default), color var(--duration-normal) var(--ease-default);
-		letter-spacing: 0.5px;
-	}
-	/* Color-only hover: pressBounce owns this element's transform. */
-	.closer-cta:hover {
-		background: var(--accent-hover);
-		color: var(--signage-bg);
-	}
-	.closer-cta-arrow {
-		transition: transform var(--duration-normal);
-	}
-	.closer-cta:hover .closer-cta-arrow {
-		transform: translateX(4px);
-	}
-
-	/* ===== Mobile (<768px) ===== */
-	@media (--tablet-max) {
-		.closer-core {
-			flex-direction: column;
-			align-items: stretch;
-			padding: 0 var(--space-page-x) 0;
-		}
-
-		.closer-content {
-			max-width: 100%;
-			padding-inline-start: 0;
-			order: 1;
-		}
 	}
 </style>

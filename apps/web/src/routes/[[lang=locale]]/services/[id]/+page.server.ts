@@ -1,30 +1,23 @@
-import { localeFromParams } from '#lib/utils/locale-routing.ts';
-// Load function for /services/[id] detail page.
-// Server-only so service/project reads (static content layer post-27.2)
-// resolve once on the server and hydrate via __data.json.
-
+// Server-only loader for /services/[id] so CMS reads hydrate via __data.json.
 import { error } from '@sveltejs/kit';
-import { fetchServiceSvgContents } from '#lib/utils/service-svg.ts';
+import { localeFromParams } from '#lib/utils/locale-routing.ts';
 import { catalog } from '#lib/catalog/index.ts';
 import { serviceEntries } from '#lib/server/prerender-entries.ts';
 
 export const entries = serviceEntries;
 export const prerender = entries().length > 0;
 
-export async function load({ params, fetch }: { params: { id: string; lang?: string }; fetch: typeof globalThis.fetch }) {
+export function load({ params }: { params: { id: string; lang?: string } }) {
 	const locale = localeFromParams(params);
-	const service = await catalog.services.byId(params.id);
+	const service = catalog.services.byId(params.id);
 
 	if (!service || !catalog.isAvailable({ kind: 'service', entity: service }, locale)) {
 		error(404, 'Service not found');
 	}
 
-	const services = await catalog.services.available(locale);
-	const [adjacent, relatedProjects, serviceSvgContents] = await Promise.all([
-		catalog.services.adjacent(params.id, locale),
-		catalog.projects.byService(params.id, locale),
-		fetchServiceSvgContents(fetch, services),
-	]);
+	const services = catalog.services.available(locale);
+	const adjacent = catalog.services.adjacent(params.id, locale);
+	const relatedProjects = catalog.projects.byService(params.id, locale);
 
 	return {
 		service,
@@ -32,6 +25,6 @@ export async function load({ params, fetch }: { params: { id: string; lang?: str
 		prev: adjacent.prev,
 		next: adjacent.next,
 		relatedProjects,
-		serviceSvgContents,
+		serviceSvgContents: catalog.services.svgContents(services),
 	};
 }

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { services } from '../src/lib/content/services';
 import { gotoFirstDetail, blogPostLinks, projectDetailLinks } from './_support/helpers';
+import { tokenPx } from './_support/token-color';
 
 const readers = [
 	{ kind: 'projects', links: projectDetailLinks, landmark: 'project-detail-page', body: '.sections-column .article-body:visible' },
@@ -8,9 +9,8 @@ const readers = [
 	{ kind: 'services', landmark: 'service-detail-page', body: '.sections .section-body:not([data-slot="collapsible-content"]):visible' },
 ] as const;
 
-test('project, blog and service details share the reading scale without page-wide code overflow', async ({ page, viewport }, testInfo) => {
+test('project, blog and service details share the reading scale without page-wide code overflow', async ({ page, viewport }) => {
 	const desktop = viewport!.width >= 1024;
-	const measurements = [];
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	for (const reader of readers) {
 		if (reader.kind === 'services') {
@@ -55,16 +55,10 @@ test('project, blog and service details share the reading scale without page-wid
 			fixture.remove();
 			return result;
 		});
-		measurements.push({ kind: reader.kind, width: viewport!.width, ...sample });
 		const railBody = page.locator('.reading-support p:visible').first();
 		if (await railBody.count()) {
 			const size = await railBody.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-			measurements.push({ kind: reader.kind, supportingBody: size });
 			expect.soft(size).toBe(18);
-		}
-		if (reader.kind === 'projects') {
-			const metric = page.locator('[data-slot="metric-display"] .metric-value:visible').first();
-			if (await metric.count()) measurements.push({ projectCompactMetric: await metric.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)) });
 		}
 		expect.soft(sample.body).toBe(desktop ? 20 : 19);
 		for (const size of sample.prose) expect.soft(size).toBe(desktop ? 20 : 19);
@@ -77,25 +71,17 @@ test('project, blog and service details share the reading scale without page-wid
 		expect.soft(sample.fontsLoaded).toBe(true);
 		await expect.soft(page.locator('.section-header .section-title:visible').first()).toHaveCSS('font-size', `${desktop ? 22 : 20}px`);
 		if (reader.kind === 'services') {
-			const metric = page.locator(desktop ? '.impact-value:visible' : '.metric-inline-value:visible').first();
-			// The published metric reads at reading size (owner, D-M5): the title step on the rail, the heading step inline.
-			const [size, expected] = await metric.evaluate((element, token) => {
-				const probe = document.body.appendChild(document.createElement('span'));
-				probe.style.fontSize = `var(${token})`;
-				const reference = parseFloat(getComputedStyle(probe).fontSize);
-				probe.remove();
-				return [parseFloat(getComputedStyle(element).fontSize), reference];
-			}, desktop ? '--text-title' : '--text-heading');
-			measurements.push({ serviceImpact: size });
+			const metric = page.locator(desktop ? '.impact-metric .metric-value:visible' : '.metric-inline .metric-value:visible').first();
+			const [size, expected] = [
+				await metric.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+				await tokenPx(page, desktop ? '--text-title' : '--text-heading'),
+			];
 			expect.soft(size).toBeCloseTo(expected, 1);
 		}
-		await body.scrollIntoViewIfNeeded();
-		await page.screenshot({ path: testInfo.outputPath(`${reader.kind}-${desktop ? 'desktop' : 'mobile'}.png`) });
 	}
-	await testInfo.attach('reading-scale.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' });
 });
 
-test('article text remains readable at 200 percent with user spacing and contained code scrolling', async ({ page, viewport }, testInfo) => {
+test('article text remains readable at 200 percent with user spacing and contained code scrolling', async ({ page, viewport }) => {
 	test.skip(viewport!.width >= 1024, 'One narrow-viewport override check.');
 	await gotoFirstDetail(page, '/projects', projectDetailLinks, 'project-detail-page');
 	await expect(page.getByTestId('sections-toggle').filter({ visible: true }).first().locator('span')).toHaveCount(1);
@@ -120,5 +106,4 @@ test('article text remains readable at 200 percent with user spacing and contain
 	expect(result.pageFits).toBe(true);
 	await body.locator('pre').last().focus();
 	await expect(body.locator('pre').last()).toBeFocused();
-	await page.screenshot({ path: testInfo.outputPath('project-mobile-200-percent-spacing.png') });
 });

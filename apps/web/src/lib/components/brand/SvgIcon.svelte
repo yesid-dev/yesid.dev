@@ -13,6 +13,7 @@
 		svgContent,
 		animation = 'draw-fill' as BlogAnimation,
 		size = 48,
+		framed = true,
 		trigger = 'load' as 'load' | 'scroll',
 		hovered = false,
 		still = false,
@@ -21,7 +22,8 @@
 	}: {
 		svgContent: string;
 		animation?: BlogAnimation;
-		size?: number;
+		size?: number | string;
+		framed?: boolean;
 		trigger?: 'load' | 'scroll';
 		hovered?: boolean;
 		/** The still form: no entrance and no morph; the drawing stands as drawn. Default: false. */
@@ -70,10 +72,11 @@
 	bind:this={container}
 	data-slot="svg-icon"
 	class={cn(
-		'flex items-center justify-center overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] transition-border-color duration-300',
+		'svg-icon flex items-center justify-center overflow-hidden',
+		framed && 'rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] transition-border-color duration-300',
 		className
 	)}
-	style="--svg-icon-size: {size}px; width: var(--svg-icon-size); height: var(--svg-icon-size);"
+	style:--svg-icon-size={typeof size === 'number' ? `${size}px` : size}
 	aria-hidden="true"
 	role="presentation"
 	use:morphHover={{ enabled: entranceDone && !still, hovered }}
@@ -82,3 +85,10 @@
 >
 	{@html svgContent}
 </div>
+
+<style>
+	.svg-icon {
+		width: var(--svg-icon-size, 48px);
+		height: var(--svg-icon-size, 48px);
+	}
+</style>

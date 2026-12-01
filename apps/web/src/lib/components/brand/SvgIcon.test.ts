@@ -4,12 +4,7 @@ import { flushSync } from 'svelte';
 import { gsap } from '@yesid/motion/utils/gsap';
 import SvgIcon from './SvgIcon.svelte';
 
-// Mock shapes utils so getMorphShapes doesn't invoke the real adapter.
 vi.mock('#lib/utils/shapes.ts', () => ({
-	getMorphShapes: vi.fn(async () => [
-		{ id: 'triangle', label: 'Triangle', path: 'M24 8 L40 38 L8 38 Z', viewbox: '0 0 48 48', sort: 1 },
-		{ id: 'circle', label: 'Circle', path: 'M24 8 A16 16 0 1 1 23.99 8 Z', viewbox: '0 0 48 48', sort: 2 },
-	]),
 	pickRandomShape: vi.fn((shapes: { path: string }[], _lastIdx: number) => ({
 		shape: shapes[0],
 		index: 0,
@@ -54,6 +49,15 @@ describe('SvgIcon', () => {
 		const { container } = render(SvgIcon, { props: { svgContent: MOCK_SVG, class: 'my-custom' } });
 		const el = container.querySelector('[data-slot="svg-icon"]');
 		expect(el?.classList.contains('my-custom')).toBe(true);
+	});
+
+	it('omits border and background classes when framed is false and accepts CSS size values', () => {
+		const { container } = render(SvgIcon, { props: { svgContent: MOCK_SVG, framed: false, size: '100%' } });
+		const el = container.querySelector('[data-slot="svg-icon"]') as HTMLElement;
+		expect(el.classList.contains('border')).toBe(false);
+		expect(el.style.getPropertyValue('--svg-icon-size')).toBe('100%');
+		expect(el.style.width).toBe('');
+		expect(el.style.height).toBe('');
 	});
 
 	describe('morph timing', () => {

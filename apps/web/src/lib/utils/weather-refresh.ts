@@ -1,15 +1,34 @@
-// Client-side weather refresh. Every page prerenders (`+layout.server.ts:36`), and
-// `fetchMontrealWeather` returns `null` while building (`weather.ts` building guard), so in
-// production the `weather` prop ships as `null` and this fetch is the only source of
-// weather in the browser. (The prop is real under `vite dev` and in unit tests, which is
-// why consumers still render it first.) EN must omit `?lang=` so the `/api/weather` URL —
-// and therefore its edge cache key (`api/weather/+server.ts` s-maxage) — stays
-// byte-identical to the pre-i18n form; fr/es append it so OpenWeather localizes
-// `condition`.
+// Client-side weather refresh. Prerendered pages ship without baked weather and hydrate
+// from GET /api/weather. EN omits ?lang= so the default edge cache key stays bare;
+// fr/es append ?lang= so OpenWeather localizes condition text.
 
 import type { Locale } from '#lib/types.ts';
-import type { WeatherData } from '#lib/utils/weather.ts';
 import { DEFAULT_LOCALE } from '#lib/utils/locale.ts';
+
+export interface WeatherData {
+	temp: number;
+	condition: string;
+	icon: string;
+	/** OpenWeather condition id (2xx storm, 3xx drizzle, 5xx rain, 6xx snow, 7xx atmosphere, 80x clouds). */
+	id?: number;
+	/** Cloud cover, percent. */
+	clouds?: number;
+	/** Wind in m/s; direction it blows FROM, degrees clockwise from north. */
+	windSpeed?: number;
+	windDeg?: number;
+	windGust?: number;
+	/** Precipitation over the last hour, mm. */
+	rain1h?: number;
+	snow1h?: number;
+	/** Visibility in metres (OpenWeather caps it at 10 000). */
+	visibility?: number;
+	feelsLike?: number;
+	humidity?: number;
+	/** Unix seconds (UTC). */
+	sunrise?: number;
+	sunset?: number;
+	dt?: number;
+}
 
 export async function fetchFreshWeather(locale: Locale): Promise<WeatherData | null> {
 	try {

@@ -40,11 +40,11 @@ describe('blog date disclosure', () => {
 		expect(screen.queryByText(/^(Language|Langue|Idioma)$/i)).toBeNull();
 	});
 
-	it('fills a chosen tag orange through the kit consistent selection style', () => {
+	it('marks a chosen tag active through the kit FilterGroup', () => {
 		const { container } = render(BlogFilterSidebar, { props: {
 			tags: ['sql'], activeTag: 'sql', onTagSelect: vi.fn(),
 		} });
-		const chosen = container.querySelector('[data-selected-style="consistent"][aria-checked="true"]');
+		const chosen = container.querySelector('[data-slot="toggle-group-item"][aria-checked="true"]');
 		expect(chosen).not.toBeNull();
 		expect(chosen?.textContent?.trim()).toBe('sql');
 	});

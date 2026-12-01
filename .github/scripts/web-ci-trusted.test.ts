@@ -4,16 +4,21 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const workflow = readFileSync(new URL('../workflows/web.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-// Exercise the actual workflow bootstrap, including both independent jobs.
-const bootstraps = [...workflow.matchAll(/      - name: Materialize trusted policy[\s\S]*?        run: \|\n((?:          .*\n)+)/g)]
-	.map(match => match[1]!.replace(/^          /gm, ''));
+const action = readFileSync(new URL('../actions/materialize-policy/action.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const bootstrapMatch = /    - name: Materialize trusted policy[\s\S]*?      run: \|\n((?:        .*\n)+)/.exec(action);
+const bootstrap = bootstrapMatch?.[1]?.replace(/^        /gm, '') ?? '';
 const realPolicy = readFileSync(new URL('./web-ci.ts', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const pin = readFileSync(new URL('../../.bun-version', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
 
-test.each([0, 1])('trusted policy bootstrap %s uses the event base and rejects forged policy', index => {
-	const script = bootstraps[index]!;
-	expect(bootstraps).toHaveLength(2);
+test('both classify and ci invoke the shared trusted-policy action', () => {
+	const invocations = [...workflow.matchAll(/uses: \.\/\.github\/actions\/materialize-policy/g)];
+	expect(invocations).toHaveLength(2);
+	expect(bootstrap.length).toBeGreaterThan(0);
+});
+
+test('trusted policy bootstrap uses the event base and rejects forged policy', () => {
+	const script = bootstrap;
 	const root = mkdtempSync(join(tmpdir(), 'web-ci-trust-'));
 	const repo = join(root, 'repo');
 	mkdirSync(repo);

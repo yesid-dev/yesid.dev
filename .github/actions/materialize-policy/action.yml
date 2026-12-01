@@ -1,0 +1,75 @@
+name: Materialize trusted policy
+description: Materialize .github/scripts and .bun-version from the trusted base revision and install Bun.
+
+inputs:
+  event-name:
+    description: GitHub Actions event name
+    required: true
+  base-sha:
+    description: Event base commit SHA (merge_group or pull_request)
+    required: false
+    default: ''
+
+outputs:
+  directory:
+    description: Temporary directory holding trusted policy files
+    value: ${{ steps.policy.outputs.directory }}
+  git_dir:
+    description: Absolute path to the repository git directory
+    value: ${{ steps.policy.outputs.git_dir }}
+  revision:
+    description: Resolved trusted commit SHA
+    value: ${{ steps.policy.outputs.revision }}
+  force_e2e:
+    description: Whether to force E2E execution when merge_group base is untrusted
+    value: ${{ steps.policy.outputs.force_e2e }}
+
+runs:
+  using: composite
+  steps:
+    # Keep policy dependencies and load-time data under .github/scripts. The
+    # current closure uses only node:fs and git; never resolve PR config/modules.
+    - name: Materialize trusted policy
+      id: policy
+      env:
+        EVENT_NAME: ${{ inputs.event-name }}
+        BASE_SHA: ${{ inputs.base-sha }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+        force_e2e=false
+        if [[ "$EVENT_NAME" == merge_group ]]; then
+          if [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] &&
+            git merge-base --is-ancestor "$BASE_SHA" origin/main &&
+            git cat-file -e "$BASE_SHA:.github/scripts/web-ci.ts" &&
+            git cat-file -e "$BASE_SHA:.bun-version"; then
+            revision="$BASE_SHA"
+          else
+            echo '::warning::Unreadable or untrusted merge-group base; use main policy and run everything.'
+            revision="$(git rev-parse origin/main)"
+            force_e2e=true
+          fi
+        elif [[ "$EVENT_NAME" == pull_request ]]; then
+          [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          git merge-base --is-ancestor "$BASE_SHA" origin/main
+          revision="$BASE_SHA"
+        else
+          revision="$(git rev-parse origin/main)"
+        fi
+        policy_dir="$(mktemp -d "$RUNNER_TEMP/web-ci.XXXXXX")"
+        git ls-tree -r --name-only -z "$revision" -- .github/scripts > "$policy_dir/paths"
+        while IFS= read -r -d '' path; do
+          mkdir -p "$policy_dir/$(dirname "$path")"
+          git show "$revision:$path" > "$policy_dir/$path"
+        done < "$policy_dir/paths"
+        git show "$revision:.bun-version" > "$policy_dir/.bun-version"
+        test -s "$policy_dir/.github/scripts/web-ci.ts"
+        echo "directory=$policy_dir" >> "$GITHUB_OUTPUT"
+        echo "git_dir=$(git rev-parse --absolute-git-dir)" >> "$GITHUB_OUTPUT"
+        echo "revision=$revision" >> "$GITHUB_OUTPUT"
+        echo "force_e2e=$force_e2e" >> "$GITHUB_OUTPUT"
+
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version-file: ${{ steps.policy.outputs.directory }}/.bun-version

@@ -78,6 +78,18 @@ export function directusSource(context: LiveExportContext): ExportSource {
 	return createLiveSource((module) => module.fetch(context));
 }
 
+const MEDIA_OUTPUT_MODULES = EXPORT_MODULES.filter(
+	(module) => module.name === 'media-assets' || module.name === 'media-variants',
+);
+
+/** Validate only the media-assets and media-variants outputs mutated by prepareBuildMedia. */
+export function validateMediaOutputs(data: ExportData): void {
+	for (const module of MEDIA_OUTPUT_MODULES) {
+		const result = module.schema.safeParse(data);
+		if (!result.success) throw schemaError(module.name, result.error, data);
+	}
+}
+
 /** Check raw values but retain their bytes: schema defaults/stripping must not rewrite editorial data. */
 export function validateExport(
 	data: ExportData,

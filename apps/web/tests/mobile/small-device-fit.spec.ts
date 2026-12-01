@@ -1,17 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-// Small-device fit guard.
-//
-// The phone matrix in playwright.config.ts starts at iPhone 12 (390px), so the
-// 360-375px band — Galaxy S23 (360x780) and iPhone SE (375x667) — was never
-// tested. That blind spot let a batch of mobile-fit regressions ship: the
-// floating nav clipping page titles, the home hero overflowing the short
-// viewport (clipping before the SQL demo), the Terminus board crushing its
-// description column into one-character-per-line, and the open menu options
-// riding up under the pill. This spec locks each of those down at the two
-// real-device viewports it now runs under (iphone-se + galaxy-s23 profiles,
-// plus iphone-12 via the single-phone set).
-//
+// Small-device fit guard for 360-375px phone viewports.
+// Locks floating nav clearance, hero CTA reachability, and Terminus board row width.
 
 // Reduced motion renders the home hero in its final static state (the GSAP
 // intro otherwise hides the text behind an animation). Applied via media
@@ -28,9 +18,7 @@ async function pillBottom(page: import('@playwright/test').Page): Promise<number
 }
 
 test.describe('small-device fit', () => {
-	// Phone-layout widths only — above 768px the desktop composition takes over
-	// and these assertions do not apply (the spec should not reach ipad-mini via
-	// the config, but guard anyway).
+	// Phone-layout widths only: above 768px the desktop composition takes over.
 	test.skip(({ viewport }) => !viewport || viewport.width >= 768, 'phone-layout widths only');
 
 	test('home headline clears nav and both CTAs remain reachable', async ({

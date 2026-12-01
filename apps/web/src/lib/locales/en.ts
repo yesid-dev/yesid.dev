@@ -5,7 +5,6 @@ export const en = {
 			closeMenuAria: 'Close menu',
 			menuOverlayAria: 'Navigation menu',
 			themeToggleAria: 'Dark theme',
-			menuOverlayFooterLabel: 'NAVIGATION · ALL ROUTES',
 			skipToContentLabel: 'Skip to content',
 			localeSwitcherAria: 'Language',
 			languageNames: { en: 'English', fr: 'Français', es: 'Español' },

@@ -4,7 +4,7 @@ import { services } from '#lib/content/services.ts';
 import { blogPosts } from '#lib/content/blog.ts';
 import { sitePages } from '#lib/content/site-pages.ts';
 import type { Locale, Project, Service, BlogPost } from '#lib/types.ts';
-import { canonicalFor } from '#lib/utils/seo-defaults.ts';
+import { canonicalFor } from '#lib/seo/site.ts';
 import { ogSlugParam } from '#lib/og/og-path.ts';
 import { projectEntries, serviceEntries, blogEntriesFor } from './prerender-entries';
 import { llmsTxt, llmsFullTxt } from './llms';

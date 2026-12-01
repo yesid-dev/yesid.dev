@@ -12,14 +12,14 @@
 	import MermaidDiagram from './MermaidDiagram.svelte';
 
 	const locale = getLocale();
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 
 	let {
 		data,
 		highlightedHtml,
 	}: { data: CodeBlockData['data']; highlightedHtml?: string } = $props();
 
-	const codeChrome = siteLabels.blogChrome.detail.code;
+	const codeChrome = sitePageLabels.blogChrome.detail.code;
 	const copy = {
 		label: resolveLocale(codeChrome.copyLabel, locale),
 		ariaLabel: resolveLocale(codeChrome.copyAria, locale),

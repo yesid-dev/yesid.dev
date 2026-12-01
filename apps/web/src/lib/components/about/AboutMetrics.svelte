@@ -1,7 +1,6 @@
 <!--
-  Fun facts (owner live QA, DEV-43): four short sentences in reading ink, each figure in bold
-  (D-M6: no metric styling on jokes). Keep the original compact card footprint, with four
-  quadrants gathering toward the central intersection. Content can grow when text is enlarged.
+  Fun facts card: four short sentences in reading ink arranged in four quadrants around
+  a central hand-drawn orange cross.
 -->
 <script lang="ts">
 	import type { AboutMetric } from '#lib/types.ts';
@@ -17,7 +16,7 @@
 </script>
 
 <Card class="h-full p-3" data-testid="about-metrics" data-ripple-exempt>
-	<div class="metrics-shell relative flex h-full flex-col">
+	<div class="relative flex h-full flex-col">
 		<AboutCardHeading text={heading} />
 
 		<div class="metrics-field">
@@ -37,10 +36,6 @@
 </Card>
 
 <style>
-	.metrics-shell {
-		container: about-facts / inline-size;
-	}
-
 	.metrics-field {
 		position: relative;
 		display: flex;

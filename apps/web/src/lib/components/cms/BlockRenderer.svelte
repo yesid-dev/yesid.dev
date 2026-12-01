@@ -1,25 +1,29 @@
 <script lang="ts">
 	import { groupImageLayouts } from './image-layouts';
 	import type { BlockEditorBlock, BlockEditorDoc } from '@repo/shared';
+	import { Separator } from '@yesid/ui/separator';
+	import { isPortraitFile } from '#lib/components/media/media-source.ts';
 	import Heading from './blocks/Heading.svelte';
 	import Paragraph from './blocks/Paragraph.svelte';
-	import Table from './blocks/Table.svelte';
+	import Table, { type PreparedTables } from './blocks/Table.svelte';
 	import NestedList from './blocks/NestedList.svelte';
 	import CodeBlock from './blocks/CodeBlock.svelte';
 	import Quote from './blocks/Quote.svelte';
-	import Delimiter from './blocks/Delimiter.svelte';
 	import ImageBlock, { ARTICLE_COLUMN } from './blocks/ImageBlock.svelte';
 
 	let {
 		doc,
 		codeHighlights,
+		preparedTables,
 		headingIds,
 		headingAliases,
 	}: {
 		doc: BlockEditorDoc;
-		/** block.id → server-highlighted HTML ($lib/server/code-highlights).
+		/** block.id -> server-highlighted HTML ($lib/server/code-highlights).
 		 *  Absent entries render as plain escaped <pre> inside CodeBlock. */
 		codeHighlights?: Readonly<Record<string, string>>;
+		/** block.id -> server-sanitized table cells ($lib/server/code-highlights). */
+		preparedTables?: PreparedTables;
 		/** Explicit body-section keys for callers with a matching contents navigation. */
 		headingIds?: Readonly<Record<string, string>>;
 		headingAliases?: Readonly<Record<string, string>>;
@@ -27,7 +31,7 @@
 	const groups = $derived(groupImageLayouts(doc.blocks));
 	const GRID_GAP = 24;
 	const isPortrait = (block: BlockEditorBlock) =>
-		block.type === 'image' && (block.data.file.height ?? 0) > (block.data.file.width ?? Infinity);
+		block.type === 'image' && isPortraitFile(block.data.file);
 	/** Desktop column width for a row of n columns, or a beside layout's image column. */
 	const rowSlot = (n: number) => Math.round((ARTICLE_COLUMN - GRID_GAP * (n - 1)) / n);
 	const besideSlot = (block: BlockEditorBlock) =>
@@ -40,7 +44,7 @@
 	{:else if block.type === 'paragraph'}
 		<Paragraph data={block.data} />
 	{:else if block.type === 'table'}
-		<Table data={block.data} />
+		<Table data={block.data} preparedRows={preparedTables?.[block.id]} />
 	{:else if block.type === 'nestedlist'}
 		<NestedList style={block.data.style} items={block.data.items} />
 	{:else if block.type === 'code'}
@@ -48,7 +52,9 @@
 	{:else if block.type === 'quote'}
 		<Quote data={block.data} />
 	{:else if block.type === 'delimiter'}
-		<Delimiter />
+		<div role="separator" aria-orientation="horizontal" class="delimiter">
+			<Separator variant="hand-drawn" />
+		</div>
 	{:else if block.type === 'image'}
 		<ImageBlock data={block.data} {slot} />
 	{/if}
@@ -74,6 +80,7 @@
 {/each}
 
 <style>
+	.delimiter { margin: 0; padding: 0; }
 	.image-row, .image-beside { display: grid; gap: 1.5rem; min-width: 0; }
 	.image-row > div, .image-beside > div { min-width: 0; overflow-wrap: anywhere; }
 	@media (min-width: 768px) {

@@ -181,6 +181,7 @@ describe('export review regressions', () => {
 							id: 'http-service',
 							station: 1,
 							svg: 'service-http.svg',
+							projects: [{ project_id: 'http-project' }],
 							translations: [
 								{
 									languages_code: 'en',
@@ -189,9 +190,6 @@ describe('export review regressions', () => {
 								},
 							],
 						},
-					],
-					'/items/projects_services': [
-						{ service_id: 'http-service', project_id: 'http-project' },
 					],
 					'/items/site_pages': fixture.data.sitePages.map((page, index) => ({
 						id: String(index),
@@ -233,7 +231,6 @@ describe('export review regressions', () => {
 				new Set([
 					'/items/projects',
 					'/items/services',
-					'/items/projects_services',
 					'/items/site_pages',
 				]),
 			);

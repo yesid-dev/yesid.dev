@@ -1,7 +1,7 @@
 import { readItems } from '@directus/sdk';
 import { z } from 'zod';
 import { RouteSeoOverrideSchema, type RouteSeoOverride } from '@repo/shared';
-import { toLocalizedFields } from '../locale';
+import { sortNullsLast, toLocalizedFields, unwrapRelationId } from '../locale';
 import type { FetcherContext } from './types';
 
 export interface DirectusRouteSeoTranslationRow {
@@ -19,25 +19,14 @@ export interface DirectusRouteSeoRow {
 	translations?: DirectusRouteSeoTranslationRow[];
 }
 
-function fileId(value: DirectusRouteSeoRow['og_image']): string | null {
-	if (!value) return null;
-	if (typeof value === 'string') return value;
-	return typeof value.id === 'string' && value.id.length > 0 ? value.id : null;
-}
-
 export function orderRouteSeoRows(rows: readonly DirectusRouteSeoRow[]): DirectusRouteSeoRow[] {
-	return [...rows].sort((a, b) => {
-		const sa = a.sort ?? Number.MAX_SAFE_INTEGER;
-		const sb = b.sort ?? Number.MAX_SAFE_INTEGER;
-		if (sa !== sb) return sa - sb;
-		return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
-	});
+	return sortNullsLast(rows, (row) => row.path);
 }
 
 export function toRouteSeoOverride(row: DirectusRouteSeoRow): RouteSeoOverride {
 	const value: RouteSeoOverride = {
 		path: row.path,
-		ogImage: fileId(row.og_image),
+		ogImage: unwrapRelationId(row.og_image),
 		...toLocalizedFields(row.translations, [
 			['title', 'title', 'nullable'],
 			['description', 'description', 'nullable'],

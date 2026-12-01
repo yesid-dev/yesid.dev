@@ -1,8 +1,6 @@
 <!--
-  Languages (owner live QA, DEV-43): the card is its imagery again. The plain sentence-case heading
-  sits inside the top-left of the photo stack, where the old "STOP 0n · NAME" badge stood, so the
-  photos keep the card's whole height; no number, lamp or glow. The readable names, the flag
-  hover/tap and the shared About/Home behaviour stay as they are.
+  Languages card: stacked flag imagery with an overlaid sentence-case heading so photos
+  keep the full card height.
 -->
 <script lang="ts">
 	import type { AboutLanguage } from '#lib/types.ts';
@@ -67,7 +65,7 @@
 {/snippet}
 
 <Card class="languages-plain relative h-full !gap-0 overflow-hidden !py-0" data-testid="about-languages">
-	<AboutCardHeading text={heading} class="languages-heading" />
+	<AboutCardHeading text={heading} overlay />
 	<div class="relative flex h-full flex-col">
 		{@render flags()}
 	</div>
@@ -135,19 +133,6 @@
 		text-shadow: none;
 		text-transform: uppercase;
 		white-space: nowrap;
-	}
-
-	/* The heading sits on the imagery, in the card's top-left, above the flags and never clipped by
-	   them. A halo in the card ink keeps it legible over any flag, in both themes, with no plate. */
-	:global(.languages-heading) {
-		position: absolute;
-		z-index: 20;
-		inset-block-start: 0.75rem;
-		inset-inline-start: 1rem;
-		max-inline-size: calc(100% - 2rem);
-		text-shadow:
-			0 1px 2px var(--background),
-			0 0 10px color-mix(in srgb, var(--background) 88%, transparent);
 	}
 
 	:global([data-theme="light"]) .language-flag :global(.flag-image),

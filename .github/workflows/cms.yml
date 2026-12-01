@@ -3,7 +3,7 @@ name: cms
 # CI for apps/cms (Directus config → Railway).
 #
 # Task 22 (post-21): replaced curl-based /schema/diff + /schema/apply with
-# `bun run sync:diff` / `bun run sync:push` — directus-sync CLI backed by
+# `bun run sync:diff` / `bun run sync:push` - directus-sync CLI backed by
 # directus-extension-sync@3.0.6 on the Railway Directus image.
 #
 # Jobs:
@@ -20,12 +20,12 @@ name: cms
 # (Bun + cache restores + install). concurrency cancel-in-progress on
 # pull_request kills duplicate runs on force-push / fast follow-up commits.
 #
-# Required GitHub secrets (Settings → Secrets and variables → Actions):
-#   DIRECTUS_PROD_ADMIN_TOKEN      = static admin token (cms.yesid.dev/admin →
-#                                    User Profile → Token → Generate). Bypasses
-#                                    OTP — required since admin enrolled 2FA in
+# Required GitHub secrets (Settings -> Secrets and variables -> Actions):
+#   DIRECTUS_PROD_ADMIN_TOKEN      = static admin token (cms.yesid.dev/admin ->
+#                                    User Profile -> Token -> Generate). Bypasses
+#                                    OTP - required since admin enrolled 2FA in
 #                                    slice 18j (2026-04-30).
-# DIRECTUS_URL is hardcoded (public domain — not a secret).
+# DIRECTUS_URL is hardcoded (public domain - not a secret).
 #
 # Source: Notion slice-18 plan, Phase 2 Task 22.
 
@@ -75,12 +75,16 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Type check apps/cms
-        working-directory: apps/cms
-        run: bun run check
+        env:
+          TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+          TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+        run: bun x turbo run check --filter=@repo/cms
 
       - name: Run apps/cms unit tests (fixtures + seed dry-runs + sync-push + lib)
-        working-directory: apps/cms
-        run: bun test
+        env:
+          TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+          TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+        run: bun x turbo run test --filter=@repo/cms
 
   live-diff:
     # The live comparison needs the production API, so it runs only after main
@@ -106,7 +110,7 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: sync:diff — preview diff vs prod
+      - name: sync:diff - preview diff vs prod
         working-directory: apps/cms
         env:
           DIRECTUS_ADMIN_TOKEN: ${{ secrets.DIRECTUS_PROD_ADMIN_TOKEN }}
@@ -115,7 +119,7 @@ jobs:
   push:
     # Apply apps/cms/directus/**.json to cms.yesid.dev. workflow_dispatch only.
     # Gated by environment:production for operator review. WARN: schema/
-    # permissions/flows changes can affect live content — review diff first.
+    # permissions/flows changes can affect live content - review diff first.
     if: |
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.action == 'push' &&
@@ -134,7 +138,7 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: sync:push — apply to production
+      - name: sync:push - apply to production
         working-directory: apps/cms
         env:
           DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH: '1'

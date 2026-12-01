@@ -50,11 +50,6 @@ export function sunTimes(ms: number): SunTimes {
 /** The sun's upper edge sets at -0.833 degrees (refraction plus the solar radius). */
 export const SUNSET_ALTITUDE = -0.833;
 
-/** Night is from sunset to sunrise: the card turns dark. */
-export function isNightAt(ms: number): boolean {
-	return sunAt(ms).altitude < SUNSET_ALTITUDE;
-}
-
 /** The next sunrise or sunset after `ms`, when the card's light changes. */
 export function nextSunEvent(ms: number): number {
 	const { sunrise, sunset } = sunTimes(ms);
@@ -67,10 +62,6 @@ export function nextSunEvent(ms: number): number {
 export const MOONRISE_ALTITUDE = 0.125;
 /** Around new moon the sliver is too thin to see. */
 export const MOON_MIN_FRACTION = 0.03;
-
-export function moonAltitude(ms: number): number {
-	return moonAt(ms).altitude;
-}
 
 /**
  * The lit part of the moon for a disc of radius r centred on 0,0, with the

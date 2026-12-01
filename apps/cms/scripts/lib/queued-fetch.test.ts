@@ -183,4 +183,50 @@ describe('createQueuedFetch', () => {
 		const res = await fetcher('http://localhost/fast');
 		expect(res.status).toBe(200);
 	});
+
+	it('releases concurrency slots during retry backoff so other requests can proceed', async () => {
+		let releaseRetrySleep!: () => void;
+		const retrySleeping = new Promise<void>((resolve) => {
+			releaseRetrySleep = resolve;
+		});
+		let flakyCalls = 0;
+		const events: string[] = [];
+
+		const fake = async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith('/flaky')) {
+				flakyCalls++;
+				events.push(`flaky-${flakyCalls}`);
+				return flakyCalls === 1 ? makeResponse(503) : makeResponse(200, 'ok');
+			}
+			events.push('fast');
+			return makeResponse(200, 'fast');
+		};
+
+		let sleepEntered!: () => void;
+		const entered = new Promise<void>((resolve) => {
+			sleepEntered = resolve;
+		});
+
+		const fetcher = createQueuedFetch({
+			fetch: fake,
+			maxConcurrent: 1,
+			minTime: 0,
+			retries: 1,
+			sleep: async () => {
+				sleepEntered();
+				await retrySleeping;
+			},
+		});
+
+		const first = fetcher('http://localhost/flaky');
+		await entered;
+		const second = await fetcher('http://localhost/fast');
+		expect(second.status).toBe(200);
+		expect(events).toEqual(['flaky-1', 'fast']);
+
+		releaseRetrySleep();
+		expect((await first).status).toBe(200);
+		expect(events).toEqual(['flaky-1', 'fast', 'flaky-2']);
+	});
 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
-import { LocalizedBlockEditorDocSchema } from '../types/blocks';
+import { LocalizedBlockEditorDocSchema } from './blocks';
 
 export const LegalPageSchema = z.object({
 	slug: z.string().min(1),

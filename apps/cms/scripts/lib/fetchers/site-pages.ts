@@ -1,20 +1,12 @@
 /**
- * site-pages fetcher — reads the `site_pages` registry collection (slice-26.1)
- * and returns PUBLISHED rows only, ordered by `sort` (then `path` tiebreak so
- * output stays deterministic when sorts collide).
- *
- * The emitted module (apps/web/src/lib/content/site-pages.ts) is the
- * enforcement point of the cascade contract: a row's absence from the array
- * IS the hidden signal — the route gate 404s, the sitemap drops the path, and
- * the nav fetcher (lib/fetchers/nav.ts) hides any link pointing at it.
- * Archiving a row in Directus fires the rebuild Flow, so the static export
- * picks the change up automatically.
+ * site-pages fetcher: reads the `site_pages` registry collection and returns
+ * published rows only, ordered by `sort` (nulls last) with `path` tiebreak.
  */
 
 import { readItems } from '@directus/sdk';
 import { z } from 'zod';
 import { SitePageSchema, type SitePage } from '@repo/shared';
-import { toLocalizedFields } from '../locale';
+import { sortNullsLast, toLocalizedFields } from '../locale';
 import type { FetcherContext } from './types';
 
 export interface DirectusSitePageTranslation {
@@ -31,7 +23,7 @@ export interface DirectusSitePageRow {
 	translations?: DirectusSitePageTranslation[];
 }
 
-/** Pure transform — DirectusSitePageRow → SitePage. Tested standalone. */
+/** Pure transform: DirectusSitePageRow -> SitePage. */
 export function toSitePage(raw: DirectusSitePageRow): SitePage {
 	return {
 		path: raw.path,
@@ -40,28 +32,26 @@ export function toSitePage(raw: DirectusSitePageRow): SitePage {
 	};
 }
 
-/**
- * Pure ordering helper — `sort` ascending (nulls last), `path` tiebreak.
- * Keeps the emitted array byte-stable across runs even if the CMS returns
- * rows in a different order or with duplicate/missing sort values.
- */
+/** Order by `sort` ascending (nulls last) with `path` tiebreak for deterministic output. */
 export function orderSitePageRows(rows: readonly DirectusSitePageRow[]): DirectusSitePageRow[] {
-	return [...rows].sort((a, b) => {
-		const sa = a.sort ?? Number.MAX_SAFE_INTEGER;
-		const sb = b.sort ?? Number.MAX_SAFE_INTEGER;
-		if (sa !== sb) return sa - sb;
-		return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
-	});
+	return sortNullsLast(rows, (row) => row.path);
 }
 
-/** Fetch + validate all published site_pages rows. Archived rows never leave the CMS. */
+/** Fetch and validate all published site_pages rows. Archived rows never leave the CMS. */
 export async function fetchSitePages({ client }: FetcherContext): Promise<readonly SitePage[]> {
 	const rows = (await client.request(
 		readItems('site_pages', {
 			filter: {
 				status: { _eq: 'published' },
 			} as unknown as Record<string, unknown>,
-			fields: ['id', 'status', 'path', 'type', 'sort', 'translations.*'] as unknown as (keyof DirectusSitePageRow)[],
+			fields: [
+				'id',
+				'status',
+				'path',
+				'type',
+				'sort',
+				'translations.*',
+			] as unknown as (keyof DirectusSitePageRow)[],
 			sort: ['sort'],
 			limit: -1,
 		}),
@@ -69,7 +59,7 @@ export async function fetchSitePages({ client }: FetcherContext): Promise<readon
 
 	if (rows.length === 0) {
 		throw new Error(
-			'[fetchSitePages] no published site_pages rows found — an empty registry would 404 the entire site. Seed/publish at least the / row.',
+			'[fetchSitePages] no published site_pages rows found: an empty registry would 404 the entire site. Seed/publish at least the / row.',
 		);
 	}
 

@@ -13,7 +13,7 @@ it('every walked content module belongs to the exporter registry', () => {
 				'--eval',
 				`
 		import { basename } from 'node:path';
-		import { buildEmitConfigs } from './apps/cms/scripts/lib/emitters/configs.ts';
+		import { buildEmitConfigs } from './apps/cms/scripts/lib/export-modules.ts';
 		import fixture from './packages/shared/fixtures/export-data.json';
 		console.log(JSON.stringify(buildEmitConfigs({ ...fixture.data, mediaAssets: {}, mediaVariants: {} }, '.')
 			.map(config => basename(config.filePath))));

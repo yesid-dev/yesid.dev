@@ -1,7 +1,7 @@
 import type { Project } from '#lib/types.ts';
 import { describe, expect, it } from 'vitest';
 import { createContentCatalog } from '#lib/catalog/index.ts';
-import { projectsSlugSeoFactory } from '#lib/adapters/route-seo-factories.ts';
+import { projectsSlugSeoFactory } from '#lib/seo/resolve.ts';
 import { projectFactory } from '../../tests/factories';
 import { projects } from '#lib/content/projects.ts';
 import { createOgCardRenderer } from './render';
@@ -10,7 +10,7 @@ import { escapeXml } from './card';
 import { loadOgTitle } from './load-title';
 import { render } from 'svelte/server';
 import { SeoHead } from '@yesid/ui/head';
-import { seoHeadProps } from '#lib/utils/seo-defaults.ts';
+import { seoHeadProps } from '#lib/seo/site.ts';
 import { projectCopy } from './project-copy';
 import { SHARE_CTA, withShareCta } from './share-copy';
 
@@ -21,10 +21,10 @@ const oneLiner = {
 	fr: 'Une ligne du CMS qui change lorsque la personne responsable modifie le projet.',
 	es: 'Una línea del CMS que cambia cuando la persona responsable modifica el proyecto.',
 };
-async function outputs(project: ReturnType<typeof projectFactory.build>, locale: typeof locales[number]) {
+function outputs(project: ReturnType<typeof projectFactory.build>, locale: typeof locales[number]) {
 	const catalog = createContentCatalog({ projects: [project] });
-	const seo = await projectsSlugSeoFactory({ params: { slug: project.slug }, locale, catalog, siteMeta: catalog.meta.site(), siteSeoDefaults: catalog.meta.siteSeoDefaults() });
-	const card = await loadOgTitle('project', project.slug, locale, { projects: [project] });
+	const seo = projectsSlugSeoFactory({ params: { slug: project.slug }, locale, catalog, siteMeta: catalog.meta.site(), siteSeoDefaults: catalog.meta.siteSeoDefaults() });
+	const card = loadOgTitle('project', project.slug, locale, { projects: [project] });
 	return { seo, card };
 }
 describe('CMS project share copy', () => {

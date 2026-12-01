@@ -68,12 +68,15 @@ describe('ServiceDetailPage composition (D-M5)', () => {
 		expect(screen.getByTestId('station-strip').dataset.mode).toBe('navigate');
 	});
 
-	it('keeps "click me" beside the drawing and the metric in reading ink', () => {
+	it('keeps "click me" beside a single drawing and the metric in reading ink', () => {
 		const { container } = renderPage();
-		expect(container.querySelector('.svg-desktop [data-testid="hero-dot-annotation"]')).toBeTruthy();
-		expect(container.querySelector('.svg-mobile [data-testid="hero-dot-annotation"]')).toBeTruthy();
-		expect(container.querySelector('.impact-value')).toHaveTextContent('118');
-		expect(container.querySelector('.impact-label')).toHaveTextContent('checks/day');
+		expect(container.querySelector('.click-me--desktop [data-testid="hero-dot-annotation"]')).toBeTruthy();
+		expect(container.querySelector('.click-me--mobile [data-testid="hero-dot-annotation"]')).toBeTruthy();
+		expect(screen.getAllByTestId('service-svg-panel')).toHaveLength(1);
+		const metric = container.querySelector('.impact-metric [data-slot="metric-display"]')!;
+		expect(metric.querySelector('.metric-value')).toHaveTextContent('118');
+		expect(metric.querySelector('.metric-value')).toHaveClass('text-foreground');
+		expect(metric.querySelector('.label-reading')).toHaveTextContent('checks/day');
 	});
 
 	it('keeps the adjacent-service navigation separate from the station strip, without a divider', () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '#lib/styles/article-body.css';
 	import type { AboutIntroContent } from '#lib/types.ts';
-	import { aboutPageContent } from '#lib/content/index.ts';
+	import { aboutPageContent } from '#lib/content/about-page.ts';
 	import AboutLanguages from '#lib/components/about/AboutLanguages.svelte';
 	import AboutEducation from '#lib/components/about/AboutEducation.svelte';
 	import AboutWeather from '#lib/components/about/AboutWeather.svelte';
@@ -21,9 +21,7 @@
 	const moreLink = $derived(resolveLocale(about.moreLink, locale));
 
 	// The cards read the same generated About content as /about itself, so a CMS edit lands in both
-	// places from one publish. They pass the same headings About computes (owner live QA, DEV-43),
-	// so both surfaces render the identical shared cards: no STOP numbers, no lamp, no glow. Weather
-	// self-refreshes from /api/weather after hydration (the widget's own behavior).
+	// places from one publish. Weather self-refreshes from /api/weather after hydration.
 	const c = aboutPageContent;
 	const headings = $derived({
 		languages: resolveLocale(c.stopLabels.clients, locale),

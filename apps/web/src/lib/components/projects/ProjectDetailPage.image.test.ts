@@ -102,11 +102,10 @@ describe('ProjectDetailPage image placement', () => {
 		cleanup();
 		await waitFor(() => expect(document.body.style.overflow).not.toBe('hidden'));
 		theme.set('dark');
-		document.documentElement.dataset.theme = 'dark';
 	});
 
 	it.each(['en', 'fr', 'es'] as const)('opens the displayed inline capture and pair index in %s after theme changes', async (locale) => {
-		document.documentElement.dataset.theme = 'light';
+		theme.set('light');
 		const first = storyImage('first', 'shared-dark', 'First pair');
 		const second = storyImage('second', 'shared-dark', 'Second pair');
 		second.data.variants = { light: { fileId: 'second-light', fileURL: '', url: '/second-light.png' } };
@@ -119,8 +118,8 @@ describe('ProjectDetailPage image placement', () => {
 			context: new Map([[Symbol.for('@yesid/ui/locale'), () => locale]]),
 		});
 		const inline = within(container.querySelector('.sections-column') as HTMLElement).getByRole('img', { name: 'Second pair' });
-		for (const [mode, asset, position] of [['light', 'second-light', '4 / 4'], ['dark', 'shared-dark', '3 / 4'], ['light', 'second-light', '4 / 4']]) {
-			document.documentElement.dataset.theme = mode;
+		for (const [mode, asset, position] of [['light', 'second-light', '4 / 4'], ['dark', 'shared-dark', '3 / 4'], ['light', 'second-light', '4 / 4']] as const) {
+			theme.set(mode);
 			await waitFor(() => expect(inline).toHaveAttribute('src', `/test-assets/${asset}?key=card-600`));
 			await fireEvent.click(inline.closest('button')!);
 			expect(screen.getByTestId('project-image-gallery-lightbox-image')).toHaveAttribute('src', `/test-assets/${asset}?key=hero-1200`);
@@ -202,7 +201,7 @@ describe('ProjectDetailPage image placement', () => {
 	});
 
 	it.each(['fr', 'es'] as const)('reuses one image set in inline %s prose and the final gallery, retaining Shiki and theme variants', async (locale) => {
-		document.documentElement.dataset.theme = 'light';
+		theme.set('light');
 		const caption = locale === 'fr' ? 'État du produit' : 'Estado del producto';
 		const overview = storyImage('shared-block-id', 'overview-state', caption);
 		const articleImage = storyImage('shared-block-id', 'article-state', `${caption} 2`);
@@ -462,8 +461,7 @@ describe('ProjectDetailPage image placement', () => {
 	});
 
 	it('opens the explicitly selected light capture regardless of the document theme', async () => {
-		theme.set('dark');
-		document.documentElement.dataset.theme = 'light';
+		theme.set('light');
 		const project = projectFactory.build({
 			title: { en: 'yesid.dev' },
 			sections: [

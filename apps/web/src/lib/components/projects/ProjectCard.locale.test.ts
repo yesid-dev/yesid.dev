@@ -5,7 +5,7 @@ import { projectFactory } from '../../../tests/factories';
 
 const frContext = new Map([[Symbol.for('@yesid/ui/locale'), () => 'fr']]);
 
-describe('ProjectCard — localized href (slice-28.6)', () => {
+describe('ProjectCard localized href', () => {
 	it('links to the canonical EN path without a provider', () => {
 		const project = projectFactory.build({ slug: 'transit-data-pipeline' });
 		const { container } = render(ProjectCard, {

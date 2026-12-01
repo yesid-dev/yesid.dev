@@ -59,6 +59,8 @@ apps/web/static/images/*.source.svg
 !/apps/web/src/lib/content/index.ts
 !/apps/web/src/lib/content/*.test.ts
 /apps/web/src/lib/content/generated[.]manifest.json
+/apps/web/src/lib/content/.export-fingerprint.json
+/apps/web/src/lib/content/.cms-cache.json
 
 # Local agent tooling, never published
 AGENTS.local.md

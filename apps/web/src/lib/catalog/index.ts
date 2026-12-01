@@ -1,25 +1,40 @@
-import { projects } from '#lib/content/projects.ts';
-import { services } from '#lib/content/services.ts';
-import { blogPosts } from '#lib/content/blog.ts';
-import { blogBodies } from '#lib/content/blog-bodies.ts';
-import { legalPages } from '#lib/content/legal-pages.ts';
-import { sitePages } from '#lib/content/site-pages.ts';
-import { routeSeoOverrides } from '#lib/content/route-seo.ts';
-import { errorPagesById } from '#lib/content/error-pages.ts';
+import type { ErrorPageContent } from '@repo/shared/types';
 import { aboutPageContent } from '#lib/content/about-page.ts';
-import { contactContent } from '#lib/content/contact-page.ts';
+import { blogBodies } from '#lib/content/blog-bodies.ts';
 import { blogPageContent } from '#lib/content/blog-page.ts';
+import { blogPosts } from '#lib/content/blog.ts';
+import { contactContent } from '#lib/content/contact-page.ts';
+import { errorPagesById } from '#lib/content/error-pages.ts';
+import { legalPages } from '#lib/content/legal-pages.ts';
+import { errorPageContent, footerLinks, menuItems, navLinks } from '#lib/content/nav.ts';
 import { projectsPageContent } from '#lib/content/projects-page.ts';
-import { heroContent, heroAnimContent, manifestoContent, proofReelContent, servicesGridContent, aboutContent, closerContent } from '#lib/content/site-content.ts';
-import { siteMeta, STATIC_SITE_SEO_DEFAULTS, navLinks, menuItems, footerLinks, errorPageContent, morphShapes } from './chrome';
-import { INITIAL_HERO_DATA } from '#lib/live/index.ts';
-import metroSvg from '../../../static/images/montreal-metro.svg?raw';
-import { ProjectSummarySchema } from '@repo/shared';
+import { projects } from '#lib/content/projects.ts';
+import { routeSeoOverrides } from '#lib/content/route-seo.ts';
+import { services } from '#lib/content/services.ts';
+import {
+	aboutContent,
+	closerContent,
+	heroAnimContent,
+	heroContent,
+	manifestoContent,
+	proofReelContent,
+	servicesGridContent,
+} from '#lib/content/site-content.ts';
+import { siteMeta } from '#lib/content/site-meta.ts';
+import { sitePages } from '#lib/content/site-pages.ts';
+import { STATIC_SITE_SEO_DEFAULTS } from '#lib/content/site-seo-defaults.ts';
+import { INITIAL_HERO_DATA } from '#lib/live/hero-data.ts';
+import type { BlogCategory, BlogPost, BlockEditorDoc, LegalPage, Locale, Project, ProjectSummary, Service } from '#lib/types.ts';
+import { AVAILABLE_LOCALES } from '#lib/utils/locale.ts';
 import { orderServices } from '#lib/utils/station.ts';
-import { PUBLISHED_LOCALES } from '#lib/utils/published-locales.ts';
-import { isEntityAvailable, isPathPublished, isLocaleAvailable, type AvailabilityContext, type ContentEntity } from './availability';
-import type { BlogCategory, BlogPost, BlockEditorDoc, LegalPage, Locale } from '#lib/types.ts';
-import type { ErrorPageContent } from '#lib/navigation/types.ts';
+import metroSvg from '../../../static/images/montreal-metro.svg?raw';
+import {
+	isEntityAvailable,
+	isLocaleAvailable,
+	isPathPublished,
+	type AvailabilityContext,
+	type ContentEntity,
+} from './availability';
 
 export interface CatalogSource extends AvailabilityContext {
 	bodies?: Readonly<Record<string, BlockEditorDoc>>;
@@ -27,11 +42,35 @@ export interface CatalogSource extends AvailabilityContext {
 	errorPages?: Readonly<Record<number, ErrorPageContent>>;
 }
 
-const svgFiles = import.meta.glob('/src/lib/assets/blog-icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const svgByName = new Map(Object.entries(svgFiles).map(([path, svg]) => [path.split('/').pop()!.replace(/\.svg$/, ''), svg]));
-const svgContent = (post: BlogPost): string => svgByName.get(post.svg) ?? '';
+const blogSvgFiles = import.meta.glob('/src/lib/assets/blog-icons/*.svg', {
+	query: '?raw',
+	import: 'default',
+	eager: true,
+}) as Record<string, string>;
+const blogSvgByName = new Map(
+	Object.entries(blogSvgFiles).map(([path, svg]) => [path.split('/').pop()!.replace(/\.svg$/, ''), svg]),
+);
+const blogSvgContent = (post: BlogPost): string => blogSvgByName.get(post.svg) ?? '';
 
-/** Generated content is validated before export. Listings additionally project away case-study bodies. */
+const serviceSvgFiles = import.meta.glob('/static/svg/services/*.svg', {
+	query: '?raw',
+	import: 'default',
+	eager: true,
+}) as Record<string, string>;
+const serviceSvgByName = new Map(
+	Object.entries(serviceSvgFiles).map(([path, svg]) => [path.split('/').pop()!, svg]),
+);
+const serviceSvgContents = (rows: readonly Service[]): Record<string, string> =>
+	Object.fromEntries(
+		rows.flatMap((service) => (service.svg ? [[service.id, serviceSvgByName.get(service.svg) ?? '']] : [])),
+	);
+
+function toProjectSummary(project: Project): ProjectSummary {
+	const { description: _description, sections: _sections, ...summary } = project;
+	return summary;
+}
+
+/** Generated content is validated before export. Project summaries are projected once at catalog creation. */
 export function createContentCatalog(source: CatalogSource = {}) {
 	const projectRows = source.projects ?? projects;
 	const serviceRows = source.services ?? services;
@@ -39,12 +78,17 @@ export function createContentCatalog(source: CatalogSource = {}) {
 	const bodies = source.bodies ?? blogBodies;
 	const legal = source.legalPages ?? legalPages;
 	const errors = source.errorPages ?? errorPagesById;
-	const context = { pages: source.pages ?? sitePages, locales: source.locales ?? PUBLISHED_LOCALES };
+	const context = { pages: source.pages ?? sitePages, locales: source.locales ?? AVAILABLE_LOCALES };
 	const available = (entity: ContentEntity, locale: Locale = 'en') => isEntityAvailable(entity, locale, context);
-	const availableProjects = (locale: Locale) => projectRows.filter((project) => available({ kind: 'project', entity: project }, locale));
-	const availableServices = (locale: Locale) => serviceRows.filter((service) => available({ kind: 'service', entity: service }, locale));
+	const projectSummaries = new Map(
+		projectRows.map((project) => [project.slug, toProjectSummary(project)] as const),
+	);
+	const availableProjects = (locale: Locale) =>
+		projectRows.filter((project) => available({ kind: 'project', entity: project }, locale));
+	const availableServices = (locale: Locale) =>
+		serviceRows.filter((service) => available({ kind: 'service', entity: service }, locale));
 	const availablePosts = () => posts.filter((post) => available({ kind: 'post', entity: post }, post.lang));
-	const summaries = (rows: typeof projectRows) => rows.map((project) => ProjectSummarySchema.parse(project));
+	const summaries = (rows: readonly Project[]) => rows.map((project) => projectSummaries.get(project.slug)!);
 
 	return {
 		locales: context.locales,
@@ -55,7 +99,8 @@ export function createContentCatalog(source: CatalogSource = {}) {
 			bySlug: (slug: string) => projectRows.find((project) => project.slug === slug),
 			available: (locale: Locale = 'en') => summaries(availableProjects(locale)),
 			featured: (locale: Locale = 'en') => summaries(availableProjects(locale).filter((project) => project.featured)),
-			byService: (id: string, locale: Locale = 'en') => summaries(availableProjects(locale).filter((project) => project.relatedServices.includes(id))),
+			byService: (id: string, locale: Locale = 'en') =>
+				summaries(availableProjects(locale).filter((project) => project.relatedServices.includes(id))),
 		},
 		services: {
 			byId: (id: string) => serviceRows.find((service) => service.id === id),
@@ -65,14 +110,19 @@ export function createContentCatalog(source: CatalogSource = {}) {
 				const index = rows.findIndex((service) => service.id === id);
 				return index < 0 ? {} : { prev: rows[index - 1], next: rows[index + 1] };
 			},
+			svgContents: serviceSvgContents,
 		},
 		blog: {
 			all: availablePosts,
 			bySlug: (slug: string) => posts.find((post) => post.slug === slug),
 			bodyBySlug: (slug: string) => bodies[slug] ?? null,
-			byCategory: (category: BlogCategory) => availablePosts().filter((post) => post.category === category).sort((a, b) => b.date.localeCompare(a.date)),
-			svgContent,
-			svgContentsForPosts: (rows: readonly BlogPost[]) => Object.fromEntries(rows.map((post) => [post.slug, svgContent(post)])),
+			byCategory: (category: BlogCategory) =>
+				availablePosts()
+					.filter((post) => post.category === category)
+					.sort((a, b) => b.date.localeCompare(a.date)),
+			svgContent: blogSvgContent,
+			svgContentsForPosts: (rows: readonly BlogPost[]) =>
+				Object.fromEntries(rows.map((post) => [post.slug, blogSvgContent(post)])),
 		},
 		legal: {
 			all: () => legal,
@@ -84,7 +134,8 @@ export function createContentCatalog(source: CatalogSource = {}) {
 			routeOverrides: () => routeSeoOverrides,
 		},
 		nav: {
-			byPlacement: (placement: 'header' | 'footer' | 'menu') => ({ header: navLinks, footer: footerLinks, menu: menuItems })[placement] ?? [],
+			byPlacement: (placement: 'header' | 'footer' | 'menu') =>
+				({ header: navLinks, footer: footerLinks, menu: menuItems })[placement] ?? [],
 		},
 		content: {
 			hero: () => heroContent,
@@ -101,7 +152,6 @@ export function createContentCatalog(source: CatalogSource = {}) {
 			projectsPage: () => projectsPageContent,
 			initialHeroData: () => INITIAL_HERO_DATA,
 			metroSvg: () => metroSvg,
-			morphShapes: () => morphShapes,
 		},
 	};
 }
@@ -109,6 +159,6 @@ export function createContentCatalog(source: CatalogSource = {}) {
 export type ContentCatalog = ReturnType<typeof createContentCatalog>;
 export const catalog = createContentCatalog();
 export const resolveErrorPage = catalog.content.errorPage;
-// Existing component tests read these collections synchronously.
-export const getFeaturedProjects = (locale: Locale = 'en') => catalog.projects.featured(locale).map((project) => catalog.projects.bySlug(project.slug)!);
-export const getVisibleServices = catalog.services.available;
+export const getFeaturedProjects = (locale: Locale = 'en') =>
+	catalog.projects.featured(locale).map((project) => catalog.projects.bySlug(project.slug)!);
+export const getAvailableServices = catalog.services.available;

@@ -1,7 +1,7 @@
 import { siteLabels } from '#lib/content/site-labels.ts';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/svelte';
-import FeaturedProjects from './FeaturedProjects.svelte';
+import FeaturedProjects, { cardsPerView } from './FeaturedProjects.svelte';
 import { proofReelContent } from '#lib/content/site-content.ts';
 import { getFeaturedProjects } from '#lib/catalog/index.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
@@ -120,5 +120,12 @@ describe('FeaturedProjects', () => {
 		const region = screen.getByTestId('proof-announcement');
 		expect(region).toHaveAttribute('aria-live', 'polite');
 		expect(region).toHaveTextContent(/^$/);
+	});
+
+	it('shows one card a view under 1024px and at most two from there', () => {
+		expect(cardsPerView(3, false)).toBe(1);
+		expect(cardsPerView(3, true)).toBe(2);
+		expect(cardsPerView(1, true)).toBe(1);
+		expect(cardsPerView(0, true)).toBe(1);
 	});
 });

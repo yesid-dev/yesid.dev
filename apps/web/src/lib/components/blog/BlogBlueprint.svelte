@@ -1,6 +1,13 @@
 <script lang="ts">
-	import { BlueprintShell } from '@yesid/ui/brand';
-	import { BlueprintBridge, BlueprintTrackPlan, BlueprintCatenary, BlueprintSignal, BlueprintStationSection, BlueprintDetailBogie } from '@yesid/ui/blueprints';
+	import {
+		BlueprintShell,
+		BlueprintBridge,
+		BlueprintTrackPlan,
+		BlueprintCatenary,
+		BlueprintSignal,
+		BlueprintStationSection,
+		BlueprintDetailBogie,
+	} from '#lib/components/blueprints/index.ts';
 </script>
 
 <BlueprintShell normalizeTextFont={false} labels={['SEC-BLOG / DISPATCHES', 'DWG: TRANSIT-OPS-ELEV', 'SCALE NTS | REV.A']}>

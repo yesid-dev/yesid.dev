@@ -4,9 +4,10 @@ import { dirname, extname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { getAdminToken } from './lib/auth';
-import { defaultDirectusUrl } from './lib/sdk';
+import { assertPinnedCmsOrigin, defaultDirectusUrl } from './lib/sdk';
+import { FILE_ID } from './lib/content-media';
 import manifest from '../fixtures/assets-manifest.json';
-import idMap from '../fixtures/assets-id-map.json';
+import idMap from '../../../packages/shared/fixtures/assets-id-map.json';
 
 interface MirrorOptions {
 	directusUrl: string;
@@ -20,17 +21,13 @@ interface MirrorOptions {
 }
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const within = (root: string, path: string) => { const child = relative(root, path); return child !== '..' && !child.startsWith('..\\') && !child.startsWith('../') && !isAbsolute(child); };
-function cmsOrigin(value: string) {
-	const origin = new URL(value);
-	if (origin.origin !== 'https://cms.yesid.dev' || origin.pathname !== '/' || origin.search || origin.hash || origin.username || origin.password) throw new Error('Expected an existing HTTPS CMS origin.');
-	return origin.origin;
-}
+const cmsOrigin = (value: string) => assertPinnedCmsOrigin(value, 'Expected an existing HTTPS CMS origin.');
 
 /** Read one registered CMS image; preview by default, replace local bytes only by reviewed hash. */
 export async function mirrorAsset(options: MirrorOptions, fetcher: (url: string, init: RequestInit) => Promise<Response> = fetch) {
 	const origin = cmsOrigin(options.directusUrl);
 	const id = options.idMap[options.legacyPath];
-	if (!options.assets.some(asset => asset.legacyPath === options.legacyPath) || !id || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) throw new Error('Asset must be registered in the manifest and UUID map before mirroring.');
+	if (!options.assets.some(asset => asset.legacyPath === options.legacyPath) || !id || !FILE_ID.test(id)) throw new Error('Asset must be registered in the manifest and UUID map before mirroring.');
 	const root = await realpath(resolve(options.repoRoot, options.sourceRoot));
 	const target = resolve(root, options.legacyPath);
 	if (!within(root, target)) throw new Error('Mirror path escapes the static root.');

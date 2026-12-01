@@ -1,7 +1,7 @@
 import { legalTruth, demoFeedDisclosures } from './lib/validators/live-export';
 import { describe, expect, it } from 'bun:test';
 import type { BlockEditorDoc } from '@repo/shared';
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join as joinPath } from 'node:path';
 import { readCache, writeCache } from './lib/cache';
 import { FIXTURE_PATH } from './trim-export-fixture';
@@ -40,9 +40,58 @@ describe('offline export fixture', () => {
 			expect(result.output).toContain('Ignoring EXPORT_FALLBACKS_SOURCE=live on untrusted Vercel target');
 			expect(result.output).not.toMatch(/auth failed|fetch:|cache fallback/);
 			expect(readdirSync(emitDir).filter(file => file.endsWith('.ts'))).toHaveLength(23);
-			expect(readdirSync(emitDir).filter(file => file.endsWith('.json'))).toEqual([]);
+			expect(readdirSync(emitDir).filter(file => file.endsWith('.json'))).toEqual(['.export-fingerprint.json']);
 			expect(await Bun.file(joinPath(emitDir, '.cms-cache.json')).exists()).toBe(false);
 		} finally { rmSync(emitDir, { recursive: true, force: true }); }
+	}, 30_000);
+
+	it('skips warm fixture re-export via fingerprint and re-emits only missing files when invalidated', async () => {
+		const emitDir = joinPath(import.meta.dir, '..', `.fixture-warm-test-${crypto.randomUUID()}`);
+		const staticRoot = joinPath(import.meta.dir, '..', `.fixture-static-test-${crypto.randomUUID()}`);
+		try {
+			const cold = await run({
+				source: 'fixture',
+				directusUrl: 'fixture',
+				token: '',
+				dryRun: false,
+				emitDir,
+				mediaOptions: { staticRoot, cacheRoot: joinPath(staticRoot, 'cache') },
+			});
+			expect(cold).toEqual({ source: 'fixture', emitted: 23 });
+
+			const siteMetaPath = joinPath(emitDir, 'site-meta.ts');
+			const pinned = new Date('2020-01-01T00:00:00Z');
+			utimesSync(siteMetaPath, pinned, pinned);
+			const pinnedMtime = statSync(siteMetaPath).mtimeMs;
+
+			const warm = await run({
+				source: 'fixture',
+				directusUrl: 'fixture',
+				token: '',
+				dryRun: false,
+				emitDir,
+				mediaOptions: { staticRoot, cacheRoot: joinPath(staticRoot, 'cache') },
+			});
+			expect(warm).toEqual({ source: 'fixture', emitted: 0 });
+			expect(statSync(siteMetaPath).mtimeMs).toBe(pinnedMtime);
+
+			// Deleting one emitted module invalidates the skip, while unchanged modules keep their mtimes.
+			unlinkSync(joinPath(emitDir, 'nav.ts'));
+			const repaired = await run({
+				source: 'fixture',
+				directusUrl: 'fixture',
+				token: '',
+				dryRun: false,
+				emitDir,
+				mediaOptions: { staticRoot, cacheRoot: joinPath(staticRoot, 'cache') },
+			});
+			expect(repaired).toEqual({ source: 'fixture', emitted: 23 });
+			expect(await Bun.file(joinPath(emitDir, 'nav.ts')).exists()).toBe(true);
+			expect(statSync(siteMetaPath).mtimeMs).toBe(pinnedMtime);
+		} finally {
+			rmSync(emitDir, { recursive: true, force: true });
+			rmSync(staticRoot, { recursive: true, force: true });
+		}
 	}, 30_000);
 
 	it('refuses production before LIVE, argument parsing or authentication', async () => {

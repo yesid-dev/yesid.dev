@@ -1,6 +1,20 @@
 <script lang="ts">
-	import { BlueprintShell } from '@yesid/ui/brand';
-	import { BlueprintAzurSide, BlueprintBridge, BlueprintCatenary, BlueprintSignal, BlueprintStationSection, BlueprintGeology, BlueprintTBM, BlueprintTunnelSection, BlueprintVentShaft, BlueprintTransitRoute, BlueprintInterfaceSuite, BlueprintDataPipeline, BlueprintCodeSystem } from '@yesid/ui/blueprints';
+	import {
+		BlueprintShell,
+		BlueprintAzurSide,
+		BlueprintBridge,
+		BlueprintCatenary,
+		BlueprintSignal,
+		BlueprintStationSection,
+		BlueprintGeology,
+		BlueprintTBM,
+		BlueprintTunnelSection,
+		BlueprintVentShaft,
+		BlueprintTransitRoute,
+		BlueprintInterfaceSuite,
+		BlueprintDataPipeline,
+		BlueprintCodeSystem,
+	} from '#lib/components/blueprints/index.ts';
 </script>
 
 <BlueprintShell

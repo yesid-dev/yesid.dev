@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { guardHistoryDuringTransitions } from './history-reload-guard';
+import { guardHistoryDuringTransitions } from './locale-handoff.svelte';
 
 // SvelteKit's router registers its own popstate listener before the layout mounts.
 // That listener moves Kit's history index to the traversal target synchronously, so

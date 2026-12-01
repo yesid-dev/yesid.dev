@@ -1,19 +1,18 @@
-import { Factory } from 'interface-forge';
-import { faker } from '@faker-js/faker';
 import type { Project } from '#lib/types.ts';
+import { createFactory } from './_factory';
 import { localizedBlockEditorDoc } from './_block-editor-doc';
 
-const localizedString = () => ({
-	en: faker.lorem.sentence(),
-	fr: faker.lorem.sentence(),
-	es: faker.lorem.sentence(),
+const localizedString = (prefix: string, seq: number) => ({
+	en: `${prefix} ${seq} (en)`,
+	fr: `${prefix} ${seq} (fr)`,
+	es: `${prefix} ${seq} (es)`,
 });
 
-export const projectFactory = new Factory<Project>(() => ({
-	slug: faker.lorem.slug(),
-	title: localizedString(),
-	oneLiner: localizedString(),
-	description: localizedBlockEditorDoc(),
+export const projectFactory = createFactory<Project>((seq) => ({
+	slug: `project-${seq}`,
+	title: localizedString('Project title', seq),
+	oneLiner: localizedString('Project summary', seq),
+	description: localizedBlockEditorDoc(seq),
 	stack: ['TypeScript', 'SvelteKit'],
 	status: 'public',
 	kind: 'own',
@@ -21,8 +20,8 @@ export const projectFactory = new Factory<Project>(() => ({
 	relatedServices: [],
 	sections: [
 		{
-			title: localizedString(),
-			content: localizedBlockEditorDoc(),
+			title: localizedString('Section heading', seq),
+			content: localizedBlockEditorDoc(seq),
 		},
 	],
 }));

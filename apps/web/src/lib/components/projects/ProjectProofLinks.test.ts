@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { projectFactory } from '../../../tests/factories';
 import { siteLabels } from '#lib/content/site-labels.ts';
-import { PUBLISHED_LOCALES } from '#lib/utils/published-locales.ts';
+import { AVAILABLE_LOCALES } from '#lib/utils/locale.ts';
 
 const analyticsMocks = vi.hoisted(() => ({
 	trackAnalyticsEvent: vi.fn(),
@@ -16,7 +16,7 @@ beforeEach(() => {
 	analyticsMocks.trackAnalyticsEvent.mockClear();
 });
 
-it.each(PUBLISHED_LOCALES)('keeps private repositories non-links beside a live link in %s', (locale) => {
+it.each(AVAILABLE_LOCALES)('keeps private repositories non-links beside a live link in %s', (locale) => {
 	const project = projectFactory.build({
 		repoUrl: 'https://github.com/example/private', repoPrivate: true,
 		liveUrl: 'https://example.com/live',

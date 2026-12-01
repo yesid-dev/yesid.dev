@@ -5,7 +5,7 @@ import {
 	serializeBlob,
 	parseBlob,
 	type HandoffBlob,
-} from './handoff-blob';
+} from './reading-session';
 
 const sample = (): HandoffBlob =>
 	makeBlob({

@@ -2,7 +2,7 @@
   Single blog post row in the listing page.
 -->
 <script lang="ts">
-	import { topicLabel } from "#lib/utils/blog-topics.ts";
+	import { topicLabel } from '#lib/utils/blog-topics.ts';
 	import type { BlogPost } from '#lib/types.ts';
 	import { boop, magnetic } from '@yesid/motion/actions';
 	import { pointerHover } from '#lib/motion/actions/pointerHover.ts';
@@ -35,36 +35,32 @@
 	}: BlogRowProps = $props();
 
 	let cardHovered = $state(false);
-
-	let iconSize = 64;
 </script>
 
 <a
 	href={post.external ? post.url : localizeHref(post.url, post.lang)}
 	target={post.external ? '_blank' : undefined}
 	rel={post.external ? 'noopener noreferrer' : undefined}
-	class={cn("group block", className)}
+	class={cn('group block', className)}
 	data-testid="blog-row"
 	data-batch="blog-item"
 	use:boop={{ scale: 1.015, timing: 300 }}
 	use:pointerHover={(hovering) => (cardHovered = hovering)}
 	{...rest}
 >
-	<Card interactive class="blog-row p-5 md:p-6" style="--blog-row-accent: {accentColor};">
-		<!-- SVG icon -->
+	<Card interactive class="blog-row p-5 md:p-6">
 		{#if svgContent}
 			<div class="blog-row-icon relative z-10">
 				<SvgIcon
 					{svgContent}
 					animation={post.animation}
-					size={iconSize}
+					size="100%"
 					trigger="load"
 					hovered={cardHovered}
 				/>
 			</div>
 		{/if}
 
-		<!-- Content -->
 		<div class="blog-row-body relative z-10 min-w-0">
 			<div class="blog-row-head">
 				<h2 class="blog-row-title font-semibold text-[var(--foreground)] transition-colors duration-300 group-hover:text-[var(--primary)]">
@@ -91,7 +87,6 @@
 </a>
 
 <style>
-
 	:global(.card-surface.blog-row) {
 		border-width: 3px;
 		display: grid;
@@ -147,7 +142,6 @@
 		margin-top: 0.75rem;
 	}
 
-	/* Publication dates read as metadata, not as a highlight (owner, 15 November). */
 	.blog-date {
 		font-family: var(--font-mono);
 		font-size: var(--text-card-meta);
@@ -179,11 +173,6 @@
 			align-self: center;
 			width: 10rem;
 			height: 10rem;
-		}
-
-		.blog-row-icon > :global(*) {
-			width: 100% !important;
-			height: 100% !important;
 		}
 
 		.blog-row-body {

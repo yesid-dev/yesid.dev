@@ -37,7 +37,7 @@ async function clickWithoutNavigating(link: HTMLElement) {
 	}
 }
 
-describe('HeroTextContent — hero dot replay affordance (go2/w5)', () => {
+describe('HeroTextContent hero dot replay affordance', () => {
 	it('tracks the Cal.com CTA as a booking click', async () => {
 		render(HeroTextContent, { props: baseProps() });
 		await clickWithoutNavigating(screen.getByTestId('hero-cta-contact'));
@@ -96,7 +96,7 @@ describe('HeroTextContent — hero dot replay affordance (go2/w5)', () => {
 		expect(btn.tagName).toBe('BUTTON');
 		expect(btn).toBeDisabled();
 		expect(btn).toHaveAttribute('aria-hidden', 'true');
-		// The dot svg itself stays in place — it is the zoom transform-origin.
+		// The dot svg itself stays in place; it is the zoom transform-origin.
 		expect(btn.querySelector('[data-testid="hero-dot"]')).not.toBeNull();
 	});
 

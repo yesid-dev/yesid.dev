@@ -6,7 +6,7 @@
 	import { Card } from '@yesid/ui/card';
 	import { SliderButton } from '@yesid/ui/brand';
 	import AboutCardHeading from './AboutCardHeading.svelte';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 
 	const locale = getLocale();
 
@@ -47,9 +47,8 @@
 		activeIndex = index;
 	}
 
-	// Each dot names its slide ("Quote 2 of 3"); the shown one is current (D-M6).
 	function showSlideAria(index: number): string {
-		return fillTemplate(resolveLocale(siteLabels.a11y.quoteDot, locale), {
+		return fillTemplate(resolveLocale(sitePageLabels.a11y.quoteDot, locale), {
 			index: String(index + 1),
 			total: String(testimonials.length),
 		});

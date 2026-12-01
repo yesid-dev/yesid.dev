@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'bun:test';
-import { HeroContentSchema } from './hero';
-import { HeroAnimContentSchema } from './hero-anim';
-import { ManifestoContentSchema } from './manifesto';
-import { ProofReelContentSchema } from './proof-reel';
-import { ServicesGridContentSchema } from './services-grid';
-import { CtaContentSchema } from './cta';
-import { CloserContentSchema } from './closer';
-import { AboutIntroContentSchema } from './about-intro';
+import {
+	HeroContentSchema,
+	HeroAnimContentSchema,
+	ManifestoContentSchema,
+	ProofReelContentSchema,
+	ServicesGridContentSchema,
+	CtaContentSchema,
+	CloserContentSchema,
+	AboutIntroContentSchema,
+} from './home-blocks';
 
 // Minimal valid LocalizedString for test fixtures.
 const ls = (en: string) => ({ en });

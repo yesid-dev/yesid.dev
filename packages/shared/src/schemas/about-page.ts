@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
 
-export const AboutPolaroidSchema = z.object({
+const AboutPolaroidSchema = z.object({
 	src: z.string(),
 	alt: LocalizedStringSchema,
 	caption: LocalizedStringSchema,
@@ -9,7 +9,7 @@ export const AboutPolaroidSchema = z.object({
 	rotate: z.number(),
 });
 
-export const AboutIdentitySchema = z.object({
+const AboutIdentitySchema = z.object({
 	name: LocalizedStringSchema,
 	title: LocalizedStringSchema,
 	valueProp: LocalizedStringSchema,
@@ -17,45 +17,45 @@ export const AboutIdentitySchema = z.object({
 	polaroids: z.array(AboutPolaroidSchema).readonly(),
 });
 
-export const AboutMetricSchema = z.object({
+const AboutMetricSchema = z.object({
 	/** Display string allowing formats such as 12+, 3x, or 99%. */
 	value: z.string(),
 	label: LocalizedStringSchema,
 	icon: z.string().optional(),
 });
 
-export const AboutMethodStepSchema = z.object({
+const AboutMethodStepSchema = z.object({
 	id: z.string(),
 	label: LocalizedStringSchema,
 	description: LocalizedStringSchema,
 });
 
-export const AboutTestimonialSchema = z.object({
+const AboutTestimonialSchema = z.object({
 	quote: LocalizedStringSchema,
 	author: z.string(),
 	role: LocalizedStringSchema,
 });
 
-export const AboutLanguageSchema = z.object({
+const AboutLanguageSchema = z.object({
 	id: z.string(),
 	label: LocalizedStringSchema,
 	image: z.string(),
 });
 
-export const AboutInterestSchema = z.object({
+const AboutInterestSchema = z.object({
 	id: z.string(),
 	label: LocalizedStringSchema,
 	image: z.string(),
 	credit: LocalizedStringSchema.optional(),
 });
 
-export const AboutEducationItemSchema = z.object({
+const AboutEducationItemSchema = z.object({
 	school: LocalizedStringSchema,
 	program: LocalizedStringSchema,
 	icon: z.enum(['champlain', 'bishops']),
 });
 
-export const AboutWeatherConfigSchema = z.object({
+const AboutWeatherConfigSchema = z.object({
 	city: LocalizedStringSchema,
 	conditions: z.object({
 		clear: LocalizedStringSchema,
@@ -84,14 +84,14 @@ const AboutCtaLineSchema = z.object({
 	color: z.enum(['orange', 'muted', 'accent']),
 });
 
-export const AboutCtaSchema = z.object({
+const AboutCtaSchema = z.object({
 	command: z.string(),
 	lines: z.array(AboutCtaLineSchema).readonly(),
 	buttonLabel: LocalizedStringSchema,
 	buttonHref: z.string(),
 });
 
-export const AboutStopLabelsSchema = z.object({
+const AboutStopLabelsSchema = z.object({
 	identity: LocalizedStringSchema,
 	metrics: LocalizedStringSchema,
 	testimonials: LocalizedStringSchema,
@@ -104,7 +104,7 @@ export const AboutStopLabelsSchema = z.object({
 	next: LocalizedStringSchema,
 });
 
-export const AboutLabelsSchema = z.object({
+const AboutLabelsSchema = z.object({
 	polaroidPrevAria: LocalizedStringSchema,
 	polaroidNextAria: LocalizedStringSchema,
 	testimonialsCarouselAria: LocalizedStringSchema,

@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { errorPageContent as staticErrorPageContent } from '#lib/content/nav.ts';
 	import { siteErrorLabels } from '#lib/content/site-navigation-labels.ts';
-	import type { ErrorPageContent } from '#lib/navigation/types.ts';
+	import type { ErrorPageContent } from '@repo/shared/types';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { pathLocale, localizeHref } from '#lib/utils/locale-routing.ts';
 	import { ErrorPage } from '@yesid/ui/layout';

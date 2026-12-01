@@ -1,19 +1,21 @@
-// Handwritten paragraph defaults satisfy the block-editor discriminated union that automatic factories cannot generate.
+// Handwritten paragraph defaults satisfy the block-editor discriminated union.
 
-import { faker } from '@faker-js/faker';
 import type { BlockEditorDoc } from '@repo/shared';
 import type { LocalizedBlockEditorDoc } from '#lib/types.ts';
+
+let blockSeq = 0;
 
 /**
  * Build a minimal valid BlockEditorDoc: one paragraph block.
  * Pass `text` to override the paragraph content.
  */
-export function blockEditorDoc(text = faker.lorem.sentence()): BlockEditorDoc {
+export function blockEditorDoc(text = `Sample paragraph ${++blockSeq}.`): BlockEditorDoc {
+	const id = `blk${String(++blockSeq).padStart(7, '0')}`;
 	return {
-		time: faker.date.recent().getTime(),
+		time: 1_736_899_200_000,
 		blocks: [
 			{
-				id: faker.string.alphanumeric(10),
+				id,
 				type: 'paragraph',
 				data: { text },
 			},
@@ -23,13 +25,12 @@ export function blockEditorDoc(text = faker.lorem.sentence()): BlockEditorDoc {
 }
 
 /**
- * Build a LocalizedBlockEditorDoc with `en` populated and `fr`/`es` optional.
- * Each locale's text is independent for variety.
+ * Build a LocalizedBlockEditorDoc with `en`, `fr`, and `es` populated.
  */
-export function localizedBlockEditorDoc(): LocalizedBlockEditorDoc {
+export function localizedBlockEditorDoc(seed = ++blockSeq): LocalizedBlockEditorDoc {
 	return {
-		en: blockEditorDoc(faker.lorem.sentence()),
-		fr: blockEditorDoc(faker.lorem.sentence()),
-		es: blockEditorDoc(faker.lorem.sentence()),
+		en: blockEditorDoc(`English sample paragraph ${seed}.`),
+		fr: blockEditorDoc(`Paragraphe exemple ${seed}.`),
+		es: blockEditorDoc(`Parrafo de ejemplo ${seed}.`),
 	};
 }

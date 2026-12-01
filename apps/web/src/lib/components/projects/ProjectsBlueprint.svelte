@@ -1,6 +1,13 @@
 <script lang="ts">
-	import { BlueprintShell } from '@yesid/ui/brand';
-	import { BlueprintTBM, BlueprintTunnelSection, BlueprintErector, BlueprintGeology, BlueprintVentShaft, BlueprintGroutInjection } from '@yesid/ui/blueprints';
+	import {
+		BlueprintShell,
+		BlueprintTBM,
+		BlueprintTunnelSection,
+		BlueprintErector,
+		BlueprintGeology,
+		BlueprintVentShaft,
+		BlueprintGroutInjection,
+	} from '#lib/components/blueprints/index.ts';
 </script>
 
 <BlueprintShell normalizeTextFont={false} labels={['SEC-PROJ / TUNNELING', 'DWG: TBM-EPB-SECTION', 'SCALE NTS | REV.B']}>

@@ -1,31 +1,31 @@
 <!--
-  ServiceDetailPage: one service's page, /services/[id] (D-M5, DEV-39).
-  The orange top strip with the current service (not sticky), then the opening at reading size
-  with the drawing and its "click me", then three columns on desktop: contents and the metric,
-  the story ("Is this you?" first, in a card that never folds), related work and the stack.
-  Previous and next, the closing band. Sections end with the kit's divider, except the last.
+  ServiceDetailPage: one service's page, /services/[id].
+  Top station strip (not sticky), reading-size opening with a single ServiceSvgPanel and "click me"
+  annotation, three-column DetailFrame with MetricDisplay, story sections, related work & stack,
+  previous/next navigation, and closing CTA band.
 -->
 <script lang="ts">
 	import { Separator } from '@yesid/ui/separator';
 	import '#lib/styles/article-body.css';
 	import { afterNavigate } from '$app/navigation';
-	import { registerDetailReadingPosition } from '#lib/state/detail-reading-position.ts';
+	import { registerDetailReadingPosition } from '#lib/state/locale-handoff.svelte.ts';
 	import type { Service, ProjectSummary } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { splitLeadSentence, toTextBlocks } from '#lib/utils/text-blocks.ts';
-	import { siteLabels } from '#lib/content/index.ts';
+	import { siteLabels } from '#lib/content/site-labels.ts';
 	import { boop } from '@yesid/motion/actions';
 	import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import StationTabs from '#lib/components/shared/StationTabs.svelte';
 	import ServiceNav from './ServiceNav.svelte';
 	import ServiceSvgPanel from './ServiceSvgPanel.svelte';
-	import HeroDotAnnotation from '#lib/components/home/HeroDotAnnotation.svelte';
-	import { getLettering } from '#lib/components/home/annotation-lettering.ts';
+	import HeroDotAnnotation from '#lib/components/shared/HeroDotAnnotation.svelte';
+	import { getLettering } from '#lib/components/shared/annotation-lettering.ts';
 	import ServiceStackPanel from './ServiceStackPanel.svelte';
 	import {
 		CollapsibleSection,
+		MetricDisplay,
 		SectionIcon,
 		SectionsToggle,
 		TocNav,
@@ -46,7 +46,7 @@
 		prev,
 		next,
 		relatedProjects,
-		serviceSvgContents
+		serviceSvgContents,
 	}: {
 		service: Service;
 		services: readonly Service[];
@@ -61,23 +61,22 @@
 		const words = title.trim().split(/\s+/);
 		const last = words.pop() ?? '';
 		// Include the orange period's advance when the final word limits the phone title size.
-		// 0.64em per letter covers the widest measured word, "E-commerce.", with a little room.
-		return Math.max(1, ...words.map(word => word.length * 0.64), last.length * 0.64 + 0.36);
+		return Math.max(1, ...words.map((word) => word.length * 0.64), last.length * 0.64 + 0.36);
 	});
 	let description = $derived(resolveLocale(service.description, locale));
 	let svgContent = $derived(serviceSvgContents[service.id] ?? '');
 	let benefitHeadline = $derived(
-		service.benefitHeadline ? resolveLocale(service.benefitHeadline, locale) : null
+		service.benefitHeadline ? resolveLocale(service.benefitHeadline, locale) : null,
 	);
 	let metricValue = $derived(
-		service.impactMetric ? resolveLocale(service.impactMetric.value, locale) : null
+		service.impactMetric ? resolveLocale(service.impactMetric.value, locale) : null,
 	);
 	let metricLabel = $derived(
-		service.impactMetric ? resolveLocale(service.impactMetric.label, locale) : null
+		service.impactMetric ? resolveLocale(service.impactMetric.label, locale) : null,
 	);
-	// Services chrome: CMS truth (site_labels -> servicesChrome.detail / .listing).
 	let stackLabel = $derived(resolveLocale(siteLabels.servicesChrome.detail.stackHeading, locale));
 	let hasStack = $derived((service.stack?.length ?? 0) > 0);
+
 	// The hand-lettered "click me", left of the drawing, its arrow ending at the drawing's edge.
 	const clickMe = getLettering(resolveLocale(siteLabels.annotation.clickMe, locale));
 	const clickBaseline = 26;
@@ -94,55 +93,65 @@
 	const clickMobileArrow = `M${clickStart.x} ${clickMobileStartY} Q${clickMobileTarget - 11} ${clickMobileStartY + 4} ${clickMobileTarget} 18`;
 	const clickMobileTip = `M${clickMobileTarget - 5} 14 L${clickMobileTarget} 18 L${clickMobileTarget - 5} 22`;
 
-	let backLinkLabel = $derived(resolveLocale(siteLabels.servicesChrome.detail.backToServicesLabel, locale));
+	let backLinkLabel = $derived(
+		resolveLocale(siteLabels.servicesChrome.detail.backToServicesLabel, locale),
+	);
 	let valuePropositionHeading = $derived(
-		resolveLocale(siteLabels.servicesChrome.detail.valuePropositionHeading, locale)
+		resolveLocale(siteLabels.servicesChrome.detail.valuePropositionHeading, locale),
 	);
 	let deliverablesHeading = $derived(
-		resolveLocale(siteLabels.servicesChrome.detail.deliverablesHeading, locale)
+		resolveLocale(siteLabels.servicesChrome.detail.deliverablesHeading, locale),
 	);
 	let relatedProjectsHeading = $derived(
-		resolveLocale(siteLabels.servicesChrome.detail.relatedProjectsHeading, locale)
+		resolveLocale(siteLabels.servicesChrome.detail.relatedProjectsHeading, locale),
 	);
 	let relatedProjectsAria = $derived(
-		resolveLocale(siteLabels.servicesChrome.detail.relatedProjectsNavAria, locale)
+		resolveLocale(siteLabels.servicesChrome.detail.relatedProjectsNavAria, locale),
 	);
 	let seeAllProjectsLabel = $derived(
-		resolveLocale(siteLabels.projectsChrome.listing.seeAllLink, locale)
+		resolveLocale(siteLabels.projectsChrome.listing.seeAllLink, locale),
 	);
 
 	// "How this helps you" keeps its own first sentence in view when it is closed.
 	let valueProposition = $derived(
-		service.valueProposition ? splitLeadSentence(resolveLocale(service.valueProposition, locale)) : null
+		service.valueProposition ? splitLeadSentence(resolveLocale(service.valueProposition, locale)) : null,
 	);
 
-	// Fit first: the CMS's first section after the deliverables ("Is this you?") opens the story
-	// in a card that never folds; the others keep their place after the deliverables.
 	type StorySection = { anchor: string; title: string; content: string };
 	let storySections = $derived(
-		(service.sections ?? []).map((section, i): StorySection => ({
-			anchor: `svc-section-${i}`,
-			title: resolveLocale(section.title, locale),
-			content: resolveLocale(section.content, locale),
-		}))
+		(service.sections ?? []).map(
+			(section, i): StorySection => ({
+				anchor: `svc-section-${i}`,
+				title: resolveLocale(section.title, locale),
+				content: resolveLocale(section.content, locale),
+			}),
+		),
 	);
 	let fitSection = $derived(storySections[0] ?? null);
 	let laterSections = $derived(storySections.slice(1));
 
-	// Contents: the sections in reading order. Each entry mirrors its card's icon (the shared
-	// SectionIcon registry); the story sections carry no number badge and there is no counter.
-	// The icons follow the section's role in the CMS order, never an English heading.
 	const FIT_ICON: SectionIconName = 'grid';
 	const APPROACH_ICON: SectionIconName = 'arrow';
 	const tocHeading = $derived(resolveLocale(siteLabels.navChrome.shared.tocHeading, locale));
 	const tocEntries = $derived.by((): TocEntry[] => {
 		const entries: TocEntry[] = [];
 		const add = (id: string, entryTitle: string, icon?: SectionIconName, rail = false) =>
-			entries.push({ id, title: entryTitle, level: 2, badge: icon ? { kind: 'icon', name: icon } : undefined, rail, children: [] });
+			entries.push({
+				id,
+				title: entryTitle,
+				level: 2,
+				badge: icon ? { kind: 'icon', name: icon } : undefined,
+				rail,
+				children: [],
+			});
 		if (fitSection) add(fitSection.anchor, fitSection.title, FIT_ICON);
 		if (service.valueProposition) add('svc-valueprop', valuePropositionHeading, 'eye');
-		if (service.deliverables && service.deliverables.length > 0) add('svc-deliverables', deliverablesHeading, 'list');
-		for (const [i, section] of laterSections.entries()) add(section.anchor, section.title, i === 0 ? APPROACH_ICON : undefined);
+		if (service.deliverables && service.deliverables.length > 0) {
+			add('svc-deliverables', deliverablesHeading, 'list');
+		}
+		for (const [i, section] of laterSections.entries()) {
+			add(section.anchor, section.title, i === 0 ? APPROACH_ICON : undefined);
+		}
 		if (relatedProjects.length > 0) add('svc-related', relatedProjectsHeading, 'briefcase', true);
 		if (hasStack) add('svc-stack', stackLabel, 'layers', true);
 		return entries;
@@ -182,16 +191,26 @@
 	<div class="impact-column">
 		{#if tocEntries.length > 0}
 			<div class="impact-toc">
-				<TocNav entries={tocEntries} activeId={activeTocId} {navigation} heading={tocHeading} counter={false} />
+				<TocNav
+					entries={tocEntries}
+					activeId={activeTocId}
+					{navigation}
+					heading={tocHeading}
+					counter={false}
+				/>
 			</div>
 		{/if}
 
 		{#if metricValue}
 			<div class="impact-metric" data-ripple-exempt>
-				<span class="impact-value">{metricValue}</span>
-				{#if metricLabel}
-					<span class="impact-label">{metricLabel}</span>
-				{/if}
+				<MetricDisplay
+					value={metricValue}
+					label={metricLabel ?? ''}
+					size="lg"
+					labelBelow
+					tone="reading"
+					labelRole="reading"
+				/>
 			</div>
 			{#if benefitHeadline}
 				<Separator variant="hand-drawn" data-testid="content-divider" />
@@ -261,8 +280,11 @@
 					</div>
 
 					{#if svgContent}
-						<div class="svg-mobile" data-ripple-exempt>
-							<span class="click-me click-me--mobile" style:aspect-ratio={`${clickMobileWidth} / ${clickMobileHeight}`}>
+						<div class="hero-art" data-ripple-exempt>
+							<span
+								class="click-me click-me--mobile"
+								style:aspect-ratio={`${clickMobileWidth} / ${clickMobileHeight}`}
+							>
 								<HeroDotAnnotation
 									lettering={clickMe}
 									width={clickMobileWidth}
@@ -275,11 +297,7 @@
 									ready
 								/>
 							</span>
-							<ServiceSvgPanel {svgContent} variant="banner" />
-						</div>
-						<!-- From 768px: the drawing in its frame, "click me" to its left. -->
-						<div class="svg-desktop" data-ripple-exempt>
-							<span class="click-me" style="width: {clickWidth}px">
+							<span class="click-me click-me--desktop" style="width: {clickWidth}px">
 								<HeroDotAnnotation
 									lettering={clickMe}
 									width={clickWidth}
@@ -299,7 +317,7 @@
 					<p class="detail-description">{description}</p>
 
 					<div class="sections-slot">
-						<SectionsToggle copy={localeCopy[locale].sections} />
+						<SectionsToggle copy={localeCopy[locale].sections} activeEffect="none" />
 					</div>
 				</header>
 			</div>
@@ -321,11 +339,20 @@
 					<!-- Phones and tablets: the metric before the story. -->
 					{#if metricValue}
 						<div class="metric-inline">
-							<Separator variant="hand-drawn" class="absolute inset-x-0 -bottom-[4px]" data-testid="content-divider" />
-							<span class="metric-inline-value">{metricValue}</span>
-							{#if metricLabel}
-								<span class="metric-inline-label">{metricLabel}</span>
-							{/if}
+							<Separator
+								variant="hand-drawn"
+								class="absolute inset-x-0 -bottom-[4px]"
+								data-testid="content-divider"
+							/>
+							<MetricDisplay
+								value={metricValue}
+								label={metricLabel ?? ''}
+								size="md"
+								labelBelow
+								tone="reading"
+								labelRole="reading"
+								layout="phone-row"
+							/>
 							{#if benefitHeadline}
 								<p class="metric-inline-headline">{benefitHeadline}</p>
 							{/if}
@@ -335,7 +362,12 @@
 					<!-- Is this you? The answer to "is this for me" never folds. -->
 					{#if fitSection}
 						<div>
-							<CollapsibleSection title={fitSection.title} anchor={fitSection.anchor} collapsible={false} textSize="inherit">
+							<CollapsibleSection
+								title={fitSection.title}
+								anchor={fitSection.anchor}
+								collapsible={false}
+								textSize="inherit"
+							>
 								{#snippet icon()}
 									<SectionIcon name={FIT_ICON} class="h-4 w-4 shrink-0 text-primary" />
 								{/snippet}
@@ -402,7 +434,6 @@
 
 <style>
 	.service-detail {
-		/* transparent so the root .circuit-grid shows through, matching /projects */
 		min-height: 100dvh;
 	}
 
@@ -412,7 +443,7 @@
 		z-index: var(--z-rail);
 	}
 
-	/* ── Opening ── */
+	/* Opening */
 
 	.hero-area {
 		padding: 0.5rem var(--space-page-x) clamp(1rem, 2vw, 1.75rem);
@@ -421,8 +452,8 @@
 	.back-link {
 		display: inline-flex;
 		align-items: center;
-		min-height: 2.75rem; /* 44px touch target */
-		margin: 0 0 0.25rem -0.5rem; /* compensate the padding so the text stays flush */
+		min-height: 2.75rem;
+		margin: 0 0 0.25rem -0.5rem;
 		padding-inline: 0.5rem;
 		font-family: var(--font-mono);
 		font-size: var(--text-back-link);
@@ -454,7 +485,10 @@
 	.detail-title {
 		margin: 0;
 		font-family: var(--font-heading);
-		font-size: max(1.125rem, min(clamp(var(--text-title), 10vw, var(--text-display)), calc(100cqi / var(--title-fit-units))));
+		font-size: max(
+			1.125rem,
+			min(clamp(var(--text-title), 10vw, var(--text-display)), calc(100cqi / var(--title-fit-units)))
+		);
 		font-weight: 900;
 		line-height: 1.05;
 		letter-spacing: -0.02em;
@@ -463,55 +497,41 @@
 		text-wrap: balance;
 	}
 
-	.svg-mobile {
+	.hero-art {
 		grid-area: art;
 		display: flex;
 		align-items: center;
 		gap: 0.125rem;
+		--service-svg-size: 56px;
 	}
 
-	.svg-mobile :global(.svg-panel--banner) {
+	.hero-art :global(.svg-panel) {
 		flex: none;
 		width: auto;
+		aspect-ratio: auto;
 		padding: 0.25rem;
 	}
 
-	/* !important outranks SvgIcon's inline size, as in ServiceSvgPanel. */
-	.svg-mobile :global([data-slot='svg-icon']) {
-		width: 56px !important;
-		height: 56px !important;
-	}
-
-	.svg-desktop {
-		display: none;
-		grid-area: art;
-		position: relative;
-	}
-
-	.svg-desktop :global(.svg-panel:not(.svg-panel--banner)) {
-		width: clamp(200px, 18vw, 256px);
-		aspect-ratio: 1;
-	}
-
 	.click-me {
-		position: absolute;
-		top: 1rem;
-		right: calc(100% + 0.25rem);
-		height: 64px;
 		pointer-events: none;
 	}
 
 	.click-me--mobile {
 		position: relative;
-		inset: auto;
 		display: block;
 		flex: none;
 		inline-size: clamp(3rem, 15vw, 4.75rem);
 		height: auto;
 	}
 
+	.click-me--desktop {
+		display: none;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.click-me--mobile { display: none; }
+		.click-me--mobile {
+			display: none;
+		}
 	}
 
 	.detail-description {
@@ -540,12 +560,28 @@
 			align-items: start;
 		}
 
-		.svg-mobile {
+		.hero-art {
+			display: block;
+			position: relative;
+			--service-svg-size: min(224px, 100%);
+		}
+
+		.hero-art :global(.svg-panel) {
+			width: clamp(200px, 18vw, 256px);
+			aspect-ratio: 1;
+			padding: 1.5rem;
+		}
+
+		.click-me--mobile {
 			display: none;
 		}
 
-		.svg-desktop {
+		.click-me--desktop {
 			display: block;
+			position: absolute;
+			top: 1rem;
+			right: calc(100% + 0.25rem);
+			height: 64px;
 		}
 
 		/* "click me" hangs left of the drawing: the words keep clear of its arrow. */
@@ -559,7 +595,7 @@
 		}
 	}
 
-	/* ── Impact column (desktop rail) ── */
+	/* Impact column (desktop rail) */
 
 	.impact-column {
 		display: flex;
@@ -570,28 +606,6 @@
 		margin-bottom: 2rem;
 	}
 
-	/* The published metric in reading ink, smaller, its label in sentence case. */
-	.impact-metric {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.impact-value {
-		overflow-wrap: anywhere;
-		font-family: var(--font-heading);
-		font-size: var(--text-title);
-		font-weight: 900;
-		line-height: 1.1;
-		color: var(--foreground);
-		font-variant-numeric: tabular-nums;
-	}
-
-	.impact-label {
-		font-size: var(--text-small);
-		color: var(--secondary-foreground);
-	}
-
 	.benefit-headline {
 		font-size: var(--text-body);
 		font-weight: 500;
@@ -599,14 +613,13 @@
 		line-height: 1.5;
 	}
 
-	/* ── Inline metric (below 1024px) ── */
+	/* Inline metric (below 1024px) */
 
 	.metric-inline {
 		position: relative;
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.25rem 0.625rem;
+		flex-direction: column;
+		gap: 0.25rem;
 		padding-bottom: 1rem;
 		margin-bottom: 0.5rem;
 	}
@@ -615,33 +628,25 @@
 		.metric-inline {
 			display: none;
 		}
-	}
 
-	.metric-inline-value {
-		max-width: 100%;
-		overflow-wrap: anywhere;
-		font-family: var(--font-heading);
-		font-size: var(--text-heading);
-		font-weight: 900;
-		line-height: 1.2;
-		color: var(--foreground);
-		font-variant-numeric: tabular-nums;
-	}
+		.impact-column,
+		.projects-panel {
+			max-width: var(--size-detail-rail-max);
+		}
 
-	.metric-inline-label {
-		font-size: var(--text-small);
-		color: var(--secondary-foreground);
+		.projects-panel {
+			margin-inline-start: auto;
+		}
 	}
 
 	.metric-inline-headline {
-		flex-basis: 100%;
 		font-size: var(--text-body);
 		color: var(--secondary-foreground);
 		line-height: 1.5;
 		margin-top: 0.25rem;
 	}
 
-	/* ── Sections ── */
+	/* Sections */
 
 	.sections {
 		display: flex;
@@ -694,7 +699,7 @@
 		background: var(--primary);
 	}
 
-	/* ── Related projects and stack ── */
+	/* Related projects and stack */
 
 	.projects-panel {
 		display: flex;

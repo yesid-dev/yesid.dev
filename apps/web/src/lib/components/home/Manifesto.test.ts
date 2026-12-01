@@ -46,7 +46,20 @@ describe('Manifesto', () => {
 		expect(edge.textContent).toContain('MTL');
 	});
 
-	it('renders right edge with easter egg locations', () => {
+	it('renders right edge with easter egg locations and derives the compact route without status', () => {
+		const custom = structuredClone(manifestoContent);
+		custom.edgeRight.src = { en: 'SRC Alpha, QC', fr: 'SRC Alpha, QC', es: 'SRC Alpha, QC' };
+		custom.edgeRight.via = { en: 'VIA Beta, QC', fr: 'VIA Beta, QC', es: 'VIA Beta, QC' };
+		custom.edgeRight.dst = { en: 'DST Gamma, QC', fr: 'DST Gamma, QC', es: 'DST Gamma, QC' };
+		custom.edgeRight.node = { en: 'NODE Delta', fr: 'NODE Delta', es: 'NODE Delta' };
+		render(Manifesto, { props: { manifesto: custom } });
+		const edge = screen.getByTestId('manifesto-edge-right');
+		expect(edge).toHaveAttribute('aria-hidden', 'true');
+		expect(screen.getByTestId('manifesto-edge-route')).toHaveTextContent('Alpha · Beta · Gamma · Delta');
+		expect(edge).not.toHaveTextContent('STATUS');
+	});
+
+	it('renders right edge default locations from data layer', () => {
 		render(Manifesto, { props: { manifesto: manifestoContent } });
 		const edge = screen.getByTestId('manifesto-edge-right');
 		expect(edge.textContent).toContain('Sherbrooke');

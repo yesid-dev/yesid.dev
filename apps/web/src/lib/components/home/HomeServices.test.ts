@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen } from '@testing-library/svelte';
 import HomeServices from './HomeServices.svelte';
 
 import { servicesGridContent } from '#lib/content/site-content.ts';
-import { getVisibleServices } from '#lib/catalog/index.ts';
+import { getAvailableServices } from '#lib/catalog/index.ts';
 import { serviceFactory } from '../../../tests/factories';
 
-const services = getVisibleServices();
+const services = getAvailableServices();
 
 describe('HomeServices', () => {
 	it('renders the section with correct testid', () => {
@@ -30,12 +30,12 @@ describe('HomeServices', () => {
 		expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Shared service');
 		expect(screen.getByText('Full description')).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: /Deep dive/ })).toHaveAttribute('href', '/services/shared');
-		expect(screen.getAllByTestId('service-svg-panel')).toHaveLength(2);
+		expect(screen.getAllByTestId('service-svg-panel')).toHaveLength(1);
 		expect(fetchSpy).not.toHaveBeenCalled();
 		fetchSpy.mockRestore();
 	});
 
-	it('go2/w4: hover glow unwired — pointermove writes NO --glow vars on the section', () => {
+	it('hover glow unwired: pointermove writes NO --glow vars on the section', () => {
 
 		const realMatchMedia = window.matchMedia;
 		window.matchMedia = vi.fn().mockImplementation((q: string) => ({

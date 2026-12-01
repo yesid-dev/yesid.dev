@@ -22,7 +22,6 @@ export interface CmsSchema {
 	morph_shapes: Row[];
 	nav_links: Row[];
 	projects: Row[];
-	projects_services: Row[];
 	route_seo: Row[];
 	services: Row[];
 	site_meta: Row;

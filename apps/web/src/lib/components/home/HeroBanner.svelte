@@ -1,9 +1,7 @@
 <!-- Scroll-driven metro intro with an in-place collapse and reversible replay. -->
 <script lang="ts">
 	import { onMount, onDestroy, tick, untrack } from 'svelte';
-	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-	import { clock } from '@yesid/ui/state';
-	import { homeIntroStore } from '#lib/state/home-intro.svelte.ts';
+	import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import {
 		initScrollTriggerConfig,
 		loadDrawSVG,
@@ -11,27 +9,21 @@
 		ScrollTrigger,
 		gsap,
 	} from '@yesid/motion/utils/gsap';
-	import { createHeroTimeline } from '#lib/motion/scrubs/index.ts';
+	import { createHeroTimeline } from '#lib/motion/scrubs/createHeroTimeline.ts';
 	import { isViewportAtMost } from '@yesid/motion/utils/device';
 	import { heroRewindEase } from '#lib/motion/utils/heroRewind.ts';
-	import { siteLabels } from '#lib/content/index.ts';
-	import {
-		fetchLiveKpis,
-		generateHeroData,
-		startLiveKpiPolling,
-		type HeroData,
-		type LiveHeroSnapshot,
-	} from '#lib/live/index.ts';
-	import type { HeroContent, HeroAnimContent, LocalizedString, ProjectSummary } from '#lib/types.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
+	import type { HeroData } from '#lib/live/hero-data.ts';
+	import type { HeroContent, HeroAnimContent, ProjectSummary } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
-	import { fillTemplate } from '#lib/utils/labels.ts';
-
-	const locale = getLocale();
 	import MetroNetwork from '#lib/motion/svg/MetroNetwork.svelte';
 	import HeroTextContent from './HeroTextContent.svelte';
-	import HeroTransitCard, { type ReadingState } from './HeroTransitCard.svelte';
+	import HeroTransitCard from './HeroTransitCard.svelte';
+	import { createHeroReading } from './hero-reading.svelte.ts';
+
+	const locale = getLocale();
 
 	interface Props {
 		metroSvg: string;
@@ -43,12 +35,20 @@
 		/** Transit, the opening's showcase (screenshots, words and links). */
 		transitProject?: ProjectSummary;
 	}
-	let { metroSvg, hero: heroContent, heroAnim: heroAnimContent, initialHeroData: INITIAL_HERO_DATA, bookingHref, transitProject }: Props = $props();
+	let {
+		metroSvg,
+		hero: heroContent,
+		heroAnim: heroAnimContent,
+		initialHeroData: INITIAL_HERO_DATA,
+		bookingHref,
+		transitProject,
+	}: Props = $props();
 
 	let pinContainer: HTMLDivElement;
 	let svgWrapper: HTMLDivElement;
 	let scrollPrompt: HTMLParagraphElement;
 	let scrollText: HTMLSpanElement;
+	let heroTextContainer: HTMLDivElement;
 
 	const scrollDownLabel = $derived(resolveLocale(heroAnimContent.scrollDown, locale));
 	// Fit a nowrap mono line to 90vw; budget one extra character for the cursor.
@@ -61,157 +61,54 @@
 	const lead = $derived(resolveLocale(heroContent.opening.lead, locale));
 	const ctaProjectLabel = $derived(resolveLocale(heroContent.opening.ctaProject, locale));
 	const bookingLabel = $derived(resolveLocale(heroContent.ctaContact, locale));
-	const newTabLabel = ` ${resolveLocale(siteLabels.a11y.opensNewTab, locale)}`;
-	// Seed once from the prop, then let refreshes own the local data.
-	let heroData: HeroData = $state(untrack(() => INITIAL_HERO_DATA));
-	// LIVE labels require real transit data; simulated values must retain DEMO labels.
-	let live = $state(false);
-	let readingState = $state<ReadingState>('demo');
+	const newTabLabel = ` ${resolveLocale(sitePageLabels.a11y.opensNewTab, locale)}`;
 	const regenerateLabel = $derived(resolveLocale(heroContent.refreshButton.label, locale));
-	const t = siteLabels.transit;
-	const words = (value: LocalizedString) => resolveLocale(value, locale);
+
+	const reading = createHeroReading({
+		initialData: untrack(() => INITIAL_HERO_DATA),
+		heroContent: untrack(() => heroContent),
+		locale,
+	});
 
 	const sceneWords = $derived({
 		name: resolveLocale(heroContent.scene.name, locale),
 		open: resolveLocale(heroContent.scene.open, locale),
 		close: resolveLocale(heroContent.scene.close, locale),
 	});
-	let reducedMotion = $state(false);
+	let mounted = $state(false);
+	const reducedMotion = $derived(mounted && $prefersReducedMotion);
 	let stillOpen = $state(false);
 	let stillScene = $state<HTMLElement>();
-	const replayAriaLabel = $derived(reducedMotion ? (stillOpen ? sceneWords.close : sceneWords.open) : resolveLocale(siteLabels.a11y.replayIntro, locale));
+	const replayAriaLabel = $derived(
+		reducedMotion
+			? stillOpen
+				? sceneWords.close
+				: sceneWords.open
+			: resolveLocale(sitePageLabels.a11y.replayIntro, locale),
+	);
 	async function toggleStillScene(): Promise<void> {
 		stillOpen = !stillOpen;
 		await tick();
-		const target = stillOpen ? stillScene : heroTextContainer.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]');
+		const target = stillOpen
+			? stillScene
+			: heroTextContainer.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]');
 		target?.scrollIntoView({ behavior: 'instant', block: 'center' });
 		target?.focus({ preventScroll: true });
 	}
 
-	const metroCaption = resolveLocale(siteLabels.ui.metroCaption, locale);
-
-	let heroTextContainer: HTMLDivElement;
-
-	// The shared clock advances server-provided freshness between polls.
-	let liveBase = $state<{ freshnessS: number; receivedAt: number } | null>(null);
-	$effect(() => clock.subscribe());
-	const ageSeconds = $derived(
-		liveBase ? liveBase.freshnessS + Math.max(0, Math.round((clock.now - liveBase.receivedAt) / 1000)) : 0,
-	);
-
-	/** "22 seconds", "1 minute", "3 minutes" in the page language. */
-	function ageWords(seconds: number): string {
-		const s = Math.max(1, Math.round(seconds));
-		if (s < 60) return s === 1 ? words(t.second) : fillTemplate(words(t.seconds), { n: String(s) });
-		const m = Math.floor(s / 60);
-		return m === 1 ? words(t.minute) : fillTemplate(words(t.minutes), { n: String(m) });
-	}
-
-	// A refresh the visitor asked for that did not bring new data; cleared by the next reading.
-	let refreshFailed = $state(false);
-	let refreshing = $state(false);
-	let announcement = $state('');
-
-	/** The words beside the figures: what the reading is and how old, or why it is not live. */
-	const stateLine = $derived.by((): { word?: string; text: string } => {
-		const age = ageWords(ageSeconds);
-		if (refreshFailed && (readingState === 'live' || readingState === 'held')) {
-			return { text: fillTemplate(words(t.refreshFailedKept), { age }) };
-		}
-		if (refreshFailed && readingState === 'failure') return { text: words(t.refreshFailedDemo) };
-		if (readingState === 'live') {
-			return {
-				word: words(t.stateLive),
-				text: ageSeconds < 10 ? words(t.updatedJustNow) : fillTemplate(words(t.updatedAgo), { age }),
-			};
-		}
-		if (readingState === 'held') return { text: fillTemplate(words(t.stateHeld), { age }) };
-		if (readingState === 'failure') return { text: resolveLocale(heroContent.sqlPanel.failure, locale) };
-		return {
-			text: `${resolveLocale(heroContent.sqlPanel.liveLabel, locale)}. ${resolveLocale(heroContent.refreshButton.helper, locale)}`,
-		};
-	});
-
-	function applyLiveSnapshot(snapshot: LiveHeroSnapshot) {
-		heroData = snapshot.data;
-		live = true;
-		readingState = 'live';
-		refreshFailed = false;
-		liveBase = { freshnessS: snapshot.freshnessS, receivedAt: Date.now() };
-	}
-
-	function dropToDemo() {
-		live = false;
-		readingState = 'failure';
-		liveBase = null;
-		heroData = generateHeroData();
-	}
-
-	let consecutiveFailures = 0;
-	let pendingLiveCheck: Promise<boolean> | null = null;
-	/** One live check; resolves true when a reading arrived. */
-	function refreshLive(): Promise<boolean> {
-		// A click during a poll shares that check instead of consuming two failures.
-		if (pendingLiveCheck) return pendingLiveCheck;
-		pendingLiveCheck = fetchLiveKpis().then((snapshot) => {
-			if (destroyed) return false;
-			if (snapshot) {
-				consecutiveFailures = 0;
-				applyLiveSnapshot(snapshot);
-				return true;
-			}
-			consecutiveFailures += 1;
-			// Keep the original liveBase so a held real reading keeps ageing.
-			if (live && consecutiveFailures < 2) readingState = 'held';
-			else if (live) dropToDemo();
-			else readingState = 'failure';
-			return false;
-		}).finally(() => { pendingLiveCheck = null; });
-		return pendingLiveCheck;
-	}
-
-	/** Said politely: cleared first, so the same words are announced again. */
-	function announce(text: string): void {
-		announcement = '';
-		setTimeout(() => { if (!destroyed) announcement = text; }, 80);
-	}
-
-	/** Refresh asks Transit at once; the focus stays on the button, which says it is working. */
-	async function handleRefresh(): Promise<void> {
-		if (refreshing || !liveEnabled) return;
-		refreshing = true;
-		const arrived = await refreshLive();
-		if (destroyed) return;
-		refreshing = false;
-		refreshFailed = !arrived;
-		announce(arrived ? words(t.refreshed) : stateLine.text);
-	}
-
-	function handleRegenerate(): void {
-		heroData = generateHeroData();
-	}
-
-	// Automated browsers use deterministic demo data so E2E runs do not depend on the transit service.
-	let liveEnabled = false;
-	onMount(() => {
-		if (navigator.webdriver) return;
-		liveEnabled = true;
-		const stopLivePolling = startLiveKpiPolling(() => { void refreshLive(); });
-		return stopLivePolling;
-	});
+	const metroCaption = resolveLocale(sitePageLabels.ui.metroCaption, locale);
 
 	let cleanup: (() => void) | undefined;
 	let destroyed = false;
 	onDestroy(() => {
 		destroyed = true;
+		reading.destroy();
 		stopRewind();
 		cleanup?.();
-		homeIntroStore.reset();
 	});
 
 	let replayEnabled = $state(false);
 	let introCollapsed = $state(true);
-	let heroApproaching = $state(false);
 	let replayArming = false;
 	let restoreReplayFocus = false;
 
@@ -220,10 +117,7 @@
 		if (destroyed) return;
 
 		const svg = pinContainer?.querySelector('[data-testid="metro-network"]');
-		if (!svg) {
-			homeIntroStore.settle();
-			return;
-		}
+		if (!svg) return;
 
 		const heroDot = heroTextContainer.querySelector('.hero-dot') as SVGSVGElement;
 
@@ -246,7 +140,6 @@
 			heroDot,
 			scrollPrompt,
 			pinLength: isMobile ? '300%' : '800%',
-			onHeroApproach: approaching => { heroApproaching = approaching; },
 			// Refresh before rewind because a deferred refresh would restore scroll and cancel native smooth scrolling.
 			skipDeferredRefresh: true,
 			// Defer teardown until outside the timeline update.
@@ -277,7 +170,9 @@
 	let refreshProgress: number | undefined;
 	function setRewindLayers(): void {
 		// Avoid retaining oversized compositor surfaces on narrow and touch viewports.
-		gsap.set([heroTextContainer, svgWrapper], { force3D: !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0 });
+		gsap.set([heroTextContainer, svgWrapper], {
+			force3D: !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0,
+		});
 	}
 	function prepareRewindRefresh(): void {
 		if (!rewindTrigger?.animation) return;
@@ -298,7 +193,8 @@
 		refreshProgress = undefined;
 		if (rewindFrame !== undefined) cancelAnimationFrame(rewindFrame);
 		rewindFrame = undefined;
-		const trigger = rewindTrigger; rewindTrigger = undefined;
+		const trigger = rewindTrigger;
+		rewindTrigger = undefined;
 		if (trigger?.animation && !destroyed) {
 			// Match the document to the already-painted frame before handing control back to scrolling.
 			const paintedProgress = trigger.animation.progress();
@@ -311,13 +207,18 @@
 			trigger.animation.progress(paintedProgress);
 		}
 		if (trigger) gsap.set([heroTextContainer, svgWrapper], { force3D: 'auto' });
-		const finish = finishRewind; finishRewind = undefined; finish?.();
+		const finish = finishRewind;
+		finishRewind = undefined;
+		finish?.();
 	}
 
 	function scrollBackToTop(): Promise<void> {
 		stopRewind();
-		const trigger = ScrollTrigger.getAll().find(t => t.trigger === pinContainer && Boolean(t.vars.pin));
-		if (!trigger?.animation) { jumpTo(0); return Promise.resolve(); }
+		const trigger = ScrollTrigger.getAll().find((t) => t.trigger === pinContainer && Boolean(t.vars.pin));
+		if (!trigger?.animation) {
+			jumpTo(0);
+			return Promise.resolve();
+		}
 		const animation = trigger.animation;
 		// Touch scrubbing may still be catching up to the prepared end frame.
 		const scrub = trigger.getTween();
@@ -330,7 +231,7 @@
 		ScrollTrigger.addEventListener('refresh', restoreRewindRefresh);
 		setRewindLayers();
 		const startedAt = performance.now();
-		return new Promise(resolve => {
+		return new Promise((resolve) => {
 			finishRewind = resolve;
 			const frame = () => {
 				// A busy touch frame can deliver an old RAF timestamp. Use the current clock so the final handoff cannot lag behind it.
@@ -371,9 +272,10 @@
 		const delta = Math.max(0, beforeHeight - document.documentElement.scrollHeight);
 		jumpTo(Math.max(0, beforeY - delta));
 		ScrollTrigger.refresh();
-		homeIntroStore.settle();
 		if (restoreReplayFocus && document.activeElement === document.body) {
-			heroTextContainer.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')?.focus({ preventScroll: true });
+			heroTextContainer
+				.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')
+				?.focus({ preventScroll: true });
 		}
 		restoreReplayFocus = false;
 	}
@@ -385,10 +287,12 @@
 	// Rebuild and correct the pin end before paint, then rewind; jumping directly to the end must not arm completion.
 	async function handleReplay(): Promise<void> {
 		if (destroyed || replayArming || !replayEnabled) return;
-		if (reducedMotion) { await toggleStillScene(); return; }
-		heroApproaching = false;
-		restoreReplayFocus = document.activeElement === heroTextContainer.querySelector('[data-testid="hero-dot-replay"]');
-		homeIntroStore.begin();
+		if (reducedMotion) {
+			await toggleStillScene();
+			return;
+		}
+		restoreReplayFocus =
+			document.activeElement === heroTextContainer.querySelector('[data-testid="hero-dot-replay"]');
 		replayArming = true;
 		try {
 			if (introCollapsed) {
@@ -399,7 +303,7 @@
 				const beforeY = window.scrollY;
 				// Shield the settled text across the class flip until the rebuilt timeline owns opacity.
 				heroTextContainer.style.opacity = '1';
-				introCollapsed = false; // re-enlarge the track
+				introCollapsed = false; // re-enlarge the track and mount the metro SVG
 				await tick();
 				if (destroyed) return;
 				// Overshoot by one viewport so the first render cannot arm completion and collapse the rebuilt track.
@@ -420,7 +324,6 @@
 				);
 				if (st) {
 					jumpTo(st.end + Math.max(0, beforeY - st.start));
-
 					ScrollTrigger.update();
 				}
 			}
@@ -430,30 +333,33 @@
 		}
 	}
 
-	onMount(() => {
-		replayEnabled = true;
-		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const update = () => {
-			reducedMotion = preference.matches;
-			if (reducedMotion) stopRewind();
+	$effect(() => {
+		if (!mounted) return;
+		const reduce = $prefersReducedMotion;
+		untrack(() => {
+			if (reduce) stopRewind();
 			if (stillOpen) {
 				stillOpen = false;
-				heroTextContainer.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')?.focus({ preventScroll: true });
+				heroTextContainer
+					?.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')
+					?.focus({ preventScroll: true });
 			}
-			if (reducedMotion && !introCollapsed) void collapseIntroTrack();
-		};
-		update();
-		preference.addEventListener('change', update);
+			if (reduce && !introCollapsed) void collapseIntroTrack();
+		});
+	});
+
+	onMount(() => {
+		mounted = true;
+		replayEnabled = true;
+		const stopLivePolling = reading.start();
 		window.addEventListener('wheel', stopRewind, { passive: true });
 		window.addEventListener('touchstart', stopRewind, { passive: true });
-		homeIntroStore.settle();
 		return () => {
-			preference.removeEventListener('change', update);
+			stopLivePolling();
 			window.removeEventListener('wheel', stopRewind);
 			window.removeEventListener('touchstart', stopRewind);
 		};
 	});
-
 </script>
 
 <section
@@ -465,19 +371,20 @@
 		class="hero-pin relative flex w-full items-center justify-center overflow-hidden"
 		style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 	>
-
 		<div
 			bind:this={svgWrapper}
 			class="hero-metro-wrapper absolute inset-0 flex items-center justify-center md:px-4 md:pr-20"
 		>
-			<!-- Size the lamp against the pin viewport so track-height changes cannot rescale it. -->
-			<div class="hero-lamp" aria-hidden="true"></div>
-			<MetroNetwork svg={metroSvg} />
-			<!-- The caption occupies the art-free bottom strip outside the centered metro frame. -->
-			{#if metroCaption}
-				<p class="metro-caption" data-testid="metro-caption" aria-hidden="true">
-					{metroCaption}
-				</p>
+			{#if !introCollapsed}
+				<!-- Size the lamp against the pin viewport so track-height changes cannot rescale it. -->
+				<div class="hero-lamp" aria-hidden="true"></div>
+				<MetroNetwork svg={metroSvg} />
+				<!-- The caption occupies the art-free bottom strip outside the centered metro frame. -->
+				{#if metroCaption}
+					<p class="metro-caption" data-testid="metro-caption" aria-hidden="true">
+						{metroCaption}
+					</p>
+				{/if}
 			{/if}
 		</div>
 
@@ -506,14 +413,14 @@
 					<div class="hero-transit-slot" data-hero-stagger="4">
 						<HeroTransitCard
 							project={transitProject}
-							{heroData}
-							{readingState}
-							{stateLine}
-							{refreshing}
-							{announcement}
+							heroData={reading.heroData}
+							readingState={reading.readingState}
+							stateLine={reading.stateLine}
+							refreshing={reading.refreshing}
+							announcement={reading.announcement}
 							{regenerateLabel}
-							onRefresh={handleRefresh}
-							onRegenerate={handleRegenerate}
+							onRefresh={reading.refresh}
+							onRegenerate={reading.regenerate}
 						/>
 					</div>
 				</div>
@@ -530,13 +437,17 @@
 	</div>
 
 	{#if reducedMotion && stillOpen}
-		<section id="metro-still-scene" bind:this={stillScene} tabindex="-1" aria-label={sceneWords.name}
-			class="metro-still-scene mx-auto w-full max-w-5xl p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+		<section
+			id="metro-still-scene"
+			bind:this={stillScene}
+			tabindex="-1"
+			aria-label={sceneWords.name}
+			class="metro-still-scene mx-auto w-full max-w-5xl p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+		>
 			<h2 class="text-center">{sceneWords.name}</h2>
 			<MetroNetwork svg={metroSvg} still />
 		</section>
 	{/if}
-
 </section>
 
 <style>
@@ -623,7 +534,6 @@
 		transform: translateX(-50%);
 		bottom: clamp(10px, 2.5vh, 28px);
 		margin: 0;
-
 		width: max-content;
 		max-width: calc(100vw - 32px);
 		text-align: center;
@@ -699,9 +609,7 @@
 		.hero-grid {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			gap: clamp(2.5rem, 4vw, 5rem);
-			/* Owner live QA (DEV-43, updated 27 November 2026): the offer and the Transit card are
-			   placed from the viewport, not centred on each other, so content that is still being
-			   parsed cannot move them. The replay's last frame uses the same placement. */
+			/* Place the offer and Transit card from the viewport so late parsed content cannot shift them. */
 			align-items: start;
 		}
 

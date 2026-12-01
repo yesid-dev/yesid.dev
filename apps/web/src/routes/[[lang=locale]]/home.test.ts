@@ -12,9 +12,8 @@ import {
 	aboutContent,
 	closerContent,
 } from '#lib/content/site-content.ts';
-import { INITIAL_HERO_DATA } from '#lib/live/index.ts';
-import { getFeaturedProjects } from '#lib/catalog/index.ts';
-import { getVisibleServices } from '#lib/catalog/index.ts';
+import { INITIAL_HERO_DATA } from '#lib/live/hero-data.ts';
+import { getFeaturedProjects, getAvailableServices } from '#lib/catalog/index.ts';
 import { siteMeta } from '#lib/content/site-meta.ts';
 
 vi.mock('#lib/directus/assets.ts', () => ({
@@ -34,7 +33,7 @@ const expectedProofCards = featuredProjects.filter((project) => project.slug !==
 // return (per SvelteKit's typed load chain). The home component only consumes
 // the page-level fields; layout fields (nav slots, errorPage, seo, themeColor)
 // come from layout-server stubs that are out of this unit test's scope. Cast
-// through unknown — the home component never reads layout fields, so the unit
+// through unknown: the home component never reads layout fields, so the unit
 // stub is safe.
 const stubData = {
 	metroSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
@@ -46,7 +45,7 @@ const stubData = {
 	about: aboutContent,
 	closer: closerContent,
 	initialHeroData: INITIAL_HERO_DATA,
-	services: getVisibleServices(),
+	services: getAvailableServices(),
 	featuredProjects,
 	siteMeta,
 } as unknown as PageData;
@@ -65,9 +64,9 @@ describe('Home page', () => {
 		expect(screen.getByTestId('hero-banner')).toBeInTheDocument();
 	});
 
-	it('renders the metro network container in the hero', () => {
+	it('defers mounting the metro network SVG while the hero intro is collapsed', () => {
 		renderPage();
-		expect(screen.getByTestId('metro-network-container')).toBeInTheDocument();
+		expect(screen.queryByTestId('metro-network-container')).toBeNull();
 	});
 
 	it('renders the hero scroll prompt without a blinking cursor', () => {

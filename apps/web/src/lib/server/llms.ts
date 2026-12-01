@@ -1,6 +1,6 @@
 // Generate crawler text from the same build-time content as pages; this module stays server-only.
 import { createContentCatalog, type ContentCatalog } from '#lib/catalog/index.ts';
-import { SITE_HOST, SERVICE_AREAS, canonicalFor } from '#lib/utils/seo-defaults.ts';
+import { SITE_HOST, SERVICE_AREAS, canonicalFor } from '#lib/seo/site.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import { type AvailabilityContext } from '#lib/catalog/availability.ts';
 import { orderServices } from '#lib/utils/station.ts';
@@ -77,7 +77,7 @@ export function llmsTxt(context: AvailabilityContext = {}): string {
 	);
 	const blogLines = availableBlogPosts(content).map((post) => `- [${post.title}](${blogUrl(post)}) (${post.lang}): ${post.excerpt}`);
 	return [header(content), '', '## Services', ...serviceLines, '',
-		'## Projects (personal builds, documented like case studies)', ...projectLines, '',
+		'## Projects', ...projectLines, '',
 		'## Blog', ...blogLines, '', spanishSection(content), '', contactSection(content), '',
 		`Full detail: ${SITE_HOST}/llms-full.txt`, '',
 	].join('\n');
@@ -105,7 +105,7 @@ export function llmsFullTxt(context: AvailabilityContext = {}): string {
 	});
 	const blogBlocks = availableBlogPosts(content).map((post) => `### ${post.title} (${blogUrl(post)})\n\nLanguage: ${post.lang}. ${post.excerpt}`);
 	return [header(content), '', '## Services', '', serviceBlocks.join('\n\n'), '',
-		'## Projects (personal builds, documented like case studies)', '', projectBlocks.join('\n\n'), '',
+		'## Projects', '', projectBlocks.join('\n\n'), '',
 		'## Blog', '', blogBlocks.join('\n\n'), '', spanishSection(content), '', contactSection(content), '',
 	].join('\n');
 }

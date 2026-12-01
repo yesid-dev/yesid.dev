@@ -177,19 +177,43 @@ describe('startLiveKpiPolling', () => {
 		stop();
 	});
 
-	it('suppresses interval ticks after the document returns hidden', () => {
+	it('suppresses interval ticks and clears timers after the document returns hidden', () => {
 		visibilityDocument.hidden = true;
 		const poll = vi.fn();
 		const stop = startLiveKpiPolling(poll);
+		expect(vi.getTimerCount()).toBe(0);
 		visibilityDocument.hidden = false;
 		visibilityDocument.dispatchEvent(new Event('visibilitychange'));
+		expect(vi.getTimerCount()).toBe(1);
 
 		visibilityDocument.hidden = true;
 		visibilityDocument.dispatchEvent(new Event('visibilitychange'));
+		expect(vi.getTimerCount()).toBe(0);
 		vi.advanceTimersByTime(LIVE_POLL_MS * 2);
 		expect(poll).toHaveBeenCalledTimes(1);
 
 		stop();
+	});
+
+	it('aborts in-flight poll signal on hide and teardown', () => {
+		const signals: AbortSignal[] = [];
+		const stop = startLiveKpiPolling((signal) => {
+			if (signal) signals.push(signal);
+		});
+		expect(signals).toHaveLength(1);
+		expect(signals[0]!.aborted).toBe(false);
+
+		visibilityDocument.hidden = true;
+		visibilityDocument.dispatchEvent(new Event('visibilitychange'));
+		expect(signals[0]!.aborted).toBe(true);
+
+		visibilityDocument.hidden = false;
+		visibilityDocument.dispatchEvent(new Event('visibilitychange'));
+		expect(signals).toHaveLength(2);
+		expect(signals[1]!.aborted).toBe(false);
+
+		stop();
+		expect(signals[1]!.aborted).toBe(true);
 	});
 
 	it('clears its interval and visibility listener on teardown', () => {

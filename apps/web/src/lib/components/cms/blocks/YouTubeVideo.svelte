@@ -8,7 +8,7 @@
 	let playingId = $state('');
 </script>
 
-<div class="youtube-video" class:youtube-video--active={active} data-testid="youtube-video">
+<div class="youtube-video" data-testid="youtube-video">
 	{#if active || playingId === video.id}
 		<iframe
 			src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1`}
@@ -34,6 +34,4 @@
 	.youtube-video__preview img { display: block; width: 100%; height: 100%; margin: 0; object-fit: contain; }
 	.youtube-video__play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; color: #fff; text-shadow: 0 2px 12px #000; }
 	.youtube-video__preview:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
-	.youtube-video--active { padding-top: 3.5rem; }
-	.youtube-video--active iframe { max-height: calc(90dvh - 7rem); }
 </style>

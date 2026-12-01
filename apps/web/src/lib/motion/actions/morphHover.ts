@@ -2,11 +2,11 @@
 // morphGate; MorphSVG loads lazily and conversion waits until the SVG has been injected.
 
 import { loadMorphSVG } from '@yesid/motion/utils/gsap';
-import { getMorphShapes, pickRandomShape } from '#lib/utils/shapes.ts';
+import { morphShapes } from '#lib/content/morph-shapes.ts';
+import { pickRandomShape } from '#lib/utils/shapes.ts';
 import { createMorphGate } from '../utils/morphGate.js';
 import { convertSvgToMorphPaths, tweenPathsTo } from '../utils/morphHelpers.js';
 import { pointerCardHover } from './pointerHover.js';
-import type { MorphShape } from '@repo/shared';
 
 export interface MorphHoverParams {
 	/** False holds morphs until true, e.g. while the SVG loads or its entrance plays. Default: true. */
@@ -24,13 +24,11 @@ export function morphHover(node: HTMLElement, params: MorphHoverParams = {}) {
 	let destroyed = false;
 	let paths: SVGPathElement[] = [];
 	let originals: string[] = [];
-	let shapes: readonly MorphShape[] = [];
 	let lastIdx = -1;
 	let tween: gsap.core.Tween | undefined;
 
 	async function prepare() {
-		const [, loadedShapes] = await Promise.all([loadMorphSVG(), getMorphShapes()]);
-		shapes = loadedShapes;
+		await loadMorphSVG();
 		if (paths.length > 0) return;
 		// The SVG root may be the node itself or a child injected after mount.
 		const svg = node.querySelector('svg') ?? (node as unknown as SVGElement);
@@ -41,8 +39,8 @@ export function morphHover(node: HTMLElement, params: MorphHoverParams = {}) {
 	function nextTarget(toMorphed: boolean): ((index: number) => string) | null {
 		if (paths.length === 0) return null;
 		if (!toMorphed) return isMorphed ? (index) => originals[index] ?? '' : null;
-		if (shapes.length === 0) return null;
-		const { shape, index } = pickRandomShape(shapes, lastIdx);
+		if (morphShapes.length === 0) return null;
+		const { shape, index } = pickRandomShape(morphShapes, lastIdx);
 		lastIdx = index;
 		return () => shape.path;
 	}

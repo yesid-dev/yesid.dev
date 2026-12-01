@@ -1,9 +1,6 @@
 /**
- * services fetcher — reads `services` with translations + deliverables + sections,
- * plus a single `projects_services` junction read to attach relatedProjects.
- *
- * This module owns the build-time Service projection and batch-fetches the
- * junction once instead of issuing one request per service.
+ * services fetcher: reads `services` with translations, deliverables, sections,
+ * tech stack, and expanded `projects` junction links in a single request.
  */
 
 import { readItems } from '@directus/sdk';
@@ -13,6 +10,7 @@ import {
 	switchedOffLocales,
 	toLocalizedFields,
 	toLocalizedString,
+	unwrapRelationId,
 	withoutLocales,
 } from '../locale';
 import { ServiceSchema } from '@repo/shared/schemas';
@@ -56,6 +54,10 @@ export interface DirectusServiceSectionRow {
 	translations?: DirectusServiceSectionTranslation[];
 }
 
+export interface DirectusServiceProjectJunctionRow {
+	project_id?: string | { id?: string | null } | null;
+}
+
 export interface DirectusService {
 	id: string;
 	impact_metric_source_url?: string | null;
@@ -69,23 +71,25 @@ export interface DirectusService {
 	sections?: DirectusServiceSectionRow[];
 	/** Normalized tech stack: M2M to tech_stack, ordered by junction `sort`. */
 	tech_stack?: DirectusTechStackJunctionRow[];
+	/** Expanded O2M alias over projects_services (`service_id` -> `projects`). */
+	projects?: DirectusServiceProjectJunctionRow[] | null;
 }
 
-interface JunctionRow {
-	project_id: string;
-	service_id: string;
-}
-
-/** Pure transform — DirectusService → Service (without relatedProjects, filled later).
- *  Switched-off languages fall back to English; English switched off hides the service. */
+/**
+ * Pure transform: DirectusService -> Service.
+ * Switched-off languages fall back to English; English switched off hides the service.
+ */
 export function toService(row: DirectusService): Service {
 	const hidden = switchedOffLocales(row.translations);
 	const translations = withoutLocales(row.translations, hidden);
+	const relatedProjects = (row.projects ?? [])
+		.map((junction) => unwrapRelationId(junction.project_id))
+		.filter((id): id is string => id !== null);
 	const service: Service = {
 		id: row.id,
 		station: row.station,
 		...toLocalizedFields(translations, ['title', 'description']),
-		relatedProjects: [],
+		relatedProjects,
 	};
 	if (row.svg) service.svg = row.svg;
 	if (row.visible !== null && row.visible !== undefined) service.visible = row.visible;
@@ -108,8 +112,12 @@ export function toService(row: DirectusService): Service {
 	]);
 	if (impactMetric.value && impactMetric.label) {
 		service.impactMetric = { value: impactMetric.value, label: impactMetric.label };
-		if (row.impact_metric_source_url?.trim()) service.impactMetric.sourceUrl = row.impact_metric_source_url.trim();
-		if (row.impact_metric_as_of?.trim()) service.impactMetric.asOf = row.impact_metric_as_of.trim();
+		if (row.impact_metric_source_url?.trim()) {
+			service.impactMetric.sourceUrl = row.impact_metric_source_url.trim();
+		}
+		if (row.impact_metric_as_of?.trim()) {
+			service.impactMetric.asOf = row.impact_metric_as_of.trim();
+		}
 	}
 
 	const deliverables = mapLocalizedRepeater(row.deliverables, (d) =>
@@ -119,47 +127,29 @@ export function toService(row: DirectusService): Service {
 
 	const sections = mapLocalizedRepeater(
 		row.sections,
-		(s): ServiceSection => toLocalizedFields(withoutLocales(s.translations, hidden), ['title', 'content']),
+		(s): ServiceSection =>
+			toLocalizedFields(withoutLocales(s.translations, hidden), ['title', 'content']),
 	);
 	if (sections.length > 0) service.sections = sections;
 
 	return service;
 }
 
-/** Fetch + validate all services with relatedProjects attached via junction batch read. */
+/** Fetch and validate all services with relatedProjects expanded in one request. */
 export async function fetchServices({ client }: FetcherContext): Promise<readonly Service[]> {
-	const [rawServices, junction] = await Promise.all([
-		client.request(
-			readItems('services', {
-				fields: [
-					'*',
-					{ translations: ['*'] } as unknown as string,
-					{ deliverables: ['id', 'sort', { translations: ['*'] }] } as unknown as string,
-					{ sections: ['id', 'sort', { translations: ['*'] }] } as unknown as string,
-					{ tech_stack: ['sort', { tech_stack_id: ['id', 'name'] }] } as unknown as string,
-				],
-				limit: -1,
-			}),
-		) as Promise<unknown> as Promise<DirectusService[]>,
-		client.request(
-			readItems('projects_services', {
-				fields: ['service_id', 'project_id'],
-				limit: -1,
-			}),
-		) as Promise<unknown> as Promise<JunctionRow[]>,
-	]);
+	const rawServices = (await client.request(
+		readItems('services', {
+			fields: [
+				'*',
+				{ translations: ['*'] } as unknown as string,
+				{ deliverables: ['id', 'sort', { translations: ['*'] }] } as unknown as string,
+				{ sections: ['id', 'sort', { translations: ['*'] }] } as unknown as string,
+				{ tech_stack: ['sort', { tech_stack_id: ['id', 'name'] }] } as unknown as string,
+				{ projects: ['project_id'] } as unknown as string,
+			],
+			limit: -1,
+		}),
+	)) as unknown as DirectusService[];
 
-	const byService = new Map<string, string[]>();
-	for (const row of junction) {
-		const list = byService.get(row.service_id) ?? [];
-		list.push(row.project_id);
-		byService.set(row.service_id, list);
-	}
-
-	const services = rawServices.map(toService);
-	for (const s of services) {
-		(s as { relatedProjects: string[] }).relatedProjects = byService.get(s.id) ?? [];
-	}
-
-	return z.array(ServiceSchema).parse(services);
+	return z.array(ServiceSchema).parse(rawServices.map(toService));
 }

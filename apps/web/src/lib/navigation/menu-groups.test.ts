@@ -9,7 +9,7 @@ import {
 	menuGroupLabels,
 	type MenuCatalogLink,
 } from './menu-groups.ts';
-import type { NavLink } from './types.ts';
+import type { NavLink } from '@repo/shared/types';
 import { resolveLocale } from '#lib/utils/locale.ts';
 
 const all = visibleMenuItems(menuItems, 'en');

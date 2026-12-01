@@ -1,8 +1,6 @@
 <!--
-  Quote.svelte — renders Editor.js `quote` block.
-  AM2: data.text + data.caption are HTML. Render via {@html}.
-  AM5: each block is single-text. Multi-paragraph quotes are N consecutive
-       `quote` blocks at the doc level — handled by BlockRenderer iteration.
+  Quote.svelte renders Editor.js `quote` blocks.
+  Multi-paragraph quotes arrive as consecutive quote blocks in BlockRenderer.
 -->
 <script lang="ts">
 	import type { QuoteBlock } from '@repo/shared';

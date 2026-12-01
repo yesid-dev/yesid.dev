@@ -72,12 +72,11 @@ describe('motion/scrubs/createCrescendoScrub', () => {
 		expect(() => destroy()).not.toThrow();
 	});
 
-	it('accepts custom minScale, maxScale, ease without throwing', () => {
+	it('accepts custom minScale and maxScale without throwing', () => {
 		const destroy = createCrescendoScrub(target, {
 			section,
 			minScale: 0.5,
 			maxScale: 1.5,
-			ease: 'out',
 		});
 		destroy();
 	});
