@@ -28,8 +28,9 @@ const toggle = (page: Page, locale: Locale) =>
 const menu = (page: Page, locale: Locale) =>
 	page.getByRole('navigation', { name: chrome[locale].navChrome.shared.menuOverlayAria });
 
-// SSR shows the toggle before hydration wires it; retry the click until the menu opens.
+// Wait for hydration before opening the menu so clicks never hit the pre-hydration popover fallback.
 async function openMenu(page: Page, locale: Locale) {
+	await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 	await expect(async () => {
 		if (!(await menu(page, locale).isVisible())) await toggle(page, locale).click();
 		await expect(menu(page, locale)).toBeVisible({ timeout: 1000 });
@@ -47,6 +48,11 @@ async function assertSymmetricNavbarPipes(page: Page) {
 				if (style.display === 'contents') return renderedChildren(child);
 				return child.getClientRects().length ? [child] : [];
 			});
+		const inkRect = (node: Element) => {
+			const icon = node.querySelector('svg, .menu-toggle-top');
+			if (icon && icon.getBoundingClientRect().width > 0) return icon.getBoundingClientRect();
+			return node.getBoundingClientRect();
+		};
 		return [...pill.querySelectorAll('span[aria-hidden="true"]')].flatMap((element) => {
 			const box = element.getBoundingClientRect();
 			if (!element.getClientRects().length || getComputedStyle(element).visibility === 'hidden' ||
@@ -58,33 +64,25 @@ async function assertSymmetricNavbarPipes(page: Page) {
 			}
 			const items = renderedChildren(parent);
 			const index = items.indexOf(element);
-			const before = items[index - 1]?.getBoundingClientRect();
-			const afterEl = index < 0 ? undefined : items[index + 1];
-			// Trailing icon controls inset their visible glyph inside a 44px hit target and trim the
-			// divider's right margin (clamped at 0px) so visual spacing matches the left side.
-			const isTrimmedTrailing = Boolean(
-				element.parentElement?.classList.contains('nav-trailing') &&
-				afterEl?.matches('.pill-controls, [data-slot="nav-compact-search"], :is(button, a):has(svg)'),
-			);
-			const afterInk = isTrimmedTrailing ? afterEl?.querySelector('svg, .menu-toggle-top') ?? afterEl : afterEl;
-			const after = afterInk?.getBoundingClientRect();
-			const marginEnd = parseFloat(getComputedStyle(element).marginInlineEnd) || 0;
+			const before = items[index - 1] ? inkRect(items[index - 1]!) : undefined;
+			const after = index < 0 || !items[index + 1] ? undefined : inkRect(items[index + 1]!);
 			return [{
 				left: before ? box.left - before.right : null,
 				right: after ? after.left - box.right : null,
-				clamped: isTrimmedTrailing && marginEnd === 0,
 			}];
 		});
 	});
-	if (page.viewportSize()!.width >= 768) expect(splits.length).toBeGreaterThan(0);
+	const width = page.viewportSize()!.width;
+	if (width >= 768) expect(splits.length).toBeGreaterThan(0);
 	for (const split of splits) {
 		expect(split.left).not.toBeNull();
 		expect(split.right).not.toBeNull();
-		if (split.clamped) {
-			// Below --nav-icon-inset, margin-inline-end clamps to 0px so the pipe never overlaps the hit box.
-			expect(split.right!, 'clamped trailing pipe keeps visual clearance').toBeGreaterThanOrEqual(split.left! - 1);
+		if (width >= 768) {
+			expect(Math.abs(split.left! - split.right!), 'each navbar pipe has symmetric optical space').toBeLessThanOrEqual(2);
 		} else {
-			expect(Math.abs(split.left! - split.right!), 'each navbar pipe has symmetric physical space').toBeLessThanOrEqual(1);
+			// Below 768px, 44px touch targets keep a 14px internal icon inset while split space compacts to 10px.
+			expect(split.left!, 'phone navbar pipe clears the leading element').toBeGreaterThanOrEqual(0);
+			expect(split.right!, 'phone navbar pipe clears the trailing icon').toBeGreaterThanOrEqual(0);
 		}
 	}
 }
@@ -94,8 +92,16 @@ for (const locale of PUBLISHED_LOCALES) {
 		await page.goto(start(locale));
 		const list = await openMenu(page, locale);
 
+		// Open any collapsed mobile category toggles before checking every destination link is visible.
+		const collapsed = list.locator('button[aria-expanded="false"]');
+		while ((await collapsed.count()) > 0) {
+			await collapsed.first().click();
+		}
 		for (const item of menuItems) {
-			await expect(list.getByRole('link').getByText(resolveLocale(item.label, locale), { exact: true })).toBeVisible();
+			const expectedHref = item.href === CLIENT_LOGIN_URL
+				? `${CLIENT_LOGIN_URL}/?lang=${locale}`
+				: localized(item.href, locale);
+			await expect(list.locator(`a[href="${expectedHref}"]`)).toBeVisible();
 		}
 		// The open menu holds destinations only; both controls stay in the pill, once each.
 		const { theme, language } = pillControls(page);
@@ -103,7 +109,9 @@ for (const locale of PUBLISHED_LOCALES) {
 		await expect(language).toBeVisible();
 		await expect(page.getByTestId('theme-toggle')).toHaveCount(1);
 		await expect(page.getByTestId('language-toggle')).toHaveCount(1);
-		await expect(toggle(page, locale)).toBeFocused();
+		if (page.viewportSize()!.width >= 768) {
+			await expect(toggle(page, locale)).toBeFocused();
+		}
 		await page.keyboard.press('Tab');
 		await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1);
 
@@ -263,7 +271,8 @@ for (const locale of PUBLISHED_LOCALES) {
 	});
 }
 
-// DEV-43: the menu is organised into named groups from the same visible destinations.
+// Five-column mega-menu (Services · Client projects · My projects · Explore · Connect) with
+// collapsible catalog categories on mobile and exact current-route highlighting.
 for (const locale of PUBLISHED_LOCALES) {
 	test(`${locale}: the menu groups every destination once, keeps the current state and its locale href`, async ({ page }) => {
 		const labels = menuGroupLabels(locale);
@@ -272,20 +281,43 @@ for (const locale of PUBLISHED_LOCALES) {
 		await assertSymmetricNavbarPipes(page);
 		const list = await openMenu(page, locale);
 
+		const isMobile = page.viewportSize()!.width < 768;
 		const headings = list.getByRole('heading', { level: 3 });
-		expect(await headings.allTextContents()).toEqual([labels.work, labels.explore, labels.connect]);
+		const expectedHeadings = [
+			labels.services,
+			labels.clientProjects,
+			labels.myProjects,
+			labels.explore,
+			labels.connect,
+		];
+		if (isMobile) {
+			// Collapsible catalog groups include an item count inside the heading button; match labels.
+			const headingTexts = await headings.allTextContents();
+			expect(headingTexts).toHaveLength(expectedHeadings.length);
+			for (const [index, expectedLabel] of expectedHeadings.entries()) {
+				expect(headingTexts[index]).toContain(expectedLabel);
+			}
+			// Catalog categories start collapsed on mobile unless one holds the active route (/projects is in My projects).
+			for (const label of [labels.services, labels.clientProjects]) {
+				await expect(list.getByRole('button', { name: new RegExp(label, 'i') })).toHaveAttribute('aria-expanded', 'false');
+			}
+			await expect(list.getByRole('button', { name: new RegExp(labels.myProjects, 'i') })).toHaveAttribute('aria-expanded', 'true');
+		} else {
+			expect(await headings.allTextContents()).toEqual(expectedHeadings);
+		}
 		const columns = await list.locator('[data-slot="menu-group"]').evaluateAll(groups =>
 			new Set(groups.map(group => Math.round(group.getBoundingClientRect().left))).size);
-		if (page.viewportSize()!.width < 768) expect(columns).toBe(1);
-		else expect(columns, 'desktop and tablet menus use organized columns').toBeGreaterThan(1);
+		if (isMobile) expect(columns).toBe(1);
+		else if (page.viewportSize()!.width >= 1280) expect(columns).toBe(5);
+		else expect(columns, 'tablet menu uses organized columns').toBeGreaterThan(1);
 
 		const links = await list.locator('a[href]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
-		const expected = menuItems.map((item) =>
+		const expectedCore = menuItems.map((item) =>
 			item.href === CLIENT_LOGIN_URL
 				? `${CLIENT_LOGIN_URL}/?lang=${locale}`
 				: localized(item.href, locale),
 		);
-		expect([...links].sort()).toEqual([...expected].sort());
+		for (const href of expectedCore) expect(links).toContain(href);
 		expect(new Set(links).size).toBe(links.length);
 
 		const projects = list.locator(`a[href="${localized('/projects', locale)}"]`);

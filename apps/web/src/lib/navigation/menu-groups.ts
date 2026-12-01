@@ -1,71 +1,199 @@
 /**
- * The menu's groups (DEV-43): the same destinations the flat menu listed, organised by what they
- * are for, so the kit's SiteHeader can draw one organised menu on every product. The data API is
- * the one already published (SiteHeader `menuGroups`); this module only decides the groups and
- * their labels. The responsive columns belong to the kit.
+ * The menu's groups: organises every visible navigation destination plus the site's services,
+ * client projects, and own projects into up to five non-redundant columns for SiteHeader
+ * `menuGroups`.
  *
- * Every visible item lands in exactly one group: the routes and actions are never lost, reordered
- * inside a group, or duplicated. A destination this module does not know yet goes to the general
- * group rather than disappear.
+ * Every visible destination lands in exactly one group: routes and actions are never lost,
+ * reordered inside a group, or duplicated. Unknown destinations land in `explore` rather than
+ * disappear, and project columns are capped so the menu stays scannable as the portfolio grows.
  */
 
-import type { Locale } from '#lib/types.ts';
+import type { Locale, LocalizedString } from '#lib/types.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import { siteNavigationLabels } from '#lib/content/site-navigation-labels.ts';
 import { menuItems } from '#lib/content/nav.ts';
 import type { NavLink } from './types.ts';
 import { CLIENT_LOGIN_URL } from './destinations.ts';
 
-export const MENU_GROUP_KEYS = ['work', 'explore', 'connect'] as const;
+export const MENU_GROUP_KEYS = [
+	'services',
+	'clientProjects',
+	'myProjects',
+	'explore',
+	'connect',
+] as const;
 export type MenuGroupKey = (typeof MENU_GROUP_KEYS)[number];
+
+/** Cap each project column so the 5-column menu stays scannable as the portfolio grows. */
+export const MAX_MENU_PROJECTS = 5;
+
+export interface MenuCatalogLink extends NavLink {
+	readonly iconSrc?: string;
+	readonly iconKey?: string;
+}
 
 export interface MenuGroup {
 	key: MenuGroupKey;
 	label: string;
-	items: readonly NavLink[];
+	items: readonly MenuCatalogLink[];
+	mobileCollapse?: 'collapsed' | 'expanded';
 }
 
-/** What I build: the offer and the proof. */
-const WORK_HREFS: readonly string[] = ['/services', '/projects'];
+export interface MenuCatalogInput {
+	readonly services?: readonly MenuCatalogLink[];
+	readonly clientProjects?: readonly MenuCatalogLink[];
+	readonly ownProjects?: readonly MenuCatalogLink[];
+}
+
+const SERVICES_HREFS: readonly string[] = ['/services'];
+const PROJECTS_HREFS: readonly string[] = ['/projects'];
 /** Opening a channel, including the client workspace. */
 const CONNECT_HREFS: readonly string[] = [CLIENT_LOGIN_URL, '/contact'];
+
+const GROUP_HEADINGS: Record<'services' | 'clientProjects' | 'myProjects', LocalizedString> = {
+	services: { en: 'SERVICES', fr: 'SERVICES', es: 'SERVICIOS' },
+	clientProjects: { en: 'CLIENT PROJECTS', fr: 'PROJETS CLIENTS', es: 'PROYECTOS DE CLIENTES' },
+	myProjects: { en: 'MY PROJECTS', fr: 'MES PROJETS', es: 'MIS PROYECTOS' },
+};
+
+const ALL_SERVICES_LABEL: LocalizedString = {
+	en: 'All services',
+	fr: 'Tous les services',
+	es: 'Todos los servicios',
+};
+
+const ALL_PROJECTS_LABEL: LocalizedString = {
+	en: 'All projects',
+	fr: 'Tous les projets',
+	es: 'Todos los proyectos',
+};
 
 const hrefKey = (href: string): string => href.trim().replace(/\/+$/, '').toLowerCase();
 
 /**
- * Work and Explore keep their CMS labels. The contact group takes its destination's
- * own label, independently of the footer's social-links heading.
+ * Builds an open-net favicon URL from a live project URL so any published client site resolves its
+ * live icon without hardcoding theme or asset paths.
  */
-export function menuGroupLabels(locale: Locale, items: readonly NavLink[] = menuItems): Record<MenuGroupKey, string> {
+export function clientFaviconUrl(liveUrl?: string): string | undefined {
+	if (!liveUrl) return undefined;
+	try {
+		const parsed = new URL(liveUrl);
+		if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return undefined;
+		return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=64`;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Computes whether a menu item is the current page. Listing roots (`/services`, `/projects`) match
+ * only exact paths so their sibling detail links in the menu carry the sole `aria-current="page"`.
+ */
+export function isMenuItemCurrent(href: string, basePath: string): boolean {
+	const normalizedHref = hrefKey(href) || '/';
+	const normalizedPath = hrefKey(basePath) || '/';
+	if (normalizedHref === '/' || normalizedHref === '/services' || normalizedHref === '/projects') {
+		return normalizedPath === normalizedHref;
+	}
+	return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);
+}
+
+/**
+ * Uniform uppercase localized headings for all five menu columns across desktop and mobile.
+ */
+export function menuGroupLabels(
+	locale: Locale,
+	items: readonly NavLink[] = menuItems,
+): Record<MenuGroupKey, string> {
 	const footer = siteNavigationLabels.footerChrome.footer;
-	const contact = items.find(item => hrefKey(item.href) === '/contact')
-		?? items.find(item => hrefKey(item.href) === CLIENT_LOGIN_URL);
+	const servicesItem = items.find((item) => hrefKey(item.href) === '/services');
+	const contact =
+		items.find((item) => hrefKey(item.href) === '/contact') ??
+		items.find((item) => hrefKey(item.href) === CLIENT_LOGIN_URL);
 	return {
-		work: resolveLocale(siteNavigationLabels.navChrome.menuGroupWork, locale),
-		explore: resolveLocale(footer.exploreLabel, locale),
-		connect: resolveLocale(contact?.label ?? footer.connectLabel, locale),
+		services: resolveLocale(servicesItem?.label ?? GROUP_HEADINGS.services, locale).toLocaleUpperCase(locale),
+		clientProjects: resolveLocale(GROUP_HEADINGS.clientProjects, locale),
+		myProjects: resolveLocale(GROUP_HEADINGS.myProjects, locale),
+		explore: resolveLocale(footer.exploreLabel, locale).toLocaleUpperCase(locale),
+		connect: resolveLocale(contact?.label ?? footer.connectLabel, locale).toLocaleUpperCase(locale),
 	};
 }
 
 /**
- * Groups the visible menu items, in the menu's own order inside each group. Empty groups are left
- * out, so a product without a login item never shows a heading with nothing under it.
+ * Groups visible menu destinations alongside catalog services and client/own projects into up to
+ * five non-redundant columns. Catalog columns collapse by default on mobile (`< 768px`) while core
+ * navigation (`explore`, `connect`) stays open for immediate scanning. Empty groups are omitted.
  */
-export function groupMenuItems(items: readonly NavLink[], locale: Locale): MenuGroup[] {
-	const work: NavLink[] = [];
+export function groupMenuItems(
+	items: readonly NavLink[],
+	locale: Locale,
+	catalog: MenuCatalogInput = {},
+): MenuGroup[] {
+	const serviceNav: NavLink[] = [];
+	const projectNav: NavLink[] = [];
 	const explore: NavLink[] = [];
 	const connect: NavLink[] = [];
 	for (const item of items) {
 		const href = hrefKey(item.href);
-		if (WORK_HREFS.includes(href)) work.push(item);
+		if (SERVICES_HREFS.includes(href)) serviceNav.push(item);
+		else if (PROJECTS_HREFS.includes(href)) projectNav.push(item);
 		else if (CONNECT_HREFS.includes(href)) connect.push(item);
-		// Reading and everything not named above: the general group, never dropped.
+		// Reading and any destination not named above land in Explore, never dropped.
 		else explore.push(item);
 	}
+
+	const catalogServices = catalog.services ?? [];
+	const servicesItems: MenuCatalogLink[] =
+		catalogServices.length > 0
+			? [
+					...catalogServices,
+					...serviceNav.map((item) => ({
+						...item,
+						label: ALL_SERVICES_LABEL,
+					})),
+				]
+			: serviceNav;
+
+	const clientProjects = (catalog.clientProjects ?? []).slice(0, MAX_MENU_PROJECTS);
+	const ownProjects = (catalog.ownProjects ?? []).slice(0, MAX_MENU_PROJECTS);
+	const hasCatalogProjects = clientProjects.length > 0 || ownProjects.length > 0;
+
+	const myProjectsItems: MenuCatalogLink[] = hasCatalogProjects
+		? [
+				...ownProjects,
+				...projectNav.map((item) => ({
+					...item,
+					label: ALL_PROJECTS_LABEL,
+				})),
+			]
+		: [];
+
+	// Without a project catalog (e.g. minimal fallback renders), keep /projects reachable in Explore.
+	const exploreItems: MenuCatalogLink[] = hasCatalogProjects ? explore : [...projectNav, ...explore];
+
 	const labels = menuGroupLabels(locale, items);
-	return [
-		{ key: 'work' as const, label: labels.work, items: work },
-		{ key: 'explore' as const, label: labels.explore, items: explore },
-		{ key: 'connect' as const, label: labels.connect, items: connect },
-	].filter((group) => group.items.length > 0);
+	const groups: MenuGroup[] = [
+		{
+			key: 'services',
+			label: labels.services,
+			items: servicesItems,
+			...(catalogServices.length > 0 ? { mobileCollapse: 'collapsed' as const } : {}),
+		},
+		{
+			key: 'clientProjects',
+			label: labels.clientProjects,
+			items: clientProjects,
+			mobileCollapse: 'collapsed',
+		},
+		{
+			key: 'myProjects',
+			label: labels.myProjects,
+			items: myProjectsItems,
+			mobileCollapse: 'collapsed',
+		},
+		{ key: 'explore', label: labels.explore, items: exploreItems },
+		{ key: 'connect', label: labels.connect, items: connect },
+	];
+
+	return groups.filter((group) => group.items.length > 0);
 }

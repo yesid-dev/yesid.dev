@@ -61,6 +61,8 @@ describe('+layout.ts load', () => {
 		expect(result.headerLinks).toEqual(staticNavLinks);
 		expect(result.footerLinks).toEqual(staticFooterLinks);
 		expect(result.footerServices).toEqual([]);
+		expect(result.menuClientProjects).toEqual([]);
+		expect(result.menuOwnProjects).toEqual([]);
 		expect(result.menuItems).toEqual(staticMenuItems);
 		expect(result.errorPage).toEqual(staticErrorPageContent);
 	});

@@ -10,8 +10,15 @@
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import Mail from '@lucide/svelte/icons/mail';
 	import LogIn from '@lucide/svelte/icons/log-in';
+	import ServiceDatabaseIcon from '#lib/components/layout/menu-icons/ServiceDatabaseIcon.svelte';
+	import ServicePipelineIcon from '#lib/components/layout/menu-icons/ServicePipelineIcon.svelte';
+	import ServiceReportingIcon from '#lib/components/layout/menu-icons/ServiceReportingIcon.svelte';
+	import ServiceSqlIcon from '#lib/components/layout/menu-icons/ServiceSqlIcon.svelte';
+	import ServiceToolingIcon from '#lib/components/layout/menu-icons/ServiceToolingIcon.svelte';
+	import ServiceWebIcon from '#lib/components/layout/menu-icons/ServiceWebIcon.svelte';
+	import OwnProjectIcon from '#lib/components/layout/menu-icons/OwnProjectIcon.svelte';
 	import { menuHref, visibleMenuItems, CLIENT_LOGIN_URL } from '#lib/navigation/menu.ts';
-	import { groupMenuItems } from '#lib/navigation/menu-groups.ts';
+	import { groupMenuItems, isMenuItemCurrent, type MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
 	import { browser } from '$app/env';
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
 	import { viewTransition } from '@yesid/motion/utils/viewTransition';
@@ -48,7 +55,9 @@
 	let { data, children }: { data: LayoutData & {
 		headerLinks?: readonly NavLink[];
 		footerLinks?: readonly NavLink[];
-		footerServices?: readonly NavLink[];
+		footerServices?: readonly MenuCatalogLink[];
+		menuClientProjects?: readonly MenuCatalogLink[];
+		menuOwnProjects?: readonly MenuCatalogLink[];
 		menuItems?: readonly NavLink[];
 		morphShapes?: readonly MorphShape[];
 	}; children: import('svelte').Snippet } = $props();
@@ -58,6 +67,8 @@
 	const headerLinks = $derived(data.headerLinks ?? []);
 	const footerLinks = $derived(data.footerLinks ?? []);
 	const footerServices = $derived(data.footerServices ?? []);
+	const menuClientProjects = $derived(data.menuClientProjects ?? []);
+	const menuOwnProjects = $derived(data.menuOwnProjects ?? []);
 	const menuItems = $derived(data.menuItems ?? []);
 
 	// Error renders use the browser tab title of their own status row.
@@ -128,18 +139,41 @@
 		'/contact': Mail,
 		[CLIENT_LOGIN_URL]: LogIn,
 	};
+	const CATALOG_ICONS: Record<string, Component<{ class?: string }>> = {
+		'service-database.svg': ServiceDatabaseIcon,
+		'service-pipeline.svg': ServicePipelineIcon,
+		'service-reporting.svg': ServiceReportingIcon,
+		'service-sql.svg': ServiceSqlIcon,
+		'service-tooling.svg': ServiceToolingIcon,
+		'service-web.svg': ServiceWebIcon,
+		'own-project': OwnProjectIcon,
+	};
 	const isCurrent = (href: string) => (href === '/' ? basePath === '/' : basePath.startsWith(href));
-	// The menu's organised groups, built from the same visible destinations the flat menu used: the
-	// links, current states, icons, subtitles, locale hrefs and external attributes are unchanged.
+	// Up to five non-redundant columns (SERVICES · CLIENT PROJECTS · MY PROJECTS · EXPLORE · CONTACT).
+	// Catalog columns collapse by default on mobile; services and own projects use stroke-matched inline
+	// SVG icons while client projects use open-net favicons (falling back to FolderOpen offline).
 	const menuGroups = $derived(
-		groupMenuItems(visibleMenuItems(menuItems, locale), locale).map((group) => ({
+		groupMenuItems(visibleMenuItems(menuItems, locale), locale, {
+			services: visibleMenuItems(footerServices, locale),
+			clientProjects: visibleMenuItems(menuClientProjects, locale),
+			ownProjects: visibleMenuItems(menuOwnProjects, locale),
+		}).map((group) => ({
 			label: group.label,
+			mobileCollapse: group.mobileCollapse,
 			items: group.items.map((item) => ({
 				href: menuHref(item.href, locale),
 				label: resolveLocale(item.label, locale),
 				subtitle: item.subtitle ? resolveLocale(item.subtitle, locale) : undefined,
-				current: isCurrent(item.href),
-				icon: MENU_ICONS[item.href],
+				current: isMenuItemCurrent(item.href, basePath),
+				iconSrc: item.iconSrc,
+				icon:
+					(item.iconKey ? CATALOG_ICONS[item.iconKey] : undefined) ??
+					MENU_ICONS[item.href] ??
+					(group.key === 'clientProjects' || group.key === 'myProjects'
+						? FolderOpen
+						: group.key === 'services'
+							? Wrench
+							: undefined),
 			})),
 		})),
 	);

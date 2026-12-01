@@ -9,7 +9,7 @@ export function createCspDirectives({ themeScriptHash, localeScriptHash, weather
 		// Cloudflare's proxy injects its Web Analytics beacon; it reports to the same-origin /cdn-cgi/rum.
 		'script-src': ['self', themeScriptHash, ...(localeScriptHash ? [localeScriptHash] : []), ...(weatherScriptHash ? [weatherScriptHash] : []), 'https://static.cloudflareinsights.com', ...(preview ? /** @type {const} */ (['https://vercel.live']) : [])],
 		'style-src': ['self', 'unsafe-inline', ...(preview ? /** @type {const} */ (['https://vercel.live']) : [])],
-		'img-src': ['self', 'data:', 'blob:', 'https://i.ytimg.com', ...(preview ? /** @type {const} */ (['https://vercel.live', 'https://vercel.com']) : [])],
+		'img-src': ['self', 'data:', 'blob:', 'https://i.ytimg.com', 'https://www.google.com', 'https://*.gstatic.com', ...(preview ? /** @type {const} */ (['https://vercel.live', 'https://vercel.com']) : [])],
 		'font-src': ['self', 'data:', ...(preview ? /** @type {const} */ (['https://vercel.live', 'https://assets.vercel.com']) : [])],
 		'connect-src': [
 			'self',

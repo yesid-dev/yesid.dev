@@ -16,6 +16,12 @@ describe('generated layout data', () => {
 		expect(result.footerServices.map((service) => service.href)).toEqual(
 			expect.arrayContaining(['/services/web-development', '/services/data-pipeline', '/services/analytics-reporting', '/services/database-engineering']),
 		);
+		expect(result.menuClientProjects.map((project) => project.href)).toEqual(
+			expect.arrayContaining(['/projects/cafe-arona', '/projects/vitreva']),
+		);
+		expect(result.menuOwnProjects.map((project) => project.href)).toEqual(
+			expect.arrayContaining(['/projects/transit-data-pipeline', '/projects/yesid-dev']),
+		);
 		expect(result.menuItems).toEqual(catalog.nav.byPlacement('menu'));
 		expect(result.errorPage).toEqual(catalog.content.errorPage());
 		expect(result.morphShapes).toEqual(catalog.content.morphShapes());

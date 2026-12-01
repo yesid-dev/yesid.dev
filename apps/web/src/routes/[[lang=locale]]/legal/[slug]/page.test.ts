@@ -16,7 +16,7 @@ for (const locale of PUBLISHED_LOCALES) {
 			const loaded = await load({ params: { slug: expected.slug } });
 			expect(loaded.legalPage).toEqual(expected);
 			const data = {
-				locale, themeColor: '#000000', headerLinks: [], footerLinks: [], footerServices: [], menuItems: [], morphShapes: [],
+				locale, themeColor: '#000000', headerLinks: [], footerLinks: [], footerServices: [], menuClientProjects: [], menuOwnProjects: [], menuItems: [], morphShapes: [],
 				errorPage: catalog.content.errorPage(),
 				seo: await resolvePageSeo('/legal/[slug]', locale, { slug: expected.slug }),
 				...loaded,

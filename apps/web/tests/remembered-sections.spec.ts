@@ -60,7 +60,12 @@ test('locale reading restoration reveals the individual reading target and Back 
 	await expect.poll(() => readingProgress(page)).toBeCloseTo(0.5, 1);
 	const before = await readingProgress(page);
 	await openHeaderMenu(page);
-	await page.getByRole('dialog').locator('a.menu-item[href="/fr/services"]').click();
+	const dialog = page.getByRole('dialog');
+	const collapsed = dialog.locator('button[aria-expanded="false"]');
+	while ((await collapsed.count()) > 0) {
+		await collapsed.first().click();
+	}
+	await dialog.locator('a.menu-item[href="/fr/services"]').click();
 	await expect(page).toHaveURL(/\/fr\/services$/);
 	await expect(page.locator('main a[href="/fr/services/database-engineering"]').filter({ visible: true }).first()).toBeVisible();
 	await page.goBack();

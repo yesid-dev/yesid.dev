@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { localeCopy } from '../src/lib/locales';
 
 const copy = {
-	en: { path: '/', social: 'Elsewhere', contact: 'Contact', stamp: 'NAVIGATION · ALL ROUTES' },
-	fr: { path: '/fr', social: 'Ailleurs', contact: 'Contact', stamp: 'NAVIGATION · TOUTES LES ROUTES' },
-	es: { path: '/es', social: 'En otros lugares', contact: 'Contacto', stamp: 'NAVEGACIÓN · TODAS LAS RUTAS' },
+	en: { path: '/', social: 'Elsewhere', contact: 'CONTACT', stamp: 'NAVIGATION · ALL ROUTES' },
+	fr: { path: '/fr', social: 'Ailleurs', contact: 'CONTACT', stamp: 'NAVIGATION · TOUTES LES ROUTES' },
+	es: { path: '/es', social: 'En otros lugares', contact: 'CONTACTO', stamp: 'NAVEGACIÓN · TODAS LAS RUTAS' },
 } as const;
 
 for (const locale of ['en', 'fr', 'es'] as const) for (const theme of ['light', 'dark']) {
@@ -24,7 +24,7 @@ for (const locale of ['en', 'fr', 'es'] as const) for (const theme of ['light', 
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByText(words.stamp, { exact: true })).toHaveCount(0);
 		const groups = dialog.locator('[data-slot="menu-group"]');
-		await expect(groups).toHaveCount(3);
+		await expect(groups).toHaveCount(5);
 		await expect.poll(() => groups.getByRole('link').evaluateAll(links => links.length > 0 && links.every(link => {
 			for (let node: Element | null = link; node; node = node.parentElement) {
 				if (Number(getComputedStyle(node).opacity) < 0.999) return false;
@@ -33,12 +33,13 @@ for (const locale of ['en', 'fr', 'es'] as const) for (const theme of ['light', 
 		}))).toBe(true);
 		await expect(groups.getByRole('heading', { name: words.social, exact: true })).toHaveCount(0);
 		await expect(groups.getByRole('heading', { name: words.contact, exact: true })).toBeVisible();
-		const destinations = await groups.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
-		expect(destinations).toHaveLength(6);
+		const destinations = await groups.locator('a[href]').evaluateAll(links => links.map(link => link.getAttribute('href')));
 		expect(new Set(destinations).size).toBe(destinations.length);
 		const prefix = locale === 'en' ? '' : `/${locale}`;
-		expect(destinations).toEqual([`${prefix}/services`, `${prefix}/projects`, `${prefix}/blog`, `${prefix}/about`,
-			`https://login.yesid.dev/?lang=${locale}`, `${prefix}/contact`]);
+		for (const href of [`${prefix}/services`, `${prefix}/projects`, `${prefix}/blog`, `${prefix}/about`,
+			`https://login.yesid.dev/?lang=${locale}`, `${prefix}/contact`]) {
+			expect(destinations).toContain(href);
+		}
 		if (theme === 'light' && locale === 'fr' && info.project.name === 'phone') {
 			await dialog.screenshot({ path: info.outputPath('menu-fr-phone.png') });
 		}

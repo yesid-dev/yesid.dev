@@ -82,7 +82,7 @@
 	const carouselProjects = $derived(
 		featuredProjects
 			.filter((project) => project.slug !== TRANSIT_SLUG)
-			.map((project, index) => ({ project, index, client: Boolean(project.location) }))
+			.map((project, index) => ({ project, index, client: project.kind === 'client' }))
 			.sort((a, b) => Number(b.client) - Number(a.client) || a.index - b.index)
 			.map(({ project }) => project),
 	);

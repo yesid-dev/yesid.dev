@@ -239,17 +239,19 @@
 	.closer-section::before {
 		content: '';
 		position: absolute;
-		inset: 0;
+		inset: auto 0 0;
+		height: 28rem;
+		contain: strict;
 		pointer-events: none;
 		background: radial-gradient(
-			ellipse 80% 55% at 50% 100%,
+			ellipse 80% 95% at 50% 100%,
 			color-mix(in srgb, var(--glow) calc(2% + var(--breathing-phase, 0) * 3%), transparent),
 			transparent 75%
 		);
 	}
 	:global([data-theme="light"]) .closer-section::before {
 		background: radial-gradient(
-			ellipse 80% 55% at 50% 100%,
+			ellipse 80% 95% at 50% 100%,
 			color-mix(in srgb, var(--glow) calc(8% + var(--breathing-phase, 0) * 8%), transparent),
 			transparent 75%
 		);
@@ -273,6 +275,7 @@
 		z-index: calc(var(--z-content) + 1);
 		overflow: visible;
 		/* Starts just below the ground and rises linearly over its scroll window. */
+		will-change: translate;
 		translate: 0 calc((1 - var(--closer-note, 1)) * var(--closer-note-drop, 0px));
 	}
 	@media (--tablet-max) {
