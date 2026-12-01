@@ -64,10 +64,14 @@ describe('AI Editor grants (slice-43.22)', () => {
 			.toEqual(['read']);
 	});
 
-	it('describes route SEO and file metadata without the retired technology body field', () => {
+	it('describes route SEO, file metadata, Editor.js blocks, and preset-only transforms without the retired technology body field', () => {
 		const prompt = settings[0]!.mcp_system_prompt;
+		expect(settings[0]!.storage_asset_transform).toBe('presets');
 		expect(prompt).toContain('route SEO');
 		expect(prompt).toContain('file metadata');
+		expect(prompt).toContain('nestedlist');
+		expect(prompt).toContain('delimiter');
+		expect(prompt).not.toContain('horizontalRule');
 		expect(prompt).not.toContain('tech_stack.body');
 	});
 });

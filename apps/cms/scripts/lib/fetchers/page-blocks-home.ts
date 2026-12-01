@@ -3,7 +3,6 @@
  * hero, manifesto, proof-reel, services-grid, about-intro, cta, closer.
  */
 
-import { migrationCopy } from './copy-migration';
 import {
 	hrefOr,
 	str,
@@ -47,22 +46,21 @@ export function toHeroContent(raw: BlockRow): HeroContent {
 			'subheadline', 'subtitle',
 			['ctaWork', 'cta_work'], ['ctaContact', 'cta_contact'],
 		]),
-		opening: {
-			sentence: migrationCopy(tr, 'block_hero_translations', 'headline_sentence'),
-			lead: migrationCopy(tr, 'block_hero_translations', 'lead'),
-			ctaProject: migrationCopy(tr, 'block_hero_translations', 'cta_project'),
-		},
+		opening: toLocalizedFields(tr, [
+			['sentence', 'headline_sentence'],
+			'lead',
+			['ctaProject', 'cta_project'],
+		]),
 		ctaWorkHref: hrefOr(raw.cta_work_href, '/projects'),
-		scene: {
-			name: migrationCopy(tr, 'block_hero_translations', 'scene_name'),
-			open: migrationCopy(tr, 'block_hero_translations', 'scene_open'),
-			close: migrationCopy(tr, 'block_hero_translations', 'scene_close'),
-		},
+		scene: toLocalizedFields(tr, [
+			['name', 'scene_name'],
+			['open', 'scene_open'],
+			['close', 'scene_close'],
+		]),
 		sqlPanel: {
-			held: migrationCopy(tr, 'block_hero_translations', 'sql_status_held'),
-			failure: migrationCopy(tr, 'block_hero_translations', 'sql_status_failure'),
-
 			...toLocalizedFields(tr, [
+				['held', 'sql_status_held'],
+				['failure', 'sql_status_failure'],
 				['prompt', 'sql_prompt'], ['liveLabel', 'sql_live_label'],
 				['liveBadge', 'sql_live_badge'],
 			]),

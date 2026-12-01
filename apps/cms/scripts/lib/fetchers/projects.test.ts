@@ -193,24 +193,35 @@ describe('projects per-language Show on site', () => {
 	const withFrench = (show: boolean): DirectusProject => ({
 		...FIXTURE,
 		translations: [
-			{ ...FIXTURE.translations![0]!, show_on_site: true },
-			{ languages_code: 'fr', show_on_site: show, title: 'Pipeline de données', one_liner: 'Résumé.' },
+			{ ...FIXTURE.translations![0]!, show_on_site: true, card_line: 'Public dashboard' },
+			{ languages_code: 'fr', show_on_site: show, title: 'Pipeline de données', one_liner: 'Résumé.', card_line: 'Tableau de bord public' },
 		],
 		sections: [
-			{ id: 1, sort: 1, translations: [...FIXTURE.sections![0]!.translations!, { languages_code: 'fr', title: 'Pourquoi', content: EMPTY_DOC }] },
+			{
+				id: 1,
+				sort: 1,
+				translations: [
+					{ ...FIXTURE.sections![0]!.translations![0]!, summary: 'English summary' },
+					{ languages_code: 'fr', title: 'Pourquoi', content: EMPTY_DOC, summary: 'Résumé français' },
+				],
+			},
 		],
 	});
 
 	it('shows a switched-on French row', () => {
 		const result = toProject(withFrench(true));
 		expect(result.title.fr).toBe('Pipeline de données');
+		expect(result.cardLine).toEqual({ en: 'Public dashboard', fr: 'Tableau de bord public' });
 		expect(result.sections[0]?.title.fr).toBe('Pourquoi');
+		expect(result.sections[0]?.summary).toEqual({ en: 'English summary', fr: 'Résumé français' });
 	});
 
 	it('falls back to English when the French row is switched off', () => {
 		const result = toProject(withFrench(false));
 		expect(result.title.fr).toBeUndefined();
+		expect(result.cardLine).toEqual({ en: 'Public dashboard' });
 		expect(result.sections[0]?.title.fr).toBeUndefined();
+		expect(result.sections[0]?.summary).toEqual({ en: 'English summary' });
 		expect(result.title.en).toBe('Transit Operations Data Pipeline');
 	});
 

@@ -1,6 +1,5 @@
-import { migrationCopy, migrateLegacyExact } from './copy-migration';
 /**
- * site_labels fetcher (go2-t1c) — reads the site_labels singleton and
+ * site_labels fetcher (go2-t1c): reads the site_labels singleton and
  * regroups the prefix-named flat columns (a11y_/ui_/pages_/email_) into the
  * nested SiteLabels shape consumed by apps/web components.
  */
@@ -88,44 +87,44 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 		['routesSub', 'hero_dashboard_routes_sub'],
 	]);
 	return {
-		a11y: {
-			animationPause: migrationCopy(tr, 'site_labels_translations', 'a11y_animation_pause'),
-			animationPlay: migrationCopy(tr, 'site_labels_translations', 'a11y_animation_play'),
-			photoCredit: migrationCopy(tr, 'site_labels_translations', 'a11y_photo_credit'),
-			...toLocalizedFields(tr, [
-				['navCapabilities', 'a11y_nav_capabilities'], ['carouselPrev', 'a11y_carousel_prev'],
-				['carouselNext', 'a11y_carousel_next'],
-				['replayIntro', 'a11y_replay_intro'], ['projectImageOpen', 'a11y_project_image_open'],
-				['projectImageClose', 'a11y_project_image_close'],
-				['architectureDiagram', 'a11y_architecture_diagram'],
-				['technologyStackTemplate', 'a11y_technology_stack_template'],
-			]),
-			trainRocket: migrationCopy(tr, 'site_labels_translations', 'a11y_train_rocket'),
-			trainLaunch: migrationCopy(tr, 'site_labels_translations', 'a11y_train_launch'),
-			opensNewTab: migrationCopy(tr, 'site_labels_translations', 'a11y_opens_new_tab'),
-			projectLinkCaseStudy: migrationCopy(tr, 'site_labels_translations', 'a11y_project_link_case_study'),
-			projectLinkWebsite: migrationCopy(tr, 'site_labels_translations', 'a11y_project_link_website'),
-			projectLinkRepo: migrationCopy(tr, 'site_labels_translations', 'a11y_project_link_repo'),
-			carouselPosition: migrationCopy(tr, 'site_labels_translations', 'a11y_carousel_position'),
-			carouselPositionOne: migrationCopy(tr, 'site_labels_translations', 'a11y_carousel_position_one'),
-			quoteDot: migrationCopy(tr, 'site_labels_translations', 'a11y_quote_dot'),
-			phoneView: migrationCopy(tr, 'site_labels_translations', 'a11y_phone_view'),
-		},
+		a11y: toLocalizedFields(tr, [
+			['animationPause', 'a11y_animation_pause'],
+			['animationPlay', 'a11y_animation_play'],
+			['photoCredit', 'a11y_photo_credit'],
+			['navCapabilities', 'a11y_nav_capabilities'],
+			['carouselPrev', 'a11y_carousel_prev'],
+			['carouselNext', 'a11y_carousel_next'],
+			['replayIntro', 'a11y_replay_intro'],
+			['projectImageOpen', 'a11y_project_image_open'],
+			['projectImageClose', 'a11y_project_image_close'],
+			['architectureDiagram', 'a11y_architecture_diagram'],
+			['technologyStackTemplate', 'a11y_technology_stack_template'],
+			['trainRocket', 'a11y_train_rocket'],
+			['trainLaunch', 'a11y_train_launch'],
+			['opensNewTab', 'a11y_opens_new_tab'],
+			['projectLinkCaseStudy', 'a11y_project_link_case_study'],
+			['projectLinkWebsite', 'a11y_project_link_website'],
+			['projectLinkRepo', 'a11y_project_link_repo'],
+			['carouselPosition', 'a11y_carousel_position'],
+			['carouselPositionOne', 'a11y_carousel_position_one'],
+			['quoteDot', 'a11y_quote_dot'],
+			['phoneView', 'a11y_phone_view'],
+		]),
 		ui: {
-			topics: {
-				'ai': migrationCopy(tr, 'site_labels_translations', 'ui_topic_ai'),
-				'ai-assisted-development': migrationCopy(tr, 'site_labels_translations', 'ui_topic_ai_assisted_development'),
-				'cms': migrationCopy(tr, 'site_labels_translations', 'ui_topic_cms'),
-				'directus': migrationCopy(tr, 'site_labels_translations', 'ui_topic_directus'),
-				'e-commerce': migrationCopy(tr, 'site_labels_translations', 'ui_topic_e_commerce'),
-				'learning': migrationCopy(tr, 'site_labels_translations', 'ui_topic_learning'),
-				'personal-story': migrationCopy(tr, 'site_labels_translations', 'ui_topic_personal_story'),
-				'software-architecture': migrationCopy(tr, 'site_labels_translations', 'ui_topic_software_architecture'),
-				'sveltekit': migrationCopy(tr, 'site_labels_translations', 'ui_topic_sveltekit'),
-				'systems-thinking': migrationCopy(tr, 'site_labels_translations', 'ui_topic_systems_thinking'),
-				'transit-data': migrationCopy(tr, 'site_labels_translations', 'ui_topic_transit_data'),
-				'web-development': migrationCopy(tr, 'site_labels_translations', 'ui_topic_web_development'),
-			},
+			topics: toLocalizedFields(tr, [
+				['ai', 'ui_topic_ai'],
+				['ai-assisted-development', 'ui_topic_ai_assisted_development'],
+				['cms', 'ui_topic_cms'],
+				['directus', 'ui_topic_directus'],
+				['e-commerce', 'ui_topic_e_commerce'],
+				['learning', 'ui_topic_learning'],
+				['personal-story', 'ui_topic_personal_story'],
+				['software-architecture', 'ui_topic_software_architecture'],
+				['sveltekit', 'ui_topic_sveltekit'],
+				['systems-thinking', 'ui_topic_systems_thinking'],
+				['transit-data', 'ui_topic_transit_data'],
+				['web-development', 'ui_topic_web_development'],
+			]),
 			...toLocalizedFields(tr, [
 				['markerService', 'ui_marker_service'],
 				['backToProjects', 'ui_back_to_projects'], ['errorStatusNote', 'ui_error_status_note'],
@@ -136,9 +135,9 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 				['watermarkPersonal', 'ui_watermark_personal'],
 				['watermarkProfessional', 'ui_watermark_professional'], ['metroCaption', 'ui_metro_caption'],
 				['terminalTitle', 'ui_terminal_title'],
+				['diagramFailure', 'label_diagram_failure'],
+				['tableRegionFallback', 'ui_table_region_fallback'],
 			]),
-			diagramFailure: migrationCopy(tr, 'site_labels_translations', 'label_diagram_failure'),
-			tableRegionFallback: migrationCopy(tr, 'site_labels_translations', 'ui_table_region_fallback'),
 			resultCount: toLocalizedFields(tr, [
 				['singular', 'ui_result_count_singular'], ['plural', 'ui_result_count_plural'],
 			]),
@@ -154,47 +153,45 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 			['homeSectionTerminus', 'pages_home_section_terminus'],
 		]),
 		email: toLocalizedFields(tr, [['contactSubjectTemplate', 'email_contact_subject_template']]),
-		mediaChrome: {
-			dark: migrationCopy(tr, 'site_labels_translations', 'media_chrome_dark'),
-			light: migrationCopy(tr, 'site_labels_translations', 'media_chrome_light'),
-			images: migrationCopy(tr, 'site_labels_translations', 'media_chrome_images'),
-			previous: migrationCopy(tr, 'site_labels_translations', 'media_chrome_previous'),
-			next: migrationCopy(tr, 'site_labels_translations', 'media_chrome_next'),
-			position: migrationCopy(tr, 'site_labels_translations', 'media_chrome_position'),
-			enlargeDiagram: migrationCopy(tr, 'site_labels_translations', 'media_chrome_enlarge_diagram'),
-			playVideo: migrationCopy(tr, 'site_labels_translations', 'media_chrome_play_video'),
-			closeVideo: migrationCopy(tr, 'site_labels_translations', 'media_chrome_close_video'),
-			youtubeTitle: migrationCopy(tr, 'site_labels_translations', 'media_chrome_youtube_title'),
-			videos: migrationCopy(tr, 'site_labels_translations', 'media_chrome_videos'),
-			imagesAndVideos: migrationCopy(tr, 'site_labels_translations', 'media_chrome_images_and_videos'),
-		},
-		annotation: {
-			clickMe: migrationCopy(tr, 'site_labels_translations', 'annotation_click_me'),
-		},
-		transit: {
-			routesOf: migrationCopy(tr, 'site_labels_translations', 'hero_transit_routes_of'),
-			stateLive: migrationCopy(tr, 'site_labels_translations', 'hero_transit_state_live'),
-			updatedJustNow: migrationCopy(tr, 'site_labels_translations', 'hero_transit_updated_just_now'),
-			updatedAgo: migrationCopy(tr, 'site_labels_translations', 'hero_transit_updated_ago'),
-			stateHeld: migrationCopy(tr, 'site_labels_translations', 'hero_transit_state_held'),
-			refresh: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refresh'),
-			refreshName: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refresh_name'),
-			refreshing: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refreshing'),
-			refreshingName: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refreshing_name'),
-			refreshed: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refreshed'),
-			refreshFailedKept: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refresh_failed_kept'),
-			refreshFailedDemo: migrationCopy(tr, 'site_labels_translations', 'hero_transit_refresh_failed_demo'),
-			seconds: migrationCopy(tr, 'site_labels_translations', 'hero_transit_age_seconds_plural'),
-			second: migrationCopy(tr, 'site_labels_translations', 'hero_transit_age_second_singular'),
-			minutes: migrationCopy(tr, 'site_labels_translations', 'hero_transit_age_minutes_plural'),
-			minute: migrationCopy(tr, 'site_labels_translations', 'hero_transit_age_minute_singular'),
-			shotAlt: migrationCopy(tr, 'site_labels_translations', 'hero_transit_shot_alt'),
-		},
-		projectsCard: {
-			caseStudy: migrationCopy(tr, 'site_labels_translations', 'projects_card_case_study'),
-			website: migrationCopy(tr, 'site_labels_translations', 'projects_card_website'),
-			repo: migrationCopy(tr, 'site_labels_translations', 'projects_card_repo'),
-		},
+		mediaChrome: toLocalizedFields(tr, [
+			['dark', 'media_chrome_dark'],
+			['light', 'media_chrome_light'],
+			['images', 'media_chrome_images'],
+			['previous', 'media_chrome_previous'],
+			['next', 'media_chrome_next'],
+			['position', 'media_chrome_position'],
+			['enlargeDiagram', 'media_chrome_enlarge_diagram'],
+			['playVideo', 'media_chrome_play_video'],
+			['closeVideo', 'media_chrome_close_video'],
+			['youtubeTitle', 'media_chrome_youtube_title'],
+			['videos', 'media_chrome_videos'],
+			['imagesAndVideos', 'media_chrome_images_and_videos'],
+		]),
+		annotation: toLocalizedFields(tr, [['clickMe', 'annotation_click_me']]),
+		transit: toLocalizedFields(tr, [
+			['routesOf', 'hero_transit_routes_of'],
+			['stateLive', 'hero_transit_state_live'],
+			['updatedJustNow', 'hero_transit_updated_just_now'],
+			['updatedAgo', 'hero_transit_updated_ago'],
+			['stateHeld', 'hero_transit_state_held'],
+			['refresh', 'hero_transit_refresh'],
+			['refreshName', 'hero_transit_refresh_name'],
+			['refreshing', 'hero_transit_refreshing'],
+			['refreshingName', 'hero_transit_refreshing_name'],
+			['refreshed', 'hero_transit_refreshed'],
+			['refreshFailedKept', 'hero_transit_refresh_failed_kept'],
+			['refreshFailedDemo', 'hero_transit_refresh_failed_demo'],
+			['seconds', 'hero_transit_age_seconds_plural'],
+			['second', 'hero_transit_age_second_singular'],
+			['minutes', 'hero_transit_age_minutes_plural'],
+			['minute', 'hero_transit_age_minute_singular'],
+			['shotAlt', 'hero_transit_shot_alt'],
+		]),
+		projectsCard: toLocalizedFields(tr, [
+			['caseStudy', 'projects_card_case_study'],
+			['website', 'projects_card_website'],
+			['repo', 'projects_card_repo'],
+		]),
 		// --- slice-30 t1: code-owned chrome groups ----------------------------
 		// Recompose the flat projects_/blog_/services_/nav_/footer_/hero_ columns
 		// back into the companion-module shapes so a future regen sources them
@@ -275,8 +272,8 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 					['heading', 'services_chrome_listing_heading'],
 					['stationLabelTemplate', 'services_chrome_listing_station_label_template'],
 					['deepDiveLabel', 'services_chrome_listing_deep_dive_label'],
+					['stationsAria', 'services_chrome_listing_stations_aria'],
 				]),
-				stationsAria: migrationCopy(tr, 'site_labels_translations', 'services_chrome_listing_stations_aria'),
 				stationShortLabels: toLocalizedFields(tr, [
 					['database-engineering', 'services_chrome_listing_station_short_database_engineering'],
 					['data-pipeline', 'services_chrome_listing_station_short_data_pipeline'],
@@ -284,20 +281,19 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 					['web-development', 'services_chrome_listing_station_short_web_development'],
 				]),
 			},
-			detail: {
-				...toLocalizedFields(tr, [
-					['backToServicesLabel', 'services_chrome_detail_back_to_services_label'],
-					['valuePropositionHeading', 'services_chrome_detail_value_proposition_heading'],
-					['deliverablesHeading', 'services_chrome_detail_deliverables_heading'],
-					['relatedProjectsHeading', 'services_chrome_detail_related_projects_heading'],
-					['relatedProjectsNavAria', 'services_chrome_detail_related_projects_nav_aria'],
-					['serviceNavAria', 'services_chrome_detail_service_nav_aria'], ['stackHeading', 'services_chrome_detail_stack_heading'],
-				]),
-				otherServicesAria: migrationCopy(tr, 'site_labels_translations', 'services_chrome_detail_other_services_aria'),
-			},
+			detail: toLocalizedFields(tr, [
+				['backToServicesLabel', 'services_chrome_detail_back_to_services_label'],
+				['valuePropositionHeading', 'services_chrome_detail_value_proposition_heading'],
+				['deliverablesHeading', 'services_chrome_detail_deliverables_heading'],
+				['relatedProjectsHeading', 'services_chrome_detail_related_projects_heading'],
+				['relatedProjectsNavAria', 'services_chrome_detail_related_projects_nav_aria'],
+				['serviceNavAria', 'services_chrome_detail_service_nav_aria'],
+				['stackHeading', 'services_chrome_detail_stack_heading'],
+				['otherServicesAria', 'services_chrome_detail_other_services_aria'],
+			]),
 		},
 		navChrome: {
-			menuGroupWork: migrationCopy(tr, 'site_labels_translations', 'nav_chrome_menu_group_work'),
+			...toLocalizedFields(tr, [['menuGroupWork', 'nav_chrome_menu_group_work']]),
 			directions: toLocalizedFields(tr, [
 				['previous', 'nav_chrome_directions_previous'], ['next', 'nav_chrome_directions_next'],
 			]),
@@ -310,42 +306,14 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 			]),
 		},
 		footerChrome: {
-			footer: {
-				...toLocalizedFields(tr, [
-					['tagline', 'footer_chrome_footer_tagline'], ['location', 'footer_chrome_footer_location'],
-					['exploreLabel', 'footer_chrome_footer_explore_label'],
-					['legalLabel', 'footer_chrome_footer_legal_label'],
-				]),
-				// Restore the owner's social heading without replacing custom CMS wording.
-				connectLabel: migrateLegacyExact(
-					toLocalizedFields(tr, [['label', 'footer_chrome_footer_connect_label']]).label,
-					{ en: 'CONNECT', fr: 'CONNEXION', es: 'CONECTA' },
-					{ en: 'Elsewhere', fr: 'Ailleurs', es: 'En otros lugares' },
-				),
-			},
+			footer: toLocalizedFields(tr, [
+				['tagline', 'footer_chrome_footer_tagline'], ['location', 'footer_chrome_footer_location'],
+				['exploreLabel', 'footer_chrome_footer_explore_label'],
+				['legalLabel', 'footer_chrome_footer_legal_label'],
+				['connectLabel', 'footer_chrome_footer_connect_label'],
+			]),
 		},
-		heroDashboard: {
-			...dashboardLabels,
-			// DEV-28 G11: the home Transit card used to draw these three words from code.
-			// Map only the captured all-capitals values to the approved sentence case, so
-			// the render stays identical until the CMS rows are written; any other editor
-			// value wins per locale.
-			vehiclesLabel: migrateLegacyExact(
-				dashboardLabels.vehiclesLabel,
-				{ en: 'VEHICLES TRACKED', fr: 'VÉHICULES SUIVIS', es: 'VEHÍCULOS RASTREADOS' },
-				{ en: 'Vehicles tracked', fr: 'Véhicules suivis', es: 'Vehículos registrados' },
-			),
-			delayLabel: migrateLegacyExact(
-				dashboardLabels.delayLabel,
-				{ en: 'AVG DELAY', fr: 'RETARD MOYEN', es: 'DEMORA MEDIA' },
-				{ en: 'Average delay', fr: 'Retard moyen', es: 'Retraso medio' },
-			),
-			routesLabel: migrateLegacyExact(
-				dashboardLabels.routesLabel,
-				{ en: 'ROUTES LIVE', fr: 'LIGNES EN DIRECT', es: 'RUTAS EN VIVO' },
-				{ en: 'Routes reporting', fr: 'Lignes avec des données', es: 'Rutas con datos' },
-			),
-		},
+		heroDashboard: dashboardLabels,
 	};
 }
 
