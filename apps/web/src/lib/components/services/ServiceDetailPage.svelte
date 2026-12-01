@@ -27,6 +27,7 @@
 	import {
 		CollapsibleSection,
 		SectionIcon,
+		SectionsToggle,
 		TocNav,
 		useSectionJump,
 		type SectionIconName,
@@ -34,7 +35,7 @@
 	} from '@yesid/ui/brand';
 	import { DetailFrame, PageSection, PageSections } from '@yesid/ui/layout';
 	import CtaBand from '#lib/components/shared/CtaBand.svelte';
-	import SectionsToggle from '#lib/components/shared/SectionsToggle.svelte';
+	import { localeCopy } from '#lib/locales/index.ts';
 	import TitleWithDot from '#lib/components/shared/TitleWithDot.svelte';
 
 	const locale = getLocale();
@@ -298,7 +299,7 @@
 					<p class="detail-description">{description}</p>
 
 					<div class="sections-slot">
-						<SectionsToggle />
+						<SectionsToggle copy={localeCopy[locale].sections} />
 					</div>
 				</header>
 			</div>

@@ -1,9 +1,11 @@
 <script lang="ts">
-	import SectionsToggle from './SectionsToggle.svelte';
-	import { CollapsibleSection } from '@yesid/ui/brand';
+	import { CollapsibleSection, SectionsToggle } from '@yesid/ui/brand';
+	import { localeCopy } from '#lib/locales/index.ts';
+	import { getLocale } from '#lib/utils/locale-context.ts';
 	let { count = 2, activeEffect }: { count?: number; activeEffect?: 'glow' | 'none' } = $props();
+	const locale = getLocale();
 </script>
-<SectionsToggle {activeEffect} />
+<SectionsToggle copy={localeCopy[locale].sections} {activeEffect} />
 {#each Array.from({ length: count }) as _, index}
 	<CollapsibleSection title={`Section ${index + 1}`} anchor={`section-${index}`} open={true}>
 		<p>Body {index + 1}</p>

@@ -12,6 +12,7 @@
 
 	const locale = getLocale();
 	import { ChevronToggle, FilterGroup, FilterSection } from '@yesid/ui/brand';
+	import { Input } from '@yesid/ui/input';
 	import { siteLabels } from '#lib/content/index.ts';
 
 	const listingChrome = siteLabels.blogChrome.listing;
@@ -59,18 +60,18 @@
 			<div class="mt-2 flex flex-col gap-1.5">
 				<label class="text-sm text-[var(--muted-foreground)]">
 					{resolveLocale(labels.from, locale)}
-					<input
+					<Input
 						type="date"
 						bind:value={dateFrom}
-						class="mt-0.5 min-h-11 w-full rounded border border-[var(--input)] bg-background px-2 py-1.5 font-mono text-base text-[var(--foreground)]"
+						class="mt-0.5 rounded bg-background px-2 py-1.5 text-base"
 					/>
 				</label>
 				<label class="text-sm text-[var(--muted-foreground)]">
 					{resolveLocale(labels.to, locale)}
-					<input
+					<Input
 						type="date"
 						bind:value={dateTo}
-						class="mt-0.5 min-h-11 w-full rounded border border-[var(--input)] bg-background px-2 py-1.5 font-mono text-base text-[var(--foreground)]"
+						class="mt-0.5 rounded bg-background px-2 py-1.5 text-base"
 					/>
 				</label>
 			</div>

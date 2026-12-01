@@ -22,6 +22,7 @@ failures.push(...brand.violations);
 for (const { reason, hits } of styleRegressionViolations({
 	root,
 	forbidden: YESID_FORBIDDEN,
+	consolidation: true,
 })) {
 	if (hits.length > 0) failures.push(`${reason}: ${hits.join(', ')}`);
 }

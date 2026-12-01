@@ -3,7 +3,7 @@
 	import '#lib/styles/article-body.css';
 	import { afterNavigate } from '$app/navigation';
   import type { BlogPost, BlockEditorDoc, TocHeading } from '#lib/types.ts';
-  import SectionsToggle from '#lib/components/shared/SectionsToggle.svelte';
+  import { localeCopy } from '#lib/locales/index.ts';
   import BlockRenderer from '#lib/components/cms/BlockRenderer.svelte';
   import MediaGallery from '#lib/components/media/MediaGallery.svelte';
   import MediaLightbox from '#lib/components/media/MediaLightbox.svelte';
@@ -13,6 +13,7 @@
   import {
     CollapsibleSection,
     SectionIcon,
+    SectionsToggle,
     TocNav,
     useSectionJump,
     type TocEntry,
@@ -284,7 +285,7 @@
         testId="blog-detail-header"
       >
         {#snippet controls()}
-          <SectionsToggle activeEffect="none" />
+          <SectionsToggle copy={localeCopy[locale].sections} activeEffect="none" />
         {/snippet}
       </ArticleHeader>
     {/snippet}

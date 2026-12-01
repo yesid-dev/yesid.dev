@@ -27,12 +27,16 @@ it('shows the selected CMS attribution in a sibling popover, never inside a sele
  const trigger = screen.getByTestId('interest-credit-trigger');
  expect(trigger.closest('[aria-pressed]')).toBeNull();
  await fireEvent.click(trigger);
- expect(await screen.findByRole('dialog')).toHaveTextContent('CMS credit');
+ const popover = await screen.findByTestId('interest-credit-box');
+ expect(popover).toHaveAttribute('data-slot', 'popover-content');
+ expect(popover).toHaveTextContent('CMS credit');
 });
 
 it('keeps the existing attribution available while the new CMS credit is empty', async () => {
  const transit = aboutPageContent.interests.find(item => item.id === 'transit')!;
  render(AboutInterests, { props: { interests: [{ ...transit, credit: undefined }], heading: 'Interests' } });
  await fireEvent.click(screen.getByTestId('interest-credit-trigger'));
- expect(await screen.findByRole('dialog')).toHaveTextContent('Harrison Keely · CC BY 4.0');
+ const popover = await screen.findByTestId('interest-credit-box');
+ expect(popover).toHaveAttribute('data-slot', 'popover-content');
+ expect(popover).toHaveTextContent('Harrison Keely · CC BY 4.0');
 });

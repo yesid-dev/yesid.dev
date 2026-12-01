@@ -422,14 +422,6 @@ describe('ProjectDetailPage image placement', () => {
 		const mobileCards = [...mobileGlance.querySelectorAll('h2.section-title')].map((node) => node.textContent?.trim());
 		expect(mobileCards[0]).toMatch(/impact/i);
 
-		const mobileToc = screen.getByTestId('toc-pill');
-		await fireEvent.click(within(mobileToc).getByRole('button'));
-		expect(within(mobileToc).getAllByText('Images').length).toBeGreaterThanOrEqual(1);
-		const mobileDrawerLabels = [...mobileToc.querySelectorAll<HTMLElement>('.toc-drawer-item .toc-drawer-label')]
-			.map((node) => node.textContent?.trim())
-			.filter(Boolean);
-		expect(mobileDrawerLabels.slice(0, 2)).toEqual(['Second section', 'Technical proof']);
-		expect(mobileDrawerLabels.at(-1)).toBe('Images');
 		const glance = screen.getByTestId('project-glance-panel-mobile');
 		expect(Boolean(glance.compareDocumentPosition(mobileGalleryStack) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
 		expect(mobileGalleryStack.parentElement?.lastElementChild).toBe(mobileGalleryStack);
@@ -458,6 +450,15 @@ describe('ProjectDetailPage image placement', () => {
 
 		await fireEvent.click(screen.getByTestId('project-image-gallery-backdrop'));
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+		const mobileToc = screen.getByTestId('toc-pill');
+		await fireEvent.click(within(mobileToc).getByRole('button'));
+		expect(within(mobileToc).getAllByText('Images').length).toBeGreaterThanOrEqual(1);
+		const mobileDrawerLabels = [...mobileToc.querySelectorAll<HTMLElement>('.toc-drawer-item .toc-drawer-label')]
+			.map((node) => node.textContent?.trim())
+			.filter(Boolean);
+		expect(mobileDrawerLabels.slice(0, 2)).toEqual(['Second section', 'Technical proof']);
+		expect(mobileDrawerLabels.at(-1)).toBe('Images');
 	});
 
 	it('opens the explicitly selected light capture regardless of the document theme', async () => {

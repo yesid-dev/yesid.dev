@@ -13,7 +13,7 @@
 
 	const locale = getLocale();
 	import { Card } from '@yesid/ui/card';
-	import { Popover } from 'bits-ui';
+	import { Popover } from '@yesid/ui/tooltip';
 	import { Info } from '@lucide/svelte';
 	import { siteLabels } from '#lib/content/index.ts';
 	import AboutCardHeading from './AboutCardHeading.svelte';
@@ -33,7 +33,7 @@
 	let activeId = $state('transit');
 	let creditOpen = $state(false);
 	let creditTrigger = $state<HTMLButtonElement | null>(null);
-	let creditContent = $state<HTMLDivElement | null>(null);
+	let creditContent = $state<HTMLElement | null>(null);
 	const selected = $derived(interests.find(interest => interest.id === activeId) ?? interests[0]);
 	const selectedCredit = $derived((selected?.credit && resolveLocale(selected.credit, locale)) || LEGACY_ATTRIBUTION[selected?.id ?? ''] || '');
 	const creditLabel = $derived(siteLabels.a11y.photoCredit ? resolveLocale(siteLabels.a11y.photoCredit, locale) : selected ? resolveLocale(selected.label, locale) : '');
@@ -104,19 +104,32 @@
 
 			</button>
 			{#if selected?.id === interest.id && selectedCredit}
-				<Popover.Root bind:open={creditOpen}>
-					<Popover.Trigger bind:ref={creditTrigger} class="interest-credit-trigger" aria-label={creditLabel} data-testid="interest-credit-trigger">
-						<Info size={16} aria-hidden="true" />
-					</Popover.Trigger>
-					<Popover.Portal>
-						<Popover.Content bind:ref={creditContent} role="dialog" aria-label={creditLabel} class="interest-credit-content" data-testid="interest-credit-box"
-							side="bottom" align="end" sideOffset={4} strategy="fixed"
-							onOpenAutoFocus={(event) => { event.preventDefault(); creditContent?.focus(); }}
-							onCloseAutoFocus={(event) => { event.preventDefault(); creditTrigger?.focus(); }}>
-							<p>{selectedCredit}</p>
-						</Popover.Content>
-					</Popover.Portal>
-				</Popover.Root>
+				<Popover
+					bind:open={creditOpen}
+					bind:ref={creditContent}
+					label={creditLabel}
+					class="interest-credit-content"
+					data-testid="interest-credit-box"
+					side="bottom"
+					align="end"
+					sideOffset={4}
+					strategy="fixed"
+					onOpenAutoFocus={(event) => { event.preventDefault(); creditContent?.focus(); }}
+					onCloseAutoFocus={(event) => { event.preventDefault(); creditTrigger?.focus(); }}
+				>
+					{#snippet trigger({ props })}
+						<button
+							{...props}
+							bind:this={creditTrigger}
+							class="interest-credit-trigger"
+							aria-label={creditLabel}
+							data-testid="interest-credit-trigger"
+						>
+							<Info size={16} aria-hidden="true" />
+						</button>
+					{/snippet}
+					<p>{selectedCredit}</p>
+				</Popover>
 			{/if}
 			</div>
 		{/each}

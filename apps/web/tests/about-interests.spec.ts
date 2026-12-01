@@ -34,19 +34,19 @@ async function creditInteractions(page: Page, section: Locator, credit: string, 
  const box = await info.boundingBox(); expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
  const activate = async () => touch ? info.tap() : info.click();
  await info.focus(); await page.keyboard.press('Enter');
- const dialog = page.getByRole('dialog');
- await expect(dialog).toBeVisible(); await expect(dialog).toBeFocused();
- await expect(dialog).toHaveText(credit);
- expect(await dialog.evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(12);
+ const popover = page.getByTestId('interest-credit-box');
+ await expect(popover).toBeVisible(); await expect(popover).toHaveAttribute('data-slot', 'popover-content'); await expect(popover).toBeFocused();
+ await expect(popover).toHaveText(credit);
+ expect(await popover.evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(12);
  await expect(section.getByText(credit, { exact: true })).toHaveCount(0);
  expect((await new AxeBuilder({ page }).include('[data-testid="about-interests"]').include('[data-testid="interest-credit-box"]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
  expect(await geometry(section)).toEqual(before);
- await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(info).toBeFocused();
- await activate(); await expect(dialog).toBeVisible(); await expect(dialog).toBeFocused();
- await activate(); await expect(dialog).toHaveCount(0); await expect(info).toBeFocused();
- await activate(); await expect(dialog).toBeVisible();
+ await page.keyboard.press('Escape'); await expect(popover).toHaveCount(0); await expect(info).toBeFocused();
+ await activate(); await expect(popover).toBeVisible(); await expect(popover).toBeFocused();
+ await activate(); await expect(popover).toHaveCount(0); await expect(info).toBeFocused();
+ await activate(); await expect(popover).toBeVisible();
  if (touch) await section.getByRole('heading').tap(); else await section.getByRole('heading').click();
- await expect(dialog).toHaveCount(0); await expect(info).toBeFocused();
+ await expect(popover).toHaveCount(0); await expect(info).toBeFocused();
  expect(await geometry(section)).toEqual(before);
 }
 
