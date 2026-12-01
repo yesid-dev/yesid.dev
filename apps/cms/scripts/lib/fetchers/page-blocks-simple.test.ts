@@ -55,12 +55,14 @@ describe('projects-page transform', () => {
 					intro: 'Selected work.',
 					heading: 'Projects',
 					empty_state: 'No projects match the selected filters.',
+					empty_state_no_posts: 'No projects are published yet.',
 				},
 			],
 		});
 		expect(result.intro).toEqual({ en: 'Selected work.' });
 		expect(result.heading).toEqual({ en: 'Projects' });
 		expect(result.emptyState).toEqual({ en: 'No projects match the selected filters.' });
+		expect(result.emptyStateNoPosts).toEqual({ en: 'No projects are published yet.' });
 		expect(() => ProjectsPageContentSchema.parse(result)).not.toThrow();
 	});
 });

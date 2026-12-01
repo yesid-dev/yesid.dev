@@ -17,14 +17,11 @@ import {
 	toLocalizedStringOrUndef,
 	withoutLocales,
 } from '../locale';
-import { migrationCopyFor } from './copy-migration';
-import { projectCardLineFallback, projectSectionSummaryFallback } from './row-copy';
 import {
 	sanitizeDocTables,
 	type BlockEditorDoc,
 	type ImpactMetric,
 	type LocalizedBlockEditorDoc,
-	type LocalizedString,
 	type Project,
 	type ProjectSection,
 	type ProjectStatus,
@@ -131,19 +128,6 @@ export function isProjectShown(row: DirectusProject): boolean {
 	return row.status === 'published' && !switchedOffLocales(row.translations).has('en');
 }
 
-/** Migration defaults obey the project's locale switches too. English-off hides the whole project. */
-function withoutHiddenCopyLocales(
-	copy: LocalizedString | undefined,
-	hidden: ReadonlySet<string>,
-): LocalizedString | undefined {
-	if (!copy) return undefined;
-	const visible = { ...copy };
-	for (const locale of ['fr', 'es'] as const) {
-		if (hidden.has(locale)) delete visible[locale];
-	}
-	return visible;
-}
-
 function sanitizeLocalizedDoc(doc: LocalizedBlockEditorDoc): LocalizedBlockEditorDoc {
 	const clean = (entry: BlockEditorDoc): BlockEditorDoc =>
 		Array.isArray(entry.blocks) ? sanitizeDocTables(entry) : entry;
@@ -161,10 +145,7 @@ export function toProject(row: DirectusProject): Project {
 
 	const sections: ProjectSection[] = mapLocalizedRepeater(row.sections, (s) => {
 		const sectionTranslations = withoutLocales(s.translations, hidden);
-		const summaryFallback = projectSectionSummaryFallback[String(s.id)];
-		const summary = withoutHiddenCopyLocales(summaryFallback
-			? migrationCopyFor(sectionTranslations, 'summary', summaryFallback)
-			: toLocalizedStringOrUndef(sectionTranslations, 'summary'), hidden);
+		const summary = toLocalizedStringOrUndef(sectionTranslations, 'summary');
 		return {
 			...toLocalizedFields(sectionTranslations, ['title']),
 			content: sanitizeLocalizedDoc(toLocalizedBlockEditorDoc(sectionTranslations, 'content')),
@@ -195,13 +176,7 @@ export function toProject(row: DirectusProject): Project {
 		sections,
 	};
 
-	// DEV-28 G11.1: the card line belongs to the project's own translation rows.
-	// Transit's approved sentence is its fallback; other projects only carry what
-	// the CMS actually stores.
-	const cardLineFallback = projectCardLineFallback[row.id];
-	const cardLine = withoutHiddenCopyLocales(cardLineFallback
-		? migrationCopyFor(translations, 'card_line', cardLineFallback)
-		: toLocalizedStringOrUndef(translations, 'card_line'), hidden);
+	const cardLine = toLocalizedStringOrUndef(translations, 'card_line');
 	if (cardLine) project.cardLine = cardLine;
 
 	if (row.repo_url) project.repoUrl = row.repo_url;

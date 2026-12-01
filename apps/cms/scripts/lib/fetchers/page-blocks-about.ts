@@ -11,7 +11,6 @@ import {
 	zipLocalizedArray,
 } from '../locale';
 import { AboutContentSchema, type LocalizedString, type AboutContent } from '@repo/shared';
-import { migrationCopy, migrateLegacyExact } from './copy-migration';
 import { fetchBlockSingleton, type BlockRow } from './singleton';
 import type { FetcherContext } from './types';
 
@@ -80,18 +79,6 @@ export function toAboutContent(
 		headshot: str(raw.headshot),
 		polaroids,
 	};
-	// Map only the captured legacy informal French wording; any other CMS wording wins untouched.
-	identity.valueProp = migrateLegacyExact(
-		identity.valueProp,
-		{
-			en: identity.valueProp.en,
-			fr: "Moi, c'est Yesid : un gars de Montréal qui aime les systèmes clairs et les explications simples. Cette page reflète un peu qui je suis, explore à ta guise :)",
-		},
-		{
-			en: identity.valueProp.en,
-			fr: "Moi, c'est Yesid : un gars de Montréal qui aime les systèmes clairs et les explications simples. Cette page reflète un peu qui je suis, explorez à votre guise :)",
-		},
-	);
 
 	const metrics: AboutContent['metrics'] = zipLocalizedArray(tr, 'metrics', (enM, loc) => ({
 		value: str(enM.value),
@@ -138,24 +125,24 @@ export function toAboutContent(
 	const weather: AboutContent['weather'] = {
 		...toLocalizedFields(tr, [['city', 'weather_city']]),
 		enabled: raw.weather_enabled === true,
-		conditions: {
-			clear: migrationCopy(tr, 'block_about_content_translations', 'weather_clear'),
-			partly: migrationCopy(tr, 'block_about_content_translations', 'weather_partly'),
-			cloudy: migrationCopy(tr, 'block_about_content_translations', 'weather_cloudy'),
-			showers: migrationCopy(tr, 'block_about_content_translations', 'weather_showers'),
-			rain: migrationCopy(tr, 'block_about_content_translations', 'weather_rain'),
-			storm: migrationCopy(tr, 'block_about_content_translations', 'weather_storm'),
-			snow: migrationCopy(tr, 'block_about_content_translations', 'weather_snow'),
-			mist: migrationCopy(tr, 'block_about_content_translations', 'weather_mist'),
-			drizzle: migrationCopy(tr, 'block_about_content_translations', 'weather_drizzle'),
-			light_snow: migrationCopy(tr, 'block_about_content_translations', 'weather_light_snow'),
-			freezing_rain: migrationCopy(tr, 'block_about_content_translations', 'weather_freezing_rain'),
-			fog: migrationCopy(tr, 'block_about_content_translations', 'weather_fog'),
-			smoke: migrationCopy(tr, 'block_about_content_translations', 'weather_smoke'),
-			haze: migrationCopy(tr, 'block_about_content_translations', 'weather_haze'),
-			dust: migrationCopy(tr, 'block_about_content_translations', 'weather_dust'),
-			sleet: migrationCopy(tr, 'block_about_content_translations', 'weather_sleet'),
-		},
+		conditions: toLocalizedFields(tr, [
+			['clear', 'weather_clear'],
+			['partly', 'weather_partly'],
+			['cloudy', 'weather_cloudy'],
+			['showers', 'weather_showers'],
+			['rain', 'weather_rain'],
+			['storm', 'weather_storm'],
+			['snow', 'weather_snow'],
+			['mist', 'weather_mist'],
+			['drizzle', 'weather_drizzle'],
+			['light_snow', 'weather_light_snow'],
+			['freezing_rain', 'weather_freezing_rain'],
+			['fog', 'weather_fog'],
+			['smoke', 'weather_smoke'],
+			['haze', 'weather_haze'],
+			['dust', 'weather_dust'],
+			['sleet', 'weather_sleet'],
+		]),
 	};
 
 	const rawCtaLines = Array.isArray(raw.cta_lines)
@@ -204,10 +191,10 @@ export function toAboutContent(
 		interests,
 		weather,
 		cta,
-		cardHeadings: {
-			weather: migrationCopy(tr, 'block_about_content_translations', 'weather_heading'),
-			cta: migrationCopy(tr, 'block_about_content_translations', 'cta_heading'),
-		},
+		cardHeadings: toLocalizedFields(tr, [
+			['weather', 'weather_heading'],
+			['cta', 'cta_heading'],
+		]),
 		stopLabels,
 		labels,
 	};
