@@ -138,7 +138,7 @@ test('successful contact form sends one locale-tagged event without form data', 
 		n: 'contact_form_success',
 		d: 'yesid.dev',
 	});
-	expect(events[0].p).toEqual({ locale: 'en' });
+	expect(events[0].p).toEqual({ locale: 'en', theme: 'dark' });
 	const trackedUrl = new URL(events[0].u);
 	expect(trackedUrl.pathname).toBe('/contact');
 	expect(trackedUrl.searchParams.get('utm_source')).toBe('codex_ops2_qa');
@@ -175,7 +175,7 @@ for (const activation of ['click', 'auxclick'] as const) {
 			n: 'booking_click',
 			d: 'yesid.dev',
 		});
-		expect(events[0].p).toEqual({ locale: 'en', placement: 'contact' });
+		expect(events[0].p).toEqual({ locale: 'en', theme: 'dark', placement: 'contact' });
 		const trackedUrl = new URL(events[0].u);
 		expect(trackedUrl.pathname).toBe('/contact');
 		expect(trackedUrl.searchParams.get('utm_source')).toBe('codex_ops2_qa');
@@ -214,7 +214,7 @@ for (const activation of ['click', 'auxclick'] as const) {
 			n: 'direct_contact_click',
 			d: 'yesid.dev',
 		});
-		expect(events[0].p).toEqual({ locale: 'en', placement: 'contact', channel: 'email' });
+		expect(events[0].p).toEqual({ locale: 'en', theme: 'dark', placement: 'contact', channel: 'email' });
 		const trackedUrl = new URL(events[0].u);
 		expect(trackedUrl.pathname).toBe('/contact');
 		expect(trackedUrl.searchParams.get('utm_source')).toBe('codex_ops2_qa');
@@ -254,7 +254,7 @@ for (const activation of ['click', 'auxclick'] as const) {
 			n: 'project_proof_click',
 			d: 'yesid.dev',
 		});
-		expect(events[0].p).toEqual({ locale: 'en', link: 'live' });
+		expect(events[0].p).toEqual({ locale: 'en', theme: 'dark', link: 'live' });
 		const trackedUrl = new URL(events[0].u);
 		expect(trackedUrl.pathname).toBe('/projects/yesid-dev');
 		expect(trackedUrl.searchParams.get('utm_source')).toBe('codex_ops2_qa');
@@ -272,7 +272,7 @@ for (const activation of ['click', 'auxclick'] as const) {
 	    await expect.poll(() => eventsNamed(payloads, 'profile_click').length).toBe(1);
 	    await drainCapturedRequests(page, payloads);
 	    expect(eventsNamed(payloads, 'profile_click')).toHaveLength(1);
-	    expect(eventsNamed(payloads, 'profile_click')[0].p).toEqual({ locale: 'en', network: 'github' });
+	    expect(eventsNamed(payloads, 'profile_click')[0].p).toEqual({ locale: 'en', theme: 'dark', network: 'github' });
 	});
 }
 
@@ -300,7 +300,7 @@ for (const { locale, code, path } of [
 		const [pageview] = pageviews(payloads);
 		const trackedUrl = new URL(pageview.u);
 		expect(pageview.d).toBe('yesid.dev');
-		expect(pageview.p).toEqual({ locale: code });
+		expect(pageview.p).toEqual({ locale: code, theme: 'dark' });
 		expect(trackedUrl.origin).toBe(productionOrigin);
 		expect(trackedUrl.pathname).toBe(path);
 		expect(trackedUrl.searchParams.get('utm_source')).toBe('linkedin');
@@ -362,7 +362,7 @@ test('one page load and one client-side navigation each send exactly one pagevie
 	expect(eventsNamed(payloads, 'engagement').length).toBeGreaterThan(0);
 	for (const payload of nonSentinel(payloads)) {
 		expect(payload.d).toBe('yesid.dev');
-		expect(payload.p).toEqual({ locale: 'en' });
+		expect(payload.p).toEqual({ locale: 'en', theme: 'dark' });
 		const url = new URL(payload.u);
 		expect([...url.searchParams.keys()].every(key => key === 'utm_source')).toBe(true);
 		expect(url.hash).toBe('');
@@ -401,6 +401,30 @@ test('an aborted provider request does not block navigation', async ({ page, bas
 	await expect(page).toHaveURL(productionOrigin + '/services');
 	await expect(page.getByTestId('service-listing-page')).toBeVisible();
 	await waitForPageviews(abortedPayloads, 2);
+});
+
+test('toggling the theme sends one theme_switch event and carries the new theme on later pageviews', async ({
+	page,
+	baseURL,
+}) => {
+	const productionOrigin = await proxyProductionHostnameToPreview(page, baseURL);
+	const payloads = await capturePlausible(page);
+
+	await page.goto(`${productionOrigin}/projects`);
+	await waitForPageviews(payloads, 1);
+	await settleBrowser(page);
+	await drainCapturedRequests(page, payloads);
+	expect(eventsNamed(payloads, 'theme_switch')).toHaveLength(0);
+
+	await page.getByTestId('theme-toggle').click();
+	await expect.poll(() => eventsNamed(payloads, 'theme_switch').length).toBe(1);
+	await drainCapturedRequests(page, payloads);
+	expect(eventsNamed(payloads, 'theme_switch')[0].p).toEqual({ locale: 'en', theme: 'light' });
+
+	await page.getByTestId('nav-pill').locator('a[href="/services"]').click();
+	await expect(page).toHaveURL(`${productionOrigin}/services`);
+	await waitForPageviews(payloads, 2);
+	expect(pageviews(payloads)[1].p).toEqual({ locale: 'en', theme: 'light' });
 });
 
 test('starting measurement raises no page errors', async ({ page, baseURL }) => {
