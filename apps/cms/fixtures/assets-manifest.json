@@ -595,29 +595,29 @@
 			"legacyPath": "images/work/transit-20261030/stm-map-desktop-light.png",
 			"folder": "projects",
 			"title": "Transit · STM map desktop light",
-			"description": "The Montréal live map on a computer, light theme: each bus coloured by status, blue if early, neutral if on time, red if late, under the shared yesid. | Transit header.",
-			"sha256": "e0c6eb5a8ce91d6048f14688610d4b1e654f559a95bfe23a77603c134523cc64"
+			"description": "The Montréal live map on a computer, light theme: live STM vehicles coloured by schedule status with legend and vehicle list, under the shared yesid. | Transit header. Browser capture, 3 December 2026.",
+			"sha256": "ee20eed19412bc9332a0ddb2d481b3ece815e4c7d78ec3210aab3e8eb67054ca"
 		},
 		{
 			"legacyPath": "images/work/transit-20261030/stm-map-phone-light-ready.png",
 			"folder": "projects",
 			"title": "Transit · STM map phone light",
-			"description": "The Montréal live map on a phone, light theme: each bus coloured by status, blue if early, neutral if on time, red if late.",
-			"sha256": "9b99f9b95f4dbd54009528eab08881f995a15fe7badda5b933de5716a37ca6b6"
+			"description": "The Montréal live map on a phone, light theme: live STM vehicles coloured by schedule status. Browser capture, 3 December 2026.",
+			"sha256": "893ee894a796c36d9832ab97ec4022efe0f34899bdaac858ce46a9d775d24281"
 		},
 		{
 			"legacyPath": "images/work/transit-20261030/stm-map-phone-dark-ready.png",
 			"folder": "projects",
 			"title": "Transit · STM map phone dark",
-			"description": "The Montréal live map on a phone, dark theme: each bus coloured by status, blue if early, neutral if on time, red if late.",
-			"sha256": "c08b56db89eda3e98e0b81c2c456c1674737407730036f8b6b4e0be99768e716"
+			"description": "The Montréal live map on a phone, dark theme: live STM vehicles coloured by schedule status. Browser capture, 3 December 2026.",
+			"sha256": "a921a65f56a040783e4cdcc29804fbc6ba87304e286efee64339e8ea844a5127"
 		},
 		{
 			"legacyPath": "images/work/transit-20261030/stm-map-desktop-dark-ready.png",
 			"folder": "projects",
 			"title": "Transit · STM map desktop dark",
-			"description": "The Montréal live map on a computer, dark theme: each bus coloured by status, blue if early, neutral if on time, red if late, under the shared yesid. | Transit header.",
-			"sha256": "b2717cb48878fe2e44f738ff6c5b8d4535e856e9e799bfb715fa81b0948fdb3e"
+			"description": "The Montréal live map on a computer, dark theme: live STM vehicles coloured by schedule status with legend and vehicle list, under the shared yesid. | Transit header. Browser capture, 3 December 2026.",
+			"sha256": "01bb7955016446d4a660759ceb885c805091de66be72da73d25113cc087c980a"
 		},
 		{
 			"legacyPath": "images/work/transit-20261030/stm-route55-reliability-dark.png",
@@ -666,21 +666,21 @@
 			"folder": "projects",
 			"title": "yesid.dev · home desktop dark",
 			"description": "The yesid.dev home page on a computer, dark theme: the headline \"Websites and data tools for your business.\", both buttons and the live Transit card with its network map and current figures.",
-			"sha256": "7ca59efa541d9e2da06a6054e2426bb7af07b441cce90f71ceeab5fde57270e8"
+			"sha256": "495858cdca1ee3954e52ae486d21c12a567eb1829ee15465886e82d0c27842ab"
 		},
 		{
 			"legacyPath": "images/work/site-20261030/home-desktop-light.png",
 			"folder": "projects",
 			"title": "yesid.dev · home desktop light",
 			"description": "The yesid.dev home page on a computer, light theme: the headline \"Websites and data tools for your business.\", both buttons and the live Transit card with its network map and current figures.",
-			"sha256": "d245025d41ef38d868c34ed0fd9ecf817404aaf950be223fa2e3ec2f11e0d72c"
+			"sha256": "546d7ba06217b9bf26b42b25a6d360497df4eb27625aabb48be3a30e8fd5222b"
 		},
 		{
 			"legacyPath": "images/work/site-20261030/home-mobile-dark.png",
 			"folder": "projects",
 			"title": "yesid.dev · home phone dark",
 			"description": "The top of the yesid.dev home page on a phone, dark theme: the headline, both buttons and the start of the live Transit card.",
-			"sha256": "b05973bb6feaba75b0c0a8977c5d71c7e40aa1b45bd8929ce6b66e12bcbef040"
+			"sha256": "32aceeec076f2ba9b20aa151b3e02e44b9e83fdb93538ed0d9128bde53675b1b"
 		},
 		{
 			"legacyPath": "images/work/site-20261030/contact-fr-dark.png",
@@ -770,15 +770,15 @@
 			"legacyPath": "images/work/transit-20261109/transit-network-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "Transit · network desktop en dark",
-			"description": "Network health on Nov 19, 2026, dark theme: 74% on time, 86% coverage, 1,018 vehicle positions and 76 trips without a signal, in the \"Live now\" and \"Reporting & coverage\" sections.",
-			"sha256": "914c75cf94bb403c031b2584f91c06e05719a18ecfea37298c9268a1112bdb39"
+			"description": "Network health from 26 Nov to 2 Dec 2026, dark theme: 78.3% on time across 2,589,512 stop arrivals, with weekday/weekend split and delay histogram.",
+			"sha256": "ebfed9fb315ae9fc826f4d442eef7de144f84eca64c16749a7e49635dcdb175c"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-network-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "Transit · network desktop en light",
-			"description": "Network health on Nov 19, 2026, light theme: 74% on time, 86% coverage, 1,018 vehicle positions and 76 trips without a signal, in the \"Live now\" and \"Reporting & coverage\" sections.",
-			"sha256": "a059c52462b56d48e9dd1751fcf6f2b3304c5d36b5cf70f631b40cf33e8af1b6"
+			"description": "Network health from 26 Nov to 2 Dec 2026, light theme: 78.3% on time across 2,589,512 stop arrivals, with weekday/weekend split and delay histogram.",
+			"sha256": "e66901ac6c6de5228ea6e507d308ac6958703817be8c2f9deb93634030ddd554"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-search-desktop-en-dark.jpg",
@@ -868,43 +868,43 @@
 			"legacyPath": "images/work/transit-20261109/transit-line55-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "Transit · line55 desktop en dark",
-			"description": "Line 55 Saint-Laurent, 11 to 17 November 2026, dark theme: 88% on time across 225,637 readings, with daily values from 81.2% to 92.1%.",
-			"sha256": "0f5dccdb4fd4f537866f59aba9cbca23d97398df65a0282539c1ddb2add42a84"
+			"description": "Line 55 Saint-Laurent, 26 Nov to 2 Dec 2026, dark theme: 73.3% on time across 32,880 stop arrivals (73.7% Sud, 73.0% Nord).",
+			"sha256": "b7272cca32392f7a0b17b77041cde4ffce85eb4229ab6d362834bb58bb2feac3"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-line55-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "Transit · line55 desktop en light",
-			"description": "Line 55 Saint-Laurent, 11 to 17 November 2026, light theme: 88% on time across 225,637 readings, with daily values from 81.2% to 92.1%.",
-			"sha256": "bf539f5a0c2eed130af361644a2cb1713e251fdc9f4c6751fbc799aa3e0eacf1"
+			"description": "Line 55 Saint-Laurent, 26 Nov to 2 Dec 2026, light theme: 73.3% on time across 32,880 stop arrivals (73.7% Sud, 73.0% Nord).",
+			"sha256": "9143a55e6db52096e843d0b7a328964b6c09e82ad02990f34cf29d58d3305788"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-receipt-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "Transit · receipt desktop en dark",
-			"description": "The accountability receipt for Nov 3, 2026 in Montréal, dark theme: 90% of known-delay predictions in the on-time band, 0.7 minutes average delay, 4.5% severe delays.",
-			"sha256": "14068053d09361106c95b9f2f6f59c003bbf88a9ac0460c9821d3d7ed4e9741d"
+			"description": "The daily accountability report for 2 December 2026 in Montréal, dark theme: 78.7% of recorded stop arrivals on time, 99.5% of known-status trips ran.",
+			"sha256": "e0d2dc2bf633ea6dc99533699ba11977f47820c068d639eba9d3af6233b37e32"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-receipt-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "Transit · receipt desktop en light",
-			"description": "The accountability receipt for Nov 3, 2026 in Montréal, light theme: 90% of known-delay predictions in the on-time band, 0.7 minutes average delay, 4.5% severe delays.",
-			"sha256": "5b946b4b2cc1e0bd849b88342fbf77bbfcac569c8e1752d9c586dc7de5bcb572"
+			"description": "The daily accountability report for 2 December 2026 in Montréal, light theme: 78.7% of recorded stop arrivals on time, 99.5% of known-status trips ran.",
+			"sha256": "c86f1a147e4b6d6d2b88f483c96a5edd42801a8dc66e7f071122cfde752ba559"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-status-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "Transit · status desktop en dark",
-			"description": "The Data health page on a computer, dark theme: whether live vehicle data is up to date, when the last record was published, and any warnings.",
-			"sha256": "d9ecfd09a23cabe872b2980045d67bd16a784cd0ad5e0dd749f4bd6e8450565c"
+			"description": "The Data health page on a computer, dark theme: 64.4% of scheduled stop arrivals have a reading (26 Nov to 2 Dec 2026) and what STM publishes.",
+			"sha256": "e28878b4f7f5def755e4a53b912d7cb5fc0f39c8813a654ba3bc5da6db51a140"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-status-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "Transit · status desktop en light",
-			"description": "The Data health page on a computer, light theme: whether live vehicle data is up to date, when the last record was published, and any warnings.",
-			"sha256": "25f3c1007124ec57640f74ef0c924cd634654a10cbaac017a0f3e9ffd20bce92"
+			"description": "The Data health page on a computer, light theme: 64.4% of scheduled stop arrivals have a reading (26 Nov to 2 Dec 2026) and what STM publishes.",
+			"sha256": "c0a6b37318d5203bb0c8d60d3a185bd92fcc392b17e2ab06ecc60d56fdc25ad2"
 		},
 		{
 			"legacyPath": "images/work/transit-20261109/transit-accessibility-phone-en-dark.jpg",
@@ -967,84 +967,84 @@
 			"folder": "projects",
 			"title": "yesid.dev · home phone fr dark",
 			"description": "The top of the French yesid.dev home page on a phone, dark theme.",
-			"sha256": "aabe63452e5d9a72f5906078dc2252c84a41b6f7138378aa33725c28fb6ecfff"
+			"sha256": "9da97d0a2ac252dfe58443dbc12c7dc1348904ff997c19c918d7fbae5dd8fa33"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · home phone fr light",
 			"description": "The top of the French yesid.dev home page on a phone, light theme.",
-			"sha256": "df4ff998fb1e5854579dc71b45613eb42a98fd4a3606d1f22ecb02f759942da4"
+			"sha256": "c5213ba21ba5601c15e4f14182823e9eb5c0f4532911878afa96c6a8d6b3db58"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · home phone es dark",
 			"description": "The top of the Spanish yesid.dev home page on a phone, dark theme.",
-			"sha256": "4a47ea1c5c59e211744a2b855e377eaba4c32d156aa5ed099f1314ec99c1be8e"
+			"sha256": "843fcc03840e5fb5153f132d802467c3069ff2a786d6e490e90852edcb0cd52b"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · home phone es light",
 			"description": "The top of the Spanish yesid.dev home page on a phone, light theme.",
-			"sha256": "a05d6da0e61062301a0d0d9ff21298699f1c68e15999c9e93a336e18cc4d983c"
+			"sha256": "9e454feef2086fc4d4fd0eea17544d378e31247cf37b39783d08631131033e73"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · contact typed phone fr dark",
 			"description": "The French contact form on a phone, dark theme, with fictional details typed in and not sent.",
-			"sha256": "f1a0cfd4537821653356d4f430d4e3c07b607829d1e2ac4e9a2eafcb89d7d347"
+			"sha256": "2fd76a859a1a43f7ce96e4f46837a27d93ecda549636f578ccbe8044fd3ae3fa"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · contact typed phone fr light",
 			"description": "The French contact form on a phone, light theme, with fictional details typed in and not sent.",
-			"sha256": "1d2ae7fe8d26c1df9ee2085e155917c5ad422f11c52bc88d4415fafb5fe92c79"
+			"sha256": "26b7a5a63d70f3c45298eb2eb4f91f00c40f79351d7d9677c325596728d746a1"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · contact after switch phone es dark",
 			"description": "The Spanish contact page on a phone after one tap on the language sign, dark theme. The fictional French message typed earlier stays in the fields.",
-			"sha256": "54ec52df5d6d728f5cfdb94cea196b2700280a34b61d9be3ecb72ab0cb923b5d"
+			"sha256": "3cbaa9d1d486b834d714b55786cd4e38dc7e366621b8eb1cc678270dd21a25d8"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · contact after switch phone es light",
 			"description": "The Spanish contact page on a phone after one tap on the language sign, light theme. The fictional French message typed earlier stays in the fields.",
-			"sha256": "29ec3c3c01157598fd59f748380c8227f30dacb33c6dcff07327b557f763a99f"
+			"sha256": "1c3754c53655ec2ef0478fa3437c32f125c401cc8236350a61a80e808340eae0"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · cookies desktop en dark",
 			"description": "The yesid.dev cookie policy on a computer, dark theme: the title, hand-drawn orange dividers, the \"On this page\" list and the opening text.",
-			"sha256": "de9c3b97be509f583d4fd3f6d496654be999df94078a8b21d11e411ea688216a"
+			"sha256": "6e13061bffd486e30e912cb098ba7202a474197c2729b623a70ceacc6bf2912f"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · cookies desktop en light",
 			"description": "The yesid.dev cookie policy on a computer, light theme: the title, hand-drawn orange dividers, the \"On this page\" list and the opening text.",
-			"sha256": "cbe7aec4ca63e0a05228891ee410673b7938d411bec527627a626865568d5032"
+			"sha256": "2421bbcfa1c8d235e8f60fa4a696240841911ffba59dfad6a61e114947af92c6"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · projects list dark",
 			"description": "The yesid.dev projects list on a computer, dark theme: the search field, service and tech stack filters, and project cards with a one-liner, service pills and Case study, Website and Repo links.",
-			"sha256": "6e09f093fa803dfc81d6a78ff4bccd8b289bfbcb51ca47caa176a1390fc7b502"
+			"sha256": "3dcccadbcec2dd036441284f1417ee6e77f535e9a7bb3a1f5259e3e883a4ef61"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.dev · projects list light",
 			"description": "The yesid.dev projects list on a computer, light theme: the search field, service and tech stack filters, and project cards with a one-liner, service pills and Case study, Website and Repo links.",
-			"sha256": "fb2a8a0f16bfa0cc24d4e0c25458c9951dc2a03003e633e9e07dd85293745481"
+			"sha256": "603766d5727e4ca69246c29ee27c0803543762759a36e9cd6a0b6eaca8a1d50f"
 		},
 		{
 			"legacyPath": "images/work/yesid-dev-20261109/yesid-dev-project-page-desktop-en-dark.jpg",
@@ -1212,70 +1212,70 @@
 			"folder": "projects",
 			"title": "yesid.design · colour board dark",
 			"description": "The four colours of yesid.design on a dark board, orange to act, yellow to guide, white to reflect and black to structure, with their tokens, the status palette of early with a down triangle, on time with a dot and late with an up triangle, and the surface and ink tokens.",
-			"sha256": "829e63f83bdc6d3803ffa14c6926bd54ed7a8489df9a5ac4a9c9e68bce2913d2"
+			"sha256": "e63e0d431a1b104440e4df5c01a09424d272e2a8f906b73ae6bcd063ce25fdc2"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.design · colour board light",
 			"description": "The four colours of yesid.design on a light board, orange to act, yellow to guide, white to reflect and black to structure, with their tokens, the status palette of early with a down triangle, on time with a dot and late with an up triangle, and the surface and ink tokens.",
-			"sha256": "641827cdf61a883f1be8fa51c57d8e9c3f2221b906247934cb62f262453288d0"
+			"sha256": "7b173557e828a94cd58564dc12684a71508e4cbac6fbc2d934de7a5a71d23524"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.design · header and footer board dark",
 			"description": "The yesid.design site chrome on a dark board: the pill header at desktop and narrow widths with the theme lamp and language signpost, and the site footer below its yellow and black hazard edge.",
-			"sha256": "8481b24d143b4f5479d2fa7bbb9a269aca423e292f02e9fc5d98308e33fb82f8"
+			"sha256": "55c76ecb3cba5d7dbaae4424153c010d5d88abe362a11c7541a2b7d8d47e5187"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.design · header and footer board light",
 			"description": "The yesid.design site chrome on a light board: the pill header at desktop and narrow widths with the theme lamp and language signpost, and the site footer below its yellow and black hazard edge.",
-			"sha256": "6339e7d4450e84207610d9e5413ef9cb7fca648babfe43465e782fd4d60d6f91"
+			"sha256": "ddcdc033fb30fdc652ed8a92d139adec299ca99a4ef60e8ed5ce2a7c0a82b4ba"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.design · layout board dark",
 			"description": "The yesid.design layout primitives on a dark board: a miniature page built from page sections, a rotated rail title, a reading frame with its contents list and the site footer, each marked with a yellow signage label.",
-			"sha256": "d699f24525f87591195de05e405679f154b422d6256492e0e4d82efe3caf5516"
+			"sha256": "ffc84064ce7f6f9ff0d46639a28c246c662612a55822828fce901cdccda30ef7"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.design · layout board light",
 			"description": "The yesid.design layout primitives on a light board: a miniature page built from page sections, a rotated rail title, a reading frame with its contents list and the site footer, each marked with a yellow signage label.",
-			"sha256": "cd37749cb8d2af4d59b35c4b37dfeed945c1fa60556295bd69b287b930247ec0"
+			"sha256": "7ad27cf8540f95e0ff572b33ef2608ba9acf7055555e4b2a7b58f308a0f114da"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.design · system board phone dark",
 			"description": "The yesid.design system stacked in a dark phone layout: the header pill, the Design system title, the four colour plates, a type specimen, two buttons, a terminal panel with a yellow rule and a notice, above a hazard strip.",
-			"sha256": "4c6a4752f77ca6a53022618d9e0744fc54c0dc3ff0930172846e0a986bcafb26"
+			"sha256": "24390e1d482fa5a8cd71c4681486f1137cab53525288093ee8a76bd8857d7435"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.design · system board phone light",
 			"description": "The yesid.design system stacked in a light phone layout: the header pill, the Design system title, the four colour plates, a type specimen, two buttons, a terminal panel with a yellow rule and a notice, above a hazard strip.",
-			"sha256": "fc496cfaee383caffbc05b38bf24b9d04cd56cce36332c9e17fcc5aed4248a2b"
+			"sha256": "dbaf81bc82b7fc4389bff5a0af7a9178a4d818b94f1e5a8e15f1ab2d217d95b0"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid.design · system board desktop dark",
 			"description": "The yesid.design system on a dark blueprint grid: the Design system rail title, the header pill, an Inter and JetBrains Mono type specimen, buttons, a card, a terminal panel with a yellow rule, a notice and the four colour plates, above a hazard strip.",
-			"sha256": "ffefe87c1fc3df667d56b523ca7690299b965a1f827bef3a2da4358863b62e2c"
+			"sha256": "a1bcda5efd48767187d3d1032f0a4316b55ece47fc2ef9fbae5920b2b3d60da6"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid.design · system board desktop light",
 			"description": "The yesid.design system on a light blueprint grid: the Design system rail title, the header pill, an Inter and JetBrains Mono type specimen, buttons, a card, a terminal panel with a yellow rule, a notice and the four colour plates, above a hazard strip.",
-			"sha256": "b30b0c6c78d453279bec5bcf93a85ea378cd4fdb6656a67586641df1c8360dcf"
+			"sha256": "243534836d3b29f14dcc8b44edb84eae0de93fcc27b5e15e32037c95a7efe444"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-listing-transit-desktop-en-dark.jpg",
@@ -1359,42 +1359,42 @@
 			"folder": "projects",
 			"title": "yesid.design · components board dark",
 			"description": "A dark sheet of yesid.design components: buttons in four variants, static and interactive cards, state notices in four tones, a segmented choice, toggle chips, a search field, tags and metric displays.",
-			"sha256": "91b5b7477c7705028cd934ce47f6f242c6e937910cd2442043c1409a7a40e792"
+			"sha256": "8c3f0d3689ca2cade719ba4bb22500f4bea7437bf4fe09f120270c22a0c7ca5d"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.jpg",
 			"folder": "projects",
 			"title": "yesid.design · components board light",
 			"description": "A light sheet of yesid.design components: buttons in four variants, static and interactive cards, state notices in four tones, a segmented choice, toggle chips, a search field, tags and metric displays.",
-			"sha256": "b4be730a5f945ede4dda32d52510901cdd8fd9e290a2deaf13ae75adae149627"
+			"sha256": "0ecda5a06216afeeea71e8db56c76dcf82796167195959ec7f4794e2780d586c"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.jpg",
 			"folder": "projects",
 			"title": "yesid-design: yesid-design-release-v0391-desktop-en-dark (2026-11-09)",
-			"description": "The v0.39.1 release on GitHub: marked Immutable, one tarball per package with its sha256 fingerprint, and a release attestation that ties the files to the workflow that built them. Capture: 2026-11-09T23:17:50.057Z.",
-			"sha256": "557f0c5ed60f622996b0d6472f42e8396207ba98426cbe44ea242622a388a9b1"
+			"description": "The v0.73.0 release on GitHub: marked Immutable, one tarball per package with its sha256 fingerprint, and a release attestation that ties the files to the workflow that built them. Capture: 2026-12-03.",
+			"sha256": "eab081773f671a8eda9d71cd4de1b13a2d0e10ad41773001754933705a7a98cc"
 		},
 		{
 			"legacyPath": "images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.jpg",
 			"folder": "projects",
 			"title": "yesid-design: yesid-design-release-v0391-desktop-en-light (2026-11-09)",
-			"description": "The v0.39.1 release on GitHub: marked Immutable, one tarball per package with its sha256 fingerprint, and a release attestation that ties the files to the workflow that built them. Capture: 2026-11-09T23:17:50.057Z.",
-			"sha256": "8df774a9eb62fc78721979cb42317a35e56011ee8ec54390944a668139c4c68e"
+			"description": "The v0.73.0 release on GitHub: marked Immutable, one tarball per package with its sha256 fingerprint, and a release attestation that ties the files to the workflow that built them. Capture: 2026-12-03.",
+			"sha256": "558bef9ce235934f37010201315e47c51c68e28748613a3a819c44a600f4752b"
 		},
 		{
 			"legacyPath": "images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.jpg",
 			"folder": "projects",
 			"title": "cafe-arona: cafe-arona-home-desktop-fr-light (2026-11-09)",
 			"description": "The French home page on a computer: the brand's own video, \"Une culture, une histoire, plusieurs goûts\", and one button to the coffees. Capture: 2026-11-09T21:08:12Z.",
-			"sha256": "bb7344136f6a560960251ae40d1c06eb29c8102fe423ea7a28bdac86bf04b9a4"
+			"sha256": "20e7bf723dc61197106a6da722d2338744079fd1568b0e5878a5c551b3953187"
 		},
 		{
 			"legacyPath": "images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.jpg",
 			"folder": "projects",
 			"title": "cafe-arona: cafe-arona-team-desktop-fr-light (2026-11-09)",
 			"description": "The team page: a group photo first, then each person's portrait and introduction. Capture: 2026-11-09T21:08:34Z.",
-			"sha256": "72ec2d27cfda7b738767940a12a8b86393cb3d7961637761b4abc1dcec9f3385"
+			"sha256": "65fa1bc10a7399282b59b7067e0ca0523a7680d3e14a6374c69df2be0724798e"
 		},
 		{
 			"legacyPath": "images/work/cafe-arona-20261109/cafe-arona-blog-desktop-fr-light.jpg",
@@ -1422,7 +1422,7 @@
 			"folder": "projects",
 			"title": "cafe-arona: cafe-arona-fiche-phone-en-light (2026-11-09)",
 			"description": "Le Carburant's coffee sheet on a phone, in English: each filled field is one row, and lists show as tags. Capture: 2026-11-09T22:19:30Z.",
-			"sha256": "e62498c6677491536fa2f17a095df871aa9579fec3045658e6e17b2fd378b886"
+			"sha256": "80477cca875ae2fe46add15a73db0a354c452641b2e8722cf6482edf7cf99d33"
 		},
 		{
 			"legacyPath": "images/work/cafe-arona-20261109/cafe-arona-search-phone-fr-light.jpg",
@@ -1464,7 +1464,7 @@
 			"folder": "projects",
 			"title": "cafe-arona: cafe-arona-home-phone-en-light (2026-11-09)",
 			"description": "English home page on a phone. Capture: 2026-11-09T21:10:17Z.",
-			"sha256": "1d6262df47a0cb0dd457d56df84c2507ec0ad6b69249412f66cfb75775d87bba"
+			"sha256": "d60bd26d765ba2f02628640394574d67679e2debef71b1143a933d6928ba819b"
 		},
 		{
 			"legacyPath": "images/work/cafe-arona-20261109/cafe-arona-menu-phone-fr-light.jpg",
@@ -1492,7 +1492,7 @@
 			"folder": "projects",
 			"title": "cafe-arona: cafe-arona-consent-phone-fr-light (2026-11-09)",
 			"description": "First visit on a phone: \"Vos témoins, votre choix\", with Accepter and Refuser. Capture: 2026-11-09T21:09:38Z.",
-			"sha256": "d4ceb7e3e7646fd1dfe32f4d583ab573560d93d967cd0f43e32973c729667141"
+			"sha256": "64ba8107fe9bd68d7fef475e5e97ba539dc726319e2551680a0761cf1bebf341"
 		},
 		{
 			"legacyPath": "images/work/cafe-arona-20261109/cafe-arona-report-sample-desktop-fr-light.jpg",

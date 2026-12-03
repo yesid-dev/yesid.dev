@@ -614,7 +614,7 @@
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.jpg": {
-			"sourceSha256": "d4ceb7e3e7646fd1dfe32f4d583ab573560d93d967cd0f43e32973c729667141",
+			"sourceSha256": "64ba8107fe9bd68d7fef475e5e97ba539dc726319e2551680a0761cf1bebf341",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -634,9 +634,9 @@
 				]
 			},
 			"outputs": {
-				"/images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.w240.webp": "97d7a0e6ee436c5db2c8043e2aaf9d8dd0b8a3126808676f1fb3471a67268d6a",
-				"/images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.w600.webp": "aacc46b970659914ed6d873ad1eb6298d7637851e624544bc2d566fc39f2b4d1",
-				"/images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.w780.webp": "680865577ba01d3e6836b1430d11e53da61d51075f9080a48827661a725d51f3"
+				"/images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.w240.webp": "d3252803b2e0a4ec9f30798e0d3110eeb911829faaa31700ae9974c030738ad7",
+				"/images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.w600.webp": "b4b6da2c0389ede1687e283abb5046cab18035c654d543fbaf73fa0239ea167c",
+				"/images/work/cafe-arona-20261109/cafe-arona-consent-phone-fr-light.w780.webp": "032e09e95ccace01734c80bbd144b8a5d88343878f45cee67e93e017893615b9"
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-contact-phone-en-light.jpg": {
@@ -666,7 +666,7 @@
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.jpg": {
-			"sourceSha256": "e62498c6677491536fa2f17a095df871aa9579fec3045658e6e17b2fd378b886",
+			"sourceSha256": "80477cca875ae2fe46add15a73db0a354c452641b2e8722cf6482edf7cf99d33",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -686,9 +686,9 @@
 				]
 			},
 			"outputs": {
-				"/images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.w240.webp": "b809b8198efd67e7b894d998de5b33d1d18ccf938f0d9ebfb93ff9f7074931c8",
-				"/images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.w600.webp": "0fccc7fa818b441a8fce067b7632050e4b79067583a724ada35c6fc2d0529bf1",
-				"/images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.w780.webp": "13f193ea0d16b01ee1c28d1f86c5eae5c744a2ffbbb7f1fbdf7faccc06cb4029"
+				"/images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.w240.webp": "3997cefaf6b744bfd439b12e6a45e9c5d7b5c08a7f0ae659ab50fd7fbf7ce913",
+				"/images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.w600.webp": "9cae6e8694e4e77e2db085236afe5194d07196c6bc1f3f5b176549a12a03deda",
+				"/images/work/cafe-arona-20261109/cafe-arona-fiche-phone-en-light.w780.webp": "89a6d7ece9a773b9d70dc807bbafa235d76f8f8496410486af471f57fdc59c5a"
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-footer-desktop-fr-light.jpg": {
@@ -754,7 +754,7 @@
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.jpg": {
-			"sourceSha256": "bb7344136f6a560960251ae40d1c06eb29c8102fe423ea7a28bdac86bf04b9a4",
+			"sourceSha256": "20e7bf723dc61197106a6da722d2338744079fd1568b0e5878a5c551b3953187",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -778,14 +778,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w240.webp": "052867961584675504215ceef9e3b7bd075f1712443a3fb3d800d727f31a17e8",
-				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w600.webp": "211a6635852b741deffdfd9fd24055b06024794651d077a2c0d114ba2f4d0cb0",
-				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w1200.webp": "91e0c943223c31b04ae57b564a9b9d6d2636a48361756a13a87c1b9d77dfb9af",
-				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w1600.webp": "7a8fcf78deef23f1691651afb6fc2ea5ed4cbe6375f82424282e4eba16a981db"
+				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w240.webp": "db11b79493cf97a62b934752610caa3680aad41d9c96c1956cf1c64031326ef2",
+				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w600.webp": "75d10246e5cf4c15583ee20b250b9e83eff1711aef3f39fad6a5a0f00bac3f38",
+				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w1200.webp": "12e0bec1cf34583a8ebfdec8641c67fa2f52e31613ac41af5afc0c2759caa2af",
+				"/images/work/cafe-arona-20261109/cafe-arona-home-desktop-fr-light.w1600.webp": "57e2a94844f14475043ae9c7d3fe67a73539dd721eebdd733f0afc6d65226b60"
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.jpg": {
-			"sourceSha256": "1d6262df47a0cb0dd457d56df84c2507ec0ad6b69249412f66cfb75775d87bba",
+			"sourceSha256": "d60bd26d765ba2f02628640394574d67679e2debef71b1143a933d6928ba819b",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -805,9 +805,9 @@
 				]
 			},
 			"outputs": {
-				"/images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.w240.webp": "422e6b6be51e1d90bbda715d815273a7d75a95c536f369321daa3ae6c360d41c",
-				"/images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.w600.webp": "e1b72ed22f5eaf12f2b784d8952310499ed7c11249ec4bca32469b28fe8df11f",
-				"/images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.w780.webp": "556c926f95f6f9f33f60ce76469427c9d4ecc68302d7b00a64151c8bee8b17f2"
+				"/images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.w240.webp": "a5861cb8ac9eb601ee5ae889845da8084c20092be79b2c132ab8b8e177a85194",
+				"/images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.w600.webp": "28e923e6194c77e095d864f23f2114c8bc72a33d5d12d411be04af58a6698bd4",
+				"/images/work/cafe-arona-20261109/cafe-arona-home-phone-en-light.w780.webp": "72660da65d83571591cd7d34133f8fa6c15d91474caf79d2662bb0975773c154"
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-menu-phone-fr-light.jpg": {
@@ -1003,7 +1003,7 @@
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.jpg": {
-			"sourceSha256": "72ec2d27cfda7b738767940a12a8b86393cb3d7961637761b4abc1dcec9f3385",
+			"sourceSha256": "65fa1bc10a7399282b59b7067e0ca0523a7680d3e14a6374c69df2be0724798e",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -1027,10 +1027,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w240.webp": "e189a42fc069eae225614d2edbf69c0570835f307d92d9f01c8788454bfcef65",
-				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w600.webp": "577d5396946e6c47e00f38e317538193c3fd2ddc0e9fe950fa883e8ebb95d79e",
-				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w1200.webp": "34e1453300fa773eda6526cbaf7e7689c9db35ccca29dfa67c2a3a11f5f69984",
-				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w1600.webp": "2887717e9aca2275eda41167043b29b9a139d93dbc1be66fdcb3397468cdb8d0"
+				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w240.webp": "2b8f0ad479b342989cfafadaef778cb284a727d5110493f545e93c36e248bc3c",
+				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w600.webp": "1c0529886caaddc8c9e6d4331edd1dd6b5d2d8958ffcc0847863020e1f99b2da",
+				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w1200.webp": "b335e885add24fb4266d3ef067c86b79518cf126914120d3cf54bfb29e26671a",
+				"/images/work/cafe-arona-20261109/cafe-arona-team-desktop-fr-light.w1600.webp": "3a6e412802fd543961a2871684f3674f80259d97b0747ed6f295b956b37c67cf"
 			}
 		},
 		"images/work/cafe-arona-20261109/cafe-arona-values-keyboard-desktop-fr-light.jpg": {
@@ -2724,7 +2724,7 @@
 			}
 		},
 		"images/work/site-20261030/home-desktop-dark.png": {
-			"sourceSha256": "7ca59efa541d9e2da06a6054e2426bb7af07b441cce90f71ceeab5fde57270e8",
+			"sourceSha256": "495858cdca1ee3954e52ae486d21c12a567eb1829ee15465886e82d0c27842ab",
 			"data": {
 				"width": 1440,
 				"height": 900,
@@ -2748,14 +2748,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/site-20261030/home-desktop-dark.w240.webp": "976744e172182937db473e818756cef07b96893839138d03849f62c852a8a752",
-				"/images/work/site-20261030/home-desktop-dark.w600.webp": "ba6facb7a1c4483e1c2b1c0e15a1969e0ca958a75fff6f63b6866be5a690cb5e",
-				"/images/work/site-20261030/home-desktop-dark.w1200.webp": "e78931adecfec695faf2d7679c304a353f9caab4a56dd9f2cdd3550b7855ee22",
-				"/images/work/site-20261030/home-desktop-dark.w1440.webp": "6420903ea24d303f2287ccd3be4e0c254785ae94ed186dd52c7e8dfdb4d354f1"
+				"/images/work/site-20261030/home-desktop-dark.w240.webp": "6f9a108d4d5c8a026e56c5a6385bfd1faa0ae349555a904825eead76197cc100",
+				"/images/work/site-20261030/home-desktop-dark.w600.webp": "2fcbeba48917697882e51aa0e1315dce547b09eb6341a19c0c8ebcc16d9b7e12",
+				"/images/work/site-20261030/home-desktop-dark.w1200.webp": "db0817fdded2141e4c7a957bbac68e8f15624c13134c0dcc7392b300694e14e7",
+				"/images/work/site-20261030/home-desktop-dark.w1440.webp": "6783ec8479f49c7c49a5c5fe0f208667196aa7a45d0f5a13dac2a6e095ec556d"
 			}
 		},
 		"images/work/site-20261030/home-desktop-light.png": {
-			"sourceSha256": "d245025d41ef38d868c34ed0fd9ecf817404aaf950be223fa2e3ec2f11e0d72c",
+			"sourceSha256": "546d7ba06217b9bf26b42b25a6d360497df4eb27625aabb48be3a30e8fd5222b",
 			"data": {
 				"width": 1440,
 				"height": 900,
@@ -2779,14 +2779,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/site-20261030/home-desktop-light.w240.webp": "cdd6a212a9186b4908dd24431efc260b9cb677d2516ea5dbf77fb394322cd05e",
-				"/images/work/site-20261030/home-desktop-light.w600.webp": "f637691dcdf99ce26babcec177ab5e0178d95367e8802ed85f4b398903068cbd",
-				"/images/work/site-20261030/home-desktop-light.w1200.webp": "739b08f7b4c194ad126d164e82b419bfc2b53bdd9864ed46c7d665e656a33d22",
-				"/images/work/site-20261030/home-desktop-light.w1440.webp": "a3fb427ccf44d52e8779d67611cede3c502913b946f04648c501cf0100483f64"
+				"/images/work/site-20261030/home-desktop-light.w240.webp": "52277a3364fc8c64104c68aeec1b90663c2933ad82f4a35cb00d44eaa1559455",
+				"/images/work/site-20261030/home-desktop-light.w600.webp": "cf71086b8e7e2de1ede5c4ee114da34ad3896f202102b236e7afdd049d65f53b",
+				"/images/work/site-20261030/home-desktop-light.w1200.webp": "205576c6b0f9c8b48c33fb965c3723284df9f8a2dce3f5f974e336e398f24203",
+				"/images/work/site-20261030/home-desktop-light.w1440.webp": "89691facb82ad80999d85bdfe34264450d7fabd5b14a03adab8849bc719a3325"
 			}
 		},
 		"images/work/site-20261030/home-mobile-dark.png": {
-			"sourceSha256": "b05973bb6feaba75b0c0a8977c5d71c7e40aa1b45bd8929ce6b66e12bcbef040",
+			"sourceSha256": "32aceeec076f2ba9b20aa151b3e02e44b9e83fdb93538ed0d9128bde53675b1b",
 			"data": {
 				"width": 390,
 				"height": 844,
@@ -2802,8 +2802,8 @@
 				]
 			},
 			"outputs": {
-				"/images/work/site-20261030/home-mobile-dark.w240.webp": "217335f893208a3c097641ce4575adf185676d0714cdea750eda23069c5ceef9",
-				"/images/work/site-20261030/home-mobile-dark.w390.webp": "fa77d3366677e9ebf52f59f884a64d976eead77272d34204634c169ee11f7faa"
+				"/images/work/site-20261030/home-mobile-dark.w240.webp": "24e8a8bd919f271123cbb7f864a0cff065e1474efeb9d0fc990a2a012ba141f0",
+				"/images/work/site-20261030/home-mobile-dark.w390.webp": "df20864b51970c92fe5acbafa1fed411568a512fb9def3c2a4e3ca32b9f43ae6"
 			}
 		},
 		"images/work/transit-20261030/oc-map-desktop-dark.png": {
@@ -2931,7 +2931,7 @@
 			}
 		},
 		"images/work/transit-20261030/stm-map-desktop-dark-ready.png": {
-			"sourceSha256": "b2717cb48878fe2e44f738ff6c5b8d4535e856e9e799bfb715fa81b0948fdb3e",
+			"sourceSha256": "01bb7955016446d4a660759ceb885c805091de66be72da73d25113cc087c980a",
 			"data": {
 				"width": 1280,
 				"height": 800,
@@ -2955,14 +2955,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w240.webp": "24161ddad68d846d41939a4b89c30527872e4386bc2ec5228aeff4f4eb56ee98",
-				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w600.webp": "539ed34097e177a4155dafcdacd16d816b67754a15ecf261246bad99a1034ac6",
-				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w1200.webp": "4916be83c0a9b77ce659c39bc8099c931868bb3a9dbed58677e9e79d5ba49831",
-				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w1280.webp": "b7f6b7184796732a0c59caebfaeda1a502fc72766361efe7d6fe80249614e6b9"
+				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w240.webp": "19689ea6acbf1d992fedc51317949ce56d46775787a6efd315be7bc02670d2b5",
+				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w600.webp": "6ac454d5cd221b69ecc7f4a5dacf6c1b9e0af8e4c4c5c8e81edca20831b6d4ea",
+				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w1200.webp": "57585c445147f3afa20f9ff1dd07c1b947d3a64124ed383fc00df7c4b897c9d8",
+				"/images/work/transit-20261030/stm-map-desktop-dark-ready.w1280.webp": "aea80b326a2290ed87e65722c612cee41a6732af6736370bc9e87e6c3cd02b74"
 			}
 		},
 		"images/work/transit-20261030/stm-map-desktop-light.png": {
-			"sourceSha256": "e0c6eb5a8ce91d6048f14688610d4b1e654f559a95bfe23a77603c134523cc64",
+			"sourceSha256": "ee20eed19412bc9332a0ddb2d481b3ece815e4c7d78ec3210aab3e8eb67054ca",
 			"data": {
 				"width": 1280,
 				"height": 800,
@@ -2986,14 +2986,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261030/stm-map-desktop-light.w240.webp": "866cb48cbbbf771fc95bd08ebacf2352d86e25978a9d16f02ea0de240000db2a",
-				"/images/work/transit-20261030/stm-map-desktop-light.w600.webp": "092c7752e5c8889d19b4392701bc8d7a93b91cdab59dbb69c97dbfb91cc05c57",
-				"/images/work/transit-20261030/stm-map-desktop-light.w1200.webp": "39413089e83160785b5e6d1280784bbaf4371add430d5530295b1d4b75c3492c",
-				"/images/work/transit-20261030/stm-map-desktop-light.w1280.webp": "67b89613fc34b2155e8c023dbb7d73b427b2bd1f7f116698cc044428415a28ee"
+				"/images/work/transit-20261030/stm-map-desktop-light.w240.webp": "aa4e98fbe6e75cc28577cf0ea121dcf519eb65876621661edfd7a8722f072789",
+				"/images/work/transit-20261030/stm-map-desktop-light.w600.webp": "c7f87e8fbc0e8fecbe6f545a237bf0b4f88c96334df7818ddd8aa2d63f6290a1",
+				"/images/work/transit-20261030/stm-map-desktop-light.w1200.webp": "2658c84ba08e30be6703fc89adb3e5119616d8f3580eeda6da8aa159f90c33ff",
+				"/images/work/transit-20261030/stm-map-desktop-light.w1280.webp": "8e632ebea9cd10ecb5b843cd0b8ab8e1e641b3285c8e044314761824ad265391"
 			}
 		},
 		"images/work/transit-20261030/stm-map-phone-dark-ready.png": {
-			"sourceSha256": "c08b56db89eda3e98e0b81c2c456c1674737407730036f8b6b4e0be99768e716",
+			"sourceSha256": "a921a65f56a040783e4cdcc29804fbc6ba87304e286efee64339e8ea844a5127",
 			"data": {
 				"width": 488,
 				"height": 1055,
@@ -3009,12 +3009,12 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261030/stm-map-phone-dark-ready.w240.webp": "7eb68f0a0d9c3051226b80380ec46236083bcd3bd3d68f2341645de41c7b450e",
-				"/images/work/transit-20261030/stm-map-phone-dark-ready.w488.webp": "625b96c4bea97bc633ed595333f14ae3a8689859dd0b293a93e8ac009a358d77"
+				"/images/work/transit-20261030/stm-map-phone-dark-ready.w240.webp": "ff895e54d0f9fa217e1a39f251d3409f1ea063f28510f9b9a30e054cbb70f747",
+				"/images/work/transit-20261030/stm-map-phone-dark-ready.w488.webp": "749a9a93a8689ede966545530147cf6d6cf3d6494e7d0a08c7af11ea812d244e"
 			}
 		},
 		"images/work/transit-20261030/stm-map-phone-light-ready.png": {
-			"sourceSha256": "9b99f9b95f4dbd54009528eab08881f995a15fe7badda5b933de5716a37ca6b6",
+			"sourceSha256": "893ee894a796c36d9832ab97ec4022efe0f34899bdaac858ce46a9d775d24281",
 			"data": {
 				"width": 488,
 				"height": 1055,
@@ -3030,8 +3030,8 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261030/stm-map-phone-light-ready.w240.webp": "129b44a6c3be463894ec0d25c6719ec5313619da35ee69742da7eb2f35ecfc3d",
-				"/images/work/transit-20261030/stm-map-phone-light-ready.w488.webp": "d2882cf76337e60b7007281c5b380150b206d0683ec1e01fadc84c59963ef1d1"
+				"/images/work/transit-20261030/stm-map-phone-light-ready.w240.webp": "b700f969321efc6470cd272cfcd597282b4304a7f808c17894132324681d4a4f",
+				"/images/work/transit-20261030/stm-map-phone-light-ready.w488.webp": "539b6bd7bd3cf52144f165cc475d6b5b8198725ed2e6bbc7fe7a0867549585a5"
 			}
 		},
 		"images/work/transit-20261030/stm-route55-reliability-dark.png": {
@@ -3335,7 +3335,7 @@
 			}
 		},
 		"images/work/transit-20261109/transit-line55-desktop-en-dark.jpg": {
-			"sourceSha256": "0f5dccdb4fd4f537866f59aba9cbca23d97398df65a0282539c1ddb2add42a84",
+			"sourceSha256": "b7272cca32392f7a0b17b77041cde4ffce85eb4229ab6d362834bb58bb2feac3",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3359,14 +3359,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w240.webp": "fcca1810a45636f39e12c13a2680cb304d28876abc691bd7feb40625adb997c9",
-				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w600.webp": "d8f2247b62d505be2be8405fd58d651366e37c730bb39f93109f804aee288389",
-				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w1200.webp": "2a4167273f03e12f578b64a371bb5c0ff5542b1add53ceb9625537387085953e",
-				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w1600.webp": "2d439d63701d75cb82ebf71cbad992c846c8a81c21758cb99314ca3862e6c2cd"
+				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w240.webp": "21a233247db6b4b9d8df28b3d8a8a9d72bc2ba38398a70699256684c89210663",
+				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w600.webp": "380296e54e6739ddb32c271b6c0c90f9c639e5b8005291288b5f49687681a39a",
+				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w1200.webp": "0cbb1e534d4788752f3c8bde9d5a56b25a59da5037635de75608aac6e9584425",
+				"/images/work/transit-20261109/transit-line55-desktop-en-dark.w1600.webp": "581c8b2d2f6db1b5599d497ec0eef4e49ac741cae7d5f05ef0c178ea77859f0a"
 			}
 		},
 		"images/work/transit-20261109/transit-line55-desktop-en-light.jpg": {
-			"sourceSha256": "bf539f5a0c2eed130af361644a2cb1713e251fdc9f4c6751fbc799aa3e0eacf1",
+			"sourceSha256": "9143a55e6db52096e843d0b7a328964b6c09e82ad02990f34cf29d58d3305788",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3390,10 +3390,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-line55-desktop-en-light.w240.webp": "f2733c61892a010f07b04105164625728e9f2c8de73ad284b0f0319a29585495",
-				"/images/work/transit-20261109/transit-line55-desktop-en-light.w600.webp": "a1b88b9ec741582e80b035433df90f140617c9cc6ea312e0f46a8b31407882ff",
-				"/images/work/transit-20261109/transit-line55-desktop-en-light.w1200.webp": "aa039d7d4303a7e124ca1da95047ab96a28fdf2d8d17cd5ec8b6758252752768",
-				"/images/work/transit-20261109/transit-line55-desktop-en-light.w1600.webp": "9c353fb2d5433100bb66cc3261e0d232c8e956fd324e9f2cf2113a76e5530bcb"
+				"/images/work/transit-20261109/transit-line55-desktop-en-light.w240.webp": "81c837cccc5afa7da833b271a4d719a2e67bb7206725f9aedd068530046ca292",
+				"/images/work/transit-20261109/transit-line55-desktop-en-light.w600.webp": "312736f2177a09821889479be660f02c2be0d9684a72f31c2d52117fc4dffb9e",
+				"/images/work/transit-20261109/transit-line55-desktop-en-light.w1200.webp": "db26e6ba5d170a012cac28bbfc0cff6c4270fa13a921aea546f7e423c376cbce",
+				"/images/work/transit-20261109/transit-line55-desktop-en-light.w1600.webp": "f7c43ef19502f5147276a74597c3cba75b307f2abd65d2f1d896f03c88c98532"
 			}
 		},
 		"images/work/transit-20261109/transit-lines-desktop-en-dark.jpg": {
@@ -3521,7 +3521,7 @@
 			}
 		},
 		"images/work/transit-20261109/transit-network-desktop-en-dark.jpg": {
-			"sourceSha256": "914c75cf94bb403c031b2584f91c06e05719a18ecfea37298c9268a1112bdb39",
+			"sourceSha256": "ebfed9fb315ae9fc826f4d442eef7de144f84eca64c16749a7e49635dcdb175c",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3545,14 +3545,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-network-desktop-en-dark.w240.webp": "2b9570516efdca4242c92136eee2049f1f7bf73dffcfd4c2350bc99cecdd30ea",
-				"/images/work/transit-20261109/transit-network-desktop-en-dark.w600.webp": "cf46dde2beb9261b360c95edb8cce2b1f197cd9955ee06ae43cdd022c1e1646b",
-				"/images/work/transit-20261109/transit-network-desktop-en-dark.w1200.webp": "365ccdabc758645a0afc0e08a8b353e2bfdb768c76b06f959db6ccc029b61bee",
-				"/images/work/transit-20261109/transit-network-desktop-en-dark.w1600.webp": "58376c1e909706c79725867cf325d3153d72f422ae5b3bb405c3eb58b3fc59d7"
+				"/images/work/transit-20261109/transit-network-desktop-en-dark.w240.webp": "aa9056720e75ec0cce9c26b2253e53680ecf87d3e71ca389d9b9423a23f6f453",
+				"/images/work/transit-20261109/transit-network-desktop-en-dark.w600.webp": "2314e3174108ced5055d5c482d1cff071565bf9613e8278d147d23a6377a2efc",
+				"/images/work/transit-20261109/transit-network-desktop-en-dark.w1200.webp": "b24b4de1bc600a70d38a1dd649c9136a4ec360a3dccd71bb1e95c77d848eb297",
+				"/images/work/transit-20261109/transit-network-desktop-en-dark.w1600.webp": "73df76f9644750e9ba55694e9731cfbb637cb12e8f8df8b0a46bb99dab9c532e"
 			}
 		},
 		"images/work/transit-20261109/transit-network-desktop-en-light.jpg": {
-			"sourceSha256": "a059c52462b56d48e9dd1751fcf6f2b3304c5d36b5cf70f631b40cf33e8af1b6",
+			"sourceSha256": "e66901ac6c6de5228ea6e507d308ac6958703817be8c2f9deb93634030ddd554",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3576,10 +3576,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-network-desktop-en-light.w240.webp": "3e716577fcf4a40a939b38876e7963a22045fe80dd0742a9a243deaad7c88471",
-				"/images/work/transit-20261109/transit-network-desktop-en-light.w600.webp": "5476e74f9796c31d5bcfea4ba656a3f2a554745c050d9f1ce30498d3dc4465f6",
-				"/images/work/transit-20261109/transit-network-desktop-en-light.w1200.webp": "04d64bdafd8ea69e716e272ff6ac80eae6729cd32150db1015bb86ceff2af3dc",
-				"/images/work/transit-20261109/transit-network-desktop-en-light.w1600.webp": "28fab92fa6938902b2cdc97278b976e65f653230983f88d6d86e982c8a16caf6"
+				"/images/work/transit-20261109/transit-network-desktop-en-light.w240.webp": "d07c6fe03b62392c9d1946bb34907ec8ce06b617259f56ad63386508d36f235b",
+				"/images/work/transit-20261109/transit-network-desktop-en-light.w600.webp": "5e877bbc1d882e93b4493a6c53978251a1702de24da0481a19916a71d29faf14",
+				"/images/work/transit-20261109/transit-network-desktop-en-light.w1200.webp": "2e38da20e34ce94640d28c0751720e7548baccad45af49b5ffd3c693cb524480",
+				"/images/work/transit-20261109/transit-network-desktop-en-light.w1600.webp": "5c288368c4ab7aa938e2edb809b720150ef6b7030745b2a8e6d289c0b14d255f"
 			}
 		},
 		"images/work/transit-20261109/transit-og-network-card-en-single.png": {
@@ -3635,7 +3635,7 @@
 			}
 		},
 		"images/work/transit-20261109/transit-receipt-desktop-en-dark.jpg": {
-			"sourceSha256": "14068053d09361106c95b9f2f6f59c003bbf88a9ac0460c9821d3d7ed4e9741d",
+			"sourceSha256": "e0d2dc2bf633ea6dc99533699ba11977f47820c068d639eba9d3af6233b37e32",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3659,14 +3659,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w240.webp": "11f712dab3109909419890133f765adebd4d229a998becceb1269934755fdfc6",
-				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w600.webp": "ed9858f3ceedae088cf0e91addc2586152bd70b0e049a0a0c5f22fd02bb76356",
-				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w1200.webp": "0b1d98ccbdeb617a141dd2601c41f3d3bd59cb1b107fa257ab77c866d115be48",
-				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w1600.webp": "b97fddb0fa04a229a76c1f9671c537055bbd898c3471d510e8411192f2e5ea92"
+				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w240.webp": "37f4239d7d077e63d8a8e4e3193b08572f2216fc07de78c15a13a98a467af0d0",
+				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w600.webp": "c0b80f6ed8e0b0ded34cf2837f57f770852828f26d280c3c50b2758a39712705",
+				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w1200.webp": "fc2d5bc3327d184c5b58fced3d1e5470dcc57c8a6a1d3067156284b5f918ac36",
+				"/images/work/transit-20261109/transit-receipt-desktop-en-dark.w1600.webp": "460111a8e38a1bfeb019c9dec0c00c287118f75c32beaa64cca51fdcb6d0f0ce"
 			}
 		},
 		"images/work/transit-20261109/transit-receipt-desktop-en-light.jpg": {
-			"sourceSha256": "5b946b4b2cc1e0bd849b88342fbf77bbfcac569c8e1752d9c586dc7de5bcb572",
+			"sourceSha256": "c86f1a147e4b6d6d2b88f483c96a5edd42801a8dc66e7f071122cfde752ba559",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3690,10 +3690,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w240.webp": "ba0c18a018049b27020f67f2eafca2c30ad0b99aab1b7ebb12ed7c66dc846f93",
-				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w600.webp": "f8f80d878af8b05d244044c5f7cb834683fbed87a773a181eb398d2108e29fe4",
-				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w1200.webp": "a0b9af0e0df684d6bf8daec968becd6e6faa836e32e56ae8eeaedfeae1783d59",
-				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w1600.webp": "436c79e3958100078ada29f52b48e1325219b882447baa9c432ab2cc4252a5dd"
+				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w240.webp": "e3036c0bad6180fad2ac8670b415c289f9b330f6a67061ab7aaabe0e54b4ef3a",
+				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w600.webp": "d94ff00f1d1d9ec8a14d013698b65039d2a0f8a1ee331a25858a8561087aa0be",
+				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w1200.webp": "d1b2760da77ddf3d15b5f476f2ec38d74133803fd394257cbd05f54841e9994c",
+				"/images/work/transit-20261109/transit-receipt-desktop-en-light.w1600.webp": "95dac8ba436c30ca2016c76789c2881d62d59cab15f242fb44a01e4bd63127ed"
 			}
 		},
 		"images/work/transit-20261109/transit-repeat-offenders-desktop-en-dark.jpg": {
@@ -3821,7 +3821,7 @@
 			}
 		},
 		"images/work/transit-20261109/transit-status-desktop-en-dark.jpg": {
-			"sourceSha256": "d9ecfd09a23cabe872b2980045d67bd16a784cd0ad5e0dd749f4bd6e8450565c",
+			"sourceSha256": "e28878b4f7f5def755e4a53b912d7cb5fc0f39c8813a654ba3bc5da6db51a140",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3845,14 +3845,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-status-desktop-en-dark.w240.webp": "3f8d085ed64c89d9f0dd6ddf9534be1ae563cc0c07b7dbeea57873a62eed8271",
-				"/images/work/transit-20261109/transit-status-desktop-en-dark.w600.webp": "247fce4021a97916ab9017a6fbaddb85f4f3b734a9b7216fc74064c94513c4c4",
-				"/images/work/transit-20261109/transit-status-desktop-en-dark.w1200.webp": "ff03afb9eef12ca57e22e06cc7542c5f0c2533f9beb1928727c482e479ceb142",
-				"/images/work/transit-20261109/transit-status-desktop-en-dark.w1600.webp": "eefc7b2ed71acfb3586ac08bfb67394df9c5564824fa4cf3ac5f7a4fbbbaa23e"
+				"/images/work/transit-20261109/transit-status-desktop-en-dark.w240.webp": "aea821ed4fbcbae5135f178eec29b49d3e06e20593e7c5a8b072291f9e8de195",
+				"/images/work/transit-20261109/transit-status-desktop-en-dark.w600.webp": "a33e7553c2a02be0b4aec550dea7b1421bde42213314d2b09c69c20fea0c65c6",
+				"/images/work/transit-20261109/transit-status-desktop-en-dark.w1200.webp": "92f67e3fe0f0046bdf8a8a1b43573c03b7aa2c4365f5ba560f2792267dfb320f",
+				"/images/work/transit-20261109/transit-status-desktop-en-dark.w1600.webp": "b2697fdb3acc7fa31920b130fa0c1a5dd0159b8098385b3f5fc838a397c9997a"
 			}
 		},
 		"images/work/transit-20261109/transit-status-desktop-en-light.jpg": {
-			"sourceSha256": "25f3c1007124ec57640f74ef0c924cd634654a10cbaac017a0f3e9ffd20bce92",
+			"sourceSha256": "c0a6b37318d5203bb0c8d60d3a185bd92fcc392b17e2ab06ecc60d56fdc25ad2",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -3876,10 +3876,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/transit-20261109/transit-status-desktop-en-light.w240.webp": "42b618d7b1ed8b9c67e2170bbf48fca41e9a9143b0bdd44fceb7eb861144ba21",
-				"/images/work/transit-20261109/transit-status-desktop-en-light.w600.webp": "357c14dfc17297c03d5be88aafc9916502cc8d220e1d225128e983af318d4962",
-				"/images/work/transit-20261109/transit-status-desktop-en-light.w1200.webp": "4675fcedf5d0613feca2554e11425680cce604bf18809e795d3908c6d6ad8459",
-				"/images/work/transit-20261109/transit-status-desktop-en-light.w1600.webp": "43745f8c6adf8f1e25372308032bbb130056faf42474a2a4eff065fa566e4d84"
+				"/images/work/transit-20261109/transit-status-desktop-en-light.w240.webp": "a30ec1313e3f59eac141b4e4585c8a5b4bc0be97370bc7b39d5589a0aaf1db3d",
+				"/images/work/transit-20261109/transit-status-desktop-en-light.w600.webp": "85ca88887b397306e87616ade9fa68bde08a90ec7ba5acff7584729da9499394",
+				"/images/work/transit-20261109/transit-status-desktop-en-light.w1200.webp": "db3c81687f6bff76c240e138efdc3b87977a40ce8e17114d1b51515e7d644e65",
+				"/images/work/transit-20261109/transit-status-desktop-en-light.w1600.webp": "d6a2b9445d0fea7002368c6f9b186f7df7945b718f37e963b31710231e8afe0d"
 			}
 		},
 		"images/work/transit-20261109/transit-stop-departures-desktop-en-dark.jpg": {
@@ -4131,7 +4131,7 @@
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.jpg": {
-			"sourceSha256": "4c6a4752f77ca6a53022618d9e0744fc54c0dc3ff0930172846e0a986bcafb26",
+			"sourceSha256": "24390e1d482fa5a8cd71c4681486f1137cab53525288093ee8a76bd8857d7435",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -4151,13 +4151,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.w240.webp": "086e28ed44ecd0d4e1d97891b1fcdd27f9b2f8836ae41a48233e56eb6dc7bfa5",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.w600.webp": "f58d0596392b8910d3dcc8ec0089cf6fb42865991945fb6300f3bc6939e10b6a",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.w780.webp": "44c442bfa76bae7f97241d2baa012a5010751d45aa670c7467e72d543d2d053e"
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.w240.webp": "331667bcc625d94707811491fccd223331035e6aa67ea5bbc0f8aa98a068ef44",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.w600.webp": "f2624209780ee92682535c856b65a663bcb691ec7f72718787307839b3aa21e6",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-dark.w780.webp": "c14afd222d83b6893391fe720249cec0fb5c4e9b82f55a585910b5fb916fd254"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.jpg": {
-			"sourceSha256": "fc496cfaee383caffbc05b38bf24b9d04cd56cce36332c9e17fcc5aed4248a2b",
+			"sourceSha256": "dbaf81bc82b7fc4389bff5a0af7a9178a4d818b94f1e5a8e15f1ab2d217d95b0",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -4177,13 +4177,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.w240.webp": "b7f336bef7a4a366c66d927db8e7e57a7031b20b9a0dbf64dd8a047f1655f8d8",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.w600.webp": "9c2fe5c27ec88b7f66d96f39526383d51646de649ae33b7e726cbd2de4c3a500",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.w780.webp": "532c3f474ec7470c4204d456e19f0e5467b39b9354a46010a1394785e08c000e"
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.w240.webp": "3f771f2442265d370e19d20e54ee7a9894f9bb86b163f8b657a459a345d6d38c",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.w600.webp": "2f66f2ddc2152b5c801bffc10c3aa367f95c8e8cd1339b60030a6e005b6170c0",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-transit-phone-en-light.w780.webp": "3a2e4949d24377eaad842ae564e2fc3601c83582eaf2043495dc6e15866ceedf"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.jpg": {
-			"sourceSha256": "d699f24525f87591195de05e405679f154b422d6256492e0e4d82efe3caf5516",
+			"sourceSha256": "ffc84064ce7f6f9ff0d46639a28c246c662612a55822828fce901cdccda30ef7",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4207,14 +4207,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w240.webp": "a7a27565adb51983a48c87ecfa8b40c6bbb0d2b151e277cf712372050dfb61cc",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w600.webp": "e4a308eccba2f680c01d6056b317da67ae6c8bcb01bf1381b4a2fe0381c42ae8",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w1200.webp": "60e1a0f5595e2a2d754ec1dcfffeda662a79d66c5a3312ea5cab9b5b51f788a4",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w1600.webp": "e6009f408ec5da78f47622219d74dc940f448345798f41f9d74f7569aa831161"
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w240.webp": "aea3d7e2016bdf813a65b9cc513f4da513d82afcc43dc05d04d031a2fbe0adaa",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w600.webp": "ae331883207d5b9b0d931d5f6305d1b15ccfcd5f35acacba53cb1d7ae87bc02e",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w1200.webp": "739110f7f6fada0d4095ac85530a7209354b538d4579aaf2f688ca10aa8cf049",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-dark.w1600.webp": "b27ca3497ef3c9c7fb4a05d7afa0a543292d111dba047013a3084d691a3ea558"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.jpg": {
-			"sourceSha256": "cd37749cb8d2af4d59b35c4b37dfeed945c1fa60556295bd69b287b930247ec0",
+			"sourceSha256": "7ad27cf8540f95e0ff572b33ef2608ba9acf7055555e4b2a7b58f308a0f114da",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4238,14 +4238,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w240.webp": "ce012a8ba5284856366a632cc81f7eb71d0c99ec21c458b98c4fde891226fa04",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w600.webp": "a3e30ae6bb5346f519e94099de682e52d574ec7f194f246263547f5c2c163c66",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w1200.webp": "fe4e6d62519d16284fc53113d73a7c03496e802d5a9934af2878b6cccb0c9258",
-				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w1600.webp": "111f4097747afd060bacb1f992530d88a1db6c908a6f231ae4a1038a8e3b1963"
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w240.webp": "96a1e843f697771de3dffc7a2ca23b72c10d41ee05c217d816525e0325738ce3",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w600.webp": "e850bac06143ce00bcb4329eaa09e4a071a5f2981efb2d2738224c489a508bf9",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w1200.webp": "0f0fb6f1c228e76301173199d2cc9bd0a259c4e6a71a4f0df5e26df1920da57f",
+				"/images/work/yesid-design-20261109/yesid-design-detail-phone-yesid-dev-phone-en-light.w1600.webp": "6528a61a14762845a27ac597cb336670d24f9f20f333eb5c9b4eb8253c745415"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.jpg": {
-			"sourceSha256": "8481b24d143b4f5479d2fa7bbb9a269aca423e292f02e9fc5d98308e33fb82f8",
+			"sourceSha256": "55c76ecb3cba5d7dbaae4424153c010d5d88abe362a11c7541a2b7d8d47e5187",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4269,14 +4269,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w240.webp": "d386afa08837c780fe90a3cd9720493762955b53f542c228092948ba51e13115",
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w600.webp": "ecea377679aa37ca40d898247d4ff7eaea8ab42385f6ce8c0f856f5a4c5bf90d",
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w1200.webp": "2790ff8666b40c7e955e9c604aef24db39f3c4b40efd14a063aa7db458a6ffd2",
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w1600.webp": "45c4f8b6b7562547e569a183659d131f886d131c32f2c1af5a30df4f590ed8b5"
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w240.webp": "8d9825121de82a09a812e3c28bd3dde9422d10c496fe87dba46e32def21bf00c",
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w600.webp": "84d3794a6ae76638f1d6b36ecad1a99134351d2728db8499c3829452b5fa3bb2",
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w1200.webp": "e9944de1ebf8bd0d66752f2ab302f0e2fe6e5c1c0110eb16c4d4a7ee8be2bc31",
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-dark.w1600.webp": "ef79b1935ce453188d48b8042b48b9edf982de6f67ed71b8747a6389a9be529f"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.jpg": {
-			"sourceSha256": "6339e7d4450e84207610d9e5413ef9cb7fca648babfe43465e782fd4d60d6f91",
+			"sourceSha256": "ddcdc033fb30fdc652ed8a92d139adec299ca99a4ef60e8ed5ce2a7c0a82b4ba",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4300,14 +4300,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w240.webp": "ce18575501876957387b554d5a7e741d113ad80c42acf057f8692b1fcda1fa50",
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w600.webp": "19df0defc42ddbbb024f27877029cfe68a053dc74cb156530d36c93e8fc4e67a",
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w1200.webp": "af199c3dfd588e746ca0dd718ea17301398277962d4385588d54328e6c68f6dd",
-				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w1600.webp": "5c731a7916f38850038846bf29c9fb30c16c8a44b8f9eb1d195eeac1178e74d1"
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w240.webp": "6e30a1f12bbe59c3695a679403286d1eb7490a58833ef1dc6e744544c45992f6",
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w600.webp": "59b06cb98ad015826d8ff7be22aaa02854c2902bdc8e4093ff09d53ffd48efc7",
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w1200.webp": "162ce1f0a38362810956ed00872d2a84f21d73b25d298274f4d09f22129c50af",
+				"/images/work/yesid-design-20261109/yesid-design-headers-desktop-en-light.w1600.webp": "44f2b6ec362bbc185b51a65c0582fa9ec14e4d6aa7b966b147aee9cb84337347"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.jpg": {
-			"sourceSha256": "91b5b7477c7705028cd934ce47f6f242c6e937910cd2442043c1409a7a40e792",
+			"sourceSha256": "8c3f0d3689ca2cade719ba4bb22500f4bea7437bf4fe09f120270c22a0c7ca5d",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4331,14 +4331,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w240.webp": "a9203544859e955d3c12afaaf9e9a7f5463dff6e4f2310108d969c02523f0932",
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w600.webp": "5aa72ec4f324b3c4ecbbfd04592c18964281b4fae911c4ae2a9a538a9905622f",
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w1200.webp": "83a22bc5077c75e17222ed66c7fb404884e82413d9f11f48799b5255d8f21ab3",
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w1600.webp": "dce62309f328b3d943cf4b773e8d3eb124ccd43f6579c14df61f9a624803ba81"
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w240.webp": "82323dde373b86c70538cbb79ef4aeba66d3f8d5a27d7b0a1aab17698c8ceda4",
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w600.webp": "46c6b60b62234d2bced10231d905d4ea37c3af0d666affab58601e44dfe7cff2",
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w1200.webp": "24f3c56173cad1179696f4e78f238aa74e2128ea541cfceb9fbd33025d924d9d",
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-dark.w1600.webp": "c44dda689a2feeb0d1a43d4334fd9370ad0adb4a8fbd43e3971fbbd6639013b2"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.jpg": {
-			"sourceSha256": "b4be730a5f945ede4dda32d52510901cdd8fd9e290a2deaf13ae75adae149627",
+			"sourceSha256": "0ecda5a06216afeeea71e8db56c76dcf82796167195959ec7f4794e2780d586c",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4362,10 +4362,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w240.webp": "5f5e409e3cc6fb192b8278715e531e167fbe5fe4152a9e5ae33b7e96e12a6b06",
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w600.webp": "8c8945a82467b8a4d50755a3d7d9a4e2f4c338e66cfe0927bb6809f4773822a3",
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w1200.webp": "1ab0f593649ad1ac810fe6bbef3900d8988436406421c523b155f393ae11924a",
-				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w1600.webp": "6adf97001b8cd49f06e3166840e08d79857519cc9df65e70243acb05e2f8beab"
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w240.webp": "f86a448d7c446e95c4edc73c0a875e773876c5bcadd2d235362abec88e82f2f0",
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w600.webp": "d5cd3f0cf41e0728856231c7848e2395f0801a1f0b3daaa8b14684f6a302a3e1",
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w1200.webp": "96a3f244f8d8fc821babeed66c30908c0c73aa826123197f3ce3c7038fd4f53a",
+				"/images/work/yesid-design-20261109/yesid-design-languages-phone-multi-light.w1600.webp": "c5ab9dfbe71862d211ed1e195f5107aadd9b248367566e8993856a87a4faa6f7"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-listing-transit-desktop-en-dark.jpg": {
@@ -4431,7 +4431,7 @@
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.jpg": {
-			"sourceSha256": "ffefe87c1fc3df667d56b523ca7690299b965a1f827bef3a2da4358863b62e2c",
+			"sourceSha256": "a1bcda5efd48767187d3d1032f0a4316b55ece47fc2ef9fbae5920b2b3d60da6",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4455,14 +4455,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w240.webp": "4909f6e175236065b333e30806a8d98863662f5fe91a4fb8ed95b50632d6298c",
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w600.webp": "74cc16442beb418dae431f71c5b72837e1cb91d1929cf86fca92aaf6976891ab",
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w1200.webp": "614b1c8863f1ec62fe7bc8915bfd3c9ff242d0f3743fef29228820d424954e55",
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w1600.webp": "7e76f36c389e2c2870e981c17989d1853beb2e5a2de0cb19b8e66a691aa325af"
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w240.webp": "ef69b44907bfbdf48770a9370be6a52087216f51e31210e90919c85cd8077434",
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w600.webp": "ce8f7d3c52e10a9b3d783b1d6198c41fea661f2d95e844595c40dae47eb5adca",
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w1200.webp": "0e415c56511a5fbf8f27b625c2564dc597d192913da8803ae167957662effc68",
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-dark.w1600.webp": "357fe40957f04c3d88da19d291cc0d2a3e0a30c7b7dba6d5cd0be06711150d39"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.jpg": {
-			"sourceSha256": "b30b0c6c78d453279bec5bcf93a85ea378cd4fdb6656a67586641df1c8360dcf",
+			"sourceSha256": "243534836d3b29f14dcc8b44edb84eae0de93fcc27b5e15e32037c95a7efe444",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4486,10 +4486,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w240.webp": "f8680e303d3e06fecdf34a5bc305a690bf0aec30608ebe23b4736c532e2b0f97",
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w600.webp": "7cb7e4655f3da47bdd6112a41b19de7ceb9554310fe1a62d69ca9127350ffd48",
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w1200.webp": "25eb93e79339d3bcde7d35552be12e8e527d62ceb863f244d39e609020d66c2b",
-				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w1600.webp": "ec98295b158dbf4ba886b760efa484ba49fa9de931e7dee28e2c83b1ec8afd17"
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w240.webp": "d23f120f12236508d499e274dd755a2c403232c2a34193ac087e1ad364be06b2",
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w600.webp": "ca8b19cdaf05baf5cd7da394b344f6a3a0564d269492e256a3f64db0ae81b000",
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w1200.webp": "19ff1d21b6a9417d7a1e7359b813f01a06347deba93244d4181781b2a4025024",
+				"/images/work/yesid-design-20261109/yesid-design-listing-yesid-dev-desktop-en-light.w1600.webp": "54f326a03b90e8fd537b96f6738fc3f91c56d80660e465bc397fabde3566884b"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-og-login-card-multi-single.png": {
@@ -4571,7 +4571,7 @@
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.jpg": {
-			"sourceSha256": "557f0c5ed60f622996b0d6472f42e8396207ba98426cbe44ea242622a388a9b1",
+			"sourceSha256": "eab081773f671a8eda9d71cd4de1b13a2d0e10ad41773001754933705a7a98cc",
 			"data": {
 				"width": 2480,
 				"height": 1574,
@@ -4595,14 +4595,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w240.webp": "87062c02fc7f79e69ea9d7be67d56a4f05d1d325e8e637fccfc5861a57337c0c",
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w600.webp": "aa6706e395629aaafb27359d5bd56feb9907886de31b66d2d4db5c154d3d8a40",
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w1200.webp": "82c56cacfa261fe4e107d6a9b825309c5ab7822d23f73fc3a951fbe518329453",
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w1600.webp": "27ca6415b55badac119df75bbe5619019e0147a5861c4a6272a07eac9dd0566d"
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w240.webp": "5a2339f2fec37eff88ea3e433f15bffe7d9e2ebc47a9d4aca2521ef9ec86e5f6",
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w600.webp": "52438023a73d556944ae7c68d772f29d99decb4cf63f411f8b5e4f9c28d8efdb",
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w1200.webp": "1bdb5ae31cd3e4208d04bcd1612b1a23ebda95d0a9a792b2fc8ebdfc7d681789",
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-dark.w1600.webp": "7fa4665fae53f7133cc1b188b02c1507e863eb358de49423a4b80352aacd5b06"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.jpg": {
-			"sourceSha256": "8df774a9eb62fc78721979cb42317a35e56011ee8ec54390944a668139c4c68e",
+			"sourceSha256": "558bef9ce235934f37010201315e47c51c68e28748613a3a819c44a600f4752b",
 			"data": {
 				"width": 2480,
 				"height": 1574,
@@ -4626,10 +4626,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w240.webp": "b25c469dd1d85ac823696f5310d35be9252f051c4e4132580ceeb04d577d09e7",
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w600.webp": "778357bd172882f8970088aaf8db754ab072b496751d262e38279901aafa10fb",
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w1200.webp": "5933776b9068f65aff24bb494aefe278db2fef5fe65ca78a15bf05a72ab20ec2",
-				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w1600.webp": "5f909553eafcd3681e4bbe571d76fc18b26fd483793cb5f2a181136d4370f5c0"
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w240.webp": "252f92934d7b37e6f3239cf211fee315633d46edc8555eeb42c86fbd83ed2c15",
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w600.webp": "46b57ff094ba7ec5f3ea206a16ccbc526b8648baf04d5385cee906c68cbc0d48",
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w1200.webp": "b0795c88e9852b88a81a6d141a4acb691334dadaba9ee434e896b90b70cc7809",
+				"/images/work/yesid-design-20261109/yesid-design-release-v0391-desktop-en-light.w1600.webp": "39e692e9e1a8a5a9ab00b0b9b3e099033db8f7366cc905f37d733101b2eabf0c"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-sizes-multi-en-dark.jpg": {
@@ -4695,7 +4695,7 @@
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.jpg": {
-			"sourceSha256": "829e63f83bdc6d3803ffa14c6926bd54ed7a8489df9a5ac4a9c9e68bce2913d2",
+			"sourceSha256": "e63e0d431a1b104440e4df5c01a09424d272e2a8f906b73ae6bcd063ce25fdc2",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4719,14 +4719,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w240.webp": "e18ffef1340c9c533d8f71322f9b3ef04b01b1a4c04d34bfd66f2939a1e06245",
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w600.webp": "14629855061a2d9d27f6ee6289c634066e652781399527fd0c5ef131d27d9bd6",
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w1200.webp": "2b705e0a1052c4fad2fabecd7158f46b5c5c6d587065aa6b8ae903e461500739",
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w1600.webp": "dfb83b5790fb225d80e98d7808854668af2736a6ad7c3ba0d716a22867bd0f14"
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w240.webp": "b20843543d9f3be8a891a52dcb49e921c12311d202f8a89cc8687449a7fa2d31",
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w600.webp": "fabfab25fcfd274ce965605d4ca42d93d373531160522c47efc0ff466d97e9b9",
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w1200.webp": "92fd9866864569ec94387c578d6e08df3090dbf98e654aab14b5d1c706ec9ed6",
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-dark.w1600.webp": "beb332603a673cece20f7d73dafd591cb2779d5d6c04dcb6943f37a5ae64e5ce"
 			}
 		},
 		"images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.jpg": {
-			"sourceSha256": "641827cdf61a883f1be8fa51c57d8e9c3f2221b906247934cb62f262453288d0",
+			"sourceSha256": "7b173557e828a94cd58564dc12684a71508e4cbac6fbc2d934de7a5a71d23524",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -4750,10 +4750,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w240.webp": "028c312fa451865441a1922a325388ad03434a49716ada419e118b50b9ae6ed4",
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w600.webp": "4ab1159f96e76be56d31eccef9bd85d3648df5797df21841aa4d3b36c552e37a",
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w1200.webp": "eea37f497b9774c96875c64568d59e1db6b32586973ba2314b955f27e5504acd",
-				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w1600.webp": "fb370ee1b977761784c0e6a6093f025564f3e388e0054810675a39ba8b009ee7"
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w240.webp": "1783f9900689bcf5715c680756ae11738187497bde9ed52fc1793dc6bc176925",
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w600.webp": "30420afd2ad3f2b3ec2e0c6c54824b50a691597545d983f4f976ad811cdd9c08",
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w1200.webp": "2c304a5f1ec170e61f19e2a506e3bc6ca0d62268c63df88057357f116b57cbcd",
+				"/images/work/yesid-design-20261109/yesid-design-three-sites-desktop-en-light.w1600.webp": "ff7f87b4f0df42fab5e03c8a343122b741a941c846fe67619a6f7f64e2b1c272"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-404-desktop-en-dark.jpg": {
@@ -5005,7 +5005,7 @@
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.jpg": {
-			"sourceSha256": "54ec52df5d6d728f5cfdb94cea196b2700280a34b61d9be3ecb72ab0cb923b5d",
+			"sourceSha256": "3cbaa9d1d486b834d714b55786cd4e38dc7e366621b8eb1cc678270dd21a25d8",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5025,13 +5025,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.w240.webp": "af3660263a1580699494feeb579757e5f9cb79ad6ae96e1218b1f5cd4afb8ad0",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.w600.webp": "d9073cca8c86fa756e01ff8fafbb507b8a82f5ccd42be41ed091a34ebdb867b6",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.w780.webp": "c4ec2e5ea0f5fb90864139112cabc222c214a433a884ca0b99bfa311f9e0363f"
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.w240.webp": "76b25c93236c1786605f5d8459a41ada1c7ada9d77b64d79b9a9ec26a2541d39",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.w600.webp": "0369ae0d75180f0f4738269813bb0f3b47035d125e90c4516462cc0294dcafe7",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-dark.w780.webp": "37394b64ac80b364a664c1ee0f991d9f02b2adba4cff87f9f942ec61eedfd87b"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.jpg": {
-			"sourceSha256": "29ec3c3c01157598fd59f748380c8227f30dacb33c6dcff07327b557f763a99f",
+			"sourceSha256": "1c3754c53655ec2ef0478fa3437c32f125c401cc8236350a61a80e808340eae0",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5051,9 +5051,9 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.w240.webp": "31e88b28d7505e7627ce139413ab8f94e62591ab9289a0a651194a3dc99a0b21",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.w600.webp": "8a8a10ead8d59d0e085fcd8d1af9e41150a215bdfeb5edc074fb0188245ccee2",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.w780.webp": "bda142b690b867583a3006fc63af574fcd1868bcc13045923596c8da69d7cadc"
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.w240.webp": "994a48947c53014f85f6cd197745e72a7a60927994f04e2735cf170bf17c3acc",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.w600.webp": "f7a0ceafac50d2d02f03105a63f34ef07c80a9a8cb84209a101c6ba7549e256d",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-after-switch-phone-es-light.w780.webp": "6a19b5fbe668aa3e065ed8735d16bf0efa6411b7810464189a64a0347aa89017"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-contact-desktop-en-dark.jpg": {
@@ -5119,7 +5119,7 @@
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.jpg": {
-			"sourceSha256": "f1a0cfd4537821653356d4f430d4e3c07b607829d1e2ac4e9a2eafcb89d7d347",
+			"sourceSha256": "2fd76a859a1a43f7ce96e4f46837a27d93ecda549636f578ccbe8044fd3ae3fa",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5139,13 +5139,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.w240.webp": "1a9f227884cf34ac012a9db060cd56a039ff536072c42db4c4e7fe35dafec3af",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.w600.webp": "587b1a91d3e91b4a82d13f31f747c39830888b7fd19a35db31b0b479966807b5",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.w780.webp": "688839b1468c981489c14755f6bfd67ddb727dad82de703d96e4c8f00855503a"
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.w240.webp": "2fb3af1fbe46fa2807e35bdad0f7a9c1229b742c40d37745a7ed93f41ad803a9",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.w600.webp": "319be1ecbfa68795233d1b63c4f2b836890c8a50f78bc04746160b853d8dd9d9",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-dark.w780.webp": "29dc91223a5be1a9fa6b7a8b2b04290686748618d07dc24f4bb7228424696ec4"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.jpg": {
-			"sourceSha256": "1d2ae7fe8d26c1df9ee2085e155917c5ad422f11c52bc88d4415fafb5fe92c79",
+			"sourceSha256": "26b7a5a63d70f3c45298eb2eb4f91f00c40f79351d7d9677c325596728d746a1",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5165,13 +5165,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.w240.webp": "9057461c231c3ad0e4d1d268612b9a3d4bc71ec533eeb1fa02b4ab1a8181b20d",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.w600.webp": "1472faeebe87de8eec32c3ca2639ecb58a34583b3256c2cb320b138d3e843481",
-				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.w780.webp": "4a9b74845b1dc74639b8aab84e18a986b257ffe8f75e369450f563bd8fe8f4e8"
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.w240.webp": "eb5893ac3dc2f94e649c825efc4c5e3cc5930e471835ae710f23a382cde58863",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.w600.webp": "eb92878469e857e9439c15470ffed88f23f6df324aa7b154c85330134e59fb85",
+				"/images/work/yesid-dev-20261109/yesid-dev-contact-typed-phone-fr-light.w780.webp": "2c4cee5f7f727d690a893d05724e696243adc4f084e1b479f3d65be24373e166"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.jpg": {
-			"sourceSha256": "de9c3b97be509f583d4fd3f6d496654be999df94078a8b21d11e411ea688216a",
+			"sourceSha256": "6e13061bffd486e30e912cb098ba7202a474197c2729b623a70ceacc6bf2912f",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -5195,14 +5195,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w240.webp": "88675d81436822ab959ffd6668cbc3acb6ce39226cab60382ab283fdb48a31dd",
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w600.webp": "b8380936a5e845cd87db97a5cbd2b762032144b8bfe36ce9616c1f281d85ade3",
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w1200.webp": "37ea27408c243c990f89394c38e1136b417ca75dc2ec3670f01ce09762a9afdd",
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w1600.webp": "6eddcc33938daf352b33a24b12642d54b45489224623faec0b910f30e09ad35d"
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w240.webp": "433aa322fc6d5dfe619798a40412159091765bf791609809cde4f76bbae8d21d",
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w600.webp": "bd62eb490a71d29849a79d3ec403b39ccd394e84d89506d7f79d888584ffa371",
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w1200.webp": "abb0f4b395426906a3bafb252add026f05fa8957f34d6040dc3f6391a9212dd0",
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-dark.w1600.webp": "1b4c073b4a526da957ff2623ac8e9b17b4eaa33a883d75bf01470c046e8bb589"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.jpg": {
-			"sourceSha256": "cbe7aec4ca63e0a05228891ee410673b7938d411bec527627a626865568d5032",
+			"sourceSha256": "2421bbcfa1c8d235e8f60fa4a696240841911ffba59dfad6a61e114947af92c6",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -5226,10 +5226,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w240.webp": "5aa154035d8f0638d0ce8c5937788d0c41b77f2817400d9abacfcca9713e6446",
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w600.webp": "c0f8511d355e468410e17e1fcc291e5e4c34de5ff718f3b3620cb4260e640a62",
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w1200.webp": "ea17bfc53e90a0f45d93ca7fa3395ef36cc5f0e51275d435a8c0c591c8708556",
-				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w1600.webp": "73174e21bdd2fd8f64b5ac87da0d5703cc59f369e58c42e89eb25aec571eb450"
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w240.webp": "36c0fa7048c2424998d49dc19a52a606ff7481521ec2cfe3394ef37b129fa08b",
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w600.webp": "94c5690b7ca4a693ddbc7eb2d00e26551cf2dbd3a24ce6146ea2a2176f638dc8",
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w1200.webp": "6044e00f88f47c2e7366ff56cef277cea62812e73c29247b101d35b1c21a1458",
+				"/images/work/yesid-dev-20261109/yesid-dev-cookies-desktop-en-light.w1600.webp": "2da590868e10aa0ca275c2553e36fb705c5d62f1d919e888b55e8e0c81b84c71"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-github-actions-run-desktop-en-dark.jpg": {
@@ -5357,7 +5357,7 @@
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.jpg": {
-			"sourceSha256": "4a47ea1c5c59e211744a2b855e377eaba4c32d156aa5ed099f1314ec99c1be8e",
+			"sourceSha256": "843fcc03840e5fb5153f132d802467c3069ff2a786d6e490e90852edcb0cd52b",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5377,13 +5377,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.w240.webp": "700a9a7eca7850ecc96c4e3f982a8f1a3c8ea4892688330ae79c51117e8bee17",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.w600.webp": "a00b25493f30880fd7e6ba36f0b805745e7d249dc19a326635d085dfb068751d",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.w780.webp": "3f9b18bafc3ea11a24fa37d07f863da0061e327fabba83acb1922c0b8ce4babe"
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.w240.webp": "62b2bbf4d56ea211f4750b93f3a477279b4aff81d97f631c5cbf9d9cb433d773",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.w600.webp": "12d42b95087ea082452ac4e8cbfb86ad2776780a4876408f103f13b14c5b5802",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-dark.w780.webp": "940d57dde53c745456d4c5cf2a752e80627d051c53a817597a8bd10d7dc795fb"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.jpg": {
-			"sourceSha256": "a05d6da0e61062301a0d0d9ff21298699f1c68e15999c9e93a336e18cc4d983c",
+			"sourceSha256": "9e454feef2086fc4d4fd0eea17544d378e31247cf37b39783d08631131033e73",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5403,13 +5403,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.w240.webp": "5ee2641a4fceb529025facff83cec1f36bf4928ef6dbde8f6d86d66ce33f3e19",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.w600.webp": "1dd3a03735753d7ef53d39a0ed3d4c98352c4942bba4aa10bff308c83f4f5a96",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.w780.webp": "f5149d6b8f6906089095226f8e5921798e4bfdd9b61497fa491849beed480651"
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.w240.webp": "3144c8c635a1d9261f3910e18979957c72471d4d59f6639fb776923b9e08d74e",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.w600.webp": "c77829bd543b3a5f744d6094c967b852bee3284b1e7f5902d836dfebd93616e4",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-es-light.w780.webp": "af29629007093aed189f04b14ce6f835792d763972a6716a76678fb9a0e7036a"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.jpg": {
-			"sourceSha256": "aabe63452e5d9a72f5906078dc2252c84a41b6f7138378aa33725c28fb6ecfff",
+			"sourceSha256": "9da97d0a2ac252dfe58443dbc12c7dc1348904ff997c19c918d7fbae5dd8fa33",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5429,13 +5429,13 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.w240.webp": "96d162cd1408a8cb85389d4af3c3cd36239059019b7553a3df16e1b3c769dfa1",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.w600.webp": "12bbba1596977aca67e0403ce88d0e0387cb5024cd13c304cc88152c25c66cc5",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.w780.webp": "1d99e4fd0cb6e56b8afb7670678c67aad8a033b9e60e5d33f7293317dee4a9ec"
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.w240.webp": "e2cd5118eebcc0036b1536c4a091d521ccd3b8288ea56e8e48e8fd0f76c9128b",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.w600.webp": "61ebb7e2a5f8d68cecbf3c0272a6897182afefc174a43b852a0052d265294c23",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-dark.w780.webp": "e4e76e5d9e5eaee8146ba33ba021e01e086107c0bb5a8503cca3ea3a3d2d3089"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.jpg": {
-			"sourceSha256": "df4ff998fb1e5854579dc71b45613eb42a98fd4a3606d1f22ecb02f759942da4",
+			"sourceSha256": "c5213ba21ba5601c15e4f14182823e9eb5c0f4532911878afa96c6a8d6b3db58",
 			"data": {
 				"width": 780,
 				"height": 1688,
@@ -5455,9 +5455,9 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.w240.webp": "1a2bee5f400d78792147e6dbc1a5adfd35dcd366c3895e928e3ea0597b05b2bf",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.w600.webp": "894fbdeffe90ca85eecbd067fb9f280fc8d84284ab0386fa3f67f56db7e6f8e3",
-				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.w780.webp": "e945b8e3ddeb004d70aab170655312375ede0fee5e93e700f89341518f8bae00"
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.w240.webp": "ccf7bfe037c6755b53cf7c305385b48c2003d61d9e0debf54d6023b861016129",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.w600.webp": "bb3a13fab188ad89ab1febad2aa8725a533ae0eeda39e61b6ed99715dd386e4b",
+				"/images/work/yesid-dev-20261109/yesid-dev-home-phone-fr-light.w780.webp": "f68f76581ba9a0dc4ac4fe7db0866dfe3cf26ebe979ec52167e3701cbf15e729"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-home-transit-desktop-en-dark.jpg": {
@@ -5663,7 +5663,7 @@
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.jpg": {
-			"sourceSha256": "6e09f093fa803dfc81d6a78ff4bccd8b289bfbcb51ca47caa176a1390fc7b502",
+			"sourceSha256": "3dcccadbcec2dd036441284f1417ee6e77f535e9a7bb3a1f5259e3e883a4ef61",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -5687,14 +5687,14 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w240.webp": "4af320f624327dc46637690aa46c263c88b243bd03f8739abab56b9887ee25ed",
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w600.webp": "99c7f1041fb2954fc783e99f5070fbf8d3e0aa847230297eeb4bc053d467aa63",
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w1200.webp": "d4feaaf249ea5378bc62cc9e026a42581781327d2d615fb596c66608fbf7178e",
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w1600.webp": "c302bfad02569b95110f6e24eda5b80c980381a6a7c34177643e04a194e55903"
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w240.webp": "c2b634dd83c9e011775203fb6434127328b4ffe561489fe08de07b59cc9e00cb",
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w600.webp": "99493b26a21396f5d4f3d42fc65fa48cca7bd12f636583047884c8c84857c4de",
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w1200.webp": "c102c6a3b2643e5b34945010a3a0a4384e6402a5d2a6d3df45bccce8e91fb1f1",
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-dark.w1600.webp": "42be76b435f28828050268f968bd9c5cfb24ea0071cc39441c1146ee96518153"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.jpg": {
-			"sourceSha256": "fb2a8a0f16bfa0cc24d4e0c25458c9951dc2a03003e633e9e07dd85293745481",
+			"sourceSha256": "603766d5727e4ca69246c29ee27c0803543762759a36e9cd6a0b6eaca8a1d50f",
 			"data": {
 				"width": 2880,
 				"height": 1800,
@@ -5718,10 +5718,10 @@
 				]
 			},
 			"outputs": {
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w240.webp": "1cd21be9b0775819c76237a2912e8c60f6f0f793f4e19a3d1c08c61f104708ef",
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w600.webp": "f377c04fb2ec639736933d34d09f19369d0ca68021b7681444bdc584e8979485",
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w1200.webp": "8e5450fd91f40e3ff18a9cd4819d05705bb0f2fee004905634b2cfffb362c569",
-				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w1600.webp": "14bcb515e57cfcffb80e4a1bb907a41a7382aa3d21782c5fc0db9a74766461d5"
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w240.webp": "70a8762e2ea685bce25a246a04dd80f721a5efccec81e113d74882b05f085b1b",
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w600.webp": "d2b7636c66b1f9e542e3b72a0588ebc54641be4082b9bf2a9c1a6b2c8d79ad5a",
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w1200.webp": "7975b2908116952ec67c4fdc9da6826d4c99c1a748dc1f6f5c1a23e286cac00e",
+				"/images/work/yesid-dev-20261109/yesid-dev-projects-desktop-en-light.w1600.webp": "3622398ace580aaaf1c1db7a194fb740c9b27fa89d1bb364aaa1f012cc757d45"
 			}
 		},
 		"images/work/yesid-dev-20261109/yesid-dev-projects-filters-phone-en-dark.jpg": {
