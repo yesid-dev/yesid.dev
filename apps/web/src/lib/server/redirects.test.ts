@@ -50,15 +50,15 @@ const CASES: ReadonlyArray<readonly [string, string]> = [
 	['/services/sql-development', '/services/database-engineering'],
 	['/fr/services/sql-development', '/fr/services/database-engineering'],
 	['/es/services/sql-development', '/es/services/database-engineering'],
-	['/blog/one-brain-for-five-ai-tools-t3-code-and-notion', '/blog/one-brain-for-four-ai-tools-t3-code-and-notion'],
-	['/fr/blog/one-brain-for-five-ai-tools-t3-code-and-notion', '/fr/blog/un-seul-cerveau-pour-quatre-outils-dia-t3-code-et-notion'],
-	['/es/blog/one-brain-for-five-ai-tools-t3-code-and-notion', '/es/blog/un-solo-cerebro-para-cuatro-herramientas-de-ia-t3-code-y-notion'],
-	['/blog/un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion', '/blog/one-brain-for-four-ai-tools-t3-code-and-notion'],
-	['/fr/blog/un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion', '/fr/blog/un-seul-cerveau-pour-quatre-outils-dia-t3-code-et-notion'],
-	['/es/blog/un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion', '/es/blog/un-solo-cerebro-para-cuatro-herramientas-de-ia-t3-code-y-notion'],
-	['/blog/un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion', '/blog/one-brain-for-four-ai-tools-t3-code-and-notion'],
-	['/fr/blog/un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion', '/fr/blog/un-seul-cerveau-pour-quatre-outils-dia-t3-code-et-notion'],
-	['/es/blog/un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion', '/es/blog/un-solo-cerebro-para-cuatro-herramientas-de-ia-t3-code-y-notion'],
+	['/blog/one-brain-for-five-ai-tools-t3-code-and-notion', '/blog/how-i-turn-ai-code-into-a-real-product'],
+	['/fr/blog/one-brain-for-five-ai-tools-t3-code-and-notion', '/fr/blog/comment-je-transforme-du-code-dia-en-vrai-produit'],
+	['/es/blog/one-brain-for-five-ai-tools-t3-code-and-notion', '/es/blog/como-convierto-codigo-de-ia-en-un-producto-real'],
+	['/blog/un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion', '/blog/how-i-turn-ai-code-into-a-real-product'],
+	['/fr/blog/un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion', '/fr/blog/comment-je-transforme-du-code-dia-en-vrai-produit'],
+	['/es/blog/un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion', '/es/blog/como-convierto-codigo-de-ia-en-un-producto-real'],
+	['/blog/un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion', '/blog/how-i-turn-ai-code-into-a-real-product'],
+	['/fr/blog/un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion', '/fr/blog/comment-je-transforme-du-code-dia-en-vrai-produit'],
+	['/es/blog/un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion', '/es/blog/como-convierto-codigo-de-ia-en-un-producto-real'],
 ];
 
 describe('legacy URL redirects', () => {
@@ -92,7 +92,7 @@ describe('legacy URL redirects', () => {
 		}
 	});
 
-	it('publishes renamed four AI tools translations and excludes legacy five-tools slugs from surfaces', () => {
+	it('publishes the renamed article translations and excludes legacy five-tools slugs from surfaces', () => {
 		const posts = catalog.blog.all().filter(
 			(post) => post.translationKey === 'one-brain-for-five-ai-tools-t3-code-and-notion',
 		);

@@ -3,10 +3,10 @@
 import type { Locale } from '#lib/types.ts';
 import { delocalizePath, localizeHref, pathLocale } from '#lib/utils/locale-routing.ts';
 
-const FOUR_AI_TOOLS_SLUGS: Record<Locale, string> = {
-	en: 'one-brain-for-four-ai-tools-t3-code-and-notion',
-	fr: 'un-seul-cerveau-pour-quatre-outils-dia-t3-code-et-notion',
-	es: 'un-solo-cerebro-para-cuatro-herramientas-de-ia-t3-code-y-notion',
+const RENAMED_ONE_BRAIN_SLUGS: Record<Locale, string> = {
+	en: 'how-i-turn-ai-code-into-a-real-product',
+	fr: 'comment-je-transforme-du-code-dia-en-vrai-produit',
+	es: 'como-convierto-codigo-de-ia-en-un-producto-real',
 };
 
 const FIVE_AI_TOOLS_LEGACY_PATHS = new Set([
@@ -35,7 +35,7 @@ export function legacyRedirectLocation(pathname: string): string | null {
 	if (localizedTarget) return localizeHref(localizedTarget, locale);
 
 	if (FIVE_AI_TOOLS_LEGACY_PATHS.has(base)) {
-		return localizeHref(`/blog/${FOUR_AI_TOOLS_SLUGS[locale]}`, locale);
+		return localizeHref(`/blog/${RENAMED_ONE_BRAIN_SLUGS[locale]}`, locale);
 	}
 
 	return null;

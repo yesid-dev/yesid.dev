@@ -50,17 +50,17 @@
 		},
 		{
 			"source": "/blog/:slug(one-brain-for-five-ai-tools-t3-code-and-notion|un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion|un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion)",
-			"destination": "/blog/one-brain-for-four-ai-tools-t3-code-and-notion",
+			"destination": "/blog/how-i-turn-ai-code-into-a-real-product",
 			"statusCode": 301
 		},
 		{
 			"source": "/fr/blog/:slug(one-brain-for-five-ai-tools-t3-code-and-notion|un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion|un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion)",
-			"destination": "/fr/blog/un-seul-cerveau-pour-quatre-outils-dia-t3-code-et-notion",
+			"destination": "/fr/blog/comment-je-transforme-du-code-dia-en-vrai-produit",
 			"statusCode": 301
 		},
 		{
 			"source": "/es/blog/:slug(one-brain-for-five-ai-tools-t3-code-and-notion|un-seul-cerveau-pour-cinq-outils-dia-t3-code-et-notion|un-solo-cerebro-para-cinco-herramientas-de-ia-t3-code-y-notion)",
-			"destination": "/es/blog/un-solo-cerebro-para-cuatro-herramientas-de-ia-t3-code-y-notion",
+			"destination": "/es/blog/como-convierto-codigo-de-ia-en-un-producto-real",
 			"statusCode": 301
 		}
 	],
