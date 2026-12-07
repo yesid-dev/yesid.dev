@@ -11,7 +11,7 @@
 	import { Card } from '@yesid/ui/card';
 	import { cn } from '@yesid/ui/cn';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
-	import { getLocale } from '#lib/utils/locale-context.ts';
+	import { getLocale, intl } from '#lib/utils/locale-context.ts';
 
 	const locale = getLocale();
 
@@ -35,6 +35,9 @@
 	}: BlogRowProps = $props();
 
 	let cardHovered = $state(false);
+	const formattedDate = $derived(
+		intl.dateTime(locale, { month: 'short', year: 'numeric' }).format(new Date(`${post.date}T00:00:00`)),
+	);
 </script>
 
 <a
@@ -68,7 +71,7 @@
 				</h2>
 				<div class="blog-meta-row" data-testid="blog-meta-row">
 					<time datetime={post.date} class="blog-date">
-						{post.date}
+						{formattedDate}
 					</time>
 				</div>
 			</div>

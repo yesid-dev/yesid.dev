@@ -41,8 +41,6 @@ const baseProps = {
 
 beforeEach(() => {
 	persisted('blog-q', '').value = '';
-	persisted('blog-from', '').value = '';
-	persisted('blog-to', '').value = '';
 });
 
 afterEach(() => cleanup());
@@ -68,13 +66,15 @@ describe('BlogListingPage rows', () => {
 		expect(screen.getByText('English article').closest('[data-ripple-exempt]')).not.toBeNull();
 	});
 
-	it('has no one-choice language filter and no language chip', () => {
+	it('has no one-choice language filter, no date range filter, and no language chip', () => {
 		render(BlogListingPage, {
 			props: { ...baseProps, posts: [englishPost] },
 		});
 
 		const sidebar = screen.getByTestId('blog-filter-sidebar');
 		expect(sidebar.textContent).not.toMatch(/Language|Langue|Idioma/i);
+		expect(sidebar.textContent).not.toMatch(/Date Range|Période|Rango de fechas/i);
+		expect(sidebar.querySelector('input[type="date"]')).toBeNull();
 		expect(screen.queryByTestId('blog-lang-chip')).toBeNull();
 	});
 });

@@ -122,7 +122,7 @@ test.describe('Blog listing filters', () => {
     const sidebar = desktopSidebar(page);
     await expect(sidebar).toBeVisible();
     await expect(sidebar.getByRole('button', {
-      name: siteLabels.blogChrome.listing.filters.dateRange.en,
+      name: siteLabels.blogChrome.listing.filters.tags.en,
       exact: true
     })).toBeEnabled();
   });
@@ -130,9 +130,8 @@ test.describe('Blog listing filters', () => {
   test('blog tag filter updates URL and filters posts', async ({ page }) => {
     const sidebar = desktopSidebar(page);
 
-    // The Tags group is collapsed by default; expand it first.
+    // The Tags group is the sole sidebar filter and starts expanded.
     const tagsToggle = sidebar.getByRole('button', { name: siteLabels.blogChrome.listing.filters.tags.en, exact: true });
-    await tagsToggle.click();
     await expect(tagsToggle).toHaveAttribute('aria-expanded', 'true');
 
     // The expanded Tags group contains the reset radio followed by its tag chips.

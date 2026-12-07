@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { siteLabels } from '../src/lib/content/site-labels';
 
 test('touch buttons shrink once across hero, CTA band and contact form', async ({ page, isMobile }) => {
 	test.skip(!isMobile, 'Touch press behavior');
@@ -27,51 +26,6 @@ test('touch buttons shrink once across hero, CTA band and contact form', async (
 			await expect.poll(scale).toBeCloseTo(1, 2);
 		}
 	}
-});
-
-test('date disclosure waits for its handler before accepting keyboard activation', async ({ page }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Desktop filter rail hydration check runs once on desktop.');
-	let releaseBootstrap!: () => void;
-	const bootstrap = new Promise<void>((resolve) => { releaseBootstrap = resolve; });
-	await page.route('**/_app/immutable/entry/start.*.js', async (route) => {
-		await bootstrap;
-		await route.continue();
-	});
-	try {
-		await page.goto('/blog', { waitUntil: 'domcontentloaded' });
-		const sidebar = page.locator('.listing-filter-column [data-testid="blog-filter-sidebar"]');
-		const toggle = sidebar.getByRole('button', { name: siteLabels.blogChrome.listing.filters.dateRange.en });
-		await expect(toggle).toBeDisabled();
-		releaseBootstrap();
-		await expect(toggle).toBeEnabled();
-		await toggle.focus();
-		await page.keyboard.press('Enter');
-		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-		await page.keyboard.press('Tab');
-		await expect(sidebar.locator('input[type="date"]').first()).not.toBeFocused();
-		await expect(sidebar.locator('input[type="date"]').last()).not.toBeFocused();
-	} finally {
-		releaseBootstrap();
-	}
-});
-
-test('closed date filter skips its inputs during keyboard navigation', async ({ page, viewport }) => {
-	test.skip(viewport!.width < 1024, 'Desktop filter rail');
-	await page.goto('/blog', { waitUntil: 'domcontentloaded' });
-	const sidebar = page.locator('.listing-filter-column [data-testid="blog-filter-sidebar"]');
-	const toggle = sidebar.getByRole('button', { name: siteLabels.blogChrome.listing.filters.dateRange.en });
-	await expect(toggle).toBeEnabled();
-	await toggle.focus();
-	await page.keyboard.press('Enter');
-	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-	await page.keyboard.press('Tab');
-	await expect(sidebar.locator('input[type="date"]').first()).not.toBeFocused();
-	await expect(sidebar.locator('input[type="date"]').last()).not.toBeFocused();
-	await toggle.focus();
-	await page.keyboard.press('Space');
-	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-	await page.keyboard.press('Tab');
-	await expect(sidebar.locator('input[type="date"]').first()).toBeFocused();
 });
 
 for (const locale of ['en', 'fr', 'es'] as const) {

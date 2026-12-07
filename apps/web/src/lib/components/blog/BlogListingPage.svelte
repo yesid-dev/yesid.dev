@@ -48,8 +48,6 @@
 	const clearLabel = resolveLocale(siteLabels.navChrome.shared.clearFiltersLabel, locale);
 
 	const searchQuery = persisted('blog-q', '');
-	const dateFrom = persisted('blog-from', '');
-	const dateTo = persisted('blog-to', '');
 
 	const listing = createListingFilters({
 		params: ['tag'] as const,
@@ -57,8 +55,6 @@
 		getResults: () => filteredPosts,
 		onClearLocal: () => {
 			searchQuery.value = '';
-			dateFrom.value = '';
-			dateTo.value = '';
 		},
 	});
 
@@ -83,21 +79,11 @@
 			});
 		}
 
-		if (dateFrom.value) {
-			result = result.filter((p) => p.date >= dateFrom.value);
-		}
-		if (dateTo.value) {
-			result = result.filter((p) => p.date <= dateTo.value);
-		}
-
 		return result;
 	});
 
 	let hasActiveFilters = $derived(
-		!!activeTag ||
-			searchQuery.value.trim() !== '' ||
-			dateFrom.value !== '' ||
-			dateTo.value !== '',
+		!!activeTag || searchQuery.value.trim() !== '',
 	);
 </script>
 
@@ -157,8 +143,6 @@
 				tags={allTags}
 				{activeTag}
 				onTagSelect={(tag) => listing.setParam('tag', tag)}
-				bind:dateFrom={dateFrom.value}
-				bind:dateTo={dateTo.value}
 			/>
 		{/snippet}
 
