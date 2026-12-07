@@ -45,11 +45,23 @@ describe('BlogRow', () => {
 		expect(getByText('postgres')).toBeTruthy();
 	});
 
-	it('renders the post date', () => {
-		const { getByText } = render(BlogRow, {
+	it('renders the localized month-and-year date while keeping the ISO datetime attribute', () => {
+		const { container, getByText } = render(BlogRow, {
 			props: { post: makePost({ date: '2025-01-15' }) }
 		});
-		expect(getByText('2025-01-15')).toBeTruthy();
+		const time = container.querySelector('time');
+		expect(time).toHaveAttribute('datetime', '2025-01-15');
+		expect(getByText('Jan 2025')).toBeTruthy();
+	});
+
+	it('formats the card date in the active locale', () => {
+		const { container } = render(BlogRow, {
+			props: { post: makePost({ date: '2026-12-07', lang: 'fr' }) },
+			context: new Map([[Symbol.for('@yesid/ui/locale'), () => 'fr']]),
+		});
+		const time = container.querySelector('time');
+		expect(time).toHaveAttribute('datetime', '2026-12-07');
+		expect(time?.textContent?.trim()).toMatch(/déc\.?\s+2026/i);
 	});
 
 	it('shows no language chip and includes all visible row text in its accessible name', () => {
@@ -61,7 +73,7 @@ describe('BlogRow', () => {
 
 		const row = getByRole('link');
 		expect(row).toHaveAccessibleName(
-			'Test Post Title 2025-01-15 A short excerpt for testing purposes. sql postgres',
+			'Test Post Title Jan 2025 A short excerpt for testing purposes. sql postgres',
 		);
 	});
 
