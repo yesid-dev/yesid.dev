@@ -53,10 +53,18 @@ export interface LiveHeroSnapshot {
 	data: HeroData;
 	/** Seconds since snapshotAt, computed server-side at serve time. */
 	freshnessS: number;
+	/** Fresh public networks included in the aggregate (Transit Slice 9.1 additive field). */
+	citiesLive?: number;
+	/** Total declared public networks (Transit Slice 9.1 additive field). */
+	citiesTotal?: number;
 }
 
 function num(value: unknown): number | null {
 	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function nonNegativeInt(value: unknown): number | null {
+	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
 /**
@@ -74,6 +82,8 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	const routesTotal = num(p.routesTotal);
 	const freshnessS = num(p.freshnessS);
 	const rawRoutes = Array.isArray(p.topRoutes) ? p.topRoutes : null;
+	const citiesLive = nonNegativeInt(p.citiesLive);
+	const citiesTotal = nonNegativeInt(p.citiesTotal);
 	if (
 		vehicles === null ||
 		avgDelayS === null ||
@@ -82,7 +92,8 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 		routesTotal === null ||
 		freshnessS === null ||
 		rawRoutes === null ||
-		rawRoutes.length === 0
+		rawRoutes.length === 0 ||
+		citiesLive === 0
 	) {
 		return null;
 	}
@@ -100,8 +111,16 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	}
 	if (queryRows.length === 0) return null;
 
+	const hasCityCounts =
+		citiesLive !== null &&
+		citiesTotal !== null &&
+		citiesTotal > 0 &&
+		citiesLive > 0 &&
+		citiesLive <= citiesTotal;
+
 	return {
 		freshnessS,
+		...(hasCityCounts ? { citiesLive, citiesTotal } : {}),
 		data: {
 			metrics: [
 				{ value: vehicles, key: 'vehicles' },

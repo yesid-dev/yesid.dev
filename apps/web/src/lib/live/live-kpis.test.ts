@@ -83,6 +83,35 @@ describe('mapLiveKpis', () => {
 		expect(mapLiveKpis(null)).toBeNull();
 		expect(mapLiveKpis('nope')).toBeNull();
 	});
+
+	it('maps additive multi-network counts (Transit PR #1752) and rejects all-stale citiesLive=0', () => {
+		const full = mapLiveKpis({
+			...validPayload,
+			vehicles: 4084,
+			routesLive: 1159,
+			routesTotal: 2293,
+			citiesLive: 39,
+			citiesTotal: 39,
+		});
+		expect(full).not.toBeNull();
+		expect(full!.citiesLive).toBe(39);
+		expect(full!.citiesTotal).toBe(39);
+		expect(full!.data.metrics[0]).toEqual({ value: 4084, key: 'vehicles' });
+		expect(full!.data.metrics[2]).toEqual({ value: 1159, key: 'routes', total: 2293 });
+
+		const partial = mapLiveKpis({ ...validPayload, citiesLive: 38, citiesTotal: 39 });
+		expect(partial!.citiesLive).toBe(38);
+		expect(partial!.citiesTotal).toBe(39);
+
+		// Authoritative all-stale aggregate stays DEMO even if numeric fields were somehow present.
+		expect(mapLiveKpis({ ...validPayload, citiesLive: 0, citiesTotal: 39 })).toBeNull();
+
+		// Malformed network counts are ignored without dropping valid KPI lanes.
+		const badCounts = mapLiveKpis({ ...validPayload, citiesLive: 40, citiesTotal: 39 });
+		expect(badCounts).not.toBeNull();
+		expect(badCounts!.citiesLive).toBeUndefined();
+		expect(badCounts!.citiesTotal).toBeUndefined();
+	});
 });
 
 describe('fetchLiveKpis', () => {

@@ -131,7 +131,7 @@
 			{#each figures as fig (fig.label)}
 				<div class="hero-transit__fig" data-testid="hero-transit-figure">
 					<dt>{fig.label}</dt>
-					<dd><Separator variant="hand-drawn" class="transit-figure-divider absolute inset-x-0 -top-[4px]" data-testid="content-divider" />{fig.value}{#if fig.unit}<small>&nbsp;{fig.unit}</small>{/if}</dd>
+					<dd><Separator variant="hand-drawn" class="transit-figure-divider absolute inset-x-0 -top-[4px]" data-testid="content-divider" /><span class="hero-transit__val">{fig.value}</span>{#if fig.unit}{' '}<small>{fig.unit}</small>{/if}</dd>
 				</div>
 			{/each}
 		</dl>
@@ -240,7 +240,7 @@
 	}
 
 	.hero-transit__fig {
-		--figure-value-size: clamp(1.5rem, 6vw, 2rem);
+		--figure-value-size: clamp(1.375rem, 5.2cqi, 2.25rem);
 
 		position: relative;
 		display: grid;
@@ -272,10 +272,19 @@
 	}
 
 	.hero-transit__fig dd {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.25em;
+		row-gap: 0.125rem;
+		min-width: 0;
 		margin: 0;
 		letter-spacing: -0.01em;
 		color: var(--foreground);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.hero-transit__val {
 		white-space: nowrap;
 	}
 
@@ -283,6 +292,7 @@
 		font-size: 0.55em;
 		font-weight: 600;
 		color: var(--secondary-foreground);
+		white-space: nowrap;
 	}
 
 	/* A narrow card: one row per figure, the name beside its value. */
@@ -309,6 +319,9 @@
 		.hero-transit__fig dd {
 			grid-area: 1 / 2;
 		}
+		.hero-transit__fig dd {
+			justify-content: flex-end;
+		}
 	}
 
 	/* Desktop: the showcase a size up, to match the heading. */
@@ -329,7 +342,7 @@
 			line-height: 1.45;
 		}
 		.hero-transit__fig {
-			--figure-value-size: clamp(2rem, 2.9vw, 3rem);
+			--figure-value-size: clamp(1.5rem, 4.8cqi, 2.625rem);
 		}
 	}
 </style>
