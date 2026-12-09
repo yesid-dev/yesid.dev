@@ -5,9 +5,20 @@ export const homeLabels = {
 	transit: {
 		/** Fallback projects.card_line for Transit. */
 		line: {
-			en: 'My public dashboard · Montréal and Ottawa',
-			fr: 'Mon tableau de bord public · Montréal et Ottawa',
-			es: 'Mi panel público · Montreal y Ottawa',
+			en: 'Civic dashboard · 39 Canadian cities',
+			fr: 'Tableau de bord civique · 39 villes canadiennes',
+			es: 'Panel cívico · 39 ciudades canadienses',
+		},
+		/** Runtime network counts shown beside Live when all-feeds aggregate data arrives. */
+		networksAll: {
+			en: '{n} networks',
+			fr: '{n} réseaux',
+			es: '{n} redes',
+		},
+		networksPartial: {
+			en: '{live} of {total} networks',
+			fr: '{live} sur {total} réseaux',
+			es: '{live} de {total} redes',
 		},
 	},
 } as const;

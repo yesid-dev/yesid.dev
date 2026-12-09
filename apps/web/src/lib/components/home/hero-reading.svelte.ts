@@ -5,7 +5,9 @@ import { fetchLiveKpis, startLiveKpiPolling, type LiveHeroSnapshot } from '#lib/
 import type { HeroContent, Locale, LocalizedString } from '#lib/types.ts';
 import { fillTemplate } from '#lib/utils/labels.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
+import { intl } from '#lib/utils/locale-context.ts';
 import type { ReadingState } from './HeroTransitCard.svelte';
+import { homeLabels } from './home-labels.ts';
 
 export interface HeroReadingOptions {
 	readonly initialData: HeroData;
@@ -21,7 +23,12 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 	// LIVE labels require real transit data; simulated values must retain DEMO labels.
 	let live = $state(false);
 	let readingState = $state<ReadingState>('demo');
-	let liveBase = $state<{ freshnessS: number; receivedAt: number } | null>(null);
+	let liveBase = $state<{
+		freshnessS: number;
+		receivedAt: number;
+		citiesLive?: number;
+		citiesTotal?: number;
+	} | null>(null);
 	let refreshFailed = $state(false);
 	let refreshing = $state(false);
 	let announcement = $state('');
@@ -46,6 +53,19 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 		return m === 1 ? words(t.minute) : fillTemplate(words(t.minutes), { n: String(m) });
 	}
 
+	/** Network scope label when the API reports multi-network aggregate counts. */
+	function networksWords(citiesLive?: number, citiesTotal?: number): string | null {
+		if (!citiesLive || !citiesTotal || citiesTotal <= 1) return null;
+		const fmt = intl.number(locale);
+		if (citiesLive >= citiesTotal) {
+			return fillTemplate(words(homeLabels.transit.networksAll), { n: fmt.format(citiesTotal) });
+		}
+		return fillTemplate(words(homeLabels.transit.networksPartial), {
+			live: fmt.format(citiesLive),
+			total: fmt.format(citiesTotal),
+		});
+	}
+
 	/** The words beside the figures: what the reading is and how old, or why it is not live. */
 	const stateLine = $derived.by((): { word?: string; text: string } => {
 		const age = ageWords(ageSeconds);
@@ -54,9 +74,11 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 		}
 		if (refreshFailed && readingState === 'failure') return { text: words(t.refreshFailedDemo) };
 		if (readingState === 'live') {
+			const updated = ageSeconds < 10 ? words(t.updatedJustNow) : fillTemplate(words(t.updatedAgo), { age });
+			const networks = networksWords(liveBase?.citiesLive, liveBase?.citiesTotal);
 			return {
 				word: words(t.stateLive),
-				text: ageSeconds < 10 ? words(t.updatedJustNow) : fillTemplate(words(t.updatedAgo), { age }),
+				text: networks ? `${networks} · ${updated}` : updated,
 			};
 		}
 		if (readingState === 'held') return { text: fillTemplate(words(t.stateHeld), { age }) };
@@ -71,7 +93,13 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 		live = true;
 		readingState = 'live';
 		refreshFailed = false;
-		liveBase = { freshnessS: snapshot.freshnessS, receivedAt: Date.now() };
+		liveBase = {
+			freshnessS: snapshot.freshnessS,
+			receivedAt: Date.now(),
+			...(snapshot.citiesLive !== undefined && snapshot.citiesTotal !== undefined
+				? { citiesLive: snapshot.citiesLive, citiesTotal: snapshot.citiesTotal }
+				: {}),
+		};
 	}
 
 	function dropToDemo(): void {

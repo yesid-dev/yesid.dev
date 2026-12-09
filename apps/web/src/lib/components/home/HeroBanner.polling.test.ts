@@ -303,3 +303,30 @@ it.each([
 	await settle();
 	expect(stateLine(view)).toHaveTextContent(message);
 });
+
+describe('HeroBanner multi-network aggregate state line (Transit PR #1752)', () => {
+	it.each([
+		['en', 39, 39, 'Live · 39 networks · updated just now'],
+		['fr', 39, 39, "En direct · 39 réseaux · mis à jour à l'instant"],
+		['es', 39, 39, 'En vivo · 39 redes · actualizado hace un momento'],
+		['en', 38, 39, 'Live · 38 of 39 networks · updated just now'],
+		['fr', 38, 39, "En direct · 38 sur 39 réseaux · mis à jour à l'instant"],
+		['es', 38, 39, 'En vivo · 38 de 39 redes · actualizado hace un momento'],
+		['en', 1, 1, 'Live · updated just now'],
+	])('%s (%i/%i networks) shows "%s"', async (locale, citiesLive, citiesTotal, expected) => {
+		liveFetch().mockImplementation(async () =>
+			Response.json({
+				...contract.examples[0].body,
+				vehicles: 4084,
+				routesLive: 1159,
+				routesTotal: 2293,
+				citiesLive,
+				citiesTotal,
+			}),
+		);
+		const view = mountHero(locale);
+		await settle();
+		expect(stateOf(view)).toBe('live');
+		expect(stateLine(view)).toHaveTextContent(expected);
+	});
+});

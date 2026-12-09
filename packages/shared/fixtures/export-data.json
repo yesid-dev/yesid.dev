@@ -7628,7 +7628,7 @@
 						"version": "2.31.2"
 					}
 				},
-				"cardLine": {"en":"My public dashboard · Montréal and Ottawa","fr":"Mon tableau de bord public · Montréal et Ottawa","es":"Mi panel público · Montreal y Ottawa"},
+				"cardLine": {"en":"Civic dashboard · 39 Canadian cities","fr":"Tableau de bord civique · 39 villes canadiennes","es":"Panel cívico · 39 ciudades canadienses"},
 				"stack": [
 					"Python",
 					"PostgreSQL",
