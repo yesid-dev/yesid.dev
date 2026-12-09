@@ -329,4 +329,25 @@ describe('HeroBanner multi-network aggregate state line (Transit PR #1752)', () 
 		expect(stateOf(view)).toBe('live');
 		expect(stateLine(view)).toHaveTextContent(expected);
 	});
+
+	it('renders routesLive cleanly without a denominator when routesTotal is null', async () => {
+		liveFetch().mockImplementation(async () =>
+			Response.json({
+				...contract.examples[0].body,
+				vehicles: 2867,
+				routesLive: 796,
+				routesTotal: null,
+				citiesLive: 26,
+				citiesTotal: 39,
+			}),
+		);
+		const view = mountHero('en');
+		await settle();
+		expect(stateOf(view)).toBe('live');
+		expect(stateLine(view)).toHaveTextContent('Live · 26 of 39 networks · updated just now');
+		const figures = Array.from(view.container.querySelectorAll('[data-testid="hero-transit-figures"] dd')).map((el) =>
+			el.textContent?.replace(/\s+/g, ' ').trim(),
+		);
+		expect(figures).toEqual(['2,867', '120 s', '796']);
+	});
 });

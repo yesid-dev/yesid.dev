@@ -69,8 +69,9 @@ function nonNegativeInt(value: unknown): number | null {
 
 /**
  * Map a raw /api/v1/kpis payload onto the hero's HeroData shape.
- * Returns null unless every aggregate lane is present and finite, with at
- * least one route that has a delay. Null-delay routes are omitted individually.
+ * Returns null unless every required aggregate lane is present and finite, with at
+ * least one route that has a delay. Null-delay routes are omitted individually, and
+ * a null routesTotal renders routesLive without a denominator rather than dropping to DEMO.
  */
 export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	if (typeof payload !== 'object' || payload === null) return null;
@@ -80,6 +81,7 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	const coverage = num(p.coverage);
 	const routesLive = num(p.routesLive);
 	const routesTotal = num(p.routesTotal);
+	const invalidRoutesTotal = p.routesTotal !== null && p.routesTotal !== undefined && routesTotal === null;
 	const freshnessS = num(p.freshnessS);
 	const rawRoutes = Array.isArray(p.topRoutes) ? p.topRoutes : null;
 	const citiesLive = nonNegativeInt(p.citiesLive);
@@ -89,7 +91,7 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 		avgDelayS === null ||
 		coverage === null ||
 		routesLive === null ||
-		routesTotal === null ||
+		invalidRoutesTotal ||
 		freshnessS === null ||
 		rawRoutes === null ||
 		rawRoutes.length === 0 ||
@@ -126,7 +128,7 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 				{ value: vehicles, key: 'vehicles' },
 				// coverage arrives as a 0-1 fraction; the CMS delaySub template interpolates "{coverage}% COVERAGE".
 				{ value: avgDelayS, unit: 's', key: 'delay', coverage: Math.round(coverage * 1000) / 10 },
-				{ value: routesLive, key: 'routes', total: routesTotal },
+				{ value: routesLive, key: 'routes', ...(routesTotal !== null ? { total: routesTotal } : {}) },
 			],
 			queryRows,
 			queryTime: 0,
