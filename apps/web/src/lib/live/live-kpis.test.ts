@@ -112,6 +112,20 @@ describe('mapLiveKpis', () => {
 		expect(badCounts!.citiesLive).toBeUndefined();
 		expect(badCounts!.citiesTotal).toBeUndefined();
 	});
+
+	it('keeps live KPIs when routesTotal is null during schedule reload, and rejects non-numeric routesTotal', () => {
+		const noTotal = mapLiveKpis({
+			...validPayload,
+			vehicles: 2867,
+			routesLive: 796,
+			routesTotal: null,
+			citiesLive: 26,
+			citiesTotal: 39,
+		});
+		expect(noTotal).not.toBeNull();
+		expect(noTotal!.data.metrics[2]).toEqual({ value: 796, key: 'routes' });
+		expect(mapLiveKpis({ ...validPayload, routesTotal: '227' })).toBeNull();
+	});
 });
 
 describe('fetchLiveKpis', () => {
