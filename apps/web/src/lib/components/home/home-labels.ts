@@ -5,9 +5,9 @@ export const homeLabels = {
 	transit: {
 		/** Fallback projects.card_line for Transit. */
 		line: {
-			en: 'My public dashboard · Canadian transit networks',
-			fr: 'Mon tableau de bord public · Réseaux canadiens',
-			es: 'Mi panel público · Redes de transporte en Canadá',
+			en: 'Civic dashboard · 39 Canadian cities',
+			fr: 'Tableau de bord civique · 39 villes canadiennes',
+			es: 'Panel cívico · 39 ciudades canadienses',
 		},
 		/** Runtime network counts shown beside Live when all-feeds aggregate data arrives. */
 		networksAll: {
