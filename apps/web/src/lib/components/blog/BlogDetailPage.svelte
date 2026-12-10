@@ -193,48 +193,54 @@
 </script>
 
 <div style="padding-top: var(--chrome-offset);">
+	{#snippet metaCard(mobile = false)}
+		<div
+			class="meta-card"
+			data-testid={mobile ? 'blog-meta-card-mobile' : 'blog-meta-card'}
+			data-ripple-exempt
+		>
+			<CollapsibleSection title={categoryName} open={true} {accentColor}>
+				{#snippet icon()}
+					<SectionIcon name="list" class="h-4 w-4 shrink-0 text-primary" />
+				{/snippet}
+				<dl class="meta-list">
+					<div class="meta-list__item">
+						<dt>{metaWordsLabel}</dt>
+						<dd>{intl.number(locale).format(wordCount)}</dd>
+					</div>
+					<div class="meta-list__item">
+						<dt>{metaReadTimeLabel}</dt>
+						<dd>{readingTimeText}</dd>
+					</div>
+					<div class="meta-list__item">
+						<dt>{metaLanguageLabel}</dt>
+						<dd>{languageName}</dd>
+					</div>
+					{#if post.tags.length > 0}
+						<div class="meta-list__item">
+							<dt>{metaTagsLabel}</dt>
+							<dd>{post.tags.map((tag) => topicLabel(tag, locale)).join(' · ')}</dd>
+						</div>
+					{/if}
+				</dl>
+			</CollapsibleSection>
+		</div>
+	{/snippet}
+
 	{#snippet left()}
 		<div class="context-column">
 			<div class="context-panel toc-scroll">
 				{#if tocEntries.length > 0}
-					<div class="toc-nav-shell">
-						<TocNav
-							entries={tocEntries}
-							activeId={activeHeadingId}
-							{navigation}
-							heading={tocHeading}
-							counter={false}
-						/>
-					</div>
+					<TocNav
+						entries={tocEntries}
+						activeId={activeHeadingId}
+						{navigation}
+						heading={tocHeading}
+						counter={false}
+					/>
 				{/if}
 
-				<div class="meta-card" data-testid="blog-meta-card" data-ripple-exempt>
-					<CollapsibleSection title={categoryName} open={true} {accentColor}>
-						{#snippet icon()}
-							<SectionIcon name="list" class="h-4 w-4 shrink-0 text-primary" />
-						{/snippet}
-						<dl class="meta-list">
-							<div class="meta-list__item">
-								<dt>{metaWordsLabel}</dt>
-								<dd>{intl.number(locale).format(wordCount)}</dd>
-							</div>
-							<div class="meta-list__item">
-								<dt>{metaReadTimeLabel}</dt>
-								<dd>{readingTimeText}</dd>
-							</div>
-							<div class="meta-list__item">
-								<dt>{metaLanguageLabel}</dt>
-								<dd>{languageName}</dd>
-							</div>
-							{#if post.tags.length > 0}
-								<div class="meta-list__item">
-									<dt>{metaTagsLabel}</dt>
-									<dd>{post.tags.map((tag) => topicLabel(tag, locale)).join(' · ')}</dd>
-								</div>
-							{/if}
-						</dl>
-					</CollapsibleSection>
-				</div>
+				{@render metaCard(false)}
 			</div>
 		</div>
 	{/snippet}
@@ -247,6 +253,7 @@
 
 	{#snippet after()}
 		<div class="entry-mobile reading-support lg:hidden px-[var(--space-page-x)] pb-8">
+			{@render metaCard(true)}
 			<BlogEntryRail rail={entryRail} mobile />
 		</div>
 	{/snippet}
@@ -263,7 +270,6 @@
 				rule="none"
 				measure="46rem"
 				railScroll
-				leftMobile
 				bind:activeId={activeHeadingId}
 				toc={{
 					entries: tocEntries,
@@ -368,16 +374,6 @@
 
 	.toc-scroll {
 		padding-bottom: 1rem;
-	}
-
-	.toc-nav-shell {
-		display: none;
-	}
-
-	@media (--desktop-min) {
-		.toc-nav-shell {
-			display: block;
-		}
 	}
 
 	.meta-card {
