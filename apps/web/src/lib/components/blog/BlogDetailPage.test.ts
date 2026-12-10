@@ -210,7 +210,7 @@ describe('BlogDetailPage', () => {
 		expect(screen.queryByTestId('blog-content')).toBeNull();
 	});
 
-	it('renders post metadata in the shared card rail', () => {
+	it('renders post metadata in the desktop rail and after the body before the mobile entry rail', () => {
 		render(BlogDetailPage, {
 			props: {
 				post: makePost({ tags: ['sql', 'postgresql'] }),
@@ -221,10 +221,20 @@ describe('BlogDetailPage', () => {
 			}
 		});
 
-		expect(screen.getByTestId('blog-meta-card')).toBeTruthy();
-		expect(screen.getByText('420')).toBeTruthy();
-		expect(screen.getAllByText(siteLabels.blogChrome.detail.header.readingTimeLabel.en.replace('{minutes}', '4')).length).toBeGreaterThan(0);
-		expect(screen.getByText('sql · postgresql')).toBeTruthy();
+		const readingTimeLabel = siteLabels.blogChrome.detail.header.readingTimeLabel.en.replace('{minutes}', '4');
+		const desktopMeta = screen.getByTestId('blog-meta-card');
+		const mobileMeta = screen.getByTestId('blog-meta-card-mobile');
+		const sections = screen.getByTestId('blog-sections');
+		const mobileRail = screen.getByTestId('blog-entry-rail-mobile');
+
+		for (const card of [desktopMeta, mobileMeta]) {
+			expect(within(card).getByText('420')).toBeTruthy();
+			expect(within(card).getByText(readingTimeLabel)).toBeTruthy();
+			expect(within(card).getByText('sql · postgresql')).toBeTruthy();
+		}
+
+		expect(sections.compareDocumentPosition(mobileMeta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(mobileMeta.compareDocumentPosition(mobileRail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
 	it('renders the entry rail from site labels on the blog slug page', () => {

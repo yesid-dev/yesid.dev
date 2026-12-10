@@ -217,6 +217,32 @@ test.describe('editorial article frame, title ink, dividers, and CSP', () => {
 		expect(geometry).toEqual({ linesBelowLast: 0, lastIsTheEnd: true });
 	});
 
+	test('places the category metadata card after blog sections and before the entry rail below 1024px', async ({ page }) => {
+		for (const width of [390, 768, 1023]) {
+			await openAt(page, articlePath, width);
+			await expect(page.getByTestId('blog-meta-card')).toBeHidden();
+			const sections = page.getByTestId('blog-sections');
+			const mobileMeta = page.getByTestId('blog-meta-card-mobile');
+			const mobileRail = page.getByTestId('blog-entry-rail-mobile');
+			await expect(mobileMeta).toBeVisible();
+			await expect(mobileRail).toBeVisible();
+
+			const [sectionsBox, metaBox, railBox] = await Promise.all([
+				box(sections),
+				box(mobileMeta),
+				box(mobileRail),
+			]);
+			expect(metaBox.top).toBeGreaterThanOrEqual(sectionsBox.bottom - 1);
+			expect(railBox.top).toBeGreaterThanOrEqual(metaBox.bottom - 1);
+		}
+
+		for (const width of [1024, 1440]) {
+			await openAt(page, articlePath, width);
+			await expect(page.getByTestId('blog-meta-card')).toBeVisible();
+			await expect(page.getByTestId('blog-meta-card-mobile')).toBeHidden();
+		}
+	});
+
 	test('hydration on ES article respects CSP', async ({ page }) => {
 		await page.addInitScript(() => {
 			const violations: object[] = [];
