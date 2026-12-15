@@ -17,7 +17,7 @@
 	const contentsLabel = $derived(resolveLocale(siteNavigationLabels.navChrome.shared.tocHeading, locale));
 </script>
 
-<ReadingFrame {title} sections={contents.sections} {contentsLabel} contentsRule="hand-drawn" class="reading-detail" data-testid="page-legal" data-ripple-exempt>
+<ReadingFrame {title} sections={contents.sections} {contentsLabel} contentsRule="hand-drawn" class="reading-detail" data-testid="page-legal">
 	<div class="article-body legal-body prose-dark" data-testid="legal-body">
 		<BlockRenderer
 			doc={body}

@@ -67,6 +67,8 @@
 		if (cards.length === 0) return;
 
 		let observer: IntersectionObserver;
+		let lastWidth = innerWidth;
+		let lastHeight = innerHeight;
 		function observeStations() {
 			observer?.disconnect();
 			const clearance = parseFloat(getComputedStyle(cards[0]).scrollMarginTop) || 0;
@@ -81,12 +83,19 @@
 			);
 			cards.forEach((el) => observer.observe(el));
 		}
+		function onResize() {
+			// Ignore mobile browser chrome show/hide height changes so scroll-spy never rebuilds mid-scroll.
+			if (innerWidth === lastWidth && Math.abs(innerHeight - lastHeight) <= lastHeight * 0.25) return;
+			lastWidth = innerWidth;
+			lastHeight = innerHeight;
+			observeStations();
+		}
 		observeStations();
-		window.addEventListener('resize', observeStations);
+		window.addEventListener('resize', onResize, { passive: true });
 
 		return () => {
 			observer.disconnect();
-			window.removeEventListener('resize', observeStations);
+			window.removeEventListener('resize', onResize);
 		};
 	});
 </script>

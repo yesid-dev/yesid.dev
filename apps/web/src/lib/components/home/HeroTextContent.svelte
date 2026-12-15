@@ -94,12 +94,17 @@
 		alignArrow();
 	});
 	onMount(() => {
-		const resize = () => alignArrow();
+		let lastWidth = window.innerWidth;
+		const resize = () => {
+			if (window.innerWidth === lastWidth) return;
+			lastWidth = window.innerWidth;
+			alignArrow();
+		};
 		void (document.fonts?.ready ?? Promise.resolve()).then(() => {
-			resize();
+			alignArrow();
 			annotationReady = true;
 		});
-		window.addEventListener('resize', resize);
+		window.addEventListener('resize', resize, { passive: true });
 		return () => window.removeEventListener('resize', resize);
 	});
 </script>

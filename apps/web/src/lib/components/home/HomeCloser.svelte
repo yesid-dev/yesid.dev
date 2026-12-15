@@ -110,9 +110,8 @@
 			});
 		};
 		const onResize = () => {
-			if (raf) cancelAnimationFrame(raf);
-			raf = 0;
-			follow();
+			if (!active) return;
+			scheduleFollow();
 		};
 		let visibilityObserver: IntersectionObserver | undefined;
 		if (typeof IntersectionObserver !== 'undefined') {
@@ -218,7 +217,7 @@
 	.closer-ground {
 		position: relative;
 		width: 100%;
-		--construction-ground-headroom: 42dvh;
+		--construction-ground-headroom: 42svh;
 	}
 	/* Scroll input arrives in steps. ConstructionGround eases the moving props;
 	   ease the stationary lamp and beam so wheel notches and reversals stay smooth. */
@@ -325,7 +324,7 @@
 		transform: translateX(-50%);
 		bottom: 100%;
 		width: clamp(400px, 45vw, 650px);
-		height: 42dvh;
+		height: 42svh;
 		/* Narrow base matches the lens; the wide top covers the ending. */
 		clip-path: polygon(49% 100%, 51% 100%, 100% 0%, 0% 0%);
 		background: linear-gradient(
@@ -384,7 +383,7 @@
 			margin: 24px auto 0;
 		}
 		.closer-ground {
-			--construction-ground-headroom: 35dvh;
+			--construction-ground-headroom: 35svh;
 		}
 		.closer-floodlight-wrap {
 			right: auto;
@@ -395,7 +394,7 @@
 		.closer-beam {
 			display: block;
 			width: clamp(280px, 80vw, 400px);
-			height: 35dvh;
+			height: 35svh;
 			clip-path: polygon(48.5% 100%, 51.5% 100%, 100% 0%, 0% 0%);
 		}
 	}

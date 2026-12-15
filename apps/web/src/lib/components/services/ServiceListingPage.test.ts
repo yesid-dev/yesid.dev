@@ -78,6 +78,14 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 			await Promise.resolve();
 			expect(screen.getByTestId('station-tab-data-pipeline')).toHaveAttribute('aria-current', 'true');
 			expect(gotoMock).not.toHaveBeenCalled();
+
+			// Mobile browser chrome height-only resize (<= 25% with same width) must not rebuild the observer.
+			const beforeResize = observers.length;
+			const originalHeight = window.innerHeight;
+			Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight + 60 });
+			window.dispatchEvent(new Event('resize'));
+			expect(observers.length).toBe(beforeResize);
+			Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
 		} finally {
 			cleanup();
 			globalThis.IntersectionObserver = original;

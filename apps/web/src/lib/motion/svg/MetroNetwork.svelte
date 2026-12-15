@@ -86,7 +86,7 @@
 <div
 	bind:this={containerEl}
 	data-still={still || undefined}
-	class="metro-network-frame relative flex max-h-[80dvh] w-full items-center justify-center"
+	class="metro-network-frame relative flex max-h-[80svh] w-full items-center justify-center"
 	data-testid="metro-network-container"
 >{@html svg}</div>
 

@@ -5,14 +5,15 @@
 @import '@yesid/ui/station-tabs.css';
 @import '@yesid/ui/article-body.css';
 
-html {
-  /* Always reserve a real scrollbar track so a page-height change (e.g. blog
-     collapsing all article sections) can't toggle the scrollbar and shift
-     content sideways. Unlike scrollbar-gutter:stable, a real scrollbar IS
-     subtracted from documentElement.clientWidth, so full-bleed bands still
-     measure edge-to-edge (the full-width band invariant holds). On overlay /
-     zero-width-scrollbar platforms this reserves 0px and is a no-op. */
-  overflow-y: scroll;
+/* Always reserve a real scrollbar track on fine-pointer desktops so a page-height change
+   (e.g. blog collapsing all article sections) can't toggle the scrollbar and shift content
+   sideways. Unlike scrollbar-gutter:stable, a real scrollbar IS subtracted from
+   documentElement.clientWidth, so full-bleed bands still measure edge-to-edge. Scoped to
+   pointer: fine so touch mobile browsers keep clean viewport chrome handling. */
+@media (pointer: fine) {
+  html {
+    overflow-y: scroll;
+  }
 }
 
 /* App-owned page geometry. */

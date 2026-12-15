@@ -197,7 +197,6 @@
 		class="proof-track"
 		data-testid="proof-track"
 		data-loop-ready={ready ? '' : undefined}
-		data-ripple-exempt
 	>
 		<div class="proof-slides" use:equalizeRows={['.home-card__title', '.home-card__text', '.home-card__facts']}>
 		{#each projects as project (project.slug)}

@@ -165,7 +165,7 @@
 				data-testid="blog-empty-state"
 			/>
 		{:else}
-			<div class="flex flex-col gap-4" data-ripple-exempt>
+			<div class="flex flex-col gap-4">
 				{#each filteredPosts as post (post.slug)}
 					<BlogRow
 						{post}

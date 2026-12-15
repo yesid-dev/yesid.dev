@@ -202,7 +202,7 @@
 		{/if}
 
 		{#if metricValue}
-			<div class="impact-metric" data-ripple-exempt>
+			<div class="impact-metric">
 				<MetricDisplay
 					value={metricValue}
 					label={metricLabel ?? ''}
@@ -221,7 +221,7 @@
 {/snippet}
 
 {#snippet projectsAside()}
-	<div class="projects-panel reading-support" data-ripple-exempt>
+	<div class="projects-panel reading-support">
 		<ServiceStackPanel
 			variant="desktop"
 			stack={service.stack ?? []}
@@ -237,7 +237,7 @@
 
 {#snippet after()}
 	{#if hasSidePanel}
-		<div class="projects-mobile reading-support" data-ripple-exempt>
+		<div class="projects-mobile reading-support">
 			<ServiceStackPanel
 				variant="mobile"
 				stack={service.stack ?? []}
@@ -280,7 +280,7 @@
 					</div>
 
 					{#if svgContent}
-						<div class="hero-art" data-ripple-exempt>
+						<div class="hero-art">
 							<span
 								class="click-me click-me--mobile"
 								style:aspect-ratio={`${clickMobileWidth} / ${clickMobileHeight}`}
@@ -335,7 +335,7 @@
 				bind:activeId={activeTocId}
 				toc={{ entries: tocEntries, navigation, landFragments: true }}
 			>
-				<div class="sections article-body" data-ripple-exempt>
+				<div class="sections article-body">
 					<!-- Phones and tablets: the metric before the story. -->
 					{#if metricValue}
 						<div class="metric-inline">
@@ -434,7 +434,7 @@
 
 <style>
 	.service-detail {
-		min-height: 100dvh;
+		min-height: 100svh;
 	}
 
 	/* Not sticky on a service page: the strip and its orange top scroll away with the page. */

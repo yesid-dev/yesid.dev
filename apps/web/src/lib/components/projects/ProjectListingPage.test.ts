@@ -57,12 +57,6 @@ describe('ProjectListingPage cards', () => {
 		expect(screen.queryByText('02')).toBeNull();
 	});
 
-	it('keeps the global click ripple off the project cards', () => {
-		renderListing([projectFactory.build({ slug: 'first-project' })]);
-
-		expect(screen.getByTestId('project-card').closest('[data-ripple-exempt]')).not.toBeNull();
-	});
-
 	it('shows no whole-card link: Case study, Website and Repo are separate, named links', () => {
 		const project = projectFactory.build({
 			slug: 'transit-data-pipeline',

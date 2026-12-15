@@ -212,7 +212,7 @@
 	.manifesto {
 		--manifesto-edge-quiet: 0.45;
 		position: relative;
-		min-height: 100dvh;
+		min-height: 100svh;
 		padding-bottom: env(safe-area-inset-bottom, 0px);
 		display: flex;
 		align-items: center;
