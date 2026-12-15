@@ -40,13 +40,13 @@ export function pillStepsAside(selector: string): PillStepsAside {
 		observer.observe(band);
 		// Instant keyboard or restored-position jumps can skip the observer's intersection range.
 		window.addEventListener('scroll', scheduleUpdate, { passive: true });
-		window.addEventListener('resize', update, { passive: true });
+		window.addEventListener('resize', scheduleUpdate, { passive: true });
 		update();
 		return () => {
 			if (raf) cancelAnimationFrame(raf);
 			observer.disconnect();
 			window.removeEventListener('scroll', scheduleUpdate);
-			window.removeEventListener('resize', update);
+			window.removeEventListener('resize', scheduleUpdate);
 		};
 	});
 

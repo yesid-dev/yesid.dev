@@ -161,7 +161,7 @@
 			grid-template-areas:
 				'languages education education weather'
 				'interests interests interests interests';
-			height: calc((100dvh - 5rem - 48px) / 2);
+			height: calc((100svh - 5rem - 48px) / 2);
 		}
 	}
 </style>

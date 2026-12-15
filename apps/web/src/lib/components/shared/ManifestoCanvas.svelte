@@ -1,6 +1,6 @@
 <!--
-  Circuit-node backdrop for brand headers: grid nodes glow and link up near the pointer, and a
-  click sends out a ripple. It fills `containerEl`, which must be positioned, and listens on it.
+  Circuit-node backdrop for brand headers: grid nodes glow and link up near the pointer.
+  It fills `containerEl`, which must be positioned, and listens on it.
   Static nodes under reduced motion. Decorative.
 -->
 <script lang="ts" module>
@@ -80,13 +80,17 @@
 		dirty = true;
 	}
 
-	function resize(host: HTMLElement) {
+	function resize(host: HTMLElement): boolean {
 		const rect = host.getBoundingClientRect();
-		width = rect.width;
-		height = rect.height;
+		const nextWidth = Math.round(rect.width);
+		const nextHeight = Math.round(rect.height);
+		if (nextWidth === width && nextHeight === height) return false;
+		width = nextWidth;
+		height = nextHeight;
 		canvas.width = width;
 		canvas.height = height;
 		generateNodes();
+		return true;
 	}
 
 	function pointAt(clientX: number, clientY: number) {
@@ -115,25 +119,6 @@
 		mouseY = -999;
 		warmGlow.style.transform = '';
 		dirty = true;
-	}
-
-	function ripple(host: HTMLElement, className: string, x: number, y: number, lifetime: number) {
-		const ring = document.createElement('div');
-		ring.className = className;
-		ring.setAttribute('aria-hidden', 'true');
-		ring.style.left = `${x}px`;
-		ring.style.top = `${y}px`;
-		host.appendChild(ring);
-		setTimeout(() => ring.remove(), lifetime);
-	}
-
-	function onTap(e: MouseEvent) {
-		if (!containerEl) return;
-		const rect = containerEl.getBoundingClientRect();
-		const x = e.clientX - rect.left;
-		const y = e.clientY - rect.top;
-		ripple(containerEl, 'manifesto__ripple', x, y, 1200);
-		ripple(containerEl, 'manifesto__ripple-inner', x, y, 800);
 	}
 
 	function animate() {
@@ -210,8 +195,9 @@
 		const reducedMotion = isPrefersReducedMotion();
 		const resizeObserver = new ResizeObserver(() => {
 			readPrimaryRgb();
-			resize(host);
+			if (!resize(host)) return;
 			if (reducedMotion) paintStatic();
+			else if (isVisible) animate();
 		});
 		resizeObserver.observe(host);
 
@@ -242,7 +228,6 @@
 		host.addEventListener('mousemove', onMouseMove);
 		host.addEventListener('mouseleave', onMouseLeave);
 		host.addEventListener('touchmove', onTouchMove, { passive: true });
-		host.addEventListener('click', onTap);
 
 		return () => {
 			unsubscribe(subscriptionId);
@@ -251,7 +236,6 @@
 			host.removeEventListener('mousemove', onMouseMove);
 			host.removeEventListener('mouseleave', onMouseLeave);
 			host.removeEventListener('touchmove', onTouchMove);
-			host.removeEventListener('click', onTap);
 			document.removeEventListener('themechange', onThemeChange);
 		};
 	});
@@ -306,53 +290,5 @@
 			color-mix(in srgb, var(--accent) 8%, transparent) 30%,
 			transparent 60%
 		);
-	}
-
-	:global(.manifesto__ripple),
-	:global(.manifesto__ripple-inner) {
-		position: absolute;
-		border-radius: 50%;
-		transform: translate(-50%, -50%);
-		pointer-events: none;
-		z-index: calc(var(--z-content) + 3);
-	}
-	:global(.manifesto__ripple) {
-		border: 1px solid color-mix(in srgb, var(--primary) calc(40% * var(--manifesto-background-strength)), transparent);
-		animation: ripple-expand 1.2s ease-out forwards;
-	}
-	:global(.manifesto__ripple-inner) {
-		border: 1px solid color-mix(in srgb, var(--accent) calc(30% * var(--manifesto-background-strength)), transparent);
-		animation: ripple-inner 0.8s ease-out forwards;
-	}
-	@keyframes ripple-expand {
-		0% {
-			width: 0;
-			height: 0;
-			opacity: 0.6;
-		}
-		100% {
-			width: 200px;
-			height: 200px;
-			opacity: 0;
-		}
-	}
-	@keyframes ripple-inner {
-		0% {
-			width: 0;
-			height: 0;
-			opacity: 0.8;
-		}
-		100% {
-			width: 100px;
-			height: 100px;
-			opacity: 0;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		:global(.manifesto__ripple),
-		:global(.manifesto__ripple-inner) {
-			display: none;
-		}
 	}
 </style>

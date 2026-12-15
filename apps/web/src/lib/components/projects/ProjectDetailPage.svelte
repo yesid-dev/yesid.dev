@@ -367,7 +367,7 @@
 							counter={false}
 						/>
 						{#if hasImpact}
-							<div class="toc-impact-stack" data-ripple-exempt>
+							<div class="toc-impact-stack">
 								<ProjectImpactCard {project} />
 							</div>
 						{/if}
@@ -379,7 +379,7 @@
 					</div>
 				{/snippet}
 
-				<div class="sections-column" data-ripple-exempt>
+				<div class="sections-column">
 					<div class="section-block lg:hidden" data-testid="project-overview-mobile">
 						<ProjectOverviewCard {project} {codeHighlights} {preparedTables} />
 					</div>

@@ -151,4 +151,27 @@ describe('ManifestoCanvas', () => {
 		tickFrame();
 		expect(vi.mocked(context.clearRect).mock.calls.length).toBeGreaterThan(settledCalls);
 	});
+
+	it('does not spawn ripple elements on click and ignores unchanged resize callbacks', () => {
+		const containerEl = host();
+		render(ManifestoCanvas, { props: { containerEl } });
+		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
+
+		resizeObservers[0].trigger();
+		intersectionObservers[0].trigger(true);
+		tickFrame();
+		const paintedAfterFirstResize = vi.mocked(context.clearRect).mock.calls.length;
+		expect(paintedAfterFirstResize).toBe(1);
+
+		// A same-size resize notification (e.g. mobile chrome toggle) must not clear or repaint.
+		resizeObservers[0].trigger();
+		tickFrame();
+		expect(vi.mocked(context.clearRect).mock.calls.length).toBe(paintedAfterFirstResize);
+
+		// Clicking the container must not append any ripple nodes.
+		const childrenBefore = containerEl.children.length;
+		containerEl.dispatchEvent(new MouseEvent('click', { clientX: 80, clientY: 80 }));
+		expect(containerEl.children.length).toBe(childrenBefore);
+		expect(containerEl.querySelector('.manifesto__ripple, .manifesto__ripple-inner')).toBeNull();
+	});
 });

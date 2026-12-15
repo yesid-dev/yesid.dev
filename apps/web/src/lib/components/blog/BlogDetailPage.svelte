@@ -197,7 +197,6 @@
 		<div
 			class="meta-card"
 			data-testid={mobile ? 'blog-meta-card-mobile' : 'blog-meta-card'}
-			data-ripple-exempt
 		>
 			<CollapsibleSection title={categoryName} open={true} {accentColor}>
 				{#snippet icon()}
@@ -302,7 +301,7 @@
 					</ArticleHeader>
 				{/snippet}
 
-				<div class="sections-column" data-testid="blog-sections" data-ripple-exempt>
+				<div class="sections-column" data-testid="blog-sections">
 					{#each articleSections as section, i (section.id)}
 						<div class="blog-section-block">
 							<CollapsibleSection

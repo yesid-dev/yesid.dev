@@ -18,7 +18,7 @@
 </script>
 
 <section data-testid="services-section" class="services-section relative">
-	<ul class="services-grid grid grid-cols-1 gap-5 lg:grid-cols-2" data-ripple-exempt>
+	<ul class="services-grid grid grid-cols-1 gap-5 lg:grid-cols-2">
 		{#each orderedServices as service (service.id)}
 			<ServiceCard {service} svgContent={serviceSvgContents[service.id] ?? ''} headingLevel={3} responsive />
 		{/each}

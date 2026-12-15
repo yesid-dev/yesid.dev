@@ -90,7 +90,6 @@
 	<Card
 		interactive
 		class={responsive ? 'service-card h-full' : 'service-card'}
-		data-ripple-exempt
 		onclick={openFromCard}
 	>
 		<div class="service-card-inner" class:has-art={Boolean(svgContent)}>

@@ -15,7 +15,7 @@
 	const crossStroke = 'M1.5 4.6C60 3.4 120 3.5 190 4.3S310 5.4 400 4.5S520 3 610 3.8S760 5.3 850 4.6S960 3.4 998.5 3.9';
 </script>
 
-<Card class="h-full p-3" data-testid="about-metrics" data-ripple-exempt>
+<Card class="h-full p-3" data-testid="about-metrics">
 	<div class="relative flex h-full flex-col">
 		<AboutCardHeading text={heading} />
 

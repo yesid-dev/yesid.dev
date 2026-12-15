@@ -19,7 +19,6 @@
 	import { browser } from '$app/env';
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
 	import { viewTransition } from '@yesid/motion/utils/viewTransition';
-	import '@yesid/motion/ripple.css';
 	import { SiteFooter, SiteHeader, SiteRoot } from '@yesid/ui/layout';
 	import { syncHydratedTheme } from '#lib/components/media/media-theme.svelte.ts';
 	import { createNavigationLifecycle } from '@yesid/ui/brand';
@@ -48,7 +47,6 @@
 	} from '#lib/seo/site.ts';
 	import { attachLocaleHandoff, guardHistoryDuringTransitions } from '#lib/state/locale-handoff.svelte.ts';
 	import { initScrollTriggerConfig } from '@yesid/motion/utils/gsap';
-	import { initGlobalRipple } from '@yesid/motion/utils/globalRipple';
 	import type { LayoutData } from './$types';
 	import type { NavLink } from '@repo/shared/types';
 	import type { Locale } from '#lib/types.ts';
@@ -114,11 +112,8 @@
 		const stopTheme = syncHydratedTheme();
 		startAnalytics();
 
-		// Reading surfaces (cards, article bodies, metrics, graphics) carry data-ripple-exempt.
-		const stopRipple = initGlobalRipple({ exclude: '[data-ripple-exempt]' });
 		return () => {
 			stopTheme();
-			stopRipple?.();
 		};
 	});
 
@@ -261,7 +256,7 @@
 
 	<div
 		style:overflow-anchor={basePath === '/' ? 'none' : undefined}
-		class="site-shell flex min-h-screen flex-col overflow-x-clip font-body text-[var(--foreground)]"
+		class="site-shell flex min-h-[100svh] flex-col overflow-x-clip font-body text-[var(--foreground)]"
 	>
 		<SiteHeader
 			{navigation}

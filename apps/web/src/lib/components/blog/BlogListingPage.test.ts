@@ -58,14 +58,6 @@ describe('BlogListingPage rows', () => {
 		expect(screen.queryByText('01')).toBeNull();
 	});
 
-	it('keeps the global click ripple off the post rows', () => {
-		render(BlogListingPage, {
-			props: { ...baseProps, posts: [englishPost] },
-		});
-
-		expect(screen.getByText('English article').closest('[data-ripple-exempt]')).not.toBeNull();
-	});
-
 	it('has no one-choice language filter, no date range filter, and no language chip', () => {
 		render(BlogListingPage, {
 			props: { ...baseProps, posts: [englishPost] },
