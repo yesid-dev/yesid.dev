@@ -32,7 +32,7 @@
 	use:pointerHover={(hovering) => (badgeHovered = hovering)}
 >
 	{#if svgContent}
-		<SvgIcon {svgContent} size={28} framed={false} hovered={badgeHovered} />
+		<SvgIcon {svgContent} size={28} framed={false} trigger="scroll" hovered={badgeHovered} />
 	{/if}
 	<span class="inline-flex items-start gap-2 font-mono text-caption leading-tight text-[var(--foreground)] md:text-mono">
 		<span class="first-line-bullet" style="background: {lineColor};" aria-hidden="true"></span>

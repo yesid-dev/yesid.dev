@@ -35,17 +35,28 @@ export function pillStepsAside(selector: string): PillStepsAside {
 		};
 		const observer = new IntersectionObserver(
 			update,
-			{ rootMargin: `0px 0px -${PILL_CLEARANCE_PX}px 0px` },
+			{ rootMargin: `0px 0px -${PILL_CLEARANCE_PX}px 0px`, threshold: [0, 0.01] },
 		);
 		observer.observe(band);
-		// Instant keyboard or restored-position jumps can skip the observer's intersection range.
-		window.addEventListener('scroll', scheduleUpdate, { passive: true });
+		// Rely on IntersectionObserver during continuous scroll when scrollend is supported
+		// (re-checking on scrollend/resize for instant jumps past the observer range); on older
+		// Safari (< 26.2) without scrollend, fall back to a passive rAF-coalesced scroll listener.
+		const hasScrollEnd = 'onscrollend' in window;
+		if (hasScrollEnd) {
+			window.addEventListener('scrollend', scheduleUpdate, { passive: true });
+		} else {
+			window.addEventListener('scroll', scheduleUpdate, { passive: true });
+		}
 		window.addEventListener('resize', scheduleUpdate, { passive: true });
 		update();
 		return () => {
 			if (raf) cancelAnimationFrame(raf);
 			observer.disconnect();
-			window.removeEventListener('scroll', scheduleUpdate);
+			if (hasScrollEnd) {
+				window.removeEventListener('scrollend', scheduleUpdate);
+			} else {
+				window.removeEventListener('scroll', scheduleUpdate);
+			}
 			window.removeEventListener('resize', scheduleUpdate);
 		};
 	});

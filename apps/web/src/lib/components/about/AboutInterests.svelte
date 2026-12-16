@@ -64,7 +64,7 @@
 			>
 
 				<div
-					class="strip-bg absolute inset-[-20px] transition-all duration-500 ease-out"
+					class="strip-bg absolute inset-[-20px] transition-[filter,transform] duration-200 ease-out"
 					style="transform: skewX(-8deg) scale(1.2);"
 				>
 					<img
@@ -81,7 +81,7 @@
 
 				<!-- Theme-tinted overlay for text readability (background-mix,
 				     not hardcoded black: dark ink in dark mode, paper in light). -->
-				<div class="strip-overlay absolute inset-0 transition-opacity duration-500"></div>
+				<div class="strip-overlay absolute inset-0 transition-opacity duration-200"></div>
 
 				<!-- Diagonal orange divider (not after last) -->
 				{#if i < interests.length - 1}
@@ -187,7 +187,7 @@
 		opacity: var(--opacity-subtle);
 	}
 	/* A whole label word sets the strip minimum; the button still guarantees its hit area. */
-	.interest-strip { min-inline-size: min-content; min-block-size: 44px; transition: flex-grow 500ms var(--ease-default); }
+	.interest-strip { min-inline-size: min-content; min-block-size: 44px; transition: flex-grow 220ms var(--ease-out); }
 	.interest-strip.strip-active { flex-grow: 1.4; }
 	.interest-select { min-inline-size: 44px; min-block-size: 44px; }
 	.interest-select:focus-visible, :global(.interest-credit-trigger:focus-visible) {

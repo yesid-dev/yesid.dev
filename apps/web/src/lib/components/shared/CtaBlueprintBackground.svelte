@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import {
 		BlueprintShell,
 		BlueprintAzurSide,
@@ -15,6 +16,19 @@
 		BlueprintDataPipeline,
 		BlueprintCodeSystem,
 	} from '#lib/components/blueprints/index.ts';
+
+	// SSR renders every sheet so first paint matches all viewports; after mount prune the
+	// 5 desktop-only sheets that CSS hides below 768px so phones don't carry dead SVG DOM.
+	let compact = $state(false);
+
+	onMount(() => {
+		if (typeof window.matchMedia !== 'function') return;
+		const mq = window.matchMedia('(max-width: 767px)');
+		const sync = () => { compact = mq.matches; };
+		sync();
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	});
 </script>
 
 <BlueprintShell
@@ -29,14 +43,22 @@
 
 	{#snippet details()}
 		<BlueprintBridge class="edge-detail cta-sheet cta-sheet--bridge" />
-		<BlueprintCatenary class="edge-detail cta-sheet cta-sheet--catenary" />
+		{#if !compact}
+			<BlueprintCatenary class="edge-detail cta-sheet cta-sheet--catenary" />
+		{/if}
 		<BlueprintTunnelSection class="edge-detail cta-sheet cta-sheet--tunnel" />
-		<BlueprintGeology class="edge-detail cta-sheet cta-sheet--geology" />
+		{#if !compact}
+			<BlueprintGeology class="edge-detail cta-sheet cta-sheet--geology" />
+		{/if}
 		<BlueprintInterfaceSuite class="edge-detail cta-sheet cta-sheet--interface" />
-		<BlueprintSignal class="edge-detail cta-sheet cta-sheet--signal" />
-		<BlueprintVentShaft class="edge-detail cta-sheet cta-sheet--vent-shaft" />
+		{#if !compact}
+			<BlueprintSignal class="edge-detail cta-sheet cta-sheet--signal" />
+			<BlueprintVentShaft class="edge-detail cta-sheet cta-sheet--vent-shaft" />
+		{/if}
 		<BlueprintTransitRoute class="edge-detail cta-sheet cta-sheet--transit" />
-		<BlueprintTBM class="edge-detail cta-sheet cta-sheet--tbm" />
+		{#if !compact}
+			<BlueprintTBM class="edge-detail cta-sheet cta-sheet--tbm" />
+		{/if}
 		<BlueprintDataPipeline class="edge-detail cta-sheet cta-sheet--pipeline" />
 		<BlueprintStationSection class="edge-detail cta-sheet cta-sheet--station" />
 		<BlueprintCodeSystem class="edge-detail cta-sheet cta-sheet--code" />

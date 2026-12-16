@@ -13,12 +13,24 @@ export const equalizeRows: Action<HTMLElement, readonly string[]> = (node, initi
 			const firstCard = node.firstElementChild;
 			const multipleColumns = firstCard !== null
 				&& firstCard.getBoundingClientRect().width * 2 <= node.getBoundingClientRect().width + 1;
-			for (const selector of selectors) {
-				const rows = [...node.querySelectorAll<HTMLElement>(selector)];
-				for (const row of rows) row.style.minHeight = '';
-				if (!multipleColumns) continue;
-				const tallest = Math.max(0, ...rows.map((row) => row.getBoundingClientRect().height));
-				for (const row of rows) row.style.minHeight = `${tallest}px`;
+
+			// Batch clear -> read -> write across all selectors so multiple rows trigger at most one layout pass.
+			const groups = selectors.map((selector) => [...node.querySelectorAll<HTMLElement>(selector)]);
+			for (const rows of groups) {
+				for (const row of rows) {
+					if (row.style.minHeight) row.style.minHeight = '';
+				}
+			}
+			if (!multipleColumns) return;
+
+			const heights = groups.map((rows) =>
+				Math.max(0, ...rows.map((row) => row.getBoundingClientRect().height)),
+			);
+			for (let i = 0; i < groups.length; i++) {
+				const tallest = heights[i];
+				if (tallest <= 0) continue;
+				const value = `${tallest}px`;
+				for (const row of groups[i]) row.style.minHeight = value;
 			}
 		});
 	};
@@ -31,7 +43,7 @@ export const equalizeRows: Action<HTMLElement, readonly string[]> = (node, initi
 	});
 	const cards = new MutationObserver(run);
 	resize.observe(node);
-	cards.observe(node, { childList: true, subtree: true });
+	cards.observe(node, { childList: true });
 	document.fonts?.ready.then(run);
 	run();
 

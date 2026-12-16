@@ -170,7 +170,7 @@ test('props and beam ease through scroll reversals, stay flush with hazard strip
 		expect(Math.abs(baseline.footerTop - baseline.hazardStripeTop)).toBeLessThanOrEqual(0.5);
 		expect(baseline.footerBackground).not.toMatch(/^(transparent|rgba\(0,\s*0,\s*0,\s*0\))$/);
 
-		// Easing transitions on forward and reverse scroll.
+		// Moving props track scroll directly without transition lag; the beam eases through scroll reversals.
 		for (const [fraction, from, to] of [
 			[0.7, 0, 1],
 			[0.98, 1, 0],
@@ -179,7 +179,7 @@ test('props and beam ease through scroll reversals, stay flush with hazard strip
 			const samples = await groundFloor.evaluate(async (el, target) => {
 				window.scrollBy(0, Math.ceil(el.getBoundingClientRect().bottom - innerHeight * target));
 				window.dispatchEvent(new Event('scroll'));
-				await Promise.resolve();
+				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 				const artwork = [...document.querySelectorAll('[data-construction-prop] > svg')];
 				artwork.forEach((svg) => getComputedStyle(svg).transform);
 				const transitions = artwork.flatMap((svg) =>
@@ -188,19 +188,19 @@ test('props and beam ease through scroll reversals, stay flush with hazard strip
 				const beam = document.querySelector('.closer-beam')!;
 				getComputedStyle(beam).scale;
 				const beamTransitions = beam.getAnimations().filter((a): a is CSSTransition => a instanceof CSSTransition && a.transitionProperty === 'scale');
-				const all = [...transitions, ...beamTransitions];
-				all.forEach((a) => a.pause());
+				beamTransitions.forEach((a) => a.pause());
 				const positions = [0, 0.5, 1].map((f) => {
-					all.forEach((a) => { a.currentTime = Number(a.effect!.getTiming().duration) * f; });
+					beamTransitions.forEach((a) => { a.currentTime = Number(a.effect!.getTiming().duration) * f; });
 					return {
 						props: artwork.map((svg) => 1 - new DOMMatrixReadOnly(getComputedStyle(svg).transform).m42 / svg.getBoundingClientRect().height),
 						beamScale: Number(getComputedStyle(beam).scale.split(' ').at(-1)),
 					};
 				});
-				all.forEach((a) => a.finish());
+				beamTransitions.forEach((a) => a.finish());
 				return { count: transitions.length, beamCount: beamTransitions.length, positions };
 			}, fraction);
-			expect(samples.count).toBe(4);
+			expect(samples.count).toBe(0);
+			for (const pos of samples.positions[0]!.props) expect(pos).toBeCloseTo(to, 2);
 			expect(samples.beamCount).toBe(1);
 			expect(samples.positions[0]!.beamScale).toBeCloseTo(from, 2);
 			expect(samples.positions[1]!.beamScale).toBeGreaterThan(0);

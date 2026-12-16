@@ -220,6 +220,7 @@
 	background: var(--veil-colour);
 	opacity: calc(var(--veil) * 0.9);
 	filter: blur(6px);
+	will-change: transform;
 	animation: weather-haze 30s ease-in-out infinite alternate;
 }
 .wx-fog-1 { top: 34%; }

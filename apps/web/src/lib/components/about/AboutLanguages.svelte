@@ -33,7 +33,7 @@
 			{@const languageLabel = resolveLocale(language.label, locale)}
 			<button
 				type="button"
-				class="tap-press language-flag relative flex min-h-0 flex-1 items-center justify-center overflow-hidden transition-all duration-500 ease-out"
+				class="tap-press language-flag relative flex min-h-0 flex-1 items-center justify-center overflow-hidden transition-[flex-grow] duration-200 ease-out"
 				class:language-flag-seamed={i > 0}
 				class:language-flag-active={activeIndex === i}
 				data-testid="about-language-flag"
@@ -43,18 +43,18 @@
 				onclick={() => handleTap(i)}
 			>
 				{#if isFlagId(language.id)}
-					<LanguageFlag id={language.id} class="flag-image absolute inset-0 transition-transform duration-500 ease-out" />
+					<LanguageFlag id={language.id} class="flag-image absolute inset-0 transition-[transform,filter] duration-200 ease-out" />
 				{:else}
 					<img
 						src={resolveLanguageImage(language.image)}
 						alt=""
-						class="flag-image absolute inset-0 transition-transform duration-500 ease-out"
+						class="flag-image absolute inset-0 transition-[transform,filter] duration-200 ease-out"
 						data-testid="about-language-image"
 						loading="lazy"
 						decoding="async"
 					/>
 				{/if}
-				<div class="flag-overlay absolute inset-0 transition-opacity duration-500"></div>
+				<div class="flag-overlay absolute inset-0 transition-opacity duration-200"></div>
 
 				<span class="flag-label absolute z-10 font-mono text-caption font-semibold tracking-[3px]">
 					{languageLabel}
@@ -162,5 +162,13 @@
 	.language-flag.language-flag-active {
 		flex: 1.55;
 		z-index: 5;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.language-flag,
+		.language-flag :global(.flag-image),
+		.flag-overlay {
+			transition: none;
+		}
 	}
 </style>

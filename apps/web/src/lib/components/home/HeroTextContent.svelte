@@ -66,6 +66,11 @@
 	function alignArrow() {
 		if (!headingBox || !beaconSettled) return;
 		const box = headingBox.getBoundingClientRect();
+		const boxWidth = box.width || headingWidth;
+		const boxHeight = box.height || headingHeight;
+		if (boxWidth <= 0 || boxHeight <= 0) return;
+		if (headingWidth === 0) headingWidth = Math.round(boxWidth);
+		if (headingHeight === 0) headingHeight = Math.round(boxHeight);
 		const dotRect = headingBox.querySelector('[data-testid="hero-dot"]')?.getBoundingClientRect();
 		if (!dotRect) return;
 		const x = dotRect.right - box.left + 8;
@@ -79,11 +84,11 @@
 			rights.push(...Array.from(range.getClientRects(), (rect) => rect.right - box.left));
 		}
 		const inkRight = Math.max(x, ...rights);
-		let edge = Math.min(headingWidth - 8, Math.max(inkRight + 24, x + 48));
+		let edge = Math.min(boxWidth - 8, Math.max(inkRight + 24, x + 48));
 		annotationX = Math.max(0, edge - lettering.width - 40);
 		const startX = annotationX + lettering.end.x + 1;
 		const startY = annotationY + lettering.end.y;
-		edge = Math.min(headingWidth - 8, Math.max(edge, startX + 20));
+		edge = Math.min(boxWidth - 8, Math.max(edge, startX + 20));
 		const bendY = Math.max(startY + 18, y - 12);
 		arrow = `M${startX} ${startY} C${Math.max(startX, edge - 16)} ${startY} ${edge} ${startY} ${edge} ${startY + 16} C${edge + 6} ${startY + 32} ${edge + 6} ${bendY - 16} ${edge} ${bendY} C${edge} ${y + 24} ${x + 25} ${y} ${x} ${y}`;
 		arrowHead = `M${x + 9} ${y - 5} L${x} ${y} L${x + 9} ${y + 5}`;
@@ -95,17 +100,25 @@
 	});
 	onMount(() => {
 		let lastWidth = window.innerWidth;
+		let resizeFrame = 0;
 		const resize = () => {
 			if (window.innerWidth === lastWidth) return;
 			lastWidth = window.innerWidth;
-			alignArrow();
+			if (resizeFrame) return;
+			resizeFrame = requestAnimationFrame(() => {
+				resizeFrame = 0;
+				alignArrow();
+			});
 		};
 		void (document.fonts?.ready ?? Promise.resolve()).then(() => {
 			alignArrow();
 			annotationReady = true;
 		});
 		window.addEventListener('resize', resize, { passive: true });
-		return () => window.removeEventListener('resize', resize);
+		return () => {
+			if (resizeFrame) cancelAnimationFrame(resizeFrame);
+			window.removeEventListener('resize', resize);
+		};
 	});
 </script>
 

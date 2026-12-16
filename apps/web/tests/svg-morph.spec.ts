@@ -5,8 +5,8 @@ test.skip(({ viewport }) => viewport!.width < 1024, 'Hover timing is viewport-in
 
 // One morph is 0.4s plus stagger. An interrupted round trip used to be much shorter than two of them.
 const MIN_MORPH_ROUND_TRIP_MS = 700;
-// The train tween is 0.7s each way.
-const MIN_TRAIN_ROUND_TRIP_MS = 1200;
+// The train tween is 0.42s each way.
+const MIN_TRAIN_ROUND_TRIP_MS = 700;
 
 const AWAY = { x: 2, y: 2 };
 

@@ -2,17 +2,12 @@
 //
 // Scales a target element with scroll position through its section:
 // minScale at section edges, maxScale mid-scroll. Pure transform with no DOM
-// reorder, no tag change, no opacity. Heading hierarchy is preserved.
+// reorder, no tag change, no opacity. Uses native CSS ViewTimeline on the GPU
+// compositor where supported, with a lightweight IO-gated rAF fallback (zero GSAP).
 //
-// Usage:
-//   const destroy = createCrescendoScrub(statementEl, { section: sectionEl });
-//   onDestroy(destroy);
-//
-// Reduced-motion: target is set to maxScale immediately; ScrollTrigger is NOT
-// registered; destroy is a no-op.
+// Reduced-motion: target is set to maxScale immediately; destroy is a no-op.
 
 import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-import { ScrollTrigger, initScrollTriggerConfig } from '@yesid/motion/utils/gsap';
 
 export interface CrescendoOpts {
 	/** Scroll-trigger ancestor, usually the containing <section>. */
@@ -22,6 +17,8 @@ export interface CrescendoOpts {
 	/** Scale applied mid-scroll. Default: 1.4 */
 	maxScale?: number;
 }
+
+type ViewTimelineCtor = new (options: { subject: Element; axis?: 'block' | 'inline' }) => AnimationTimeline;
 
 /**
  * Create a scroll-driven scale scrub on `target`, triggered by scroll position
@@ -39,28 +36,80 @@ export function createCrescendoScrub(
 		return () => {};
 	}
 
-	// Ensure gsap.registerPlugin(ScrollTrigger) ran. Other consumers (HeroBanner,
-	// SvgIcon, +layout, etc.) call init themselves, but Manifesto.svelte (the
-	// sole caller of this helper) does not. Without init, ScrollTrigger.create
-	// throws "Ui is not a function" in minified production. Idempotent.
-	initScrollTriggerConfig();
+	// Primary adapter: native compositor ViewTimeline (runs 100% off main thread on Chromium/Safari).
+	const ViewTimelineClass = (globalThis as unknown as { ViewTimeline?: ViewTimelineCtor }).ViewTimeline;
+	if (typeof ViewTimelineClass === 'function' && typeof target.animate === 'function') {
+		try {
+			const timeline = new ViewTimelineClass({ subject: section, axis: 'block' });
+			// Sample sin(pi * offset) at 8 stops so the compositor curve matches the rAF fallback.
+			const keyframes: Keyframe[] = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map((offset) => ({
+				scale: (minScale + Math.sin(offset * Math.PI) * (maxScale - minScale)).toFixed(4),
+				offset,
+			}));
+			const animation = target.animate(
+				keyframes,
+				{
+					timeline,
+					fill: 'both',
+				} as KeyframeAnimationOptions,
+			);
+			return () => {
+				animation.cancel();
+				target.style.scale = '';
+			};
+		} catch {
+			// Fall back to IO-gated rAF below if the browser rejects ViewTimeline options.
+		}
+	}
 
+	// Fallback adapter: IO-gated rAF scroll progress with zero GSAP/ScrollTrigger overhead.
+	let active = typeof IntersectionObserver === 'undefined';
+	let raf = 0;
 	let lastScale = '';
-	const st = ScrollTrigger.create({
-		trigger: section,
-		start: 'top bottom',
-		end: 'bottom top',
-		scrub: true,
-		onUpdate: (self) => {
-			// t in [0, 1, 0] via sin(pi * progress): 0 at edges, 1 at mid-scroll.
-			const t = Math.sin(self.progress * Math.PI);
-			const scale = (minScale + t * (maxScale - minScale)).toFixed(4);
-			if (scale !== lastScale) {
-				lastScale = scale;
-				target.style.scale = scale;
-			}
-		},
-	});
 
-	return () => st.kill();
+	const update = () => {
+		const vh = window.innerHeight || document.documentElement.clientHeight;
+		if (vh <= 0) return;
+		const rect = section.getBoundingClientRect();
+		const total = vh + rect.height;
+		const progress = total > 0 ? Math.min(1, Math.max(0, (vh - rect.top) / total)) : 0.5;
+		const t = Math.sin(progress * Math.PI);
+		const scale = (minScale + t * (maxScale - minScale)).toFixed(4);
+		if (scale !== lastScale) {
+			lastScale = scale;
+			target.style.scale = scale;
+		}
+	};
+
+	const schedule = () => {
+		if (!active || raf) return;
+		raf = requestAnimationFrame(() => {
+			raf = 0;
+			update();
+		});
+	};
+
+	let observer: IntersectionObserver | undefined;
+	if (typeof IntersectionObserver !== 'undefined') {
+		observer = new IntersectionObserver(
+			(entries) => {
+				active = entries.some((entry) => entry.isIntersecting);
+				if (active) update();
+			},
+			{ rootMargin: '15% 0px 15% 0px' },
+		);
+		observer.observe(section);
+	}
+
+	update();
+	window.addEventListener('scroll', schedule, { passive: true });
+	window.addEventListener('resize', schedule, { passive: true });
+
+	return () => {
+		if (raf) cancelAnimationFrame(raf);
+		observer?.disconnect();
+		window.removeEventListener('scroll', schedule);
+		window.removeEventListener('resize', schedule);
+		target.style.scale = '';
+	};
 }

@@ -26,10 +26,24 @@
 	let warmGlow: HTMLDivElement;
 	let width = 0;
 	let height = 0;
+	let dpr = 1;
+	let hostRect: DOMRect | null = null;
 	let mouseX = -999;
 	let mouseY = -999;
 	let isVisible = false;
 	let dirty = true;
+	let subscribed = false;
+
+	function syncTicker() {
+		const shouldRun = isVisible && dirty;
+		if (shouldRun && !subscribed) {
+			subscribe(subscriptionId, animate);
+			subscribed = true;
+		} else if (!shouldRun && subscribed) {
+			unsubscribe(subscriptionId);
+			subscribed = false;
+		}
+	}
 
 	interface CircuitNode {
 		x: number;
@@ -82,26 +96,35 @@
 
 	function resize(host: HTMLElement): boolean {
 		const rect = host.getBoundingClientRect();
+		hostRect = rect;
 		const nextWidth = Math.round(rect.width);
 		const nextHeight = Math.round(rect.height);
-		if (nextWidth === width && nextHeight === height) return false;
+		const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+		if (nextWidth === width && nextHeight === height && nextDpr === dpr) return false;
 		width = nextWidth;
 		height = nextHeight;
-		canvas.width = width;
-		canvas.height = height;
+		dpr = nextDpr;
+		canvas.width = Math.round(width * dpr);
+		canvas.height = Math.round(height * dpr);
+		ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 		generateNodes();
 		return true;
 	}
 
+	function invalidateRect() {
+		hostRect = null;
+	}
+
 	function pointAt(clientX: number, clientY: number) {
 		if (!containerEl) return;
-		const rect = containerEl.getBoundingClientRect();
+		const rect = hostRect ?? (hostRect = containerEl.getBoundingClientRect());
 		mouseX = clientX - rect.left;
 		mouseY = clientY - rect.top;
 		const dx = mouseX - rect.width / 2;
 		const dy = mouseY - rect.height / 2;
 		warmGlow.style.transform = `translate3d(${dx}px, ${dy}px, 0) translate(-50%, -50%)`;
 		dirty = true;
+		syncTicker();
 	}
 
 	function onMouseMove(e: MouseEvent) {
@@ -119,6 +142,7 @@
 		mouseY = -999;
 		warmGlow.style.transform = '';
 		dirty = true;
+		syncTicker();
 	}
 
 	function animate() {
@@ -183,7 +207,10 @@
 			}
 		}
 
-		if (!stillMoving) dirty = false;
+		if (!stillMoving) {
+			dirty = false;
+			syncTicker();
+		}
 	}
 
 	$effect(() => {
@@ -197,7 +224,10 @@
 			readPrimaryRgb();
 			if (!resize(host)) return;
 			if (reducedMotion) paintStatic();
-			else if (isVisible) animate();
+			else if (isVisible) {
+				animate();
+				syncTicker();
+			}
 		});
 		resizeObserver.observe(host);
 
@@ -205,6 +235,7 @@
 			readPrimaryRgb();
 			dirty = true;
 			if (reducedMotion) paintStatic();
+			else syncTicker();
 		};
 		document.addEventListener('themechange', onThemeChange);
 
@@ -215,24 +246,31 @@
 			};
 		}
 
-		// Painting pauses while the host is off screen; 50px of margin resumes it before it shows.
+		// Painting and ticker subscription pause completely while off-screen or settled.
 		const visibilityObserver = new IntersectionObserver(
 			(entries) => {
 				isVisible = entries[0].isIntersecting;
+				if (isVisible) hostRect = null;
+				syncTicker();
 			},
 			{ rootMargin: '50px' },
 		);
 		visibilityObserver.observe(host);
-		subscribe(subscriptionId, animate);
+		window.addEventListener('scroll', invalidateRect, { passive: true });
 
 		host.addEventListener('mousemove', onMouseMove);
 		host.addEventListener('mouseleave', onMouseLeave);
 		host.addEventListener('touchmove', onTouchMove, { passive: true });
 
 		return () => {
-			unsubscribe(subscriptionId);
+			if (subscribed) {
+				unsubscribe(subscriptionId);
+				subscribed = false;
+			}
+			hostRect = null;
 			resizeObserver.disconnect();
 			visibilityObserver.disconnect();
+			window.removeEventListener('scroll', invalidateRect);
 			host.removeEventListener('mousemove', onMouseMove);
 			host.removeEventListener('mouseleave', onMouseLeave);
 			host.removeEventListener('touchmove', onTouchMove);
@@ -258,6 +296,8 @@
 		opacity: var(--manifesto-background-strength);
 		position: absolute;
 		inset: 0;
+		width: 100%;
+		height: 100%;
 		z-index: var(--z-content);
 		pointer-events: none;
 	}

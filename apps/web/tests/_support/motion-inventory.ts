@@ -35,7 +35,12 @@ export const weatherMotionRules: WeatherMotionRules = {
 
 export function readRunningAnimations(rules: WeatherMotionRules) {
  const describe = (el: Element | null) => el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.getAttribute('data-slot') ? '[data-slot=' + el.getAttribute('data-slot') + ']' : ''}.${el.getAttribute('class') ?? ''}` : 'unknown';
- return document.getAnimations().filter(a => a.playState === 'running').map(a => {
+	return document.getAnimations().filter(a => {
+		if (a.playState !== 'running') return false;
+		// Scroll-driven ViewTimeline/ScrollTimeline scrubs advance only with scroll, not wall time.
+		if (a.timeline && !(a.timeline instanceof DocumentTimeline)) return false;
+		return true;
+	}).map(a => {
   const effect = a.effect as KeyframeEffect | null;
   const target = effect?.target as Element | null;
   const name = a instanceof CSSAnimation ? a.animationName.replace(/^svelte-[^-]+-/, '') : a instanceof CSSTransition ? `transition:${a.transitionProperty}` : 'WebAnimation';

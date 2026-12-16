@@ -91,9 +91,7 @@ export default defineConfig({
 			'bits-ui',
 			'gsap',
 			'embla-carousel',
-			'embla-carousel-wheel-gestures',
 			'embla-carousel-reactive-utils',
-			'wheel-gestures',
 		],
 	},
 	test: {

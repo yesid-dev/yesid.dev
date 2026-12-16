@@ -37,7 +37,7 @@ class ResizeObserverStub {
 }
 const context = {
 	clearRect: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(),
-	moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(),
+	moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), setTransform: vi.fn(),
 	fillStyle: '', strokeStyle: '', lineWidth: 1,
 } as unknown as CanvasRenderingContext2D;
 
@@ -65,9 +65,12 @@ afterEach(() => {
 });
 
 describe('ManifestoCanvas', () => {
-	it('gives simultaneous canvases independent ticker subscriptions and cleanup', async () => {
+	it('gives simultaneous canvases independent ticker subscriptions when visible and releases on unmount', async () => {
 		const first = render(ManifestoCanvas, { props: { containerEl: host() } });
 		const second = render(ManifestoCanvas, { props: { containerEl: host() } });
+		expect(ticker.subscribe).not.toHaveBeenCalled();
+		intersectionObservers[0].trigger(true);
+		intersectionObservers[1].trigger(true);
 		expect(ticker.subscribe).toHaveBeenCalledTimes(2);
 		const firstId = ticker.subscribe.mock.calls[0][0];
 		const secondId = ticker.subscribe.mock.calls[1][0];
@@ -102,12 +105,14 @@ describe('ManifestoCanvas', () => {
 		}
 	});
 
-	it('subscribes once containerEl binds and releases that subscription on unmount', async () => {
+	it('subscribes once containerEl binds and enters view, and releases on unmount', async () => {
 		const container = host();
 		const view = render(ManifestoCanvas, { props: { containerEl: undefined } });
 		expect(ticker.subscribe).not.toHaveBeenCalled();
 		await view.rerender({ containerEl: container });
 		await tick();
+		expect(ticker.subscribe).not.toHaveBeenCalled();
+		intersectionObservers[0].trigger(true);
 		expect(ticker.subscribe).toHaveBeenCalledTimes(1);
 		const id = ticker.subscribe.mock.calls[0][0];
 		expect(ticker.unsubscribe).not.toHaveBeenCalled();
@@ -115,39 +120,37 @@ describe('ManifestoCanvas', () => {
 		expect(ticker.unsubscribe).toHaveBeenCalledExactlyOnceWith(id);
 	});
 
-	it('stops redrawing once settled and wakes on pointer movement using transform', () => {
+	it('sleeps the ticker once settled and re-subscribes on pointer movement using transform', () => {
 		const containerEl = host();
 		const view = render(ManifestoCanvas, { props: { containerEl } });
 		const glow = view.container.querySelector<HTMLDivElement>('.manifesto__warm-glow')!;
-		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
 
 		resizeObservers[0].trigger();
 		intersectionObservers[0].trigger(true);
+		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
 
-		// First visible tick paints the initial static nodes and settles immediately.
+		// First visible tick paints the initial static nodes and unsubscribes immediately.
 		tickFrame();
 		expect(context.clearRect).toHaveBeenCalledTimes(1);
-		tickFrame();
-		tickFrame();
-		expect(context.clearRect).toHaveBeenCalledTimes(1);
+		expect(ticker.unsubscribe).toHaveBeenCalledTimes(1);
 
-		// Pointer movement repositions the glow via transform (no left/top layout writes) and wakes painting.
+		// Pointer movement repositions the glow via transform and re-subscribes to the ticker.
 		containerEl.dispatchEvent(new MouseEvent('mousemove', { clientX: 80, clientY: 80 }));
 		expect(glow.style.transform).toContain('translate3d(');
 		expect(glow.style.left).toBe('');
 		expect(glow.style.top).toBe('');
+		expect(ticker.subscribe).toHaveBeenCalledTimes(2);
 
-		// Drive frames until the active nodes converge; subsequent ticks must stay idle.
+		// Drive frames until the active nodes converge; ticker sleeps again once settled.
 		for (let i = 0; i < 120; i++) tickFrame();
 		const settledCalls = vi.mocked(context.clearRect).mock.calls.length;
 		expect(settledCalls).toBeGreaterThan(1);
-		tickFrame();
-		tickFrame();
-		expect(context.clearRect).toHaveBeenCalledTimes(settledCalls);
+		expect(ticker.unsubscribe).toHaveBeenCalledTimes(2);
 
-		// Leaving resets the transform and wakes painting to fade back to base.
+		// Leaving resets the transform and re-subscribes to fade back to base.
 		containerEl.dispatchEvent(new MouseEvent('mouseleave'));
 		expect(glow.style.transform).toBe('');
+		expect(ticker.subscribe).toHaveBeenCalledTimes(3);
 		tickFrame();
 		expect(vi.mocked(context.clearRect).mock.calls.length).toBeGreaterThan(settledCalls);
 	});
@@ -155,10 +158,10 @@ describe('ManifestoCanvas', () => {
 	it('does not spawn ripple elements on click and ignores unchanged resize callbacks', () => {
 		const containerEl = host();
 		render(ManifestoCanvas, { props: { containerEl } });
-		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
 
 		resizeObservers[0].trigger();
 		intersectionObservers[0].trigger(true);
+		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
 		tickFrame();
 		const paintedAfterFirstResize = vi.mocked(context.clearRect).mock.calls.length;
 		expect(paintedAfterFirstResize).toBe(1);
