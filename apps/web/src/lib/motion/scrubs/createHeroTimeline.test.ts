@@ -308,4 +308,27 @@ describe('motion/scrubs/createHeroTimeline', () => {
 		expect(createSpy).not.toHaveBeenCalled();
 		expect(() => destroy()).not.toThrow();
 	});
+
+	it('resets zoomDotOverlay and inline dot visibility on destroy', () => {
+		const zoomDotOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg') as SVGSVGElement;
+		const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+		circle.setAttribute('r', '420');
+		circle.style.opacity = '1';
+		zoomDotOverlay.append(circle);
+		refs.pinContainer.append(zoomDotOverlay);
+		refs.heroDot.style.opacity = '0';
+
+		const destroy = createHeroTimeline(refs.pinContainer, {
+			svgWrapper: refs.svgWrapper,
+			heroTextContainer: refs.heroTextContainer,
+			heroDot: refs.heroDot,
+			zoomDotOverlay,
+			scrollPrompt: refs.scrollPrompt,
+		});
+		destroy();
+
+		expect(circle.getAttribute('r')).toBe('0');
+		expect(circle.style.opacity).toBe('0');
+		expect(refs.heroDot.style.opacity).toBe('');
+	});
 });

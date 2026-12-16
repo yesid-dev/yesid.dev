@@ -50,7 +50,8 @@ const blogSvgFiles = import.meta.glob('/src/lib/assets/blog-icons/*.svg', {
 const blogSvgByName = new Map(
 	Object.entries(blogSvgFiles).map(([path, svg]) => [path.split('/').pop()!.replace(/\.svg$/, ''), svg]),
 );
-const blogSvgContent = (post: BlogPost): string => blogSvgByName.get(post.svg) ?? '';
+const blogSvgContent = (post: BlogPost): string =>
+	blogSvgByName.get(post.svg) ?? blogSvgByName.get(post.svg.replace(/^(?:pro|personal)-/, '')) ?? '';
 
 const serviceSvgFiles = import.meta.glob('/static/svg/services/*.svg', {
 	query: '?raw',

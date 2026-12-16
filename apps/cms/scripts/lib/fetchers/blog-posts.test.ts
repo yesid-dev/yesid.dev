@@ -127,6 +127,11 @@ describe('blog-posts fetcher transform', () => {
 		expect(toBlogPost(POST, ENGLISH).svg).toBe('illust-1');
 	});
 
+	it('normalizes legacy pro- and personal- illustration prefixes to topic icon ids', () => {
+		expect(toBlogPost({ ...POST, svg_illustration: 'pro-chart' }, ENGLISH).svg).toBe('chart');
+		expect(toBlogPost({ ...POST, svg_illustration: { id: 'personal-train' } }, ENGLISH).svg).toBe('train');
+	});
+
 	it('gives every language the same hash-picked fallback when svg_illustration is null', () => {
 		const noIllust = { ...POST, svg_illustration: null };
 		const english = toBlogPost(noIllust, ENGLISH);

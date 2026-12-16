@@ -46,6 +46,7 @@
 
 	let pinContainer: HTMLDivElement;
 	let svgWrapper: HTMLDivElement;
+	let zoomDotOverlay = $state<SVGSVGElement>();
 	let scrollPrompt: HTMLParagraphElement;
 	let scrollText: HTMLSpanElement;
 	let heroTextContainer: HTMLDivElement;
@@ -131,6 +132,7 @@
 			svgWrapper,
 			heroTextContainer,
 			heroDot,
+			zoomDotOverlay,
 			scrollPrompt,
 			pinLength: isMobile ? '220%' : '450%',
 			// Refresh before rewind because a deferred refresh would restore scroll and cancel native smooth scrolling.
@@ -154,13 +156,10 @@
 	let finishRewind: (() => void) | undefined;
 	let refreshProgress: number | undefined;
 	function setRewindLayers(): void {
-		// Avoid compositor texture stalls on phones/touch viewports (#717); promote on desktop only.
-		const promoteLayers = !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0;
-		gsap.set([heroTextContainer, svgWrapper], { force3D: promoteLayers });
-		if (promoteLayers) {
-			heroTextContainer.style.willChange = 'transform, opacity';
-			svgWrapper.style.willChange = 'transform, opacity';
-		}
+		// Keep 3D layer promotion and will-change off so 100x+ zoom stays vector-sharp and avoids mobile texture stalls (#717).
+		gsap.set([heroTextContainer, svgWrapper], { force3D: false });
+		heroTextContainer.style.willChange = '';
+		svgWrapper.style.willChange = '';
 	}
 	function prepareRewindRefresh(): void {
 		if (!rewindTrigger?.animation) return;
@@ -250,6 +249,10 @@
 		svgWrapper.style.willChange = '';
 		heroTextContainer.style.transformOrigin = '';
 		heroTextContainer.style.willChange = '';
+		const heroDot = heroTextContainer.querySelector<SVGSVGElement>('.hero-dot');
+		if (heroDot) heroDot.style.opacity = '';
+		const berri = pinContainer.querySelector<SVGElement>('.metro-berri');
+		if (berri) berri.style.visibility = '';
 	}
 
 	// Collapse the track synchronously and subtract its removed height before paint so the hero never flashes or shifts.
@@ -401,6 +404,18 @@
 			{/if}
 		</div>
 
+		{#if !introCollapsed}
+			<svg
+				bind:this={zoomDotOverlay}
+				class="hero-zoom-dot"
+				width="100%"
+				height="100%"
+				aria-hidden="true"
+			>
+				<circle cx="0" cy="0" r="0" fill="var(--primary)" style="opacity: 0;" />
+			</svg>
+		{/if}
+
 		<div
 			bind:this={heroTextContainer}
 			class="hero-text-layer absolute inset-0 flex items-start justify-center opacity-0"
@@ -477,6 +492,15 @@
 
 	.hero-pin {
 		height: 100lvh;
+	}
+
+	.hero-zoom-dot {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		overflow: visible;
 	}
 
 	.hero-lamp {

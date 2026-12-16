@@ -69,6 +69,23 @@ describe('BlogListingPage rows', () => {
 		expect(sidebar.querySelector('input[type="date"]')).toBeNull();
 		expect(screen.queryByTestId('blog-lang-chip')).toBeNull();
 	});
+
+	it('renders the section switch button directly inside the search slot before tag filters', () => {
+		const { container } = render(BlogListingPage, {
+			props: {
+				...baseProps,
+				posts: [englishPost],
+				cornerLink: { href: '/blog/personal', label: 'Personal Corner', subtitle: 'Off the clock' },
+			},
+		});
+
+		const searchSlot = container.querySelector('[data-slot="listing-filter-search"]');
+		const cornerLink = screen.getByTestId('blog-corner-link');
+		expect(searchSlot?.contains(cornerLink)).toBe(true);
+		expect(cornerLink).toHaveAttribute('data-slot', 'button');
+		expect(cornerLink).toHaveAttribute('href', '/blog/personal');
+		expect(screen.getByText('Off the clock')).toBeInTheDocument();
+	});
 });
 
 describe('BlogListingPage empty states and announcements', () => {

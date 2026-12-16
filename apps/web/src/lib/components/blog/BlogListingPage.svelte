@@ -9,6 +9,7 @@
 	import BlogRow from './BlogRow.svelte';
 	import BlogFilterSidebar from './BlogFilterSidebar.svelte';
 	import BlogBlueprint from './BlogBlueprint.svelte';
+	import { Button } from '@yesid/ui/button';
 	import { filterCountText, FilterSummary, SearchInput } from '@yesid/ui/brand';
 	import { ListingFrame } from '@yesid/ui/layout';
 	import { StateNotice } from '@yesid/ui/feedback';
@@ -96,7 +97,6 @@
 <div
 	data-testid="blog-listing"
 	class="blog-listing w-full"
-	style={accentColor !== 'var(--accent)' ? `--accent: ${accentColor};` : ''}
 >
 	<ListingFrame
 		clipAtHeader={false}
@@ -124,15 +124,18 @@
 				/>
 			</div>
 			{#if cornerLink}
-				{@const cornerTone = cornerLink.href.includes('personal') ? 'var(--accent)' : 'var(--primary)'}
+				{@const isPersonal = cornerLink.href.includes('personal')}
 				<div class="blog-corner">
-					<a
+					<Button
+						variant={isPersonal ? 'conversion' : 'default'}
+						size="cta-sm"
+						wrap
 						href={localizeHref(cornerLink.href, locale)}
-						class="blog-corner__link"
-						style="border-color: {cornerTone}; color: {cornerTone};"
+						class="w-full"
+						data-testid="blog-corner-link"
 					>
 						{cornerLink.label}
-					</a>
+					</Button>
 					<p class="blog-corner__sub">{cornerLink.subtitle}</p>
 				</div>
 			{/if}
@@ -184,53 +187,18 @@
 		margin-top: 0.75rem;
 	}
 
-	.blog-corner__link {
-		display: flex;
-		width: 100%;
-		min-height: 44px;
-		align-items: center;
-		gap: 0.375rem;
-		border: 1px solid;
-		border-radius: var(--radius-sm);
-		padding: 0.375rem 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		text-decoration: none;
-	}
-
 	.blog-corner__sub {
-		margin-top: 0.25rem;
-		padding-left: 0.5rem;
+		margin-top: 0.375rem;
+		text-align: center;
 		font-size: 0.875rem;
 		font-style: italic;
 		color: var(--muted-foreground);
 	}
 
 	@media (--desktop-min) {
-		.blog-listing :global(.listing-filter-sticky) {
-			display: flex;
-			flex-direction: column;
-		}
-
 		.blog-listing :global([data-slot='listing-filter-search']) {
-			display: contents;
-		}
-
-		.blog-search-field {
-			order: 1;
-			margin-bottom: 1.5rem;
-			padding: 0.75rem 0 1.25rem;
-		}
-
-		.blog-listing :global([data-slot='listing-filter-panel']) {
-			order: 2;
-		}
-
-		.blog-corner {
-			order: 3;
-			margin-top: 1.25rem;
-			padding-top: 0.75rem;
-			border-top: 2px dashed var(--border-rule);
+			margin-bottom: 1.25rem;
+			padding: 0.75rem 0 0;
 		}
 	}
 </style>

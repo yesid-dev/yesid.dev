@@ -9,7 +9,7 @@ const serviceDir = fileURLToPath(new URL('../../../static/svg/services/', import
 const blogIds = readdirSync(blogDir).filter((name) => name.endsWith('.svg')).map((name) => name.slice(0, -4));
 const topics = [
 	'pipeline', 'database', 'code', 'chart', 'website', 'compute', 'stack', 'shop',
-	'ai', 'assistant', 'social', 'train', 'rocket', 'asteroid', 'telescope',
+	'ai', 'assistant', 'social', 'bus', 'train', 'rocket', 'asteroid', 'telescope',
 	'globe', 'canada', 'quebec', 'colombia', 'manga', 'food',
 ];
 const allowed = new Set(['svg', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon']);
