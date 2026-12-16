@@ -28,9 +28,9 @@ export function playSvgEntrance(
 			gsap.set(elements, { drawSVG: '0%' });
 			timeline.to(elements, {
 				drawSVG: '100%',
-				duration: duration ?? 1.2,
-				stagger: stagger ?? 0.15,
-				ease: 'power2.inOut',
+				duration: duration ?? 0.55,
+				stagger: stagger ?? 0.06,
+				ease: 'power2.out',
 			});
 			break;
 		case 'morph':
@@ -38,8 +38,8 @@ export function playSvgEntrance(
 			timeline.to(elements, {
 				opacity: 1,
 				scale: 1,
-				duration: duration ?? 0.8,
-				stagger: stagger ?? 0.1,
+				duration: duration ?? 0.45,
+				stagger: stagger ?? 0.05,
 				ease: 'back.out(1.7)',
 			});
 			break;
@@ -47,14 +47,14 @@ export function playSvgEntrance(
 			gsap.set(elements, { drawSVG: '0%', fillOpacity: 0 });
 			timeline.to(elements, {
 				drawSVG: '100%',
-				duration: duration ?? 1,
-				stagger: stagger ?? 0.12,
-				ease: 'power2.inOut',
+				duration: duration ?? 0.5,
+				stagger: stagger ?? 0.05,
+				ease: 'power2.out',
 			});
 			timeline.to(
 				elements,
-				{ fillOpacity: 0.15, duration: 0.6, stagger: 0.08, ease: 'power1.out' },
-				'-=0.3',
+				{ fillOpacity: 0.15, duration: 0.25, stagger: 0.04, ease: 'power1.out' },
+				'-=0.18',
 			);
 			break;
 	}

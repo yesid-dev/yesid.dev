@@ -97,6 +97,10 @@
 
 		let viewObserver: IntersectionObserver | undefined;
 		if (typeof IntersectionObserver !== 'undefined' && cardBodyEl) {
+			const rect = cardBodyEl.getBoundingClientRect();
+			if (rect.width > 0 || rect.height > 0) {
+				inView = rect.top < window.innerHeight + 100 && rect.bottom > -100;
+			}
 			viewObserver = new IntersectionObserver(
 				(entries) => {
 					const nextInView = entries.some((entry) => entry.isIntersecting);

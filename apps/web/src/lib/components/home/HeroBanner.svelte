@@ -1,6 +1,6 @@
 <!-- Scroll-driven metro intro with an in-place collapse and reversible replay. -->
 <script lang="ts">
-	import { onMount, onDestroy, tick, untrack } from 'svelte';
+	import { onMount, onDestroy, tick, untrack, flushSync } from 'svelte';
 	import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import {
 		initScrollTriggerConfig,
@@ -112,24 +112,17 @@
 	let replayArming = false;
 	let restoreReplayFocus = false;
 
-	async function setupIntro(): Promise<void> {
-		await tick();
+	function setupIntroSync(): void {
 		if (destroyed) return;
 
 		const svg = pinContainer?.querySelector('[data-testid="metro-network"]');
 		if (!svg) return;
 
 		const heroDot = heroTextContainer.querySelector('.hero-dot') as SVGSVGElement;
-
-		await Promise.all([loadDrawSVG(), loadCustomEase()]);
-		if (destroyed) return;
 		initScrollTriggerConfig();
 
 		// The scroll instruction stays still throughout the intro.
 		scrollText.textContent = scrollDownLabel;
-
-		await document.fonts.ready;
-		if (destroyed) return;
 
 		// Choose pin length once at mount; resizing across the breakpoint does not rebuild the timeline.
 		const isMobile = isViewportAtMost(1023);
@@ -139,28 +132,20 @@
 			heroTextContainer,
 			heroDot,
 			scrollPrompt,
-			pinLength: isMobile ? '300%' : '800%',
+			pinLength: isMobile ? '220%' : '450%',
 			// Refresh before rewind because a deferred refresh would restore scroll and cancel native smooth scrolling.
 			skipDeferredRefresh: true,
-			// Defer teardown until outside the timeline update.
+			// Collapse synchronously on the next microtask before the browser paints an intermediate frame.
 			onIntroComplete: () => {
 				if (replayArming) return;
-				requestAnimationFrame(() => {
-					void collapseIntroTrack();
+				queueMicrotask(() => {
+					collapseIntroTrack();
 				});
 			},
 		});
 
-		function onVisibilityChange() {
-			if (!document.hidden) {
-				ScrollTrigger.refresh();
-			}
-		}
-		document.addEventListener('visibilitychange', onVisibilityChange);
-
 		cleanup = () => {
 			destroyHero();
-			document.removeEventListener('visibilitychange', onVisibilityChange);
 		};
 	}
 
@@ -169,10 +154,13 @@
 	let finishRewind: (() => void) | undefined;
 	let refreshProgress: number | undefined;
 	function setRewindLayers(): void {
-		// Avoid retaining oversized compositor surfaces on narrow and touch viewports.
-		gsap.set([heroTextContainer, svgWrapper], {
-			force3D: !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0,
-		});
+		// Avoid compositor texture stalls on phones/touch viewports (#717); promote on desktop only.
+		const promoteLayers = !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0;
+		gsap.set([heroTextContainer, svgWrapper], { force3D: promoteLayers });
+		if (promoteLayers) {
+			heroTextContainer.style.willChange = 'transform, opacity';
+			svgWrapper.style.willChange = 'transform, opacity';
+		}
 	}
 	function prepareRewindRefresh(): void {
 		if (!rewindTrigger?.animation) return;
@@ -206,7 +194,11 @@
 			if (scrub) scrub.pause();
 			trigger.animation.progress(paintedProgress);
 		}
-		if (trigger) gsap.set([heroTextContainer, svgWrapper], { force3D: 'auto' });
+		if (trigger) {
+			gsap.set([heroTextContainer, svgWrapper], { force3D: 'auto' });
+			heroTextContainer.style.willChange = '';
+			svgWrapper.style.willChange = '';
+		}
 		const finish = finishRewind;
 		finishRewind = undefined;
 		finish?.();
@@ -255,19 +247,22 @@
 			{ clearProps: 'all' },
 		);
 		svgWrapper.style.transformOrigin = '';
+		svgWrapper.style.willChange = '';
 		heroTextContainer.style.transformOrigin = '';
+		heroTextContainer.style.willChange = '';
 	}
 
-	// Collapse the track and subtract its removed height so the settled hero stays in place.
-	async function collapseIntroTrack(): Promise<void> {
+	// Collapse the track synchronously and subtract its removed height before paint so the hero never flashes or shifts.
+	function collapseIntroTrack(): void {
 		if (destroyed || introCollapsed) return;
 		const beforeHeight = document.documentElement.scrollHeight;
 		const beforeY = window.scrollY;
 		cleanup?.();
 		cleanup = undefined;
 		clearIntroSceneStyles();
-		introCollapsed = true;
-		await tick();
+		flushSync(() => {
+			introCollapsed = true;
+		});
 		if (destroyed) return;
 		const delta = Math.max(0, beforeHeight - document.documentElement.scrollHeight);
 		jumpTo(Math.max(0, beforeY - delta));
@@ -296,15 +291,16 @@
 		replayArming = true;
 		try {
 			if (introCollapsed) {
-				// Preload before geometry changes so chunk fetching cannot expose an intermediate frame.
-				await Promise.all([loadDrawSVG(), loadCustomEase()]);
+				// Preload plugins and fonts BEFORE mutating layout so no intermediate frame can paint.
+				await Promise.all([loadDrawSVG(), loadCustomEase(), document.fonts?.ready ?? Promise.resolve()]);
 				if (destroyed) return;
 				const beforeHeight = document.documentElement.scrollHeight;
 				const beforeY = window.scrollY;
 				// Shield the settled text across the class flip until the rebuilt timeline owns opacity.
 				heroTextContainer.style.opacity = '1';
-				introCollapsed = false; // re-enlarge the track and mount the metro SVG
-				await tick();
+				flushSync(() => {
+					introCollapsed = false; // re-enlarge the track and mount the metro SVG synchronously
+				});
 				if (destroyed) return;
 				// Overshoot by one viewport so the first render cannot arm completion and collapse the rebuilt track.
 				jumpTo(
@@ -312,7 +308,7 @@
 						Math.max(0, document.documentElement.scrollHeight - beforeHeight) +
 						window.innerHeight,
 				);
-				await setupIntro();
+				setupIntroSync();
 				if (destroyed) return;
 				// Remove the shield before tween initialization so backward scrubbing restores CSS opacity instead of the shield.
 				heroTextContainer.style.opacity = '';
@@ -344,9 +340,24 @@
 					?.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')
 					?.focus({ preventScroll: true });
 			}
-			if (reduce && !introCollapsed) void collapseIntroTrack();
+			if (reduce && !introCollapsed) queueMicrotask(collapseIntroTrack);
 		});
 	});
+
+	function onKeydownRewind(event: KeyboardEvent): void {
+		if (rewindFrame === undefined) return;
+		if (
+			event.key === 'PageDown' ||
+			event.key === 'PageUp' ||
+			event.key === 'ArrowDown' ||
+			event.key === 'ArrowUp' ||
+			event.key === ' ' ||
+			event.key === 'Home' ||
+			event.key === 'End'
+		) {
+			stopRewind();
+		}
+	}
 
 	onMount(() => {
 		mounted = true;
@@ -354,10 +365,12 @@
 		const stopLivePolling = reading.start();
 		window.addEventListener('wheel', stopRewind, { passive: true });
 		window.addEventListener('touchstart', stopRewind, { passive: true });
+		window.addEventListener('keydown', onKeydownRewind, { passive: true });
 		return () => {
 			stopLivePolling();
 			window.removeEventListener('wheel', stopRewind);
 			window.removeEventListener('touchstart', stopRewind);
+			window.removeEventListener('keydown', onKeydownRewind);
 		};
 	});
 </script>
@@ -451,14 +464,14 @@
 </section>
 
 <style>
-	/* Reserve the trigger height plus its pin extension. */
+	/* Reserve the trigger height plus its pin extension (100svh + 220% mobile / 450% desktop). */
 	.hero-section-reserve {
-		min-height: 450svh;
+		min-height: 320svh;
 	}
 
 	@media (--desktop-min) {
 		.hero-section-reserve {
-			min-height: 900svh;
+			min-height: 550svh;
 		}
 	}
 

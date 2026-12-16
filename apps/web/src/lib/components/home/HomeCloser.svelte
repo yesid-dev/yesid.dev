@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { durationSec } from '@yesid/motion/tokens';
 	import { onMount, untrack } from 'svelte';
 	import { browser } from '$app/env';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import type { CloserContent, SiteMeta } from '#lib/types.ts';
-	import { initScrollTriggerConfig, gsap } from '@yesid/motion/utils/gsap';
-	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import HeroDotAnnotation from '#lib/components/shared/HeroDotAnnotation.svelte';
 	import { getLettering } from '#lib/components/shared/annotation-lettering.ts';
 	import { Button } from '@yesid/ui/button';
@@ -127,22 +124,9 @@
 		follow();
 		addEventListener('scroll', scheduleFollow, { passive: true });
 		addEventListener('resize', onResize, { passive: true });
-		initScrollTriggerConfig();
-		const context = gsap.context(() => {
-			if (isPrefersReducedMotion()) return;
-			gsap
-				.timeline({ scrollTrigger: { trigger: sectionEl, start: 'top 80%', once: true } })
-				.from('[data-closer-board]', { opacity: 0, scale: 0.98, duration: durationSec('slower') })
-				.from(
-					'[data-closer-row]',
-					{ opacity: 0, x: -10, stagger: 0.05, duration: durationSec('slow') },
-					'-=0.3',
-				);
-		}, sectionEl);
 		return () => {
 			if (raf) cancelAnimationFrame(raf);
 			visibilityObserver?.disconnect();
-			context.revert();
 			fit.disconnect();
 			removeEventListener('scroll', scheduleFollow);
 			removeEventListener('resize', onResize);
@@ -219,14 +203,13 @@
 		width: 100%;
 		--construction-ground-headroom: 42svh;
 	}
-	/* Scroll input arrives in steps. ConstructionGround eases the moving props;
-	   ease the stationary lamp and beam so wheel notches and reversals stay smooth. */
+	/* Brief smoothing absorbs notched wheel steps without lagging behind fast scrolls. */
 	@media (prefers-reduced-motion: no-preference) {
 		.closer-floodlight-wrap {
-			transition: translate var(--duration-normal) var(--ease-out);
+			transition: translate 80ms var(--ease-out);
 		}
 		.closer-beam {
-			transition: scale var(--duration-normal) var(--ease-out);
+			transition: scale 80ms var(--ease-out);
 		}
 	}
 	/* From tablet width the props spread along the ground beside the ending. */
@@ -252,7 +235,6 @@
 		.closer-section :global(.around [data-construction-prop='balise']) { order: 3; }
 	}
 
-	/* The breathing phase modulates the floor glow without moving content. */
 	.closer-section::before {
 		content: '';
 		position: absolute;
@@ -262,14 +244,14 @@
 		pointer-events: none;
 		background: radial-gradient(
 			ellipse 80% 95% at 50% 100%,
-			color-mix(in srgb, var(--glow) calc(2% + var(--breathing-phase, 0) * 3%), transparent),
+			color-mix(in srgb, var(--glow) 3.5%, transparent),
 			transparent 75%
 		);
 	}
 	:global([data-theme="light"]) .closer-section::before {
 		background: radial-gradient(
 			ellipse 80% 95% at 50% 100%,
-			color-mix(in srgb, var(--glow) calc(8% + var(--breathing-phase, 0) * 8%), transparent),
+			color-mix(in srgb, var(--glow) 11%, transparent),
 			transparent 75%
 		);
 	}
@@ -296,10 +278,11 @@
 		translate: 0 calc((1 - var(--closer-note, 1)) * var(--closer-note-drop, 0px));
 	}
 
-	/* Match the ending slot so the beam stays centered on its painted wordmark. */
+	/* Match the ending slot so the beam stays centered on its painted wordmark.
+	   Lamp rises first, beam opens in lockstep with the upper reveal headroom. */
 	.closer-floodlight-wrap {
-		--closer-lamp: clamp(0, var(--ground-progress, 1) / 0.2, 1);
-		--closer-beam: clamp(0, (var(--ground-progress, 1) - 0.1) / 0.2, 1);
+		--closer-lamp: clamp(0, var(--ground-progress, 1) / 0.55, 1);
+		--closer-beam: clamp(0, (var(--ground-progress, 1) - 0.5) / 0.5, 1);
 		position: absolute;
 		bottom: 0;
 		right: 4%;
@@ -310,7 +293,6 @@
 		z-index: calc(var(--z-content) + 3);
 		line-height: 0;
 		overflow: visible;
-		will-change: translate;
 		translate: 0 calc((1 - var(--closer-lamp)) * 100%);
 	}
 	.closer-floodlight {
@@ -376,6 +358,7 @@
 		.closer-note {
 			position: relative;
 			inset: auto;
+			translate: none;
 			transform: none;
 			width: clamp(140px, 40vw, 200px);
 			max-width: none;

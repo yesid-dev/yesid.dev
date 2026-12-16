@@ -154,6 +154,7 @@
 											svgContent={serviceSvgContents[service.id]}
 											size={28}
 											framed={false}
+											trigger="scroll"
 											hovered={cardHovered}
 										/>
 									</div>

@@ -46,7 +46,6 @@
 		seoHeadProps,
 	} from '#lib/seo/site.ts';
 	import { attachLocaleHandoff, guardHistoryDuringTransitions } from '#lib/state/locale-handoff.svelte.ts';
-	import { initScrollTriggerConfig } from '@yesid/motion/utils/gsap';
 	import type { LayoutData } from './$types';
 	import type { NavLink } from '@repo/shared/types';
 	import type { Locale } from '#lib/types.ts';
@@ -93,12 +92,6 @@
 	});
 	// A Back or Forward during that transition reloads the target entry (#557).
 	onMount(() => guardHistoryDuringTransitions(window, () => pendingTransitions > 0));
-
-	// Register ScrollTrigger + apply site-wide config early so
-	// ScrollTrigger.isTouch and pin behavior are available for all
-	// consumers. Plugin-specific loading (DrawSVG, MorphSVG) happens
-	// lazily per-consumer at mount.
-	if (browser) initScrollTriggerConfig();
 
 	// Kit attaches its link router once hydration resolves, after every onMount.
 	// A task later client navigation is live; tests wait for this before acting.

@@ -106,5 +106,37 @@ describe('SvgIcon', () => {
 			await flush();
 			expect(morphTweens()).toHaveLength(0);
 		});
+
+		it('defers trigger="scroll" entrance until IntersectionObserver reports intersection', async () => {
+			const originalIO = globalThis.IntersectionObserver;
+			let callback: ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined;
+			const disconnect = vi.fn();
+			const observe = vi.fn();
+			(globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver = class {
+				constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+					callback = cb;
+				}
+				observe = observe;
+				disconnect = disconnect;
+			};
+			const rectSpy = vi
+				.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+				.mockReturnValue(new DOMRect(0, 3000, 48, 48));
+
+			try {
+				render(SvgIcon, { props: { svgContent: MOCK_SVG, trigger: 'scroll' } });
+				await flush();
+				expect(observe).toHaveBeenCalledTimes(1);
+				expect(gsap.timeline).not.toHaveBeenCalled();
+
+				callback?.([{ isIntersecting: true }]);
+				await flush();
+				expect(disconnect).toHaveBeenCalledTimes(1);
+				expect(gsap.timeline).toHaveBeenCalledTimes(1);
+			} finally {
+				rectSpy.mockRestore();
+				(globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver = originalIO;
+			}
+		});
 	});
 });

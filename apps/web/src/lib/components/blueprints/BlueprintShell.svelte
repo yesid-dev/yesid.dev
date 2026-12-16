@@ -57,6 +57,11 @@
 </div>
 
 <style>
+	.blueprint-bg {
+		contain: layout style paint;
+		content-visibility: auto;
+	}
+
 	.crosshair {
 		position: absolute;
 		width: 24px;

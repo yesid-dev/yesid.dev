@@ -52,6 +52,7 @@
 			{#key $prefersReducedMotion}
 				<SvgIcon
 					{svgContent}
+					trigger="scroll"
 					size={variant === 'banner'
 						? 'var(--service-svg-size, 120px)'
 						: 'var(--service-svg-size, min(224px, 100%))'}

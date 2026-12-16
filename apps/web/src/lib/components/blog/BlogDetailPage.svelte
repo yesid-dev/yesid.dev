@@ -23,6 +23,7 @@
 	import ManifestoCanvas from '#lib/components/shared/ManifestoCanvas.svelte';
 	import BlogEntryRail from './BlogEntryRail.svelte';
 	import { registerDetailReadingPosition } from '#lib/state/locale-handoff.svelte.ts';
+	import { pillStepsAside } from '#lib/components/shared/pill-steps-aside.svelte.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale, intl } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
@@ -189,6 +190,12 @@
 
 	const navigation = useSectionJump(afterNavigate);
 
+	// Step the floating mobile TOC pill aside before it overlaps the footer links.
+	const pill = pillStepsAside('[data-testid="footer"]');
+	const pillLabels = $derived(
+		pill.aside ? {} : { openAria: tocOpenAria, closeAria: tocCloseAria },
+	);
+
 	registerDetailReadingPosition('[data-testid="blog-sections"] > .blog-section-block', navigation);
 </script>
 
@@ -272,8 +279,7 @@
 				bind:activeId={activeHeadingId}
 				toc={{
 					entries: tocEntries,
-					openAria: tocOpenAria,
-					closeAria: tocCloseAria,
+					...pillLabels,
 					counter: false,
 					navigation,
 					selector:

@@ -64,11 +64,10 @@
 		<div class="contact-block">
 			<h2 class="contact-label">{resolveLocale(contactPage.infoTerminal.sectionLabels.location, locale)}</h2>
 			<p class="contact-value">{resolveLocale(contactPage.infoTerminal.location, locale)}</p>
-			{#if currentWeather}
-				<p class="contact-small contact-weather">
-					{currentWeather.temp}°C · <span class="capitalize">{currentWeather.condition}</span>
-				</p>
-			{/if}
+			<!-- Keep the weather line present from first paint so async weather arrival causes no layout shift. -->
+			<p class="contact-small contact-weather" aria-hidden={currentWeather ? undefined : 'true'}>
+				{#if currentWeather}{currentWeather.temp}°C · <span class="capitalize">{currentWeather.condition}</span>{:else}&nbsp;{/if}
+			</p>
 			<!-- Keep the line present from first paint so hydrated time arrival causes no layout shift. -->
 			<p class="contact-small" aria-hidden={localTime ? undefined : 'true'}><time>{localTime || '\u00a0'}</time></p>
 			<p class="contact-small" data-testid="contact-reply-time">{replyTime}</p>

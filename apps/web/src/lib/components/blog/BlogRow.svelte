@@ -4,7 +4,7 @@
 <script lang="ts">
 	import { topicLabel } from '#lib/utils/blog-topics.ts';
 	import type { BlogPost } from '#lib/types.ts';
-	import { boop, magnetic } from '@yesid/motion/actions';
+	import { boop } from '@yesid/motion/actions';
 	import { pointerHover } from '#lib/motion/actions/pointerHover.ts';
 	import { Badge } from '@yesid/ui/badge';
 	import SvgIcon from '#lib/components/brand/SvgIcon.svelte';
@@ -58,7 +58,7 @@
 					{svgContent}
 					animation={post.animation}
 					size="100%"
-					trigger="load"
+					trigger="scroll"
 					hovered={cardHovered}
 				/>
 			</div>
@@ -80,7 +80,7 @@
 			</p>
 			<div class="blog-topic-tags mt-3 flex flex-wrap items-center gap-2" data-testid="blog-topic-tags">
 				{#each post.tags as tag}
-					<span use:magnetic={{ strength: 2, radius: 30 }} class="max-w-full min-w-0">
+					<span class="max-w-full min-w-0">
 						<Badge class="blog-topic-tag max-w-full min-w-0 whitespace-normal" variant="tag-active" size="xs" style="border-color: color-mix(in srgb, {accentColor} 30%, transparent); background: color-mix(in srgb, {accentColor} 15%, transparent); color: {accentColor}">{topicLabel(tag, locale)}</Badge>
 					</span>
 				{/each}

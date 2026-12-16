@@ -9,7 +9,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import EmblaCarousel, { type EmblaCarouselType } from 'embla-carousel';
-	import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
 	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
@@ -116,21 +115,37 @@
 		}
 	}
 
+	let wheelGestureTimer: ReturnType<typeof setTimeout> | undefined;
+	function stepWheelGesture(direction: -1 | 1): void {
+		// One trackpad momentum gesture advances at most one slide; reset after 150ms of wheel inactivity.
+		const alreadyActive = wheelGestureTimer !== undefined;
+		if (wheelGestureTimer !== undefined) clearTimeout(wheelGestureTimer);
+		wheelGestureTimer = setTimeout(() => {
+			wheelGestureTimer = undefined;
+		}, 150);
+		if (!alreadyActive) move(direction);
+	}
+
+	function horizontalWheel(event: WheelEvent): void {
+		if (!ready || !overflows || !track || event.ctrlKey) return;
+		if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 4) return;
+		if (!(event.target instanceof Node) || !track.contains(event.target)) return;
+		stepWheelGesture(event.deltaX > 0 ? 1 : -1);
+	}
+
 	function shiftWheel(event: WheelEvent): void {
 		if (!ready || !overflows || !track || !event.shiftKey || event.ctrlKey || event.deltaX !== 0 || event.deltaY === 0) return;
 		if (!(event.target instanceof Node) || !track.contains(event.target)) return;
-		// Browsers deliver Shift+wheel as deltaY. Give the horizontal gesture to the same engine.
+		// Browsers deliver Shift+wheel as deltaY. Step one slide per gesture without attaching any permanent non-passive wheel blocker.
 		event.preventDefault();
 		event.stopImmediatePropagation();
-		track.dispatchEvent(new WheelEvent('wheel', {
-			bubbles: true, cancelable: true, deltaX: event.deltaY, deltaMode: event.deltaMode,
-			clientX: event.clientX, clientY: event.clientY,
-		}));
+		stepWheelGesture(event.deltaY > 0 ? 1 : -1);
 	}
 
 	function reelInputs(node: HTMLElement) {
-		// Only attach the non-passive wheel interceptor while Shift is held so normal vertical
-		// scrolling over the carousel stays on Chromium's compositor fast-path.
+		// Horizontal trackpad swipes run on a passive wheel listener (proof-track already sets
+		// overscroll-behavior-x: contain), and the non-passive Shift+wheel interceptor only attaches
+		// while Shift is held so vertical scrolling over the carousel stays on Chromium's compositor fast-path.
 		let shiftWheelAttached = false;
 		const attachShiftWheel = () => {
 			if (shiftWheelAttached) return;
@@ -148,12 +163,18 @@
 		const onShiftUp = (event: KeyboardEvent) => {
 			if (event.key === 'Shift') detachShiftWheel();
 		};
+		node.addEventListener('wheel', horizontalWheel, { passive: true });
 		node.addEventListener('keydown', onKeydown);
 		window.addEventListener('keydown', onShiftDown);
 		window.addEventListener('keyup', onShiftUp);
 		window.addEventListener('blur', detachShiftWheel);
 		return { destroy() {
+			if (wheelGestureTimer !== undefined) {
+				clearTimeout(wheelGestureTimer);
+				wheelGestureTimer = undefined;
+			}
 			detachShiftWheel();
+			node.removeEventListener('wheel', horizontalWheel);
 			node.removeEventListener('keydown', onKeydown);
 			window.removeEventListener('keydown', onShiftDown);
 			window.removeEventListener('keyup', onShiftUp);
@@ -174,7 +195,7 @@
 			align: 'start', loop: true, startIndex: first,
 			watchFocus: revealFocusedCard,
 			breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
-		}, [WheelGesturesPlugin()]);
+		});
 		ready = true;
 		carousel.on('select', syncPosition).on('reInit', syncPosition).on('settle', announce);
 		carousel.on('pointerDown', () => { moved = true; });

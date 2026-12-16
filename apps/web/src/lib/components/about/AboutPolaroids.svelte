@@ -54,7 +54,7 @@
 		<div class="flex flex-1 items-center justify-center min-h-[16rem] sm:min-h-[18rem] lg:[min-height:auto]">
 			{#key currentIndex}
 				<div
-					class="relative transition-all duration-300"
+					class="relative"
 					style="transform: rotate({current.rotate}deg);"
 				>
 					<!-- Tape -->
@@ -74,8 +74,9 @@
 							width={currentMedia?.width}
 							height={currentMedia?.height}
 							{alt}
-							class="h-56 w-40 object-cover sm:h-64 sm:w-48 lg:h-[calc(100%-4rem)] lg:w-auto lg:max-h-[280px] lg:min-h-[160px]"
+							class="h-56 w-40 bg-[var(--muted)] object-cover sm:h-64 sm:w-48 lg:h-[calc(100%-4rem)] lg:w-auto lg:max-h-[280px] lg:min-h-[160px]"
 							loading="lazy"
+							decoding="async"
 						/>
 						<p class="pointer-events-none absolute bottom-1 left-0 w-full text-center text-caption italic text-neutral-500">
 							{caption}

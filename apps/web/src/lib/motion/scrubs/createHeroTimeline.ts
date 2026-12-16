@@ -1,6 +1,7 @@
 // Synchronous pinned hero timeline; callers preload DrawSVG and CustomEase before construction.
 
 import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
+import { isViewportAtMost } from '@yesid/motion/utils/device';
 import { gsap, ScrollTrigger } from '@yesid/motion/utils/gsap';
 
 interface CustomEaseHandle {
@@ -54,21 +55,41 @@ function getDotGlyphCenter(heroDot: SVGSVGElement): { x: number; y: number; size
 	};
 }
 
-function calcHeroTextScale(heroDot: SVGSVGElement): number {
-	const glyph = getDotGlyphCenter(heroDot);
-	const screen = Math.max(window.innerWidth, window.innerHeight);
-	if (glyph.size === 0) return 250;
-	// 2.5x headroom covers mobile browser chrome hide/show (lvh vs svh gap)
-	return Math.ceil((screen / glyph.size) * 2.5);
+const FALLBACK_ZOOM_SCALE = 120;
+
+/**
+ * Exact minimum scale for a circle centered at (centerX, centerY) with the given diameter
+ * to cover the farthest viewport corner, plus 10% headroom for sub-pixel/stroke rounding.
+ */
+function calcFullBleedScale(centerX: number, centerY: number, diameter: number): number {
+	if (diameter <= 0) return FALLBACK_ZOOM_SCALE;
+	const x = Math.min(window.innerWidth, Math.max(0, centerX));
+	const y = Math.min(window.innerHeight, Math.max(0, centerY));
+	const dx = Math.max(x, window.innerWidth - x);
+	const dy = Math.max(y, window.innerHeight - y);
+	const farthestCorner = Math.hypot(dx, dy);
+	const radius = diameter / 2;
+	return Math.ceil((farthestCorner / radius) * 1.1);
 }
 
-function calcZoomScale(pinContainer: HTMLElement): number {
+function calcHeroTextScale(heroDot: SVGSVGElement, heroTextContainer: HTMLElement): number {
+	const glyph = getDotGlyphCenter(heroDot);
+	const containerRect = heroTextContainer.getBoundingClientRect();
+	// Measure relative to the pinned container so pre-pin scroll offset never inflates scale.
+	return calcFullBleedScale(glyph.x - containerRect.x, glyph.y - containerRect.y, glyph.size);
+}
+
+function calcZoomScale(pinContainer: HTMLElement, svgWrapper: HTMLElement): number {
 	const berri = pinContainer.querySelector('.metro-berri');
-	if (!berri) return 100;
+	if (!berri) return FALLBACK_ZOOM_SCALE;
 	const rect = berri.getBoundingClientRect();
-	const screen = Math.max(window.innerWidth, window.innerHeight);
+	const wrapperRect = svgWrapper.getBoundingClientRect();
 	const node = Math.max(rect.width, rect.height);
-	return Math.ceil((screen / node) * 2.5);
+	return calcFullBleedScale(
+		rect.x + rect.width / 2 - wrapperRect.x,
+		rect.y + rect.height / 2 - wrapperRect.y,
+		node,
+	);
 }
 
 function updateHeroTextOrigin(heroDot: SVGSVGElement, heroTextContainer: HTMLElement): void {
@@ -181,7 +202,10 @@ export function createHeroTimeline(
 	if (refreshEl) gsap.set(refreshEl, { y: 12 });
 
 	// Initial hero text scale via gsap.set so the ScrollTrigger can revert it.
-	gsap.set(heroTextContainer, { scale: calcHeroTextScale(heroDot) });
+	// Keep 3D layer promotion off on narrow/touch viewports to avoid compositor texture stalls (#717).
+	const promoteLayers = !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0;
+	gsap.set([svgWrapper, heroTextContainer], { force3D: promoteLayers });
+	gsap.set(heroTextContainer, { scale: calcHeroTextScale(heroDot, heroTextContainer) });
 
 	let introCompleteArmed = false;
 	const tl = gsap.timeline({
@@ -235,7 +259,7 @@ export function createHeroTimeline(
 		{
 			scale: () => {
 				updateZoomOrigin(pinContainer, svgWrapper);
-				return calcZoomScale(pinContainer);
+				return calcZoomScale(pinContainer, svgWrapper);
 			},
 			duration: 0.3,
 			ease: 'power2.inOut',
@@ -267,23 +291,17 @@ export function createHeroTimeline(
 
 	const s1 = heroTextContainer.querySelectorAll('[data-hero-stagger="1"]');
 	const s2 = heroTextContainer.querySelectorAll('[data-hero-stagger="2"]');
-	const s3 = heroTextContainer.querySelectorAll('[data-hero-stagger="3"]');
 	const s4 = heroTextContainer.querySelectorAll('[data-hero-stagger="4"]');
-	const s5 = heroTextContainer.querySelectorAll('[data-hero-stagger="5"]');
 	const s6 = heroTextContainer.querySelectorAll('[data-hero-stagger="6"]');
-	const s7 = heroTextContainer.querySelectorAll('[data-hero-stagger="7"]');
 
-	tl.to(s1, { opacity: 1, duration: 0.15, stagger: 0.02, ease: 'power1.out' }, 1.1);
-	tl.to(s2, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 1.18);
-	tl.to(s3, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 1.22);
-	tl.to(s4, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 1.26);
-	tl.to(s5, { opacity: 1, duration: 0.1, ease: 'power1.out' }, 1.3);
-	tl.to(s6, { opacity: 1, duration: 0.1, stagger: 0.02, ease: 'power1.out' }, 1.28);
-	tl.to(s7, { opacity: 1, y: 0, duration: 0.1, ease: 'power1.out' }, 1.30);
+	tl.to(s1, { opacity: 1, duration: 0.14, stagger: 0.02, ease: 'power1.out' }, 1.08);
+	tl.to(s2, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 1.15);
+	tl.to(s4, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 1.22);
+	tl.to(s6, { opacity: 1, duration: 0.1, stagger: 0.02, ease: 'power1.out' }, 1.26);
 
-	// Desktop (native): scrub:true = 1:1 tracking with compositor scroll.
-	// Mobile (native touch): scrub:0.5 = small buffer for stable touch feel.
-	const isTouch = ScrollTrigger.isTouch > 0;
+	// Desktop & hybrid touch laptops (isTouch === 0 | 2): scrub:true = 1:1 tracking.
+	// Touch-only devices (isTouch === 1): small 0.25s buffer for smooth touch momentum.
+	const isTouch = ScrollTrigger.isTouch === 1;
 
 	// A first render at the end must not complete; crossing from below arms completion and rewind re-arms it.
 	function finishIntro(self: { progress: number }): void {
@@ -298,7 +316,7 @@ export function createHeroTimeline(
 		start: 'top top',
 		end: `+=${pinLength}`,
 		pin: true,
-		scrub: isTouch ? 0.5 : true,
+		scrub: isTouch ? 0.25 : true,
 		animation: tl,
 		invalidateOnRefresh: true,
 		onUpdate: (self: { progress: number; direction: number }) => {

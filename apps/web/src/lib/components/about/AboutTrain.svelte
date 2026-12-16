@@ -1,7 +1,7 @@
 <!-- Matching train and rocket path structures allow reversible interpolation without losing shapes. -->
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
-	import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
+	import { onDestroy } from 'svelte';
+	import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 	import { pointerCardHover } from '#lib/motion/actions/pointerHover.ts';
 	import { createMorphGate } from '#lib/motion/utils/morphGate.ts';
 	import { Card } from '@yesid/ui/card';
@@ -39,11 +39,12 @@
 			rocketRGB: rgb(s.rocket.fill),
 			trainD: s.train.d,
 			rocketD: s.rocket.d,
+			trainFill: `rgb(${rgb(s.train.fill).join(',')})`,
 		};
 	});
 
 	const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-	const DURATION_MS = 700;
+	const DURATION_MS = 420;
 	const BACK_OVERSHOOT = 1.6 * 1.525;
 	const backInOut = (t: number): number => {
 		const p = t * 2;
@@ -52,12 +53,16 @@
 		return 0.5 * (q * q * ((BACK_OVERSHOOT + 1) * q + BACK_OVERSHOOT) + 2);
 	};
 
-	// progress: 0 = train, 1 = rocket.
-	let progress = $state(0);
+	// Mutate SVG path attributes directly in rAF instead of rebuilding reactive arrays every frame.
+	let progress = 0;
+	let pathEls: Array<SVGPathElement | undefined> = [];
 
-	const shapes = $derived(
-		parsed.map((p) => {
-			const t = progress;
+	function paintProgress(t: number): void {
+		progress = t;
+		for (let idx = 0; idx < parsed.length; idx++) {
+			const el = pathEls[idx];
+			if (!el) continue;
+			const p = parsed[idx];
 			let d: string;
 			if (p.parity) {
 				let out = '';
@@ -72,11 +77,11 @@
 			const r = Math.round(lerp(p.trainRGB[0], p.rocketRGB[0], t));
 			const g = Math.round(lerp(p.trainRGB[1], p.rocketRGB[1], t));
 			const b = Math.round(lerp(p.trainRGB[2], p.rocketRGB[2], t));
-			return { id: p.id, d, fill: `rgb(${r},${g},${b})` };
-		}),
-	);
+			el.setAttribute('d', d);
+			el.setAttribute('fill', `rgb(${r},${g},${b})`);
+		}
+	}
 
-	let reduced = $state(false);
 	let hovered = $state(false);
 	let tapped = $state(false);
 	let launched = $derived(hovered || tapped);
@@ -93,21 +98,22 @@
 		play(launch, done) {
 			const target = launch ? 1 : 0;
 			cancelFrame();
-			if (reduced) {
-				progress = target;
+			if ($prefersReducedMotion) {
+				paintProgress(target);
 				done();
 				return;
 			}
 			const from = progress;
-			const startedAt = performance.now();
+			let startedAt = -1;
 			const step = (now: number) => {
-				const elapsed = Math.min(1, (now - startedAt) / DURATION_MS);
-				progress = lerp(from, target, backInOut(elapsed));
+				if (startedAt < 0) startedAt = now;
+				const elapsed = Math.min(1, Math.max(0, (now - startedAt) / DURATION_MS));
+				paintProgress(lerp(from, target, backInOut(elapsed)));
 				if (elapsed < 1) {
 					rafId = requestAnimationFrame(step);
 				} else {
 					rafId = null;
-					progress = target;
+					paintProgress(target);
 					done();
 				}
 			};
@@ -123,9 +129,6 @@
 		tapped = !tapped;
 	}
 
-	onMount(() => {
-		reduced = isPrefersReducedMotion();
-	});
 	onDestroy(() => {
 		gate.destroy();
 		cancelFrame();
@@ -145,10 +148,11 @@
 		onclick={onClick}
 	>
 		<svg viewBox={TRAIN_ROCKET_VIEWBOX} width="120" height="120" aria-hidden="true">
-			{#each shapes as shape (shape.id)}
+			{#each parsed as shape, idx (shape.id)}
 				<path
-					d={shape.d}
-					fill={shape.fill}
+					bind:this={pathEls[idx]}
+					d={shape.trainD}
+					fill={shape.trainFill}
 					stroke="#FFFFFF"
 					stroke-width="2.5"
 					stroke-linejoin="round"

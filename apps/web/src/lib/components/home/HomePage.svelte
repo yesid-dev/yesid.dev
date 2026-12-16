@@ -102,18 +102,20 @@
 	onMount(() => {
 		if (!browser) return;
 
-		// The projects settle their height after mount (fonts, aligned card rows); the manifesto's
-		// scrub below them measures its trigger positions, so refresh them once the height changes.
+		// Refresh ScrollTrigger on projects height change only when the hero pin is live.
 		const projects = document.querySelector('[data-testid="home-section-projects"]');
 		if (projects && typeof ResizeObserver !== 'undefined') {
 			let height = projects.getBoundingClientRect().height;
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			const observer = new ResizeObserver(() => {
+				if (!findPinTrigger()) return;
 				const next = projects.getBoundingClientRect().height;
 				if (Math.abs(next - height) < 1) return;
 				height = next;
 				clearTimeout(timer);
-				timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+				timer = setTimeout(() => {
+					if (findPinTrigger()) ScrollTrigger.refresh();
+				}, 150);
 			});
 			observer.observe(projects);
 			destroyFns.push(() => {

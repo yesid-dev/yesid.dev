@@ -148,9 +148,16 @@
 
 	.mermaid-diagram__surface {
 		overflow-x: auto;
-		min-block-size: var(--size-tap-min);
+		min-block-size: 9rem;
 	}
-	.mermaid-diagram__preview { position: relative; padding-block-end: var(--size-tap-min); }
+	.mermaid-diagram__preview {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-block-size: 9rem;
+		padding-block-end: var(--size-tap-min);
+	}
 	.mermaid-diagram__open { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; width: 100%; border: 0; padding: 0; color: inherit; background: transparent; text-align: inherit; cursor: zoom-in; }
 	.mermaid-diagram__open:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; }
 	.mermaid-diagram__label { display: flex; align-items: center; min-block-size: var(--size-tap-min); padding-inline: 0.5rem; font-family: var(--font-mono); font-size: var(--text-caption); }
@@ -167,6 +174,11 @@
 		margin: 0;
 		background: transparent;
 		white-space: pre;
+	}
+
+	.mermaid-diagram[data-rendering='true'] .mermaid-diagram__fallback {
+		max-block-size: 9rem;
+		overflow: auto;
 	}
 
 	:global([data-theme="light"]) .mermaid-diagram {

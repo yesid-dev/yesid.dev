@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createCrescendoScrub } from './createCrescendoScrub.js';
 import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 
@@ -17,10 +16,7 @@ describe('motion/scrubs/createCrescendoScrub', () => {
 	let section: HTMLElement;
 
 	beforeEach(() => {
-		// Isolate ScrollTriggers and spy call counts between tests
-		ScrollTrigger.getAll().forEach((st) => st.kill());
 		vi.clearAllMocks();
-		// Reset reduced-motion mock to default (false)
 		(isPrefersReducedMotion as ReturnType<typeof vi.fn>).mockReturnValue(false);
 
 		target = document.createElement('div');
@@ -29,47 +25,93 @@ describe('motion/scrubs/createCrescendoScrub', () => {
 	});
 
 	afterEach(() => {
-		ScrollTrigger.getAll().forEach((st) => st.kill());
 		document.body.innerHTML = '';
 	});
 
-	it('returns a destroy function', () => {
+	it('returns a destroy function that cleans up inline scale', () => {
 		const destroy = createCrescendoScrub(target, { section });
 		expect(typeof destroy).toBe('function');
 		destroy();
+		expect(target.style.scale).toBe('');
 	});
 
-	it('registers a ScrollTrigger with the given section as trigger', () => {
-		const createSpy = vi.spyOn(ScrollTrigger, 'create');
-		const destroy = createCrescendoScrub(target, { section });
-		expect(createSpy).toHaveBeenCalledTimes(1);
-		const call = createSpy.mock.calls[0][0];
-		expect(call.trigger).toBe(section);
-		expect(call.scrub).toBe(true);
-		destroy();
+	it('scales target between minScale at edges and maxScale at mid-scroll in fallback mode', () => {
+		const originalIO = globalThis.IntersectionObserver;
+		let ioCallback: ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined;
+		const rafQueue: FrameRequestCallback[] = [];
+		const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+			rafQueue.push(cb);
+			return rafQueue.length;
+		});
+		(globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver = class {
+			constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+				ioCallback = cb;
+			}
+			observe() {}
+			disconnect() {}
+		};
+
+		try {
+			vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(
+				new DOMRect(0, window.innerHeight, 1000, 600),
+			);
+			const destroy = createCrescendoScrub(target, { section, minScale: 0.85, maxScale: 1.0 });
+			expect(Number(target.style.scale)).toBeCloseTo(0.85, 2);
+
+			ioCallback?.([{ isIntersecting: true }]);
+			vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(
+				new DOMRect(0, (window.innerHeight - 600) / 2, 1000, 600),
+			);
+			window.dispatchEvent(new Event('scroll'));
+			while (rafQueue.length > 0) rafQueue.shift()!(16);
+			expect(Number(target.style.scale)).toBeCloseTo(1.0, 2);
+
+			destroy();
+			expect(target.style.scale).toBe('');
+		} finally {
+			rafSpy.mockRestore();
+			(globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver = originalIO;
+		}
 	});
 
-	it('destroy kills the registered ScrollTrigger without throwing', () => {
-		const destroy = createCrescendoScrub(target, { section });
-		expect(() => destroy()).not.toThrow();
+	it('uses native ViewTimeline with sine-sampled keyframes when supported', () => {
+		const originalVT = (globalThis as unknown as { ViewTimeline?: unknown }).ViewTimeline;
+		const cancel = vi.fn();
+		const animateSpy = vi.fn(() => ({ cancel }) as unknown as Animation);
+		target.animate = animateSpy;
+		const createdOptions: unknown[] = [];
+		(globalThis as unknown as { ViewTimeline?: unknown }).ViewTimeline = class {
+			constructor(opts: unknown) {
+				createdOptions.push(opts);
+			}
+		};
+
+		try {
+			const destroy = createCrescendoScrub(target, { section, minScale: 0.6, maxScale: 1.4 });
+			expect(createdOptions).toEqual([{ subject: section, axis: 'block' }]);
+			expect(animateSpy).toHaveBeenCalledTimes(1);
+			const [keyframes] = animateSpy.mock.calls[0] as unknown as [Array<{ scale: string; offset: number }>];
+			expect(Number(keyframes[0]!.scale)).toBeCloseTo(0.6, 3);
+			expect(Number(keyframes[Math.floor(keyframes.length / 2)]!.scale)).toBeCloseTo(1.4, 3);
+			expect(Number(keyframes.at(-1)!.scale)).toBeCloseTo(0.6, 3);
+
+			destroy();
+			expect(cancel).toHaveBeenCalledTimes(1);
+			expect(target.style.scale).toBe('');
+		} finally {
+			(globalThis as unknown as { ViewTimeline?: unknown }).ViewTimeline = originalVT;
+		}
 	});
 
-	it('reduced-motion: sets target to maxScale and skips ScrollTrigger', () => {
+	it('reduced-motion: sets target to maxScale immediately without listeners', () => {
 		(isPrefersReducedMotion as ReturnType<typeof vi.fn>).mockReturnValue(true);
-		const createSpy = vi.spyOn(ScrollTrigger, 'create');
+		const addSpy = vi.spyOn(window, 'addEventListener');
 
 		const destroy = createCrescendoScrub(target, { section, maxScale: 1.4 });
 
-		expect(createSpy).not.toHaveBeenCalled();
-		// Individual scale preserves sticky positioning and composes with rotation.
+		expect(addSpy).not.toHaveBeenCalled();
 		expect(target.style.scale).toBe('1.4');
-		destroy(); // no-op
-	});
-
-	it('reduced-motion: destroy is a no-op that does not throw', () => {
-		(isPrefersReducedMotion as ReturnType<typeof vi.fn>).mockReturnValue(true);
-		const destroy = createCrescendoScrub(target, { section });
-		expect(() => destroy()).not.toThrow();
+		destroy();
 	});
 
 	it('accepts custom minScale and maxScale without throwing', () => {
@@ -78,6 +120,6 @@ describe('motion/scrubs/createCrescendoScrub', () => {
 			minScale: 0.5,
 			maxScale: 1.5,
 		});
-		destroy();
+		expect(() => destroy()).not.toThrow();
 	});
 });
