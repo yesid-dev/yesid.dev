@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 9.5a6 6 0 0 1 8 0M16.5 6.5a11 11 0 0 1 15 0" stroke="var(--accent-text, #FFB627)" stroke-width="1.25"/>
+  <rect x="10" y="13" width="28" height="24" rx="4" stroke="var(--primary, #E07800)" stroke-width="1.5" fill="var(--primary, #E07800)" fill-opacity="0.15"/>
+  <path d="M10 20H7v4M38 20h3v4" stroke="var(--primary, #E07800)" stroke-width="1.5"/>
+  <rect x="14" y="19" width="20" height="9" rx="1.5" stroke="var(--accent-text, #FFB627)" stroke-width="1.25"/>
+  <path d="M18 16h12M20 32.5h8" stroke="var(--accent-text, #FFB627)" stroke-width="1.25"/>
+  <circle cx="15.5" cy="32.5" r="1.75" stroke="var(--primary, #E07800)" stroke-width="1.5"/>
+  <circle cx="32.5" cy="32.5" r="1.75" stroke="var(--primary, #E07800)" stroke-width="1.5"/>
+  <path d="M13 37v4a1.5 1.5 0 0 0 3 0v-4" stroke="var(--primary, #E07800)" stroke-width="1.5" fill="var(--primary, #E07800)" fill-opacity="0.15"/>
+  <path d="M32 37v4a1.5 1.5 0 0 0 3 0v-4" stroke="var(--primary, #E07800)" stroke-width="1.5" fill="var(--primary, #E07800)" fill-opacity="0.15"/>
+</svg>

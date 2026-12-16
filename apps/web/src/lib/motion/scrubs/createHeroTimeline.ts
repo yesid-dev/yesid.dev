@@ -1,7 +1,6 @@
 // Synchronous pinned hero timeline; callers preload DrawSVG and CustomEase before construction.
 
 import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-import { isViewportAtMost } from '@yesid/motion/utils/device';
 import { gsap, ScrollTrigger } from '@yesid/motion/utils/gsap';
 
 interface CustomEaseHandle {
@@ -20,6 +19,8 @@ export interface HeroTimelineOpts {
 	heroTextContainer: HTMLElement;
 	/** Inline SVG dot inside heroTextContainer: provides zoom transform-origin. */
 	heroDot: SVGSVGElement;
+	/** Viewport-native SVG overlay that renders the zooming orange dot at crisp 1:1 screen resolution. */
+	zoomDotOverlay?: SVGSVGElement;
 
 	scrollPrompt: HTMLElement;
 	/** Pin length as a GSAP-compatible percent string. Default '800%'. Mobile callers pass '300%'. */
@@ -34,25 +35,52 @@ export interface HeroTimelineOpts {
 
 // ---- Measurement utilities ----
 
-function updateZoomOrigin(pinContainer: HTMLElement, svgWrapper: HTMLElement): void {
-	const berri = pinContainer.querySelector('.metro-berri');
-	if (!berri) return;
-	const berriRect = berri.getBoundingClientRect();
-	const wrapperRect = svgWrapper.getBoundingClientRect();
-	const berriCenterX = berriRect.x + berriRect.width / 2 - wrapperRect.x;
-	const berriCenterY = berriRect.y + berriRect.height / 2 - wrapperRect.y;
-	const pctX = (berriCenterX / wrapperRect.width) * 100;
-	const pctY = (berriCenterY / wrapperRect.height) * 100;
-	svgWrapper.style.transformOrigin = `${pctX}% ${pctY}%`;
+interface PinCircle {
+	cx: number;
+	cy: number;
+	r: number;
+	pctX: number;
+	pctY: number;
 }
 
-function getDotGlyphCenter(heroDot: SVGSVGElement): { x: number; y: number; size: number } {
-	const rect = heroDot.getBoundingClientRect();
+/**
+ * Measure a target dot's center and radius in unscaled pinContainer CSS pixels.
+ * Scale-invariant so ScrollTrigger refreshes during an active zoom keep the overlay locked to the dot.
+ */
+function measurePinCircle(
+	target: Element,
+	container: HTMLElement,
+	pinContainer: HTMLElement,
+): PinCircle {
+	const targetRect = target.getBoundingClientRect();
+	const containerRect = container.getBoundingClientRect();
+	const pctX =
+		containerRect.width > 0
+			? (targetRect.x + targetRect.width / 2 - containerRect.x) / containerRect.width
+			: 0.5;
+	const pctY =
+		containerRect.height > 0
+			? (targetRect.y + targetRect.height / 2 - containerRect.y) / containerRect.height
+			: 0.5;
+	const unscaledW = container.offsetWidth || pinContainer.clientWidth || containerRect.width;
+	const unscaledH = container.offsetHeight || pinContainer.clientHeight || containerRect.height;
+	const scaleX = unscaledW > 0 && containerRect.width > 0 ? containerRect.width / unscaledW : 1;
+	const diameter = Math.max(targetRect.width, targetRect.height) / (scaleX || 1);
 	return {
-		x: rect.x + rect.width / 2,
-		y: rect.y + rect.height / 2,
-		size: Math.max(rect.width, rect.height),
+		cx: pctX * unscaledW,
+		cy: pctY * unscaledH,
+		r: diameter / 2,
+		pctX: pctX * 100,
+		pctY: pctY * 100,
 	};
+}
+
+function updateZoomOrigin(pinContainer: HTMLElement, svgWrapper: HTMLElement): PinCircle | null {
+	const berri = pinContainer.querySelector('.metro-berri');
+	if (!berri) return null;
+	const circle = measurePinCircle(berri, svgWrapper, pinContainer);
+	svgWrapper.style.transformOrigin = `${circle.pctX}% ${circle.pctY}%`;
+	return circle;
 }
 
 const FALLBACK_ZOOM_SCALE = 120;
@@ -72,32 +100,36 @@ function calcFullBleedScale(centerX: number, centerY: number, diameter: number):
 	return Math.ceil((farthestCorner / radius) * 1.1);
 }
 
-function calcHeroTextScale(heroDot: SVGSVGElement, heroTextContainer: HTMLElement): number {
-	const glyph = getDotGlyphCenter(heroDot);
-	const containerRect = heroTextContainer.getBoundingClientRect();
-	// Measure relative to the pinned container so pre-pin scroll offset never inflates scale.
-	return calcFullBleedScale(glyph.x - containerRect.x, glyph.y - containerRect.y, glyph.size);
+function calcHeroTextScale(
+	heroDot: SVGSVGElement,
+	heroTextContainer: HTMLElement,
+	pinContainer: HTMLElement,
+): number {
+	const circle = measurePinCircle(heroDot, heroTextContainer, pinContainer);
+	return calcFullBleedScale(circle.cx, circle.cy, circle.r * 2);
 }
 
 function calcZoomScale(pinContainer: HTMLElement, svgWrapper: HTMLElement): number {
 	const berri = pinContainer.querySelector('.metro-berri');
 	if (!berri) return FALLBACK_ZOOM_SCALE;
-	const rect = berri.getBoundingClientRect();
-	const wrapperRect = svgWrapper.getBoundingClientRect();
-	const node = Math.max(rect.width, rect.height);
-	return calcFullBleedScale(
-		rect.x + rect.width / 2 - wrapperRect.x,
-		rect.y + rect.height / 2 - wrapperRect.y,
-		node,
-	);
+	const circle = measurePinCircle(berri, svgWrapper, pinContainer);
+	return calcFullBleedScale(circle.cx, circle.cy, circle.r * 2);
 }
 
-function updateHeroTextOrigin(heroDot: SVGSVGElement, heroTextContainer: HTMLElement): void {
-	const glyph = getDotGlyphCenter(heroDot);
-	const containerRect = heroTextContainer.getBoundingClientRect();
-	const pctX = ((glyph.x - containerRect.x) / containerRect.width) * 100;
-	const pctY = ((glyph.y - containerRect.y) / containerRect.height) * 100;
-	heroTextContainer.style.transformOrigin = `${pctX}% ${pctY}%`;
+function updateHeroTextOrigin(
+	heroDot: SVGSVGElement,
+	heroTextContainer: HTMLElement,
+	pinContainer: HTMLElement,
+): PinCircle {
+	const circle = measurePinCircle(heroDot, heroTextContainer, pinContainer);
+	heroTextContainer.style.transformOrigin = `${circle.pctX}% ${circle.pctY}%`;
+	return circle;
+}
+
+function readGsapNumber(el: Element, key: string, fallback: number): number {
+	if (typeof gsap.getProperty !== 'function') return fallback;
+	const value = Number(gsap.getProperty(el, key));
+	return Number.isFinite(value) ? value : fallback;
 }
 
 /**
@@ -149,6 +181,7 @@ export function createHeroTimeline(
 		svgWrapper,
 		heroTextContainer,
 		heroDot,
+		zoomDotOverlay,
 		scrollPrompt,
 		pinLength = '800%',
 		onIntroComplete,
@@ -193,23 +226,74 @@ export function createHeroTimeline(
 
 	// Measure origins before applying scale; HeroBanner reverts transforms
 	// before calling this, so heroTextContainer is at natural scale=1.
-	updateZoomOrigin(pinContainer, svgWrapper);
-	updateHeroTextOrigin(heroDot, heroTextContainer);
+	let berriCircle = updateZoomOrigin(pinContainer, svgWrapper);
+	let dotCircle = updateHeroTextOrigin(heroDot, heroTextContainer, pinContainer);
 
 	const staggerEls = heroTextContainer.querySelectorAll('[data-hero-stagger]');
 	gsap.set(staggerEls, { opacity: 0 });
 	const refreshEl = heroTextContainer.querySelector('[data-hero-stagger="7"]');
 	if (refreshEl) gsap.set(refreshEl, { y: 12 });
 
-	// Initial hero text scale via gsap.set so the ScrollTrigger can revert it.
-	// Keep 3D layer promotion off on narrow/touch viewports to avoid compositor texture stalls (#717).
-	const promoteLayers = !isViewportAtMost(1023) && ScrollTrigger.isTouch === 0;
-	gsap.set([svgWrapper, heroTextContainer], { force3D: promoteLayers });
-	gsap.set(heroTextContainer, { scale: calcHeroTextScale(heroDot, heroTextContainer) });
+	// Keep 3D layer promotion off so browsers do not lock a 1x bitmap texture during 100x+ zoom
+	// (preventing both pixelated zoom edges on desktop and compositor texture stalls on mobile #717).
+	gsap.set([svgWrapper, heroTextContainer], { force3D: false });
+	gsap.set(heroTextContainer, { scale: calcHeroTextScale(heroDot, heroTextContainer, pinContainer) });
+
+	const zoomCircle = zoomDotOverlay?.querySelector('circle') ?? null;
+	const berriEl = berri as SVGGraphicsElement;
+	const ZOOM_ACTIVE_THRESHOLD = 1.005;
+
+	function resetZoomDot(): void {
+		if (zoomCircle) {
+			zoomCircle.setAttribute('r', '0');
+			zoomCircle.style.opacity = '0';
+		}
+		heroDot.style.opacity = '';
+		berriEl.style.visibility = '';
+	}
+
+	function syncZoomDot(): void {
+		if (!zoomCircle) return;
+		const t = tl.time();
+		const berriScale = readGsapNumber(svgWrapper, 'scaleX', 1);
+		const dotScale = readGsapNumber(heroTextContainer, 'scaleX', 1);
+		const berriOpacity = readGsapNumber(svgWrapper, 'opacity', 0);
+		const dotOpacity = readGsapNumber(heroTextContainer, 'opacity', 0);
+
+		const dotActive = t >= 1.0 && dotScale > ZOOM_ACTIVE_THRESHOLD && dotOpacity > 0.001 && dotCircle.r > 0;
+		const berriActive =
+			!dotActive &&
+			t >= 0.65 &&
+			berriScale > ZOOM_ACTIVE_THRESHOLD &&
+			berriOpacity > 0.001 &&
+			berriCircle !== null &&
+			berriCircle.r > 0;
+
+		if (dotActive) {
+			zoomCircle.setAttribute('cx', String(dotCircle.cx));
+			zoomCircle.setAttribute('cy', String(dotCircle.cy));
+			zoomCircle.setAttribute('r', String(dotCircle.r * dotScale));
+			zoomCircle.style.opacity = '1';
+			heroDot.style.opacity = '0';
+			berriEl.style.visibility = '';
+		} else if (berriActive && berriCircle) {
+			zoomCircle.setAttribute('cx', String(berriCircle.cx));
+			zoomCircle.setAttribute('cy', String(berriCircle.cy));
+			zoomCircle.setAttribute('r', String(berriCircle.r * berriScale));
+			zoomCircle.style.opacity = '1';
+			berriEl.style.visibility = 'hidden';
+			heroDot.style.opacity = '';
+		} else {
+			resetZoomDot();
+		}
+	}
 
 	let introCompleteArmed = false;
 	const tl = gsap.timeline({
-		onUpdate: () => onHeroApproach?.(introCompleteArmed && tl.time() >= 1.36),
+		onUpdate: () => {
+			syncZoomDot();
+			onHeroApproach?.(introCompleteArmed && tl.time() >= 1.36);
+		},
 	});
 
 	tl.to(berri, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0);
@@ -258,7 +342,7 @@ export function createHeroTimeline(
 		svgWrapper,
 		{
 			scale: () => {
-				updateZoomOrigin(pinContainer, svgWrapper);
+				berriCircle = updateZoomOrigin(pinContainer, svgWrapper);
 				return calcZoomScale(pinContainer, svgWrapper);
 			},
 			duration: 0.3,
@@ -280,7 +364,7 @@ export function createHeroTimeline(
 		heroTextContainer,
 		{
 			scale: () => {
-				updateHeroTextOrigin(heroDot, heroTextContainer);
+				dotCircle = updateHeroTextOrigin(heroDot, heroTextContainer, pinContainer);
 				return 1;
 			},
 			duration: 0.35,
@@ -338,6 +422,7 @@ export function createHeroTimeline(
 	}
 
 	return () => {
+		resetZoomDot();
 		st.kill();
 		tl.kill();
 	};

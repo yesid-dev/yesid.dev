@@ -125,10 +125,16 @@ export function isAvailableTranslation(
 	return row.external ? Boolean(compact(row.url)) : (translation.body?.blocks?.length ?? 0) > 0;
 }
 
+const LEGACY_ICON_PREFIX = /^(?:pro|personal)-/;
+
+export function normalizeSvgIllustrationId(id: string): string {
+	return id.replace(LEGACY_ICON_PREFIX, '');
+}
+
 /** Pure transform: one post language -> BlogPost. */
 export function toBlogPost(row: DirectusBlogPostRow, translation: DirectusBlogPostTranslation): BlogPost {
-	const svgId =
-		unwrapRelationId(row.svg_illustration) ?? resolveSvgFallbackName(row.id, row.category);
+	const rawSvgId = unwrapRelationId(row.svg_illustration);
+	const svgId = rawSvgId ? normalizeSvgIllustrationId(rawSvgId) : resolveSvgFallbackName(row.id, row.category);
 	return {
 		coverImage: coverImageId(row.cover_image),
 		coverImageAlt: coverImageAlt(row.cover_image),
