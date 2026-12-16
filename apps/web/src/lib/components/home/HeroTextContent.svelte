@@ -203,7 +203,7 @@
 		line-height: 1;
 		letter-spacing: -0.035em;
 		color: var(--foreground);
-		text-wrap: balance;
+		text-wrap: pretty;
 		font-size: min(clamp(2.25rem, 11.5cqi, 3.5rem), calc(100cqi / (var(--hero-longest-word) * 0.66)));
 	}
 
