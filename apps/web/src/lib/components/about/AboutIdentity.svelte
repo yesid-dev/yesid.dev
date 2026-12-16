@@ -73,7 +73,7 @@
 		line-height: 1.2;
 		letter-spacing: -0.01em;
 		color: var(--foreground);
-		text-wrap: balance;
+		text-wrap: pretty;
 	}
 
 	/* Never leave ":)" alone on the last line. */

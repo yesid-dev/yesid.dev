@@ -37,7 +37,7 @@
 		line-height: 1.3;
 		letter-spacing: -0.005em;
 		color: var(--foreground);
-		text-wrap: balance;
+		text-wrap: pretty;
 	}
 
 	.about-card-heading--overlay {

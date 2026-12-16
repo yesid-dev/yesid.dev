@@ -494,7 +494,7 @@
 		letter-spacing: -0.02em;
 		color: var(--foreground);
 		overflow-wrap: break-word;
-		text-wrap: balance;
+		text-wrap: pretty;
 	}
 
 	.hero-art {
