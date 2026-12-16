@@ -233,7 +233,6 @@
 		height: 100lvh;
 		contain: strict;
 		will-change: transform;
-		pointer-events: none;
 		background-image:
 			linear-gradient(90deg, color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px),
 			linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px);

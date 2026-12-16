@@ -57,14 +57,16 @@
 	let progress = 0;
 	let pathEls: Array<SVGPathElement | undefined> = [];
 
-	function paintProgress(t: number): void {
+	function paintProgress(t: number, settled = false): void {
 		progress = t;
 		for (let idx = 0; idx < parsed.length; idx++) {
 			const el = pathEls[idx];
 			if (!el) continue;
 			const p = parsed[idx];
 			let d: string;
-			if (p.parity) {
+			if (settled) {
+				d = t >= 0.5 ? p.rocketD : p.trainD;
+			} else if (p.parity) {
 				let out = '';
 				for (let i = 0; i < p.parts.length; i++) {
 					out += p.parts[i];
@@ -99,7 +101,7 @@
 			const target = launch ? 1 : 0;
 			cancelFrame();
 			if ($prefersReducedMotion) {
-				paintProgress(target);
+				paintProgress(target, true);
 				done();
 				return;
 			}
@@ -108,12 +110,12 @@
 			const step = (now: number) => {
 				if (startedAt < 0) startedAt = now;
 				const elapsed = Math.min(1, Math.max(0, (now - startedAt) / DURATION_MS));
-				paintProgress(lerp(from, target, backInOut(elapsed)));
+				paintProgress(lerp(from, target, backInOut(elapsed)), false);
 				if (elapsed < 1) {
 					rafId = requestAnimationFrame(step);
 				} else {
 					rafId = null;
-					paintProgress(target);
+					paintProgress(target, true);
 					done();
 				}
 			};
