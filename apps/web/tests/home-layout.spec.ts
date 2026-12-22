@@ -266,6 +266,54 @@ test.describe('Home section order, rails, boundaries, and About teaser', () => {
 		});
 	}
 
+	test('About teaser stays centered inside the home measure and clear of the right rail on wide screens', async ({ page }, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'Wide-screen geometry matrix runs once on desktop.');
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+
+		for (const viewport of [
+			{ width: 1280, height: 720 },
+			{ width: 1440, height: 900 },
+			{ width: 1920, height: 1080 },
+			{ width: 2560, height: 1440 },
+			{ width: 3440, height: 1440 },
+		]) {
+			await page.setViewportSize(viewport);
+			await page.goto('/');
+			await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+			await page.evaluate(() => document.fonts.ready);
+
+			const section = page.getByTestId('home-section-about');
+			await section.scrollIntoViewIfNeeded();
+			const measured = await section.evaluate((el) => {
+				const rect = (selector: string) => {
+					const b = el.querySelector(selector)!.getBoundingClientRect();
+					return { left: b.left, right: b.right, bottom: b.bottom, width: b.width, center: b.left + b.width / 2 };
+				};
+				const programs = [...el.querySelectorAll('[data-testid="about-education"] .program')];
+				const lastProgramBottom = programs.at(-1)!.getBoundingClientRect().bottom;
+				return {
+					overflow: document.documentElement.scrollWidth - innerWidth,
+					layout: rect('[data-slot="rail-title-layout"]'),
+					rail: rect('[data-slot="rail-title"]'),
+					measure: rect('.home-measure'),
+					identity: rect('.teaser-identity'),
+					badges: rect('[data-testid="home-about-badges"]'),
+					educationBottom: rect('[data-testid="about-education"]').bottom,
+					lastProgramBottom,
+				};
+			});
+
+			const label = `${viewport.width}x${viewport.height}`;
+			expect(measured.overflow, `${label}: zero horizontal overflow`).toBeLessThanOrEqual(1);
+			expect(Math.abs(measured.identity.center - measured.layout.center), `${label}: identity centered`).toBeLessThanOrEqual(2);
+			expect(Math.abs(measured.badges.center - measured.layout.center), `${label}: badges centered`).toBeLessThanOrEqual(2);
+			expect(measured.badges.left, `${label}: badges inside measure left`).toBeGreaterThanOrEqual(measured.measure.left - 1);
+			expect(measured.badges.right, `${label}: badges inside measure right`).toBeLessThanOrEqual(measured.measure.right + 1);
+			expect(measured.badges.right, `${label}: badges clear of right rail`).toBeLessThanOrEqual(measured.rail.left + 1);
+			expect(measured.lastProgramBottom, `${label}: education content fits without clipping`).toBeLessThanOrEqual(measured.educationBottom + 1);
+		}
+	});
+
 	test('rail titles, hand-drawn section boundaries, and responsive fit hold across widths and text scales', async ({ page }, testInfo) => {
 		test.skip(testInfo.project.name !== 'desktop', 'Explicit responsive/rail geometry matrix runs once on desktop.');
 
