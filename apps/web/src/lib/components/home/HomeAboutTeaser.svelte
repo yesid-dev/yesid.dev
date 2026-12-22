@@ -41,8 +41,8 @@
 		</a>
 	</div>
 
-	<!-- Full-bleed badge wall: About's exact container (px-3) + 4px bento
-	     seams, so the cards render at their true About size. -->
+	<!-- Badge wall: mirrors About's 4px bento seams and column width up to the
+	     surrounding home measure. -->
 	<div class="teaser-badges-bleed">
 		<div class="teaser-badges" data-testid="home-about-badges">
 			<div class="badge-cell badge-cell--languages">
@@ -65,6 +65,7 @@
 
 	.about-teaser {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 2.5rem;
 		width: 100%;
 		padding-block: 3.5rem;
@@ -144,13 +145,11 @@
 		}
 	}
 
-	/* Desktop: the 4-column square, CENTERED, at About's TRUE cell size:
-	   each column is exactly one About dashboard column
-	   ((100vw - px-3*2 - 5 seams) / 6), so four of them + 3 seams sit as a
-	   centered block; rows keep About's exact row height. */
+	/* Desktop: 4 of About's 6 bento columns + 3 seams, centered and capped to the
+	   surrounding home measure (82rem) so wide screens stay centered between the rails. */
 	@media (--desktop-min) {
 		.teaser-badges-bleed {
-			width: calc((100vw - 24px - 20px) / 6 * 4 + 12px);
+			width: min(100%, calc((100vw - 24px - 20px) / 6 * 4 + 12px));
 			margin-inline: auto;
 			padding-inline: 0;
 		}
