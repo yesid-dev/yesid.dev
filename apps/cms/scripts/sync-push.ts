@@ -238,6 +238,7 @@ async function preMergeProtectedSettings(
 	directusUrl: string,
 	finalArgs: readonly string[],
 ): Promise<SettingsMergeContext> {
+	// Read live values from the URL the push targets, and edit the settings.json it will send.
 	refuseUnsupportedConfigPathOverride(finalArgs);
 	const collectionsPathOverride = extractCollectionsPathOverride(finalArgs);
 	const collectionsDir = collectionsPathOverride
@@ -348,6 +349,7 @@ async function main(): Promise<void> {
 		});
 		exitCode = await proc.exited;
 	} finally {
+		// Restore before exiting: process.exit() inside try would leave the merged settings.json on disk.
 		mergeContext.restoreBackup();
 	}
 	if (exitCode !== 0) process.exit(exitCode);
