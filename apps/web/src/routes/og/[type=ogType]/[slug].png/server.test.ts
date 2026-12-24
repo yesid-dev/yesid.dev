@@ -13,9 +13,10 @@ import { blogPosts } from '#lib/content/blog.ts';
 import { projects } from '#lib/content/projects.ts';
 import { AVAILABLE_LOCALES } from '#lib/seo/site.ts';
 import { entries, _createOgHandler } from './+server';
+import { createContentCatalog } from '#lib/catalog/index.ts';
 
 const fixture = { projects: [{ ...projects[0]!, slug: 'p', status: 'wip' as const, title: { en: 'English title', fr: 'Titre français' } }], posts: [{ ...blogPosts[0]!, slug: 'hello-world', lang: 'en' as const, title: 'Hello' }, { ...blogPosts[0]!, slug: 'missing-title', lang: 'en' as const, title: '' }] };
-const GET = _createOgHandler(fixture);
+const GET = _createOgHandler(createContentCatalog(fixture));
 
 function makeEvent(params: { type: string; slug: string }): RequestEvent {
   const url = new URL(`http://localhost/og/${params.type}/${params.slug}.png`);
@@ -29,7 +30,7 @@ describe('GET /og/[type]/[slug].png', () => {
   });
 
   it('returns 404 for an archived section even when its generated row remains', async () => {
-    const get = _createOgHandler({ ...fixture, pages: [] });
+    const get = _createOgHandler(createContentCatalog({ ...fixture, pages: [] }));
     await expect(get(makeEvent({ type: 'blog', slug: 'hello-world' }))).rejects.toMatchObject({ status: 404 });
   });
 
@@ -81,7 +82,7 @@ describe('GET /og/[type]/[slug].png', () => {
       throw new Error('resvg boom');
     });
     await expect(GET(makeEvent({ type: 'blog', slug: 'hello-world' }))).rejects.toThrow(
-      '[og] render failed for blog: "hello-world" (en)',
+      '[og] render failed for blog: "hello-world"',
     );
   });
 

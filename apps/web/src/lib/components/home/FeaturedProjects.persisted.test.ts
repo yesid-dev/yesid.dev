@@ -7,7 +7,7 @@ import { flushSync } from 'svelte';
 import { render, screen, cleanup } from '@testing-library/svelte';
 import FeaturedProjects from './FeaturedProjects.svelte';
 import { proofReelContent } from '#lib/content/site-content.ts';
-import { getFeaturedProjects } from '#lib/catalog/index.ts';
+import { catalog } from '#lib/catalog/index.ts';
 import type { Project } from '#lib/types.ts';
 import { persisted } from '@yesid/ui/state';
 
@@ -18,7 +18,7 @@ vi.mock('#lib/directus/assets.ts', () => ({
 	}),
 }));
 
-const resolvedProjects: readonly Project[] = getFeaturedProjects().filter((project) => project.slug !== 'transit-data-pipeline');
+const resolvedProjects: readonly Project[] = catalog.projects.featured().map((project) => catalog.projects.find(project.slug)!).filter((project) => project.slug !== 'transit-data-pipeline');
 const renderProps = { proofReel: proofReelContent, projects: resolvedProjects };
 
 afterEach(() => cleanup());

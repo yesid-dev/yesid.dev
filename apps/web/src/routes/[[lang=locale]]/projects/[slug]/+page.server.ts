@@ -20,14 +20,14 @@ export async function load(
 	catalog: ContentCatalog = defaultCatalog,
 ) {
 	const locale = localeFromParams(params, url.pathname);
-	const project = catalog.projects.bySlug(params.slug);
+	const project = catalog.projects.find(params.slug, locale);
 
-	if (!project || !catalog.isAvailable({ kind: 'project', entity: project }, locale)) {
+	if (!project) {
 		error(404, 'Project not found');
 	}
 
 	const services: Service[] = project.relatedServices
-		.map((id) => catalog.services.byId(id))
+		.map((id) => catalog.services.find(id, locale))
 		.filter((s): s is Service => s !== undefined);
 
 	const serviceSvgContents = catalog.services.svgContents(services);

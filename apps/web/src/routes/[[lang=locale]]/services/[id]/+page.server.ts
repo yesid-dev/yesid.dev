@@ -9,9 +9,9 @@ export const prerender = entries().length > 0;
 
 export function load({ params }: { params: { id: string; lang?: string } }) {
 	const locale = localeFromParams(params);
-	const service = catalog.services.byId(params.id);
+	const service = catalog.services.find(params.id, locale);
 
-	if (!service || !catalog.isAvailable({ kind: 'service', entity: service }, locale)) {
+	if (!service) {
 		error(404, 'Service not found');
 	}
 

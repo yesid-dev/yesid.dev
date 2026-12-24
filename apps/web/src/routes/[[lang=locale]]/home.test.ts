@@ -13,7 +13,7 @@ import {
 	closerContent,
 } from '#lib/content/site-content.ts';
 import { INITIAL_HERO_DATA } from '#lib/live/hero-data.ts';
-import { getFeaturedProjects, getAvailableServices } from '#lib/catalog/index.ts';
+import { catalog } from '#lib/catalog/index.ts';
 import { siteMeta } from '#lib/content/site-meta.ts';
 
 vi.mock('#lib/directus/assets.ts', () => ({
@@ -24,7 +24,7 @@ vi.mock('#lib/directus/assets.ts', () => ({
 }));
 
 // Derive featured membership from CMS data and mirror the server load's resolved collection props.
-const featuredProjects = getFeaturedProjects();
+const featuredProjects = catalog.projects.featured().map((project) => catalog.projects.find(project.slug)!);
 // Transit is the opening's showcase; the carousel shows the other featured projects (D-M1).
 const expectedProofCards = featuredProjects.filter((project) => project.slug !== 'transit-data-pipeline').length;
 
@@ -44,7 +44,7 @@ const stubData = {
 	about: aboutContent,
 	closer: closerContent,
 	initialHeroData: INITIAL_HERO_DATA,
-	services: getAvailableServices(),
+	services: catalog.services.available(),
 	featuredProjects,
 	siteMeta,
 } as unknown as PageData;

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sitePages } from '#lib/content/site-pages.ts';
 import { projects } from '#lib/content/projects.ts';
 import { services } from '#lib/content/services.ts';
 import { catalog, createContentCatalog } from '#lib/catalog/index.ts';
@@ -7,14 +8,14 @@ import type { Service } from '#lib/types.ts';
 
 describe('ContentCatalog contract', () => {
 	describe('projects', () => {
-		it('bySlug() returns undefined for unknown slug', () => {
-			expect(catalog.projects.bySlug('__nonexistent__')).toBeUndefined();
-			expect(catalog.projects.bySlug('')).toBeUndefined();
+		it('find() returns undefined for unknown slug', () => {
+			expect(catalog.projects.find('__nonexistent__')).toBeUndefined();
+			expect(catalog.projects.find('')).toBeUndefined();
 		});
 
-		it('bySlug() returns a project for a real slug', () => {
+		it('find() returns a project for a real slug', () => {
 			const first = projects[0];
-			const found = catalog.projects.bySlug(first.slug);
+			const found = catalog.projects.find(first.slug);
 			expect(found).toBeDefined();
 			expect(found?.slug).toBe(first.slug);
 		});
@@ -42,7 +43,7 @@ describe('ContentCatalog contract', () => {
 		});
 
 		it('transit-data-pipeline exposes its locations, environment, and impact metrics', () => {
-			const project = catalog.projects.bySlug('transit-data-pipeline');
+			const project = catalog.projects.find('transit-data-pipeline');
 			expect(project?.location).toBe('Montréal / Ottawa');
 			expect(project?.environment).toBe('production');
 			expect(project?.version).toBeUndefined();
@@ -58,7 +59,7 @@ describe('ContentCatalog contract', () => {
 				(p) => !p.location && !p.environment && !p.version && p.impactMetrics?.length,
 			);
 			expect(source, 'Expected a project with impact metrics and no optional deployment fields').toBeDefined();
-			const project = catalog.projects.bySlug(source!.slug);
+			const project = catalog.projects.find(source!.slug);
 			expect(project).toBeDefined();
 			expect(project?.location).toBeUndefined();
 			expect(project?.environment).toBeUndefined();
@@ -81,11 +82,23 @@ describe('ContentCatalog contract', () => {
 			expect(content.services.adjacent('fixture-1')).toEqual({});
 		});
 
-		it('resolves byId(), available(), and adjacent() synchronously', () => {
-			expect(catalog.services.byId('__nonexistent__')).toBeUndefined();
+		it('finds an entity only where it is available', () => {
+			const rows = [{ ...services[0], id: 'hidden', visible: false }, { ...services[0], id: 'shown', visible: true }];
+			const statuses = (['public', 'wip', 'private'] as const).map((status) => ({ ...projects[0], slug: status, status }));
+			const content = createContentCatalog({ services: rows, projects: statuses, locales: ['en'] });
+			expect(content.services.find('shown')?.id).toBe('shown');
+			expect(content.services.find('hidden')).toBeUndefined();
+			expect(content.services.find('shown', 'fr')).toBeUndefined();
+			expect(content.projects.find('wip')?.slug).toBe('wip');
+			expect(content.projects.find('private')).toBeUndefined();
+			expect(createContentCatalog({ projects: statuses, pages: [] }).projects.find('public')).toBeUndefined();
+		});
+
+		it('resolves find(), available(), and adjacent() synchronously', () => {
+			expect(catalog.services.find('__nonexistent__')).toBeUndefined();
 			const available = catalog.services.available();
 			expect(available.length).toBeLessThanOrEqual(services.length);
-			expect(catalog.services.byId(available[0].id)?.id).toBe(available[0].id);
+			expect(catalog.services.find(available[0].id)?.id).toBe(available[0].id);
 
 			const middle = available[Math.floor(available.length / 2)];
 			expect(catalog.services.adjacent(middle.id)).toHaveProperty('prev');
@@ -113,6 +126,17 @@ describe('ContentCatalog contract', () => {
 		});
 	});
 
+	describe('legal', () => {
+		it('finds a page only when it is published and its language is on', () => {
+			const pages = sitePages.filter((page) => page.path !== '/legal/privacy');
+			expect(createContentCatalog({ pages }).legal.find('privacy')).toBeUndefined();
+			expect(createContentCatalog({ pages }).legal.find('terms')?.slug).toBe('terms');
+			const english = createContentCatalog({ locales: ['en'] });
+			expect(english.legal.find('privacy', 'en')?.slug).toBe('privacy');
+			expect(english.legal.find('privacy', 'fr')).toBeUndefined();
+		});
+	});
+
 	describe('blog', () => {
 		it('filters unavailable locales and unpublished paths from all and category listings', () => {
 			const posts = [
@@ -130,13 +154,13 @@ describe('ContentCatalog contract', () => {
 			expect(content.blog.byCategory(posts[0].category).map((post) => post.slug)).toEqual(['visible']);
 		});
 
-		it('all(), byCategory(), and bySlug() resolve synchronously', () => {
+		it('all(), byCategory(), and find() resolve synchronously', () => {
 			const all = catalog.blog.all();
 			expect(all.length).toBeGreaterThan(0);
 			expect(Array.isArray(catalog.blog.byCategory('professional'))).toBe(true);
 			expect(Array.isArray(catalog.blog.byCategory('personal'))).toBe(true);
-			expect(catalog.blog.bySlug('__nonexistent__')).toBeUndefined();
-			expect(catalog.blog.bySlug(all[0].slug)?.slug).toBe(all[0].slug);
+			expect(catalog.blog.find('__nonexistent__')).toBeUndefined();
+			expect(catalog.blog.find(all[0].slug)?.slug).toBe(all[0].slug);
 		});
 	});
 

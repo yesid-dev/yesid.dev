@@ -71,7 +71,11 @@ function toProjectSummary(project: Project): ProjectSummary {
 	return summary;
 }
 
-/** Generated content is validated before export. Project summaries are projected once at catalog creation. */
+/**
+ * The one source of content for pages, prerender entries, the sitemap, share cards and llms text.
+ * Every lookup and list returns available entities only, so a caller never checks availability.
+ * Generated content is validated before export. Project summaries are projected once at catalog creation.
+ */
 export function createContentCatalog(source: CatalogSource = {}) {
 	const projectRows = source.projects ?? projects;
 	const serviceRows = source.services ?? services;
@@ -89,22 +93,22 @@ export function createContentCatalog(source: CatalogSource = {}) {
 	const availableServices = (locale: Locale) =>
 		serviceRows.filter((service) => available({ kind: 'service', entity: service }, locale));
 	const availablePosts = () => posts.filter((post) => available({ kind: 'post', entity: post }, post.lang));
+	const availableLegal = () => legal.filter((page) => isPathPublished(`/legal/${page.slug}`, context.pages));
 	const summaries = (rows: readonly Project[]) => rows.map((project) => projectSummaries.get(project.slug)!);
 
 	return {
 		locales: context.locales,
-		isAvailable: available,
 		isPathPublished: (path: string) => isPathPublished(path, context.pages),
 		isLocaleAvailable: (locale: string) => isLocaleAvailable(locale, context.locales),
 		projects: {
-			bySlug: (slug: string) => projectRows.find((project) => project.slug === slug),
+			find: (slug: string, locale: Locale = 'en') => availableProjects(locale).find((project) => project.slug === slug),
 			available: (locale: Locale = 'en') => summaries(availableProjects(locale)),
 			featured: (locale: Locale = 'en') => summaries(availableProjects(locale).filter((project) => project.featured)),
 			byService: (id: string, locale: Locale = 'en') =>
 				summaries(availableProjects(locale).filter((project) => project.relatedServices.includes(id))),
 		},
 		services: {
-			byId: (id: string) => serviceRows.find((service) => service.id === id),
+			find: (id: string, locale: Locale = 'en') => availableServices(locale).find((service) => service.id === id),
 			available: (locale: Locale = 'en') => availableServices(locale),
 			adjacent: (id: string, locale: Locale = 'en') => {
 				const rows = orderServices(availableServices(locale));
@@ -115,7 +119,9 @@ export function createContentCatalog(source: CatalogSource = {}) {
 		},
 		blog: {
 			all: availablePosts,
-			bySlug: (slug: string) => posts.find((post) => post.slug === slug),
+			/** Without a locale, the post in its own language. */
+			find: (slug: string, locale?: Locale) =>
+				availablePosts().find((post) => post.slug === slug && (!locale || post.lang === locale)),
 			bodyBySlug: (slug: string) => bodies[slug] ?? null,
 			byCategory: (category: BlogCategory) =>
 				availablePosts()
@@ -126,8 +132,9 @@ export function createContentCatalog(source: CatalogSource = {}) {
 				Object.fromEntries(rows.map((post) => [post.slug, blogSvgContent(post)])),
 		},
 		legal: {
-			all: () => legal,
-			bySlug: (slug: string) => legal.find((page) => page.slug === slug),
+			all: availableLegal,
+			find: (slug: string, locale: Locale = 'en') =>
+				isLocaleAvailable(locale, context.locales) ? availableLegal().find((page) => page.slug === slug) : undefined,
 		},
 		meta: {
 			site: () => siteMeta,
@@ -160,6 +167,3 @@ export function createContentCatalog(source: CatalogSource = {}) {
 export type ContentCatalog = ReturnType<typeof createContentCatalog>;
 export const catalog = createContentCatalog();
 export const resolveErrorPage = catalog.content.errorPage;
-export const getFeaturedProjects = (locale: Locale = 'en') =>
-	catalog.projects.featured(locale).map((project) => catalog.projects.bySlug(project.slug)!);
-export const getAvailableServices = catalog.services.available;

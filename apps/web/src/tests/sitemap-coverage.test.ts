@@ -10,6 +10,7 @@ import { AVAILABLE_LOCALES as PUBLISHED_LOCALES, canonicalFor } from '#lib/seo/s
 import { _buildSitemapEntries } from '../routes/sitemap.xml/+server';
 import { sitemapCoverage } from '@yesid/gates';
 import { sitePages } from '#lib/content/site-pages.ts';
+import { createContentCatalog } from '#lib/catalog/index.ts';
 
 const ROUTES_DIR = 'src/routes';
 
@@ -88,7 +89,7 @@ describe('sitemap coverage gate', () => {
 			}
 		}
 
-		const entries = await _buildSitemapEntries({ pages: pages });
+		const entries = await _buildSitemapEntries(createContentCatalog({ pages: pages }));
 		const actual = new Set<string>();
 		for (const entry of entries) {
 			const m = entry.match(/<loc>([^<]+)<\/loc>/);

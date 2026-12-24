@@ -3,10 +3,10 @@ import { render, screen } from '@testing-library/svelte';
 import HomeServices from './HomeServices.svelte';
 
 import { servicesGridContent } from '#lib/content/site-content.ts';
-import { getAvailableServices } from '#lib/catalog/index.ts';
+import { catalog } from '#lib/catalog/index.ts';
 import { serviceFactory } from '../../../tests/factories';
 
-const services = getAvailableServices();
+const services = catalog.services.available();
 
 describe('HomeServices', () => {
 	it('renders the section with correct testid', () => {

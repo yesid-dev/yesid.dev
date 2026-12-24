@@ -1,14 +1,12 @@
 // Generate crawler text from the same build-time content as pages; this module stays server-only.
-import { createContentCatalog, type ContentCatalog } from '#lib/catalog/index.ts';
+import { catalog, type ContentCatalog } from '#lib/catalog/index.ts';
 import { SITE_HOST, SERVICE_AREAS, canonicalFor } from '#lib/seo/site.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
-import { type AvailabilityContext } from '#lib/catalog/availability.ts';
 import { orderServices } from '#lib/utils/station.ts';
 import type { BlogPost, ImpactMetric, Locale, LocalizedString } from '#lib/types.ts';
 
 const en = (value: LocalizedString): string => resolveLocale(value, 'en');
 const es = (value: LocalizedString): string => resolveLocale(value, 'es');
-
 
 const availableServices = (content: ContentCatalog, locale: Locale) => orderServices(content.services.available(locale));
 const projectRows = (content: ContentCatalog) => content.locales.flatMap((locale) => content.projects.available(locale).map((project) => ({ project, locale })));
@@ -67,8 +65,7 @@ function spanishSection(content: ContentCatalog): string {
 	].join('\n');
 }
 
-export function llmsTxt(context: AvailabilityContext = {}): string {
-	const content = createContentCatalog(context);
+export function llmsTxt(content: ContentCatalog = catalog): string {
 	const serviceLines = serviceRows(content).map(({ service, locale }) =>
 		`- [${resolveLocale(service.title, locale)}](${canonicalFor(`/services/${service.id}`, locale)}): ${resolveLocale(service.description, locale)}`,
 	);
@@ -83,8 +80,7 @@ export function llmsTxt(context: AvailabilityContext = {}): string {
 	].join('\n');
 }
 
-export function llmsFullTxt(context: AvailabilityContext = {}): string {
-	const content = createContentCatalog(context);
+export function llmsFullTxt(content: ContentCatalog = catalog): string {
 	const serviceBlocks = serviceRows(content).map(({ service, locale }) => {
 		const value = (text: LocalizedString) => resolveLocale(text, locale);
 		const lines = [`### ${value(service.title)} (${canonicalFor(`/services/${service.id}`, locale)})`, '', value(service.description)];

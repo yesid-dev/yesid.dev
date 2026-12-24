@@ -10,6 +10,7 @@ import { projectEntries, serviceEntries, blogEntries } from './prerender-entries
 import { llmsTxt, llmsFullTxt } from './llms';
 import { _buildSitemapEntries } from '../../routes/sitemap.xml/+server';
 import { entries as ogEntries, _createOgHandler as createOgHandler } from '../../routes/og/[type=ogType]/[slug].png/+server';
+import { createContentCatalog } from '#lib/catalog/index.ts';
 
 const ALL: readonly Locale[] = ['en', 'fr', 'es'];
 type Row = {
@@ -42,18 +43,18 @@ const rows: Row[] = [
 describe('availability agreement at the delivered surfaces', () => {
 	it.each(rows)('$name', async (row) => {
 		for (const pages of [sitePages, []]) {
-			const context = { projects: row.projects ?? [], services: row.services ?? [], posts: row.posts ?? [], locales: row.locales, pages };
+			const content = createContentCatalog({ projects: row.projects ?? [], services: row.services ?? [], posts: row.posts ?? [], locales: row.locales, pages });
 			const expected = pages === sitePages ? row.expected : [];
 			const path = row.kind === 'project' ? '/projects/availability-project' : row.kind === 'service' ? '/services/availability-service' : '/blog/availability-post';
-			const sitemap = (await _buildSitemapEntries(context)).join('');
-			const prerender = row.kind === 'project' ? projectEntries(context) : row.kind === 'service' ? serviceEntries(context) : blogEntries(context);
-			const cards = ogEntries(context);
+			const sitemap = (await _buildSitemapEntries(content)).join('');
+			const prerender = row.kind === 'project' ? projectEntries(content) : row.kind === 'service' ? serviceEntries(content) : blogEntries(content);
+			const cards = ogEntries(content);
 			for (const locale of ALL) {
 				const available = expected.includes(locale);
 				const url = canonicalFor(path, locale);
 				expect(sitemap.includes(`<loc>${url}</loc>`), `${row.name} sitemap ${locale}`).toBe(available);
 				expect(prerender.some((entry) => entry.lang === (locale === 'en' ? '' : locale)), `${row.name} prerender ${locale}`).toBe(available);
-				for (const render of [llmsTxt, llmsFullTxt]) expect(render(context).includes(`${url})`), `${row.name} llms ${locale}`).toBe(available);
+				for (const render of [llmsTxt, llmsFullTxt]) expect(render(content).includes(`${url})`), `${row.name} llms ${locale}`).toBe(available);
 				if (row.kind !== 'service') {
 					const type = row.kind === 'project' ? 'project' : 'blog';
 					const slug = row.kind === 'project' ? 'availability-project' : 'availability-post';
@@ -69,7 +70,7 @@ describe('availability agreement at the delivered surfaces', () => {
 	});
 	it('omits the Spanish section and every Spanish URL when Spanish is off', () => {
 		for (const render of [llmsTxt, llmsFullTxt]) {
-			const body = render({ locales: ['en', 'fr'] });
+			const body = render(createContentCatalog({ locales: ['en', 'fr'] }));
 			expect(body).not.toContain('https://yesid.dev/es');
 			expect(body).not.toContain('## Español');
 		}
@@ -78,15 +79,15 @@ describe('availability agreement at the delivered surfaces', () => {
 		{ status: 'private' as const, locales: ALL, slug: 'availability-project' },
 		{ status: 'public' as const, locales: ['en'] as const, slug: 'availability-project.es' },
 	])('OG returns 404 for $status / $slug', async ({ status, locales, slug }) => {
-		const get = createOgHandler({ projects: [project(status)], posts: [], locales });
+		const get = createOgHandler(createContentCatalog({ projects: [project(status)], posts: [], locales }));
 		await expect(get({ params: { type: 'project', slug } } as Parameters<typeof get>[0])).rejects.toMatchObject({ status: 404 });
 	});
 	it('OG returns 404 for a post in a switched-off locale', async () => {
-		const get = createOgHandler({ projects: [], posts: [post], locales: ['en'] });
+		const get = createOgHandler(createContentCatalog({ projects: [], posts: [post], locales: ['en'] }));
 		await expect(get({ params: { type: 'blog', slug: post.slug } } as Parameters<typeof get>[0])).rejects.toMatchObject({ status: 404 });
 	});
 	it('OG serves a PNG for an available wip project', async () => {
-		const get = createOgHandler({ projects: [project('wip')], posts: [] });
+		const get = createOgHandler(createContentCatalog({ projects: [project('wip')], posts: [] }));
 		const response = await get({ params: { type: 'project', slug: 'availability-project' } } as Parameters<typeof get>[0]);
 		expect(response.status).toBe(200);
 		expect(response.headers.get('content-type')).toBe('image/png');

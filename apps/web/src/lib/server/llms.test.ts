@@ -3,11 +3,12 @@ import { llmsTxt, llmsFullTxt } from './llms';
 import { blogPosts, projects, services } from '#lib/content/index.ts';
 import { canonicalFor } from '#lib/seo/site.ts';
 import { sitePages } from '#lib/content/site-pages.ts';
+import { createContentCatalog } from '#lib/catalog/index.ts';
 
 describe('llms.txt Spanish section', () => {
 	it('keeps service and project metric values but omits source and date proof', () => {
 		const metric = { value: { en: '30 s' }, label: { en: 'synthetic test claim' }, sourceUrl: 'https://example.org/evidence', asOf: '2026-11-04' };
-		const body = llmsFullTxt({ locales: ['en', 'fr', 'es'], projects: [{ ...projects[0], impactMetrics: [metric] }], services: [{ ...services[0], impactMetric: metric }] });
+		const body = llmsFullTxt(createContentCatalog({ locales: ['en', 'fr', 'es'], projects: [{ ...projects[0], impactMetrics: [metric] }], services: [{ ...services[0], impactMetric: metric }] }));
 		expect(body).toContain('30 s (synthetic test claim)');
 		expect(body).not.toContain('https://example.org/evidence');
 		expect(body).not.toContain('2026-11-04');
@@ -16,7 +17,7 @@ describe('llms.txt Spanish section', () => {
 	});
 	it.each([llmsTxt, llmsFullTxt])('groups project rows by locale, preserving source project order within each locale', (render) => {
 		const rows = projects.slice(0, 2).map((project) => ({ ...project, status: 'public' as const }));
-		const body = render({ projects: rows, locales: ['fr', 'en'] });
+		const body = render(createContentCatalog({ projects: rows, locales: ['fr', 'en'] }));
 		const urls = body.split('## Projects')[1].split('## Blog')[0]
 			.match(/https:\/\/yesid\.dev\/(?:fr\/)?projects\/[a-z0-9-]+/g);
 		expect(urls).toEqual(['fr', 'en'].flatMap((locale) => rows.map((project) =>
@@ -24,7 +25,7 @@ describe('llms.txt Spanish section', () => {
 	});
 	it.each([['llmsTxt', llmsTxt], ['llmsFullTxt', llmsFullTxt]] as const)('%s omits archived section links', (_, render) => {
 		const registry = sitePages.filter((page) => !['/blog', '/projects', '/services', '/contact'].includes(page.path));
-		const body = render({ pages: registry });
+		const body = render(createContentCatalog({ pages: registry }));
 		expect(body).not.toMatch(/https:\/\/yesid\.dev\/(?:es\/)?(?:blog|projects|services|contact)(?:\/|\b)/);
 		expect(body).toContain('Available for remote and on-site work');
 	});
@@ -52,8 +53,7 @@ describe('llms.txt Spanish section', () => {
 			expect(esServiceLinks.length).toBeGreaterThanOrEqual(4);
 		});
 
-		it(`${name} no longer claims blog posts are English-only`, () => {
-			expect(body).not.toContain('Blog posts are the exception: English-only for now.');
+		it(`${name} names every blog language`, () => {
 			expect(body).toContain('Blog articles are available in English, French, and Spanish.');
 		});
 

@@ -16,27 +16,11 @@ export const load = (({ route, params, url }, content: ContentCatalog = defaultC
 		if (!content.isPathPublished(delocalizePath(url.pathname)) || !content.isLocaleAvailable(locale)) {
 			error(404, 'Not found');
 		}
-		if (routeId === '/projects/[slug]') {
-			const project = content.projects.bySlug(params.slug ?? '');
-			if (!project || !content.isAvailable({ kind: 'project', entity: project }, locale)) {
-				error(404, 'Project not found');
-			}
-		}
-		if (routeId === '/services/[id]') {
-			const service = content.services.byId(params.id ?? '');
-			if (!service || !content.isAvailable({ kind: 'service', entity: service }, locale)) {
-				error(404, 'Service not found');
-			}
-		}
-		if (routeId === '/blog/[slug]') {
-			const post = content.blog.bySlug(params.slug ?? '');
-			if (!post || !content.isAvailable({ kind: 'post', entity: post }, locale)) {
-				error(404, 'Post not found');
-			}
-		}
-		if (routeId === '/legal/[slug]' && !content.legal.bySlug(params.slug ?? '')) {
-			error(404, 'Legal page not found');
-		}
+		const { slug = '', id = '' } = params;
+		if (routeId === '/projects/[slug]' && !content.projects.find(slug, locale)) error(404, 'Project not found');
+		if (routeId === '/services/[id]' && !content.services.find(id, locale)) error(404, 'Service not found');
+		if (routeId === '/blog/[slug]' && !content.blog.find(slug, locale)) error(404, 'Post not found');
+		if (routeId === '/legal/[slug]' && !content.legal.find(slug, locale)) error(404, 'Legal page not found');
 	}
 	const footerServices = orderServices(content.services.available(locale)).map((service) => ({
 		href: `/services/${service.id}`,

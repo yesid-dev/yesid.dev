@@ -5,7 +5,7 @@ import { projects } from '#lib/content/projects.ts';
 describe('content listing projection', () => {
 	it('keeps full case studies on detail reads and strips their bodies from every listing', async () => {
 		const source = projects.find((project) => project.featured && project.relatedServices.length)!;
-		const detail = await catalog.projects.bySlug(source.slug);
+		const detail = await catalog.projects.find(source.slug);
 		expect(detail?.description).toEqual(source.description);
 		expect(detail?.sections).toEqual(source.sections);
 		for (const rows of [await catalog.projects.available(), await catalog.projects.featured(), await catalog.projects.byService(source.relatedServices[0]!)]) {
