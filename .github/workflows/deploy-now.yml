@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   web:
-    if: inputs.target == 'web' || inputs.target == 'both'
+    if: github.event_name == 'workflow_dispatch' && (inputs.target == 'web' || inputs.target == 'both')
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-now-web
@@ -76,9 +76,9 @@ jobs:
     if: github.event_name == 'push' || inputs.target == 'cms' || inputs.target == 'both'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # One deploy runs and one waits. A newer request, such as a rollback, replaces the waiting one.
     concurrency:
       group: deploy-now-cms
-      queue: max
       cancel-in-progress: false
     env:
       RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
@@ -110,19 +110,30 @@ jobs:
           }
 
           sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha)"
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::$REF is not a commit, branch or tag"
+            exit 1
+          fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           id="$(railway 'mutation ($service: String!, $environment: String!, $sha: String!) {
             serviceInstanceDeployV2(serviceId: $service, environmentId: $environment, commitSha: $sha)
           }' "$(jq -n --arg service "$SERVICE_ID" --arg environment "$ENVIRONMENT_ID" --arg sha "$sha" '$ARGS.named')" |
-            jq -r .serviceInstanceDeployV2)"
+            jq -er '.serviceInstanceDeployV2 | strings')"
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "Railway deployment $id builds $sha"
 
+          failures=0
           deadline=$((SECONDS + 900))
           while ((SECONDS < deadline)); do
             sleep 10
-            status="$(railway 'query ($id: String!) { deployment(id: $id) { status } }' \
-              "$(jq -n --arg id "$id" '$ARGS.named')" | jq -r .deployment.status)" || continue
+            if ! status="$(railway 'query ($id: String!) { deployment(id: $id) { status } }' \
+              "$(jq -n --arg id "$id" '$ARGS.named')" | jq -er .deployment.status)"; then
+              failures=$((failures + 1))
+              if ((failures < 5)); then continue; fi
+              echo "::error::Railway did not report the status of deployment $id"
+              exit 1
+            fi
+            failures=0
             echo "$status"
             case "$status" in
               SUCCESS) exit 0 ;;
