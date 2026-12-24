@@ -36,6 +36,13 @@
 			"to": { "path": "^apps/web/src/routes/" }
 		},
 		{
+			"name": "playwright-not-to-sveltekit",
+			"comment": "Playwright runs outside SvelteKit, so a spec that reaches $app or $env cannot start.",
+			"severity": "error",
+			"from": { "path": "^apps/web/tests/" },
+			"to": { "path": "^\\$(app|env)/", "reachable": true }
+		},
+		{
 			"name": "unresolvable",
 			"comment": "A relative or #lib import that does not resolve hides a crossed seam.",
 			"severity": "error",
