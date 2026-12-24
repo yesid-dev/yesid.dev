@@ -1,6 +1,0 @@
-# `railway up apps/cms --path-as-root` makes this folder the archive root, and Railway does not
-# document that ignore rules from a parent folder still apply. Keep local secrets out here too.
-.env
-.env.*
-!.env.example
-node_modules/
