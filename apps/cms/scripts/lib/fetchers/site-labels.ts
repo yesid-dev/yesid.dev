@@ -1,5 +1,5 @@
 /**
- * site_labels fetcher (go2-t1c): reads the site_labels singleton and
+ * site_labels fetcher: reads the site_labels singleton and
  * regroups the prefix-named flat columns (a11y_/ui_/pages_/email_) into the
  * nested SiteLabels shape consumed by apps/web components.
  */

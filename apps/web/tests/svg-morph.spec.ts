@@ -108,7 +108,7 @@ test.describe('SVG morphs always finish', () => {
 
 	test('a home service morphs on hover and returns after the pointer leaves', async ({ page }) => {
 		await page.goto('/');
-		// The card is one link (its title's link covers it, D-M1); its art sits in the card, not in the link.
+		// The card is one link (its title's link covers it); its art sits in the card, not in the link.
 		const card = page.locator('.service-card').first();
 		await card.scrollIntoViewIfNeeded();
 		const icon = card.locator('[data-testid="service-svg-panel"]:visible svg');

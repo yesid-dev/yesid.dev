@@ -1,5 +1,5 @@
 <!--
-  Core beliefs: four ideas, not steps (D-M6): no number badges and no boxes inside the card, a
+  Core beliefs, four ideas rather than steps: no number badges and no boxes inside the card, a
   thin line above each belief instead, titles in sentence case and reading ink. Two across only
   when the card itself is 400px or wider, so a title never breaks inside a word. A static card.
 -->

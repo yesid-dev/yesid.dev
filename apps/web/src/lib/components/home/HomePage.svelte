@@ -150,8 +150,8 @@
 	});
 </script>
 
-<!-- The page's sections (D22): the kit draws the dimension line at the bottom of every section but
-     the last, so none sits before the footer. Order (D-M1): the opening, Projects, the manifesto,
+<!-- The page's sections: the kit draws the dimension line at the bottom of every section but
+     the last, so none sits before the footer. Order: the opening, Projects, the manifesto,
      Services, About, the closing band, Terminus. -->
 <PageSections divider="hand-drawn" class="home-sections" data-testid="home-sections">
 	<!-- 1. The opening: edge to edge, the offer beside Transit's live data. -->

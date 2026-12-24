@@ -32,7 +32,7 @@ function contactFixture(en: Record<string, unknown>, fr?: Record<string, unknown
 	};
 }
 
-describe('flat-column recomposition (go2-t1b2)', () => {
+describe('flat-column recomposition', () => {
 	it('hero: flat columns recompose HeroContent', () => {
 		const row = {
 			id: 1,

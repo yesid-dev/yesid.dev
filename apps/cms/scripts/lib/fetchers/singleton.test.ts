@@ -24,7 +24,7 @@ describe('block publication boundary', () => {
 		const client = cmsClientDouble(() => ({ id: 1, status, translations: [{ title: 'Unpublished copy' }] }));
 		await expect(fetchBlockSingleton(client, 'block_hero', 'hero', ['id', 'translations.*'])).rejects.toThrow('not published');
 	});
-	it('accepts the published pre-singleton array shape', async () => {
+	it('accepts a published one-element array', async () => {
 		const client = cmsClientDouble(() => [{ id: 1, status: 'published' }]);
 		expect(await fetchBlockSingleton<BlockRow>(client, 'block_hero', 'hero')).toEqual({ id: 1, status: 'published' });
 	});

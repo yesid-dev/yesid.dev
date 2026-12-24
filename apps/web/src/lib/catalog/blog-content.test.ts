@@ -111,7 +111,7 @@ describe('catalog.nav.byPlacement: footer matches generated module', () => {
 		expect(result).toEqual(navLinks);
 	});
 
-	it('menu still returns menuItems (no regression)', async () => {
+	it('menu returns the generated menuItems', async () => {
 		const { menuItems } = await import('#lib/content/nav.ts');
 		const result = await catalog.nav.byPlacement('menu');
 		expect(result).toEqual(menuItems);

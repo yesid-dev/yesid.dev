@@ -168,7 +168,7 @@
 	<div class="relative flex h-full flex-col" bind:this={cardBodyEl}>
 		<AboutCardHeading text={heading} />
 
-		<!-- Centred as before, nudged up so the landmark below keeps its skyline. -->
+		<!-- Centred, nudged up so the landmark below keeps its skyline. -->
 		<div class="weather-text flex flex-1 flex-col items-center justify-center pb-10 text-center">
 			<div class="weather-city text-lg font-semibold text-[var(--foreground)]">{city}</div>
 			{#if currentWeather}

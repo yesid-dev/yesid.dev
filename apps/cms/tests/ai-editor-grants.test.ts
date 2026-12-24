@@ -1,9 +1,10 @@
-// Guards the AI Editor grants the repository declares.
+// Guards the AI Editor policy: no deletes, pinned grants for 16 collections, no publishing where a person must approve.
 import { describe, expect, it } from 'bun:test';
 import policies from '../directus/collections/policies.json';
 import permissions from '../directus/collections/permissions.json';
 import settings from '../directus/collections/settings.json';
-// The expected grants, kept apart from the repository dump so a wrong dump cannot approve itself.
+// Expected grants for 16 collections, a subset of the policy. Kept apart from the repository dump so a wrong
+// dump cannot approve itself.
 import expectedGrants from './fixtures/ai-editor-grants.json';
 
 const POLICY_ID = '_sync_ai_editor_policy';

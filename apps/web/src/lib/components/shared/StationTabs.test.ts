@@ -22,7 +22,7 @@ describe('StationTabs', () => {
 		}
 	});
 
-	it('draws no station numbers and no hazard tape (owner, D-M5)', () => {
+	it('draws no station numbers and no hazard tape', () => {
 		const { container } = render(StationTabs, { props: { services: mockServices, activeId: 'database-engineering' } });
 		expect(container.textContent).not.toMatch(/0[1-4]/);
 		expect(container.querySelector('[data-slot="separator"]')).toBeNull();

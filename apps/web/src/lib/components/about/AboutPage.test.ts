@@ -192,7 +192,7 @@ describe('AboutPage', () => {
 			expect(quotes).toHaveTextContent('Second author');
 			await fireEvent.click(screen.getByLabelText(aboutPageContent.labels.testimonialsPrevAria.en));
 		}
-		// The dots are labelled slide buttons ("Quote 2 of 2"), not tabs; the shown one is current (D-M6).
+		// The dots are labelled slide buttons ("Quote 2 of 2"), not tabs; the shown one is current.
 		const dots = screen.getAllByTestId('about-quote-dot');
 		expect(dots).toHaveLength(2);
 		expect(dots.map((dot) => dot.getAttribute('aria-label'))).toEqual(['Quote 1 of 2', 'Quote 2 of 2']);

@@ -157,7 +157,7 @@ describe('ServiceListingPage station', () => {
 	});
 });
 
-describe('ServiceListingPage composition (D-M5)', () => {
+describe('ServiceListingPage composition', () => {
 	it('titles the page "Services." on the left rail, as its one h1', () => {
 		renderPage();
 		const title = screen.getByRole('heading', { level: 1 });

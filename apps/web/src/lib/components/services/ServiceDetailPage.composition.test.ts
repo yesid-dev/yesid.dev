@@ -34,7 +34,7 @@ function renderPage() {
 	});
 }
 
-describe('ServiceDetailPage composition (D-M5)', () => {
+describe('ServiceDetailPage composition', () => {
 	it('opens the story with "Is this you?" in a card that never folds', () => {
 		const { container } = renderPage();
 		const anchors = [...container.querySelectorAll('.sections.article-body [data-toc]')].map((el) => el.getAttribute('data-toc'));

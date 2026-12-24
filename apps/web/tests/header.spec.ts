@@ -154,7 +154,7 @@ for (const locale of PUBLISHED_LOCALES) {
 	});
 }
 
-// The theme switch and language signpost stay in the navbar pill at every width (owner, 14 November 2026).
+// The theme switch and language signpost stay in the navbar pill at every width.
 // SiteHeader 0.42 shows priority 2 links from a 500px header until links-fit measures them; with both controls
 // in the pill that first row is wider than headers of about 500 to 555px, so that band is left to yesid.design.
 const CONTROL_WIDTHS = [320, 360, 375, 390, 414, 480, 600, 768, 1024, 1280, 1440, 1920];
