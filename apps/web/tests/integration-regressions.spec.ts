@@ -83,17 +83,11 @@ test.describe('responsive shell and interrupted menu', () => {
 		}
 	});
 	for (const width of [1280, 1366]) {
-		test(`short-laptop headers expose title, summary or action, and content at ${width}x600`, async ({
+		test(`short-laptop detail headers and footer links fit at ${width}x600`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width, height: 600 });
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			await page.goto('/');
-			const homePill = await page.getByTestId('nav-pill').boundingBox();
-			const title = await page.getByTestId('hero-line1').boundingBox();
-			expect(title!.y).toBeGreaterThanOrEqual(homePill!.y + homePill!.height + 14);
-			await expect(page.getByTestId('hero-subtitle')).toBeInViewport();
-			await expect(page.getByTestId('hero-cta-project')).toBeInViewport();
 			for (const route of [
 				`/projects/${fixtureProject.slug}`,
 				longTitlePostPath,

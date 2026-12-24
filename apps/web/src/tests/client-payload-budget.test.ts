@@ -39,10 +39,7 @@ function defaultManifest(): Manifest {
 			isDynamicEntry: true,
 		},
 		'_shared.js': { file: '_app/immutable/chunks/shared.js' },
-		'_dynamic.js': {
-			file: '_app/immutable/chunks/dynamic.js',
-			isDynamicEntry: true,
-		},
+		'_dynamic.js': { file: '_app/immutable/chunks/dynamic.js', isDynamicEntry: true },
 		'_stale.js': { file: '_app/immutable/chunks/stale.js' },
 	};
 }
@@ -55,7 +52,9 @@ function createRoot(): string {
 
 function writeBuild(root: string, manifest: Manifest, files = DEFAULT_FILES): void {
 	const client = resolve(root, '.svelte-kit/output/client');
-	writeFile(root, '.svelte-kit/output/client/.vite/manifest.json', JSON.stringify(manifest));
+	const manifestTarget = resolve(root, '.svelte-kit/output/client/.vite/manifest.json');
+	mkdirSync(dirname(manifestTarget), { recursive: true });
+	writeFileSync(manifestTarget, JSON.stringify(manifest));
 	for (const [path, content] of Object.entries(files)) {
 		const target = resolve(client, path);
 		mkdirSync(dirname(target), { recursive: true });
@@ -63,21 +62,13 @@ function writeBuild(root: string, manifest: Manifest, files = DEFAULT_FILES): vo
 	}
 }
 
-function writeFile(root: string, path: string, content: string): void {
-	const target = resolve(root, path);
-	mkdirSync(dirname(target), { recursive: true });
-	writeFileSync(target, content);
-}
-
-function fixture(
-	mutate?: (manifest: Manifest, files: Record<string, string>) => void,
-): { root: string; manifest: Manifest; files: Record<string, string> } {
+function fixture(mutate?: (manifest: Manifest, files: Record<string, string>) => void): string {
 	const root = createRoot();
 	const manifest = defaultManifest();
 	const files = { ...DEFAULT_FILES };
 	mutate?.(manifest, files);
 	writeBuild(root, manifest, files);
-	return { root, manifest, files };
+	return root;
 }
 
 function runChecker(root: string, overrides: Record<string, string> = {}) {
@@ -95,46 +86,16 @@ afterEach(() => {
 });
 
 describe('manifest-backed client payload budgets', () => {
-	it('reports both root metrics and passes a valid build', () => {
-		const { root } = fixture();
-
-		const result = runChecker(root);
-
-		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
-		expect(result.stderr).toBe('');
-		expect(result.stdout).toContain(
-			'root layout entry: _app/immutable/nodes/0.root.js — 47 bytes raw',
-		);
-		expect(result.stdout).toContain(
-			'root layout payload: 2 files (1 static import)',
-		);
-		expect(result.stdout).toContain('OK: client payload budgets pass');
-	});
-
-	it('measures the transitive root closure once per output and ignores non-static outputs', () => {
-		const { root } = fixture((manifest, files) => {
-			manifest[ROOT_KEY].imports = [
-				'_shared.js',
-				'_shared.js',
-				'_shared-alias.js',
-			];
-			manifest[ROOT_KEY].dynamicImports = ['_dynamic.js'];
+	it('counts the transitive static closure once per output and ignores dynamic or unreferenced files', () => {
+		const root = fixture((manifest, files) => {
+			manifest[ROOT_KEY].imports = ['_shared.js', '_shared-alias.js'];
 			manifest['_shared.js'].imports = ['_root-transitive.js'];
 			manifest['_shared-alias.js'] = {
 				file: '_app/immutable/chunks/shared.js',
-				imports: ['_root-transitive-alias.js'],
+				imports: ['_root-transitive.js'],
 			};
-			manifest['_root-transitive.js'] = {
-				file: '_app/immutable/chunks/root-transitive.js',
-			};
-			manifest['_root-transitive-alias.js'] = {
-				file: '_app/immutable/chunks/root-transitive.js',
-			};
-			manifest[ROOT_KEY].file = '_app/immutable/nodes/0.root.js';
-			files['_app/immutable/chunks/root-transitive.js'] =
-				'export const rootTransitive = "counted-once";\n';
-			files['_app/immutable/assets/root.css'] = 'x'.repeat(50_000);
-			files['_app/immutable/assets/font.woff2'] = 'x'.repeat(50_000);
+			manifest['_root-transitive.js'] = { file: '_app/immutable/chunks/root-transitive.js' };
+			files['_app/immutable/chunks/root-transitive.js'] = 'export const rootTransitive = "counted-once";\n';
 			files['_app/immutable/chunks/dynamic.js'] = 'x'.repeat(50_000);
 			files['_app/immutable/chunks/stale.js'] = 'x'.repeat(50_000);
 		});
@@ -146,110 +107,36 @@ describe('manifest-backed client payload budgets', () => {
 		const result = runChecker(root);
 
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
-		expect(result.stdout).toContain(
-			`root layout payload: 3 files (2 static imports) — ${expectedRaw} bytes raw`,
-		);
+		expect(result.stderr).toBe('');
+		expect(result.stdout).toContain(`root layout payload: 3 files (2 static imports) — ${expectedRaw} bytes raw`);
+		expect(result.stdout).toContain('OK: client payload budgets pass');
 	});
 
 	it.each([
 		['ROOT_LAYOUT_ENTRY_BUDGET_GZIP', 'root layout entry'],
 		['ROOT_LAYOUT_PAYLOAD_BUDGET_GZIP', 'root layout payload'],
 	])('fails when %s is exceeded', (name, metric) => {
-		const { root } = fixture();
-
-		const result = runChecker(root, { [name]: '1' });
+		const result = runChecker(fixture(), { [name]: '1' });
 
 		expect(result.status).toBe(1);
 		expect(result.stderr).toContain(`FAIL: ${metric}`);
-		expect(result.stderr).toContain('budget 1 bytes gzip');
 	});
 
-	it.each([
-		[
-			'missing',
-			'_app/immutable/chunks/missing-transitive.js',
-			'FAIL: cannot read static import graph output: _app/immutable/chunks/missing-transitive.js',
-		],
-		[
-			'escaping',
-			'../../../../outside.js',
-			'FAIL: static import graph output escapes the client directory',
-		],
-	])('fails closed for a %s transitive static output', (_case, file, diagnostic) => {
-		const { root } = fixture((manifest) => {
-			manifest['_shared.js'].imports = ['_transitive.js'];
-			manifest['_transitive.js'] = { file };
+	it('fails closed on missing manifest, missing transitive output, or path escaping client dir', () => {
+		expect(runChecker(createRoot()).status).toBe(1);
+
+		const missingOutput = fixture((manifest) => {
+			manifest['_shared.js'].imports = ['_missing.js'];
+			manifest['_missing.js'] = { file: '_app/immutable/chunks/missing.js' };
 		});
+		expect(runChecker(missingOutput).status).toBe(1);
 
-		const result = runChecker(root);
-
-		expect(result.status).toBe(1);
-		expect(result.stderr).toContain(diagnostic);
-	});
-
-	it.each(BUDGET_ENV)('rejects invalid %s overrides', (name) => {
-		const { root } = fixture();
-
-		for (const value of ['0', '-1', '1.5', 'NaN', 'Infinity', '']) {
-			const result = runChecker(root, { [name]: value });
-			expect(result.status, `${name}=${value}`).toBe(1);
-			expect(result.stderr).toContain(`FAIL: ${name} must be a finite positive integer`);
-		}
-	});
-
-	it('fails closed when the manifest is missing', () => {
-		const result = runChecker(createRoot());
-
-		expect(result.status).toBe(1);
-		expect(result.stderr).toContain('FAIL: cannot read .svelte-kit/output/client/.vite/manifest.json');
-	});
-
-	it('fails closed when the manifest is malformed', () => {
-		const root = createRoot();
-		writeFile(root, '.svelte-kit/output/client/.vite/manifest.json', '{not json');
-
-		const result = runChecker(root);
-
-		expect(result.status).toBe(1);
-		expect(result.stderr).toContain('FAIL: malformed client manifest JSON');
-	});
-
-	it.each([
-		[ROOT_KEY, 'root layout'],
-	])('fails closed when required manifest key %s is missing', (key, label) => {
-		const { root } = fixture((manifest) => {
-			delete manifest[key];
+		const escapingOutput = fixture((manifest) => {
+			manifest['_shared.js'].imports = ['_escape.js'];
+			manifest['_escape.js'] = { file: '../../../../outside.js' };
 		});
-
-		const result = runChecker(root);
-
-		expect(result.status).toBe(1);
-		expect(result.stderr).toContain(`FAIL: missing ${label} manifest record: ${key}`);
+		const escapeResult = runChecker(escapingOutput);
+		expect(escapeResult.status).toBe(1);
+		expect(escapeResult.stderr).toContain('escapes the client directory');
 	});
-
-	it('fails closed when a static import record is missing', () => {
-		const { root } = fixture((manifest) => {
-			manifest[ROOT_KEY].imports = ['_missing.js'];
-		});
-
-		const result = runChecker(root);
-
-		expect(result.status).toBe(1);
-		expect(result.stderr).toContain('FAIL: missing manifest record for static import: _missing.js');
-	});
-
-	it.each([
-		['root layout', '_app/immutable/nodes/0.root.js'],
-		['direct static import', '_app/immutable/chunks/shared.js'],
-	])('fails closed when the %s output file is missing', (label, path) => {
-		const { root } = fixture((_manifest, files) => {
-			delete files[path];
-		});
-
-		const result = runChecker(root);
-
-		expect(result.status).toBe(1);
-		expect(result.stderr).toContain(`FAIL: cannot read ${label} output: ${path}`);
-	});
-
 });

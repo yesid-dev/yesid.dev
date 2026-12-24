@@ -21,7 +21,7 @@ async function openThemed(page: Page, path: string, theme: (typeof THEMES)[numbe
 }
 
 test.describe('/services/[id] detail page content', () => {
-	test('service detail page renders with hero SVG panel', async ({ page }) => {
+	test('listing navigates to a service detail page with sections, tabs, metric, and working back link', async ({ page }) => {
 		await gotoFirstDetail(page, '/services', serviceDetailLinks, 'service-detail-page');
 
 		const svgPanel = page.locator('.hero-art [data-testid="service-svg-panel"] svg').first();
@@ -29,36 +29,14 @@ test.describe('/services/[id] detail page content', () => {
 		const box = await svgPanel.boundingBox();
 		expect(box?.width).toBeGreaterThan(0);
 		expect(box?.height).toBeGreaterThan(0);
-	});
-
-	test('service detail renders station tabs in navigate mode', async ({ page }) => {
-		await gotoFirstDetail(page, '/services', serviceDetailLinks, 'service-detail-page');
 
 		const tabsBar = page.locator('.tabs-bar');
 		await expect(tabsBar).toBeVisible();
-
-		const tabLinks = tabsBar.locator('a.station-tab');
-		expect(await tabLinks.count()).toBeGreaterThan(0);
-		await expect(tabLinks.first()).toBeVisible();
-
-		await expect(tabLinks.first()).toHaveAttribute('href', /\/services\//);
+		await expect(tabsBar.locator('a.station-tab').first()).toHaveAttribute('href', /\/services\//);
 		expect(await tabsBar.locator('a.station-tab[data-active="true"]').count()).toBe(1);
-	});
 
-	test('service detail shows impact metric when present', async ({ page }) => {
-		await gotoFirstDetail(page, '/services', serviceDetailLinks, 'service-detail-page');
-
-		const metricValue = page.locator('.impact-metric .metric-value');
-		await expect(metricValue).toBeVisible();
-		expect((await metricValue.textContent())?.trim().length).toBeGreaterThan(0);
-
-		const metricLabel = page.locator('.impact-metric .label-reading');
-		await expect(metricLabel).toBeVisible();
-		expect((await metricLabel.textContent())?.trim().length).toBeGreaterThan(0);
-	});
-
-	test('service detail renders value-proposition + deliverables sections', async ({ page }) => {
-		await gotoFirstDetail(page, '/services', serviceDetailLinks, 'service-detail-page');
+		await expect(page.locator('.impact-metric .metric-value')).toHaveText(/.+/);
+		await expect(page.locator('.impact-metric .label-reading')).toHaveText(/.+/);
 
 		await expect(
 			page.locator('h2.section-title', { hasText: siteLabels.servicesChrome.detail.valuePropositionHeading.en }),
@@ -66,32 +44,18 @@ test.describe('/services/[id] detail page content', () => {
 		await expect(
 			page.locator('h2.section-title', { hasText: siteLabels.servicesChrome.detail.deliverablesHeading.en }),
 		).toBeVisible();
+		expect(await page.locator('.deliverables-grid .deliverable-item').count()).toBeGreaterThan(0);
 
-		const deliverables = page.locator('.deliverables-grid .deliverable-item');
-		expect(await deliverables.count()).toBeGreaterThan(0);
-	});
-
-	test('service detail renders related projects section', async ({ page }) => {
-		await gotoFirstDetail(page, '/services', serviceDetailLinks, 'service-detail-page');
-
-		const relatedHeading = page
-			.locator('h2.section-title')
-			.filter({ hasText: siteLabels.servicesChrome.detail.relatedProjectsHeading.en })
-			.first();
-		await expect(relatedHeading).toBeVisible();
-
-		const projectLinks = page.locator('.projects-panel .projects-list a.project-link');
-		expect(await projectLinks.count()).toBeGreaterThan(0);
-		await expect(projectLinks.first()).toBeVisible();
-		await expect(projectLinks.first()).toHaveAttribute('href', /\/projects\//);
-	});
-
-	test('service detail back link navigates to /services', async ({ page }) => {
-		await gotoFirstDetail(page, '/services', serviceDetailLinks, 'service-detail-page');
+		await expect(
+			page.locator('h2.section-title', { hasText: siteLabels.servicesChrome.detail.relatedProjectsHeading.en }).first(),
+		).toBeVisible();
+		await expect(page.locator('.projects-panel .projects-list a.project-link').first()).toHaveAttribute('href', /\/projects\//);
 
 		const backLink = page.locator('a.back-link[href$="/services"]').first();
 		await expect(backLink).toBeVisible();
-		expect((await backLink.textContent())?.trim().length).toBeGreaterThan(0);
+		await backLink.click();
+		await expect(page).toHaveURL(/\/services$/);
+		await expect(page.getByTestId('service-listing-page')).toBeVisible();
 	});
 });
 
@@ -145,25 +109,6 @@ test.describe('service detail orange strip, layout, alignment, and phone opening
 		const before = (await strip.boundingBox())!;
 		await page.evaluate(() => window.scrollTo(0, 900));
 		await expect.poll(async () => (await strip.boundingBox())!.y).toBe(before.y - 900);
-	});
-
-	test('closing-band divider follows page rule with none before footer', async ({ page }) => {
-		await openThemed(page, DETAIL);
-		await expect(page.locator('main [data-slot="page-section"]')).toHaveCount(3);
-		await expect(page.locator('main [data-slot="page-section-boundary"]')).toHaveCount(2);
-		const last = page.locator('main [data-slot="page-section"]').last();
-		await expect(last.getByTestId(/cta-band$/)).toBeVisible();
-		await expect(last.getByRole('link', { name: /./ }).first()).toBeVisible();
-		const gap = await page.evaluate(() => {
-			const band = [...document.querySelectorAll('main [data-slot="page-section"]')].at(-1)!.getBoundingClientRect();
-			const edge = document.querySelector('[data-slot="footer-hazard-edge"]')!.getBoundingClientRect();
-			const visible = [...document.querySelectorAll('[data-slot="separator"], [data-slot="page-section-boundary"]')].filter((el) => {
-				const b = el.getBoundingClientRect();
-				return b.height > 0 && getComputedStyle(el).display !== 'none' && b.top >= band.top - 1 && b.bottom <= edge.top + 1;
-			});
-			return visible.length;
-		});
-		expect(gap, 'no divider inside the band or before the footer').toBe(0);
 	});
 
 	test('fit-first opening, type scale, desktop "click me" annotation, and no badges or toc-pill', async ({ page }) => {

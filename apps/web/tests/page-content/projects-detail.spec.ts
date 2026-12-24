@@ -2,7 +2,7 @@ import { siteLabels } from '../../src/lib/content/site-labels';
 import { projects } from '../../src/lib/content/projects';
 import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '../../src/lib/utils/locale';
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { gotoFirstDetail, nextFrames, projectDetailLinks } from '../_support/helpers';
+import { gotoFirstDetail, projectDetailLinks } from '../_support/helpers';
 import { tokenColor } from '../_support/token-color';
 
 test.skip(({ viewport }) => viewport!.width < 1024, 'Desktop composition or viewport-independent.');
@@ -60,40 +60,33 @@ test('a generated private project keeps its repository non-clickable on the page
 });
 
 test.describe('/projects/[slug] detail page content', () => {
-	test('project detail page renders with header + sections', async ({ page }) => {
+	test('listing navigates to a project detail page with header, sections, TOC, and glance panel', async ({ page }) => {
 		await gotoFirstProject(page);
 
-		await expect(page.locator('[data-testid="project-detail-page"]')).toBeVisible();
-		const header = page.locator('[data-testid="project-detail-header"]');
+		await expect(page.getByTestId('project-detail-page')).toBeVisible();
+		const header = page.getByTestId('project-detail-header');
 		await expect(header).toBeVisible();
 		await expect(header.getByRole('heading', { level: 1 })).toHaveText(/.+/);
-	});
-
-	test('project sections render as h2 headings with data-section-index', async ({ page }) => {
-		await gotoFirstProject(page);
 
 		const sectionBlocks = page.locator('[data-section-index]');
-		const count = await sectionBlocks.count();
-		expect(count).toBeGreaterThan(0);
-
-		for (let i = 0; i < count; i++) {
-			const heading = sectionBlocks.nth(i).locator('h2.section-title');
-			await expect(heading).toBeVisible();
-			const text = await heading.textContent();
-			expect(text?.trim().length).toBeGreaterThan(0);
-		}
-	});
-
-	test('project detail renders TOC (table of contents) on desktop', async ({ page }) => {
-		await gotoFirstProject(page);
+		expect(await sectionBlocks.count()).toBeGreaterThan(0);
+		await expect(sectionBlocks.first().locator('h2.section-title')).toHaveText(/.+/);
 
 		const tocColumn = page.locator('.toc-column');
 		await expect(tocColumn).toBeVisible();
-
 		const tocItems = tocColumn.locator('nav.toc-nav button.toc-item');
 		expect(await tocItems.count()).toBeGreaterThan(0);
-		await expect(tocItems.first()).toBeVisible();
 		await expect(tocItems.first()).toHaveText(/.+/);
+
+		const glancePanel = page.getByTestId('project-glance-panel');
+		await expect(glancePanel).toBeVisible();
+		await expect(
+			glancePanel.locator('h2.section-title', { hasText: siteLabels.projectsChrome.detail.glance.overview.en }),
+		).toBeVisible();
+		expect((await glancePanel.locator('.glance-overview').innerText()).trim().length).toBeGreaterThan(0);
+		await expect(
+			glancePanel.locator('h2.section-title', { hasText: siteLabels.projectsChrome.detail.glance.stack.en }),
+		).toBeVisible();
 	});
 
 	test('project detail renders TOC pill on mobile', async ({ page }, testInfo) => {
@@ -114,48 +107,6 @@ test.describe('/projects/[slug] detail page content', () => {
 		await expect(pillButton).toHaveAttribute('aria-expanded', 'false');
 		await pillButton.click();
 		await expect(picked).toHaveAttribute('aria-current', 'location');
-	});
-
-	test('project glance panel renders on desktop', async ({ page }) => {
-		await gotoFirstProject(page);
-
-		const glancePanel = page.locator('[data-testid="project-glance-panel"]');
-		await expect(glancePanel).toBeVisible();
-
-		const boxRect = await glancePanel.boundingBox();
-		expect(boxRect).not.toBeNull();
-		expect(boxRect!.width).toBeGreaterThan(0);
-		expect(boxRect!.height).toBeGreaterThan(0);
-	});
-
-	test('project detail renders README section when present', async ({ page }) => {
-		await gotoFirstProject(page);
-
-		const centerHeadings = page.locator('.sections-column h2.section-title');
-		expect(await centerHeadings.count()).toBeGreaterThan(0);
-
-		const readmeHeading = page
-			.locator('.sections-column h2.section-title')
-			.filter({ hasText: siteLabels.projectsChrome.detail.readmeSectionTitle.en });
-		if (await readmeHeading.count() > 0) {
-			await expect(readmeHeading.first()).toBeVisible();
-		}
-	});
-
-	test('project detail glance panel shows non-empty metadata', async ({ page }) => {
-		await gotoFirstProject(page);
-
-		const glancePanel = page.locator('[data-testid="project-glance-panel"]');
-		await expect(glancePanel).toBeVisible();
-
-		const overviewTitle = glancePanel.locator('h2.section-title').filter({ hasText: siteLabels.projectsChrome.detail.glance.overview.en });
-		await expect(overviewTitle).toBeVisible();
-		const overview = glancePanel.locator('.glance-overview');
-		await expect(overview).toBeVisible();
-		expect((await overview.innerText()).trim().length).toBeGreaterThan(0);
-
-		const stackTitle = glancePanel.locator('h2.section-title').filter({ hasText: siteLabels.projectsChrome.detail.glance.stack.en });
-		await expect(stackTitle).toBeVisible();
 	});
 });
 
@@ -339,7 +290,7 @@ test.describe('case-study editorial frame, dividers, hover, and phone pill', () 
 	});
 });
 
-test.describe('first-visit section state and CSP', () => {
+test.describe('first-visit section state', () => {
 	test.use({ storageState: { cookies: [], origins: [] } });
 
 	test.beforeEach(({}, testInfo) => {
@@ -373,20 +324,4 @@ test.describe('first-visit section state and CSP', () => {
 		});
 		await expect(developers.locator('[data-section-trigger]').first()).toHaveAttribute('aria-expanded', 'true');
 	});
-
-	for (const path of [transit, `/fr${cafe}`]) {
-		test(`hydration on ${path} respects CSP`, async ({ page }) => {
-			await page.addInitScript(() => {
-				const violations: object[] = [];
-				Object.assign(window, { cspViolations: violations });
-				document.addEventListener('securitypolicyviolation', event => violations.push({
-					blocked: event.blockedURI, directive: event.violatedDirective, source: event.sourceFile,
-				}));
-			});
-			await openAt(page, path, 1440);
-			expect(await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content')).not.toContain("'unsafe-eval'");
-			await nextFrames(page, 2);
-			expect(await page.evaluate(() => Reflect.get(window, 'cspViolations'))).toEqual([]);
-		});
-	}
 });

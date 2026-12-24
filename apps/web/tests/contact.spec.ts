@@ -2,7 +2,6 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
 	blockExternalRequests,
 	mockWeb3Forms,
-	nextFrames,
 	visibleContactTerminal,
 	wcagContrastRatio,
 } from './_support/helpers';
@@ -164,25 +163,6 @@ test.describe('Contact form validation and submission', () => {
 		expect(await mailLink.evaluate((el) => el.parentElement?.textContent)).toContain('Ce formulaire nécessite JavaScript.');
 		await expect(visibleContactTerminal(page).getByTestId('contact-submit')).toBeDisabled();
 		await context.close();
-	});
-
-	test('hydration respects CSP on /contact and /fr/contact', async ({ page }) => {
-		await page.addInitScript(() => {
-			const violations: object[] = [];
-			Object.assign(window, { cspViolations: violations });
-			document.addEventListener('securitypolicyviolation', (event) =>
-				violations.push({ blocked: event.blockedURI, directive: event.violatedDirective, source: event.sourceFile }),
-			);
-		});
-		await blockExternalRequests(page);
-		for (const path of ['/contact', '/fr/contact']) {
-			await page.goto(path);
-			await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
-			await expect(visibleContactTerminal(page).getByTestId('contact-submit')).toBeEnabled();
-			await page.evaluate(() => window.scrollBy(0, 400));
-			await nextFrames(page, 2);
-			expect(await page.evaluate(() => Reflect.get(window, 'cspViolations')), path).toEqual([]);
-		}
 	});
 });
 

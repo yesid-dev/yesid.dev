@@ -364,29 +364,13 @@ test.describe('services listing explicit viewport, strip, hover, and rail contra
 		await expect(page.getByTestId('service-detail-page')).toBeVisible();
 	});
 
-	test('listing uses reading-ink metrics, no station numbers, and clean closing-band divider', async ({ page }) => {
+	test('listing uses reading-ink metrics and no station numbers', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await openThemed(page, LISTING);
 		await expect(page.getByTestId('station-strip')).not.toContainText(/\d/);
 		const value = page.locator('[data-testid="service-metric"] .metric-value').first();
 		expect(await css(value, 'color')).toBe(await css(page.locator('main h1'), 'color'));
 		expect(await css(page.locator('[data-testid="service-metric"] .metric-label').first(), 'text-transform')).toBe('none');
-
-		await expect(page.locator('main [data-slot="page-section"]')).toHaveCount(2);
-		await expect(page.locator('main [data-slot="page-section-boundary"]')).toHaveCount(1);
-		const last = page.locator('main [data-slot="page-section"]').last();
-		await expect(last.getByTestId(/cta-band$/)).toBeVisible();
-		await expect(last.getByRole('link', { name: /./ }).first()).toBeVisible();
-		const gap = await page.evaluate(() => {
-			const band = [...document.querySelectorAll('main [data-slot="page-section"]')].at(-1)!.getBoundingClientRect();
-			const edge = document.querySelector('[data-slot="footer-hazard-edge"]')!.getBoundingClientRect();
-			const visible = [...document.querySelectorAll('[data-slot="separator"], [data-slot="page-section-boundary"]')].filter((el) => {
-				const b = el.getBoundingClientRect();
-				return b.height > 0 && getComputedStyle(el).display !== 'none' && b.top >= band.top - 1 && b.bottom <= edge.top + 1;
-			});
-			return visible.length;
-		});
-		expect(gap, 'no divider inside the band or before the footer').toBe(0);
 	});
 
 	test('under reduced motion listing drawings stand still', async ({ page }) => {

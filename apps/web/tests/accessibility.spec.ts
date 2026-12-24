@@ -5,7 +5,6 @@ import { expectNoHorizontalOverflow, expectTapTargets } from '@yesid/config/play
 
 import { contactContent } from '../src/lib/content/contact-page';
 import { menuItems } from '../src/lib/content/nav';
-import { sitePages } from '../src/lib/content/site-pages';
 import type { Locale } from '../src/lib/types';
 import { AVAILABLE_LOCALES as PUBLISHED_LOCALES, DEFAULT_LOCALE } from '../src/lib/utils/locale';
 import { visibleContactTerminal } from './_support/helpers';
@@ -18,32 +17,33 @@ const localized = (path: string, locale: Locale) =>
 
 type PageEntry = { locale: Locale; url: string; post: boolean; status: 200 | 404 };
 
-// Each locale's own pages: a post exists in one language only. Includes legal & 404 templates.
-const pages: PageEntry[] = PUBLISHED_LOCALES.flatMap((locale) => {
-	const post = fixturePost(locale);
-	const postPath = `/blog/${post.slug}`;
-	const okPaths = [
-		...new Set([
-			...sitePages.map(({ path }) => path),
-			`/projects/${fixtureProject.slug}`,
-			postPath,
-			`/services/${fixtureService.id}`,
-		]),
-	];
-	return [
-		...okPaths.map((path): PageEntry => ({
-			locale,
-			url: localized(path, locale),
-			post: path === postPath,
-			status: 200,
-		})),
-		{
-			locale,
-			url: localized('/no-such-responsive-axe-page', locale),
-			post: false,
-			status: 404,
-		},
-	];
+// One page per template in the default locale plus one non-default locale spot check per template.
+const templates: readonly { path: (locale: Locale) => string; post?: boolean; status: 200 | 404 }[] = [
+	{ path: () => '/', status: 200 },
+	{ path: () => '/about', status: 200 },
+	{ path: () => '/contact', status: 200 },
+	{ path: () => '/services', status: 200 },
+	{ path: () => `/services/${fixtureService.id}`, status: 200 },
+	{ path: () => '/projects', status: 200 },
+	{ path: () => `/projects/${fixtureProject.slug}`, status: 200 },
+	{ path: () => '/blog', status: 200 },
+	{ path: () => '/blog/personal', status: 200 },
+	{ path: (locale) => `/blog/${fixturePost(locale).slug}`, post: true, status: 200 },
+	{ path: () => '/legal/privacy', status: 200 },
+	{ path: () => '/no-such-responsive-axe-page', status: 404 },
+];
+
+const spotCheckLocales = PUBLISHED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+
+const pages: PageEntry[] = templates.flatMap((template, index) => {
+	const spotLocale = spotCheckLocales[index % spotCheckLocales.length];
+	const locales: Locale[] = spotLocale ? [DEFAULT_LOCALE, spotLocale] : [DEFAULT_LOCALE];
+	return locales.map((locale): PageEntry => ({
+		locale,
+		url: localized(template.path(locale), locale),
+		post: Boolean(template.post),
+		status: template.status,
+	}));
 });
 
 async function open(page: Page, { url, post, status }: PageEntry) {

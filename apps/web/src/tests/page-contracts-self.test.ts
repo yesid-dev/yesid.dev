@@ -42,7 +42,7 @@ function validHtml() {
 </html>`;
 }
 
-describe('page-contracts validator self-tests', () => {
+describe('page-contracts validator', () => {
 	let fixtureDirectory: string;
 	let fixtureRoot: URL;
 
@@ -62,46 +62,28 @@ describe('page-contracts validator self-tests', () => {
 	const imageDocument = (path: string) =>
 		parseDocument(`<head><meta property="og:image" content="https://yesid.dev${path}"></head>`);
 
-	it('accepts a valid mirrored share image', async () => {
+	it('accepts valid share image bytes and rejects missing or non-image files', async () => {
 		await expect(imageContract(imageDocument('/cover.png'), [fixtureRoot])).resolves.toBeUndefined();
-	});
-
-	it('rejects a missing mirrored share image', async () => {
-		await expect(imageContract(imageDocument('/missing-image.png'), [fixtureRoot])).rejects.toMatchObject({
+		await expect(imageContract(imageDocument('/missing.png'), [fixtureRoot])).rejects.toMatchObject({
 			code: 'ENOENT',
 		});
-	});
-
-	it('rejects non-image bytes in a mirrored share image', async () => {
 		await expect(imageContract(imageDocument('/broken.png'), [fixtureRoot])).rejects.toThrow(/not image bytes/);
 	});
 
-	const duplicateHeadValues: [string, string][] = [
-		['canonical', '<link rel="canonical" href="https://yesid.dev/conflicting">'],
-		['description', '<meta name="description" content="Conflicting description">'],
-		['robots', '<meta name="robots" content="noindex">'],
-		['OG image alt', '<meta property="og:image:alt" content="Conflicting image">'],
-		['Twitter image alt', '<meta name="twitter:image:alt" content="Conflicting image">'],
-		['JSON-LD', '<script type="application/ld+json">{"@graph":[]}</script>'],
-		['OG image', '<meta property="og:image" content="https://yesid.dev/missing-image.png">'],
-		['OG width', '<meta property="og:image:width" content="13">'],
-		['OG height', '<meta property="og:image:height" content="13">'],
-	];
+	it('accepts a valid head and rejects duplicated tags in head or body', () => {
+		const valid = parseDocument(validHtml());
+		expect(() => headContract(valid, rootEntry)).not.toThrow();
 
-	it.each(duplicateHeadValues)('fails when %s is duplicated in head', async (_name, markup) => {
-		const document = parseDocument(validHtml());
-		tags(document, 'head')[0].children.push(...parseDocument(markup).children);
-		await expect(async () => {
-			headContract(document, rootEntry);
-			await imageContract(document, [fixtureRoot]);
-		}).rejects.toThrow(/exactly one/);
-	});
-
-	it('fails when a conflicting canonical appears in the body', () => {
-		const document = parseDocument(validHtml());
-		tags(document, 'body')[0].children.push(
+		const duplicateInHead = parseDocument(validHtml());
+		tags(duplicateInHead, 'head')[0].children.push(
 			...parseDocument('<link rel="canonical" href="https://yesid.dev/conflicting">').children,
 		);
-		expect(() => headContract(document, rootEntry)).toThrow(/exactly one/);
+		expect(() => headContract(duplicateInHead, rootEntry)).toThrow(/exactly one/);
+
+		const duplicateInBody = parseDocument(validHtml());
+		tags(duplicateInBody, 'body')[0].children.push(
+			...parseDocument('<link rel="canonical" href="https://yesid.dev/conflicting">').children,
+		);
+		expect(() => headContract(duplicateInBody, rootEntry)).toThrow(/exactly one/);
 	});
 });

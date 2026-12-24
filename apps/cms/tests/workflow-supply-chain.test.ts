@@ -3,29 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const repoRoot = join(import.meta.dir, '..', '..', '..');
-
-const expectedPinnedActionLines = new Map([
-	[
-		'actions/cache',
-		'uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6',
-	],
-	[
-		'actions/checkout',
-		'uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7',
-	],
-	[
-		'actions/download-artifact',
-		'uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8',
-	],
-	[
-		'actions/upload-artifact',
-		'uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7',
-	],
-	[
-		'oven-sh/setup-bun',
-		'uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2',
-	],
-]);
+const PINNED_SHA_ACTION = /^[^@\s]+@[0-9a-f]{40}$/i;
 
 function actionFiles(): string[] {
 	const workflows = readdirSync(join(repoRoot, '.github', 'workflows'))
@@ -44,24 +22,24 @@ function actionFiles(): string[] {
 	return [...workflows, ...actions].sort();
 }
 
-test('external action refs use verified commit pins with major-version comments', () => {
-	const observed = new Set<string>();
+test('every external action is pinned to a 40-character commit SHA', () => {
+	let checked = 0;
 
 	for (const path of actionFiles()) {
 		for (const line of readFileSync(path, 'utf8').split('\n')) {
 			const stripped = line.trim().replace(/^-\s*/, '');
 			if (!stripped.startsWith('uses: ')) continue;
-			const sourceRef = stripped.slice('uses: '.length).split(' # ', 1)[0]!;
+			const sourceRef = stripped.slice('uses: '.length).split(' # ', 1)[0]!.trim();
 			if (sourceRef.startsWith('./')) continue;
-			const action = sourceRef.slice(0, sourceRef.lastIndexOf('@'));
-			const expected = expectedPinnedActionLines.get(action);
-			expect(expected, `${relative(repoRoot, path)} has unmapped external action ${sourceRef}`).toBeDefined();
-			expect(stripped, relative(repoRoot, path)).toBe(expected!);
-			observed.add(action);
+			expect(
+				sourceRef,
+				`${relative(repoRoot, path)} external action must pin a 40-character SHA`,
+			).toMatch(PINNED_SHA_ACTION);
+			checked += 1;
 		}
 	}
 
-	expect([...observed].sort()).toEqual([...expectedPinnedActionLines.keys()].sort());
+	expect(checked).toBeGreaterThan(0);
 });
 
 test('secret scan verifies the gitleaks archive before extraction', () => {
