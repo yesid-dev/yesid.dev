@@ -16,7 +16,7 @@ export function load({ params = {} }: { params?: { lang?: string } }) {
 	// Home cards show three key "At a glance" facts; summaries omit the case study body.
 	const featuredFacts = Object.fromEntries(
 		featuredProjects.map((project) => {
-			const description = catalog.projects.bySlug(project.slug)?.description;
+			const description = catalog.projects.find(project.slug, locale)?.description;
 			return [
 				project.slug,
 				description ? keyGlanceFacts(description, locale, HOME_CARD_KEY_FACTS[project.slug]) : [],

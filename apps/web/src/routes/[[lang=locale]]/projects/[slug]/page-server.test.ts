@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Project } from '#lib/types.ts';
+import type { Project, Service } from '#lib/types.ts';
 import type { ReadmeSegment } from '#lib/utils/code-fences.ts';
 import { projects } from '#lib/content/projects.ts';
-import { projectFactory } from '../../../../tests/factories';
+import { projectFactory, serviceFactory } from '../../../../tests/factories';
 
 import { createContentCatalog } from '#lib/catalog/index.ts';
 
@@ -28,13 +28,20 @@ function project(readmeUrl?: string): Project {
 	});
 }
 
-async function loadProject(selected: Project, fetcher: typeof globalThis.fetch) {
+async function loadProject(selected: Project, fetcher: typeof globalThis.fetch, services: readonly Service[] = []) {
 	return load({
 		params: { slug: selected.slug },
 		fetch: fetcher,
 		url: new URL(`https://yesid.dev/projects/${selected.slug}`),
-	}, createContentCatalog({ projects: [selected], services: [] }));
+	}, createContentCatalog({ projects: [selected], services }));
 }
+
+it('offers related services only when their pages are available', async () => {
+	const selected = projectFactory.build({ slug: 'related', relatedServices: ['shown', 'hidden'], sections: [] });
+	const rows = [serviceFactory.build({ id: 'shown' }), serviceFactory.build({ id: 'hidden', visible: false })];
+	const result = await loadProject(selected, vi.fn<typeof globalThis.fetch>(), rows);
+	expect(result.services.map((service) => service.id)).toEqual(['shown']);
+});
 
 function loggedWarnings(): string {
 	return warnSpy.mock.calls.flat().map(String).join('\n');

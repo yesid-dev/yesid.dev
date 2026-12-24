@@ -9,9 +9,9 @@ export const entries = legalEntries;
 export const prerender = entries().length > 0;
 
 export function load({ params }: { params: { slug: string; lang?: string } }) {
-	const legalPage = catalog.legal.bySlug(params.slug);
-	if (!legalPage) error(404, 'Legal page not found');
 	const locale = localeFromParams(params);
+	const legalPage = catalog.legal.find(params.slug, locale);
+	if (!legalPage) error(404, 'Legal page not found');
 	return {
 		legalPage,
 		preparedTables: prepareTableBlocks(resolveLocale(legalPage.body, locale)),

@@ -220,8 +220,8 @@ function fitDescriptionForSeo(
 
 export function servicesIdSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const service = content.services.byId(params.id);
-	if (!service) throw new Error(`Unknown service id: ${params.id}`);
+	const service = content.services.find(params.id, locale);
+	if (!service) throw new Error(`No available service: ${params.id} (${locale})`);
 	const canonicalUrl = canonicalFor(`/services/${service.id}`, locale);
 	const seo: PageSeo = {
 		title: appendBrandPerLocale(service.title, siteMeta.name),
@@ -255,8 +255,8 @@ export function servicesIdSeoFactory(args: FactoryArgs): PageSeo {
 
 export function projectsSlugSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const project = content.projects.bySlug(params.slug);
-	if (!project) throw new Error(`Unknown project slug: ${params.slug}`);
+	const project = content.projects.find(params.slug, locale);
+	if (!project) throw new Error(`No available project: ${params.slug} (${locale})`);
 	const descriptionFor = (language: Locale) =>
 		projectCopy(project, language, siteSeoDefaults.defaultDescription).description;
 	const desc = { en: descriptionFor('en'), fr: descriptionFor('fr'), es: descriptionFor('es') };
@@ -290,12 +290,9 @@ export function projectsSlugSeoFactory(args: FactoryArgs): PageSeo {
 
 export function blogSlugSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const post = content.blog.bySlug(params.slug);
+	const post = content.blog.find(params.slug, locale);
 	const posts = content.blog.all();
-	if (!post) throw new Error(`Unknown blog slug: ${params.slug}`);
-	if (!content.isAvailable({ kind: 'post', entity: post }, locale)) {
-		throw new Error(`Blog slug ${params.slug} is not available in locale ${locale}`);
-	}
+	if (!post) throw new Error(`No available post: ${params.slug} (${locale})`);
 	const translationVariants = findBlogTranslationVariants(posts, post.translationKey);
 	if (!translationVariants[post.lang]) {
 		throw new Error(`Unknown blog translation group: ${post.translationKey}`);
@@ -363,8 +360,8 @@ function legalDescriptionFor(doc: { blocks: Array<{ type: string; data: unknown 
 
 export function legalSlugSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const page = content.legal.bySlug(params.slug);
-	if (!page) throw new Error(`Unknown legal slug: ${params.slug}`);
+	const page = content.legal.find(params.slug, locale);
+	if (!page) throw new Error(`No available legal page: ${params.slug} (${locale})`);
 	const canonicalUrl = canonicalFor(`/legal/${page.slug}`, locale);
 	const enDescription = legalDescriptionFor(page.body.en);
 	const frDescription = legalDescriptionFor(page.body.fr);

@@ -7,7 +7,7 @@ import { projects } from '#lib/content/projects.ts';
 import { createOgCardRenderer } from './render';
 import { inlinedOgFontFiles } from './font-files';
 import { escapeXml } from './card';
-import { loadOgTitle } from './load-title';
+import { loadOgCard } from './load-title';
 import { render } from 'svelte/server';
 import { SeoHead } from '@yesid/ui/head';
 import { seoHeadProps } from '#lib/seo/site.ts';
@@ -24,7 +24,7 @@ const oneLiner = {
 function outputs(project: ReturnType<typeof projectFactory.build>, locale: typeof locales[number]) {
 	const catalog = createContentCatalog({ projects: [project] });
 	const seo = projectsSlugSeoFactory({ params: { slug: project.slug }, locale, catalog, siteMeta: catalog.meta.site(), siteSeoDefaults: catalog.meta.siteSeoDefaults() });
-	const card = loadOgTitle('project', project.slug, locale, { projects: [project] });
+	const card = loadOgCard('project', project.slug, locale, catalog);
 	return { seo, card };
 }
 describe('CMS project share copy', () => {

@@ -13,8 +13,8 @@ export async function load(
 	catalog: ContentCatalog = defaultCatalog,
 ) {
 	const locale = localeFromParams(params);
-	const post = catalog.blog.bySlug(params.slug);
-	if (!post || !catalog.isAvailable({ kind: 'post', entity: post }, locale)) {
+	const post = catalog.blog.find(params.slug, locale);
+	if (!post) {
 		error(404, 'Post not found');
 	}
 

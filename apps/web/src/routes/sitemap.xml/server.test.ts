@@ -12,6 +12,7 @@ import { sitePages } from '#lib/content/site-pages.ts';
 import { canonicalFor } from '#lib/seo/site.ts';
 import { catalog } from '#lib/catalog/index.ts';
 import type { BlogPost } from '#lib/types.ts';
+import { createContentCatalog } from '#lib/catalog/index.ts';
 
 function fingerprint(body: string) {
 	return {
@@ -219,7 +220,7 @@ describe('_buildSitemapEntries: site pages registry gating', () => {
 	}
 
 	it('full registry includes every static route', () => {
-		const paths = pathnamesOf(_buildSitemapEntries({ pages: sitePages }));
+		const paths = pathnamesOf(_buildSitemapEntries(createContentCatalog({ pages: sitePages })));
 		for (const p of ['/', '/about', '/contact', '/services', '/projects', '/blog', '/blog/personal']) {
 			expect(paths).toContain(p);
 		}
@@ -227,7 +228,7 @@ describe('_buildSitemapEntries: site pages registry gating', () => {
 
 	it('archiving /blog drops the listing and its posts, but keeps /blog/personal', () => {
 		const registry = sitePages.filter((p) => p.path !== '/blog');
-		const paths = pathnamesOf(_buildSitemapEntries({ pages: registry }));
+		const paths = pathnamesOf(_buildSitemapEntries(createContentCatalog({ pages: registry })));
 
 		expect(paths).not.toContain('/blog');
 		expect(paths.filter((p) => p.startsWith('/blog/'))).toEqual(['/blog/personal']);
@@ -235,7 +236,7 @@ describe('_buildSitemapEntries: site pages registry gating', () => {
 
 	it('archiving /services drops the listing and every service detail page', () => {
 		const registry = sitePages.filter((p) => p.path !== '/services');
-		const paths = pathnamesOf(_buildSitemapEntries({ pages: registry }));
+		const paths = pathnamesOf(_buildSitemapEntries(createContentCatalog({ pages: registry })));
 
 		expect(paths).not.toContain('/services');
 		expect(paths.some((p) => p.startsWith('/services/'))).toBe(false);
@@ -245,14 +246,14 @@ describe('_buildSitemapEntries: site pages registry gating', () => {
 
 	it('archiving a freeform page drops exactly that path', () => {
 		const registry = sitePages.filter((p) => p.path !== '/about');
-		const paths = pathnamesOf(_buildSitemapEntries({ pages: registry }));
+		const paths = pathnamesOf(_buildSitemapEntries(createContentCatalog({ pages: registry })));
 
 		expect(paths).not.toContain('/about');
 		expect(paths).toContain('/contact');
 	});
 
 	it('/ stays in the sitemap regardless (system root always resolves)', () => {
-		const paths = pathnamesOf(_buildSitemapEntries({ pages: [] }));
+		const paths = pathnamesOf(_buildSitemapEntries(createContentCatalog({ pages: [] })));
 		expect(paths).toContain('/');
 	});
 });

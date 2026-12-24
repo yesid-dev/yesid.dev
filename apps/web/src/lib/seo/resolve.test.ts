@@ -71,7 +71,7 @@ describe('resolvePageSeo', () => {
 
 	it('throws on an unknown route id or unknown slug', () => {
 		expect(() => resolvePageSeo('/definitely-not-a-route', 'en')).toThrow(/Unknown route id/);
-		expect(() => resolvePageSeo('/blog/[slug]', 'en', { slug: 'not-a-real-post' })).toThrow(/Unknown blog slug/);
+		expect(() => resolvePageSeo('/blog/[slug]', 'en', { slug: 'not-a-real-post' })).toThrow(/No available post/);
 	});
 
 	it('returns 404 entry with noIndex: true and no jsonLd', () => {

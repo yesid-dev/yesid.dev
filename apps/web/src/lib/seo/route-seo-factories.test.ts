@@ -292,7 +292,7 @@ describe('blogSlugSeoFactory', () => {
 					siteMeta,
 					siteSeoDefaults,
 				}),
-			).toThrow('is not available in locale fr');
+			).toThrow(/No available post: .* \(fr\)/);
 		},
 	);
 
@@ -321,7 +321,7 @@ describe('blogSlugSeoFactory', () => {
 				siteMeta,
 				siteSeoDefaults,
 			}),
-		).toThrow('is not available in locale fr');
+		).toThrow(/No available post: .* \(fr\)/);
 	});
 });
 

@@ -1,5 +1,4 @@
-import { type AvailabilityContext } from '#lib/catalog/availability.ts';
-import { createContentCatalog } from '#lib/catalog/index.ts';
+import type { ContentCatalog } from '#lib/catalog/index.ts';
 import type { Locale } from '#lib/types.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import type { OgCard } from './card';
@@ -10,38 +9,36 @@ export type OgType = 'blog' | 'project';
 
 const PROJECT_EYEBROW: Record<Locale, string> = { en: 'PROJECT', fr: 'PROJET', es: 'PROYECTO' };
 
-// Pulls the card copy for a (type, slug) pair from the content catalog.
-// Returns null on miss, empty title, or any catalog error. The endpoint
-// turns any null into a build-stopping [og] throw during prerender.
-export function loadOgTitle(
-	type: OgType,
-	slug: string,
-	locale: Locale,
-	context: AvailabilityContext = {},
-): OgCard | null {
-	const catalog = createContentCatalog(context);
-	try {
-		if (type === 'blog') {
-			const post = catalog.blog.bySlug(slug);
-			const title = post?.title?.trim();
-			if (!post || !title || !catalog.isAvailable({ kind: 'post', entity: post }, post.lang)) return null;
-			return { eyebrow: 'BLOG', title, cta: SHARE_CTA.blog.label[post.lang], ctaTone: SHARE_CTA.blog.tone };
-		}
-
-		const project = catalog.projects.bySlug(slug);
-		if (!project || !catalog.isAvailable({ kind: 'project', entity: project }, locale)) return null;
-		const resolved = resolveLocale(project.title, locale);
-		if (!resolved) return null;
-		const { line: subtitle } = projectCopy(project, locale, catalog.meta.siteSeoDefaults().defaultDescription);
+/**
+ * The share card copy of an available post or project, or undefined when there is none.
+ * An available entity without a title throws, so prerender stops instead of writing a blank card.
+ */
+export function loadOgCard(type: OgType, slug: string, locale: Locale, content: ContentCatalog): OgCard | undefined {
+	if (type === 'blog') {
+		const post = content.blog.find(slug);
+		if (!post) return undefined;
 		return {
-			eyebrow: PROJECT_EYEBROW[locale],
-			title: resolved,
-			...(subtitle && { subtitle, fullSubtitle: true }),
-			cta: SHARE_CTA.project.label[locale],
-			ctaTone: SHARE_CTA.project.tone,
+			eyebrow: 'BLOG',
+			title: requireTitle(post.title, type, slug, post.lang),
+			cta: SHARE_CTA.blog.label[post.lang],
+			ctaTone: SHARE_CTA.blog.tone,
 		};
-	} catch (err) {
-		console.error('[og]', type, slug, err);
-		return null;
 	}
+
+	const project = content.projects.find(slug, locale);
+	if (!project) return undefined;
+	const { line: subtitle } = projectCopy(project, locale, content.meta.siteSeoDefaults().defaultDescription);
+	return {
+		eyebrow: PROJECT_EYEBROW[locale],
+		title: requireTitle(resolveLocale(project.title, locale), type, slug, locale),
+		...(subtitle && { subtitle, fullSubtitle: true }),
+		cta: SHARE_CTA.project.label[locale],
+		ctaTone: SHARE_CTA.project.tone,
+	};
+}
+
+function requireTitle(title: string, type: OgType, slug: string, locale: Locale): string {
+	const text = title.trim();
+	if (!text) throw new Error(`[og] missing title for ${type}: "${slug}" (${locale})`);
+	return text;
 }

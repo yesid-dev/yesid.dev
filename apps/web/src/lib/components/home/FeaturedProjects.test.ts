@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/svelte';
 import FeaturedProjects, { cardsPerView } from './FeaturedProjects.svelte';
 import { proofReelContent } from '#lib/content/site-content.ts';
-import { getFeaturedProjects } from '#lib/catalog/index.ts';
+import { catalog } from '#lib/catalog/index.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import type { Project } from '#lib/types.ts';
 import { projectFactory } from '../../../tests/factories';
@@ -15,7 +15,7 @@ vi.mock('#lib/directus/assets.ts', () => ({
 	}),
 }));
 
-const resolvedProjects: readonly Project[] = getFeaturedProjects().filter((project) => project.slug !== 'transit-data-pipeline');
+const resolvedProjects: readonly Project[] = catalog.projects.featured().map((project) => catalog.projects.find(project.slug)!).filter((project) => project.slug !== 'transit-data-pipeline');
 const expectedCount = resolvedProjects.length;
 const renderProps = { proofReel: proofReelContent, projects: resolvedProjects };
 

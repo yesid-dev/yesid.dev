@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { projects } from '#lib/content/projects.ts';
 import { blogPosts } from '#lib/content/blog.ts';
-import { loadOgTitle } from './load-title';
+import { createContentCatalog, type CatalogSource } from '#lib/catalog/index.ts';
+import type { Locale } from '#lib/types.ts';
+import { loadOgCard as load, type OgType } from './load-title';
+
+const loadOgCard = (type: OgType, slug: string, locale: Locale, source: CatalogSource) =>
+	load(type, slug, locale, createContentCatalog(source));
 
 const project = {
 	...projects[0]!,
@@ -16,19 +21,19 @@ const post = { ...blogPosts[0]!, slug: 'fixture-post', title: 'Article français
 
 describe('OG titles from catalog fixtures', () => {
 	it('uses the native language carried by a blog slug', () => {
-		expect(loadOgTitle('blog', post.slug, 'en', { posts: [post] })).toEqual({
+		expect(loadOgCard('blog', post.slug, 'en', { posts: [post] })).toEqual({
 			eyebrow: 'BLOG',
 			title: 'Article français',
 			cta: 'Lire l’article',
 			ctaTone: 'action',
 		});
 	});
-	it('returns null for unknown posts and projects', () => {
-		expect(loadOgTitle('blog', 'missing', 'en', { posts: [] })).toBeNull();
-		expect(loadOgTitle('project', 'missing', 'en', { projects: [] })).toBeNull();
+	it('has no card for unknown posts and projects', () => {
+		expect(loadOgCard('blog', 'missing', 'en', { posts: [] })).toBeUndefined();
+		expect(loadOgCard('project', 'missing', 'en', { projects: [] })).toBeUndefined();
 	});
 	it('localizes project titles and eyebrows', () => {
-		expect(loadOgTitle('project', project.slug, 'fr', { projects: [project] })).toEqual({
+		expect(loadOgCard('project', project.slug, 'fr', { projects: [project] })).toEqual({
 			eyebrow: 'PROJET',
 			title: 'Projet français',
 			subtitle: project.oneLiner.fr,
@@ -39,24 +44,24 @@ describe('OG titles from catalog fixtures', () => {
 	});
 	it.each([undefined, '', '   '])('falls back to English for missing French copy %s', (fr) => {
 		expect(
-			loadOgTitle('project', project.slug, 'fr', {
+			loadOgCard('project', project.slug, 'fr', {
 				projects: [{ ...project, title: { en: 'English project', fr } }],
 			}),
 		).toMatchObject({ eyebrow: 'PROJET', title: 'English project' });
 	});
-	it('returns null for private or unavailable-locale rows', () => {
-		expect(loadOgTitle('project', project.slug, 'en', { projects: [{ ...project, status: 'private' }] })).toBeNull();
-		expect(loadOgTitle('project', project.slug, 'fr', { projects: [project], locales: ['en'] })).toBeNull();
-		expect(loadOgTitle('blog', post.slug, 'en', { posts: [post], locales: ['en'] })).toBeNull();
+	it('has no card for private or unavailable-locale rows', () => {
+		expect(loadOgCard('project', project.slug, 'en', { projects: [{ ...project, status: 'private' }] })).toBeUndefined();
+		expect(loadOgCard('project', project.slug, 'fr', { projects: [project], locales: ['en'] })).toBeUndefined();
+		expect(loadOgCard('blog', post.slug, 'en', { posts: [post], locales: ['en'] })).toBeUndefined();
 	});
 	it('keeps wip project cards available without a marker', () => {
 		expect(
-			loadOgTitle('project', project.slug, 'en', { projects: [{ ...project, status: 'wip' }] }),
+			loadOgCard('project', project.slug, 'en', { projects: [{ ...project, status: 'wip' }] }),
 		).toMatchObject({ eyebrow: 'PROJECT', title: 'English project' });
 	});
-	it('returns null for empty titles so the endpoint can stop the build', () => {
-		expect(loadOgTitle('project', project.slug, 'en', { projects: [{ ...project, title: { en: '' } }] })).toBeNull();
-		expect(loadOgTitle('blog', post.slug, 'fr', { posts: [{ ...post, title: '' }] })).toBeNull();
-		expect(loadOgTitle('blog', post.slug, 'fr', { posts: [{ ...post, title: '   ' }] })).toBeNull();
+	it('stops the build for an available entity without a title', () => {
+		expect(() => loadOgCard('project', project.slug, 'en', { projects: [{ ...project, title: { en: '' } }] })).toThrow(/missing title/);
+		expect(() => loadOgCard('blog', post.slug, 'fr', { posts: [{ ...post, title: '' }] })).toThrow(/missing title/);
+		expect(() => loadOgCard('blog', post.slug, 'fr', { posts: [{ ...post, title: '   ' }] })).toThrow(/missing title/);
 	});
 });

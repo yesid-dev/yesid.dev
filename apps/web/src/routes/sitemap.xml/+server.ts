@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
-import { createContentCatalog } from '#lib/catalog/index.ts';
+import { catalog, type ContentCatalog } from '#lib/catalog/index.ts';
 import { AVAILABLE_LOCALES, canonicalFor, DEFAULT_LOCALE } from '#lib/seo/site.ts';
-import { STATIC_PAGE_PATHS, type AvailabilityContext } from '#lib/catalog/availability.ts';
+import { STATIC_PAGE_PATHS } from '#lib/catalog/availability.ts';
 import { groupBlogTranslations } from '#lib/blog/translations.ts';
 import type { BlogPost, Locale } from '#lib/types.ts';
 import { emitAlternateSitemapEntries, emitSitemapDocument } from '@yesid/seo-kit/sitemap';
@@ -55,9 +55,8 @@ export function _blogUrlEntries(
 export { emitSitemapDocument as _emitSitemapDocument };
 
 // Filter every candidate through the site pages registry so archived pages leave the sitemap on the same rebuild.
-export function _buildSitemapEntries(context: AvailabilityContext = {}): string[] {
+export function _buildSitemapEntries(content: ContentCatalog = catalog): string[] {
 	const entries: string[] = [];
-	const content = createContentCatalog(context);
 	const locales = content.locales;
 	const pushIfPublished = (path: string, variants: readonly Locale[] = locales) => {
 		if (content.isPathPublished(path) && variants.length) entries.push(...urlEntries(path, variants));
@@ -67,29 +66,18 @@ export function _buildSitemapEntries(context: AvailabilityContext = {}): string[
 		pushIfPublished(path);
 	}
 
-	for (const project of new Map(
-		locales.flatMap((locale) =>
-			content.projects.available(locale).map((project) => [project.slug, project] as const),
-		),
-	).values()) {
-		pushIfPublished(
-			`/projects/${project.slug}`,
-			locales.filter((locale) => content.isAvailable({ kind: 'project', entity: project }, locale)),
-		);
+	const projectSlugs = new Set(
+		locales.flatMap((locale) => content.projects.available(locale).map((project) => project.slug)),
+	);
+	for (const slug of projectSlugs) {
+		pushIfPublished(`/projects/${slug}`, locales.filter((locale) => content.projects.find(slug, locale)));
 	}
 
-	const services = [
-		...new Map(
-			locales.flatMap((locale) =>
-				content.services.available(locale).map((service) => [service.id, service] as const),
-			),
-		).values(),
-	];
-	for (const service of services) {
-		pushIfPublished(
-			`/services/${service.id}`,
-			locales.filter((locale) => content.isAvailable({ kind: 'service', entity: service }, locale)),
-		);
+	const serviceIds = new Set(
+		locales.flatMap((locale) => content.services.available(locale).map((service) => service.id)),
+	);
+	for (const id of serviceIds) {
+		pushIfPublished(`/services/${id}`, locales.filter((locale) => content.services.find(id, locale)));
 	}
 
 	for (const page of content.legal.all()) {

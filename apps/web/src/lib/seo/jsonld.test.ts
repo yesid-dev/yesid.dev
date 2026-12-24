@@ -258,7 +258,7 @@ describe('buildServiceNode', () => {
 describe('buildCreativeWorkNode', () => {
 	const firstProject = () => {
 		const [summary] = catalog.projects.available();
-		return summary && catalog.projects.bySlug(summary.slug);
+		return summary && catalog.projects.find(summary.slug);
 	};
 
 	it('produces a Zod-parseable CreativeWork with locale-aware @id and no dates', () => {
