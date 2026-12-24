@@ -30,7 +30,7 @@ describe('HeroContentSchema', () => {
 	});
 
 	it('rejects missing required field', () => {
-		const { subtitle: _omit, ...bad } = valid;
+		const { opening: _omit, ...bad } = valid;
 		expect(() => HeroContentSchema.parse(bad)).toThrow();
 	});
 });

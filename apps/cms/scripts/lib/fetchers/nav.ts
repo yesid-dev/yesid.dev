@@ -34,7 +34,6 @@ export interface DirectusNavLinkRow {
 	status: 'draft' | 'published' | 'archived';
 	placement: 'header' | 'footer' | 'menu';
 	href: string;
-	priority: number;
 	sort?: number | null;
 	/** Expanded site_pages FK; a bare UUID string fails closed because status is unknown. */
 	page?: DirectusSitePageRef | string | null;
@@ -68,7 +67,6 @@ export function applyNavCascade(rows: readonly DirectusNavLinkRow[]): DirectusNa
 /** Pure transform: DirectusNavLinkRow -> NavLink. */
 export function toNavLink(raw: DirectusNavLinkRow): NavLink {
 	const tr = (raw.translations ?? []) as ReadonlyArray<{ languages_code: string }>;
-	const priority = raw.priority === 1 || raw.priority === 2 ? (raw.priority as 1 | 2) : 1;
 
 	const page = raw.page && typeof raw.page === 'object' ? raw.page : null;
 	const pageTr = (page?.translations ?? []) as ReadonlyArray<{ languages_code: string }>;
@@ -81,7 +79,6 @@ export function toNavLink(raw: DirectusNavLinkRow): NavLink {
 	const result: NavLink = {
 		label,
 		href,
-		priority,
 	};
 	if (subtitleLS !== undefined) result.subtitle = subtitleLS;
 	return result;

@@ -20226,118 +20226,97 @@
 			"navLinks": [
 				{
 					"label": {"en":"Services","fr":"Services","es":"Servicios"},
-					"href": "/services",
-					"priority": 1
+					"href": "/services"
 				},
 				{
 					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
-					"href": "/projects",
-					"priority": 1
+					"href": "/projects"
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
-					"href": "/contact",
-					"priority": 2
+					"href": "/contact"
 				}
 			],
 			"menuItems": [
 				{
 					"label": {"en":"Services","fr":"Services","es":"Servicios"},
 					"href": "/services",
-					"priority": 1,
 					"subtitle": {"en":"what I build","fr":"ce que je construis","es":"lo que construyo"}
 				},
 				{
 					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
 					"href": "/projects",
-					"priority": 1,
 					"subtitle": {"en":"proof it ships","fr":"la preuve que ça livre","es":"prueba de que se entrega"}
 				},
 				{
 					"label": {"en":"Blog","fr":"Blog","es":"Blog"},
 					"href": "/blog",
-					"priority": 1,
 					"subtitle": {"en":"thoughts in transit","fr":"pensées en transit","es":"pensamientos en tránsito"}
 				},
 				{
 					"label": {"en":"About","fr":"À propos","es":"Acerca de"},
 					"href": "/about",
-					"priority": 1,
 					"subtitle": {"en":"the operator","fr":"l'opérateur","es":"el operador"}
 				},
 				{
 					"label": {"en":"Client login","fr":"Espace client","es":"Acceso de clientes"},
 					"href": "https://login.yesid.dev",
-					"priority": 2,
 					"subtitle": {"en":"Sign in to edit your site","fr":"Connectez-vous pour modifier votre site","es":"Inicia sesión para editar tu sitio"}
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
 					"href": "/contact",
-					"priority": 1,
 					"subtitle": {"en":"open channel","fr":"canal ouvert","es":"canal abierto"}
 				}
 			],
 			"footerLinks": [
 				{
 					"label": {"en":"Home","fr":"Accueil","es":"Inicio"},
-					"href": "/",
-					"priority": 1
+					"href": "/"
 				},
 				{
 					"label": {"en":"Services","fr":"Services","es":"Servicios"},
-					"href": "/services",
-					"priority": 1
+					"href": "/services"
 				},
 				{
 					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
-					"href": "/projects",
-					"priority": 1
+					"href": "/projects"
 				},
 				{
 					"label": {"en":"Blog","fr":"Blog","es":"Blog"},
-					"href": "/blog",
-					"priority": 1
+					"href": "/blog"
 				},
 				{
 					"label": {"en":"Personal Corner","fr":"Coin perso","es":"Rincón personal"},
-					"href": "/blog/personal",
-					"priority": 1
+					"href": "/blog/personal"
 				},
 				{
 					"label": {"en":"About","fr":"À propos","es":"Acerca de"},
-					"href": "/about",
-					"priority": 1
+					"href": "/about"
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
-					"href": "/contact",
-					"priority": 1
+					"href": "/contact"
 				},
 				{
 					"label": {"en":"Privacy Policy","fr":"Politique de confidentialité","es":"Política de privacidad"},
-					"href": "/legal/privacy",
-					"priority": 1
+					"href": "/legal/privacy"
 				},
 				{
 					"label": {"en":"Terms of Use","fr":"Conditions d'utilisation","es":"Condiciones de uso"},
-					"href": "/legal/terms",
-					"priority": 1
+					"href": "/legal/terms"
 				},
 				{
 					"label": {"en":"Cookie and Tracking Policy","fr":"Politique sur les témoins (cookies)","es":"Política de cookies"},
-					"href": "/legal/cookies",
-					"priority": 1
+					"href": "/legal/cookies"
 				},
 				{
 					"label": {"en":"Accessibility Statement","fr":"Déclaration d'accessibilité","es":"Declaración de accesibilidad"},
-					"href": "/legal/accessibility",
-					"priority": 1
+					"href": "/legal/accessibility"
 				},
 				{
 					"label": {"en":"Legal Notice","fr":"Avis juridique","es":"Aviso legal"},
-					"href": "/legal/notice",
-					"priority": 1
+					"href": "/legal/notice"
 				}
 			]
 		},

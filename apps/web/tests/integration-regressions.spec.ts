@@ -1,5 +1,5 @@
 import { fixtureProject, longTitlePostPath } from './_support/content-fixtures';
-import { localeCopy } from '../src/lib/locales';
+import { siteLabels } from '../src/lib/content/site-labels';
 // Integration regression locks for deploy bugs:
 // - Service SVGs must inline at build time and paint with computed visibility + non-zero size.
 import { test, expect, type Page } from '@playwright/test';
@@ -25,7 +25,7 @@ test.describe('responsive shell and interrupted menu', () => {
 		await page.keyboard.press('Escape');
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await page.getByTestId('sections-toggle').click();
-		await expect(page.getByTestId('sections-toggle')).toHaveText(localeCopy.en.sections.expand);
+		await expect(page.getByTestId('sections-toggle')).toHaveText(siteLabels.ui.sections.expand.en);
 		await page.keyboard.press('Tab');
 		const section = page.locator('main .section-header:visible').first();
 		await expect(section).toBeFocused();

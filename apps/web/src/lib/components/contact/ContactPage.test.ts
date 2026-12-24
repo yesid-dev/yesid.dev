@@ -14,7 +14,6 @@ import { persisted } from '@yesid/ui/state';
 
 const contactContent: ContactContent = {
 	pageTitle: { en: 'Contact fixture' },
-	stationLabel: { en: 'Fixture station' },
 	sendErrorMessage: { en: 'Fixture delivery failed' },
 	web3formsKey: 'fixture-key',
 	infoTerminal: {

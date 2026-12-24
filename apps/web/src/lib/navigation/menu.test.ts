@@ -17,18 +17,18 @@ import { resolveLocale } from '#lib/utils/locale.ts';
 const all = visibleMenuItems(menuItems, 'en');
 
 const sampleServices: readonly MenuCatalogLink[] = [
-	{ href: '/services/web-development', label: { en: 'Websites & E-commerce', fr: 'Sites web et commerce en ligne', es: 'Sitios web y e-commerce' }, iconKey: 'service-web.svg', priority: 1 },
-	{ href: '/services/data-pipeline', label: { en: 'Automation & AI', fr: 'Automatisation et IA', es: 'Automatización e IA' }, iconKey: 'service-pipeline.svg', priority: 1 },
+	{ href: '/services/web-development', label: { en: 'Websites & E-commerce', fr: 'Sites web et commerce en ligne', es: 'Sitios web y e-commerce' }, iconKey: 'service-web.svg' },
+	{ href: '/services/data-pipeline', label: { en: 'Automation & AI', fr: 'Automatisation et IA', es: 'Automatización e IA' }, iconKey: 'service-pipeline.svg' },
 ];
 
 const sampleClientProjects: readonly MenuCatalogLink[] = [
-	{ href: '/projects/cafe-arona', label: { en: 'Café Arona', fr: 'Café Arona', es: 'Café Arona' }, iconSrc: clientFaviconUrl('https://cafearona.com'), priority: 1 },
-	{ href: '/projects/vitreva', label: { en: 'Vitreva', fr: 'Vitreva', es: 'Vitreva' }, iconSrc: clientFaviconUrl('https://vitreva.ca'), priority: 1 },
+	{ href: '/projects/cafe-arona', label: { en: 'Café Arona', fr: 'Café Arona', es: 'Café Arona' }, iconSrc: clientFaviconUrl('https://cafearona.com') },
+	{ href: '/projects/vitreva', label: { en: 'Vitreva', fr: 'Vitreva', es: 'Vitreva' }, iconSrc: clientFaviconUrl('https://vitreva.ca') },
 ];
 
 const sampleOwnProjects: readonly MenuCatalogLink[] = [
-	{ href: '/projects/transit-data-pipeline', label: { en: 'Transit', fr: 'Transit', es: 'Transit' }, iconKey: 'own-project', priority: 1 },
-	{ href: '/projects/yesid-dev', label: { en: 'yesid.dev', fr: 'yesid.dev', es: 'yesid.dev' }, iconKey: 'own-project', priority: 1 },
+	{ href: '/projects/transit-data-pipeline', label: { en: 'Transit', fr: 'Transit', es: 'Transit' }, iconKey: 'own-project' },
+	{ href: '/projects/yesid-dev', label: { en: 'yesid.dev', fr: 'yesid.dev', es: 'yesid.dev' }, iconKey: 'own-project' },
 ];
 
 describe('menu groups', () => {
@@ -81,7 +81,6 @@ describe('menu groups', () => {
 		const manyProjects: MenuCatalogLink[] = Array.from({ length: MAX_MENU_PROJECTS + 3 }, (_, i) => ({
 			href: `/projects/p-${i}`,
 			label: { en: `Project ${i}` },
-			priority: 1 as const,
 		}));
 		const groups = groupMenuItems(all, 'en', {
 			clientProjects: manyProjects,
@@ -149,13 +148,13 @@ describe('menu groups', () => {
 	});
 
 	it('keeps a destination it does not know yet in Explore instead of dropping it', () => {
-		const future: NavLink = { href: '/talks', label: { en: 'Talks' }, priority: 1 };
+		const future: NavLink = { href: '/talks', label: { en: 'Talks' } };
 		const groups = groupMenuItems([...all, future], 'en');
 		expect(groups.find((group) => group.key === 'explore')!.items.map((item) => item.href)).toContain('/talks');
 	});
 
 	it('matches destinations with a trailing slash, as the menu links normalise it', () => {
-		const slashed: NavLink = { href: '/services/', label: { en: 'Services' }, priority: 1 };
+		const slashed: NavLink = { href: '/services/', label: { en: 'Services' } };
 		expect(groupMenuItems([slashed], 'en')[0]).toMatchObject({ key: 'services' });
 	});
 
@@ -166,8 +165,8 @@ describe('menu groups', () => {
 
 	it('only groups what the locale shows, so a missing CMS label never becomes an empty row', () => {
 		const items: readonly NavLink[] = [
-			{ href: '/services', label: { en: 'Services', fr: 'Services' }, priority: 1 },
-			{ href: '/blog', label: { en: 'Blog' }, priority: 1 },
+			{ href: '/services', label: { en: 'Services', fr: 'Services' } },
+			{ href: '/blog', label: { en: 'Blog' } },
 		];
 		expect(groupMenuItems(visibleMenuItems(items, 'fr'), 'fr').map((group) => group.items.length)).toEqual([1]);
 		expect(groupMenuItems(visibleMenuItems(items, 'fr'), 'fr')[0]!.label).toBe('SERVICES');
@@ -195,7 +194,7 @@ describe('menu groups', () => {
 	});
 });
 
-const item = { href: CLIENT_LOGIN_URL, priority: 2 as const, label: { en: 'Client login', fr: '', es: 'Acceso de clientes' } };
+const item = { href: CLIENT_LOGIN_URL, label: { en: 'Client login', fr: '', es: 'Acceso de clientes' } };
 describe('CMS menu destinations', () => {
 	it('passes only the locale hint to the login root', () => {
 		for (const locale of ['en', 'fr', 'es'] as const) {
