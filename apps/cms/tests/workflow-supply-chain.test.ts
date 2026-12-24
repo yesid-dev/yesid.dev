@@ -7,7 +7,7 @@ const repoRoot = join(import.meta.dir, '..', '..', '..');
 const expectedPinnedActionLines = new Map([
 	[
 		'actions/cache',
-		'uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4',
+		'uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6',
 	],
 	[
 		'actions/checkout',

@@ -7,7 +7,7 @@
     "build": "directus-extension build"
   },
   "devDependencies": {
-    "@directus/extensions-sdk": "18.1.1",
+    "@directus/extensions-sdk": "18.1.3",
     "vue": "3.5.45"
   },
   "directus:extension": {
@@ -15,5 +15,10 @@
     "path": "dist/index.js",
     "source": "src/index.js",
     "host": "12.5.1"
+  },
+  "overrides": {
+    "axios": "^1.21.2",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0"
   }
 }

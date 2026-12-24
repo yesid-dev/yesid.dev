@@ -16,7 +16,7 @@
 		"./utils/text": "./src/utils/text.ts"
 	},
 	"dependencies": {
-		"sanitize-html": "2.18.1",
+		"sanitize-html": "2.18.2",
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {
