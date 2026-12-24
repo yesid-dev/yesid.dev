@@ -1,4 +1,4 @@
-// LIVE requires every aggregate lane and at least one usable route; DEMO stays labelled.
+// LIVE requires vehicles on the road now. A figure Transit does not have is left out, never invented.
 
 import type { HeroData } from './hero-data';
 
@@ -51,8 +51,6 @@ export function startLiveKpiPolling(poll: (signal?: AbortSignal) => void | Promi
 
 export interface LiveHeroSnapshot {
 	data: HeroData;
-	/** Usable route names validated from topRoutes. */
-	routes: string[];
 	/** Seconds since snapshotAt, computed server-side at serve time. */
 	freshnessS: number;
 	/** Fresh public networks included in the aggregate. */
@@ -69,68 +67,40 @@ function nonNegativeInt(value: unknown): number | null {
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+/** A figure Transit may leave out: null when it did, undefined when the value is malformed. */
+function optionalNum(value: unknown): number | null | undefined {
+	return value === null || value === undefined ? null : (num(value) ?? undefined);
+}
+
 /**
  * Map a raw /api/v1/kpis payload onto the hero's HeroData shape.
- * Returns null unless every required aggregate lane is present and finite, with at
- * least one route that has a delay. Null-delay routes are omitted individually, and
- * a null routesTotal renders routesLive without a denominator rather than dropping to DEMO.
+ * Returns null unless vehicles are running on at least one route now. The average delay is
+ * left out when Transit has none, and routesLive then stands alone without a routesTotal.
  */
 export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	if (typeof payload !== 'object' || payload === null) return null;
 	const p = payload as Record<string, unknown>;
 	const vehicles = num(p.vehicles);
-	const avgDelayS = num(p.avgDelayS);
-	const coverage = num(p.coverage);
 	const routesLive = num(p.routesLive);
-	const routesTotal = num(p.routesTotal);
-	const invalidRoutesTotal = p.routesTotal !== null && p.routesTotal !== undefined && routesTotal === null;
 	const freshnessS = num(p.freshnessS);
-	const rawRoutes = Array.isArray(p.topRoutes) ? p.topRoutes : null;
+	const avgDelayS = optionalNum(p.avgDelayS);
+	const routesTotal = optionalNum(p.routesTotal);
 	const citiesLive = nonNegativeInt(p.citiesLive);
 	const citiesTotal = nonNegativeInt(p.citiesTotal);
-	if (
-		vehicles === null ||
-		avgDelayS === null ||
-		coverage === null ||
-		routesLive === null ||
-		invalidRoutesTotal ||
-		freshnessS === null ||
-		rawRoutes === null ||
-		rawRoutes.length === 0 ||
-		citiesLive === 0
-	) {
-		return null;
-	}
+	const running = vehicles !== null && vehicles > 0 && routesLive !== null && routesLive > 0;
+	if (!running || freshnessS === null || citiesLive === 0) return null;
+	if (avgDelayS === undefined || routesTotal === undefined) return null;
 
-	const routes: string[] = [];
-	for (const raw of rawRoutes.slice(0, 5)) {
-		if (typeof raw !== 'object' || raw === null) return null;
-		const row = raw as Record<string, unknown>;
-		if (row.avgDelayS === null) continue;
-		const route = typeof row.route === 'string' && row.route.length > 0 ? row.route : null;
-		const rowVehicles = num(row.vehicles);
-		const rowDelay = num(row.avgDelayS);
-		if (route === null || rowVehicles === null || rowDelay === null) return null;
-		routes.push(route);
-	}
-	if (routes.length === 0) return null;
-
-	const hasCityCounts =
-		citiesLive !== null &&
-		citiesTotal !== null &&
-		citiesTotal > 0 &&
-		citiesLive > 0 &&
-		citiesLive <= citiesTotal;
+	const hasCityCounts = citiesLive !== null && citiesTotal !== null && citiesLive <= citiesTotal;
 
 	return {
-		routes,
 		freshnessS,
 		...(hasCityCounts ? { citiesLive, citiesTotal } : {}),
 		data: {
 			metrics: [
 				{ value: vehicles, key: 'vehicles' },
-				{ value: avgDelayS, key: 'delay' },
-				{ value: routesLive, key: 'routes', ...(routesTotal !== null ? { total: routesTotal } : {}) },
+				...(avgDelayS === null ? [] : [{ value: avgDelayS, key: 'delay' as const }]),
+				{ value: routesLive, key: 'routes', ...(routesTotal === null ? {} : { total: routesTotal }) },
 			],
 		},
 	};
@@ -138,7 +108,7 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 
 /**
  * Fetch and map one live snapshot. Any failure (network, timeout, 503,
- * malformed body, missing lane) resolves to null so the caller falls back to DEMO.
+ * malformed body, no vehicles) resolves to null so the caller falls back to DEMO.
  */
 export async function fetchLiveKpis(
 	fetchFn: typeof fetch = fetch,

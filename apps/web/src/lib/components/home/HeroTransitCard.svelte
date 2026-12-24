@@ -230,7 +230,9 @@
 
 	.hero-transit__figs {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* One equal column per figure: a live reading may come without a delay. */
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
 		gap: 0.75rem;
 		margin: 0;
 	}
@@ -300,7 +302,7 @@
 	@container hero-transit (max-width: 459px) {
 		.hero-transit__fig :global(.transit-figure-divider) { display: block; }
 		.hero-transit__figs {
-			grid-template-columns: minmax(0, 1fr);
+			grid-auto-flow: row;
 			gap: 0;
 		}
 		.hero-transit__fig {

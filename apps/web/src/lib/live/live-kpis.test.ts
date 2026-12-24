@@ -30,16 +30,15 @@ const validPayload = {
 };
 
 describe('shared KPI v1 examples', () => {
-	it('keeps the exact Transit 8314d2f3 example bytes', () => {
-		// Transit parses these bytes directly in kpis-contract.test.mjs, without
-		// reserializing JSON. Hash the original UTF-8 file, including its final LF.
+	it('holds the exact bytes that Transit tests too', () => {
+		// Transit keeps the same file in apps/data-proxy/test/fixtures.
 		const bytes = readFileSync(new URL('../../../../../contracts/kpis-v1.examples.json', import.meta.url));
 		expect(createHash('sha256').update(bytes).digest('hex')).toBe(
-			'a040edee590d8c1480e9388db9be0ed39e46df5deaa98f6ee108e2b750ccec89',
+			'35f20fd033a84bd089625c7f1ad6c19cfbbaa7d9c30b9fc55aab22f34b9b49b2',
 		);
 	});
 
-	it.each(contract.examples)('$name maps to the agreed hero state and route list', async (example) => {
+	it.each(contract.examples)('$name maps to the agreed hero state', async (example) => {
 		const headers = new Headers();
 		for (const [name, value] of Object.entries(example.headers)) {
 			if (typeof value === 'string') headers.set(name, value);
@@ -49,12 +48,11 @@ describe('shared KPI v1 examples', () => {
 			headers,
 		}));
 		expect(snapshot ? 'live' : 'demo').toBe(example.hero.mode);
-		expect(snapshot?.routes ?? []).toEqual(example.hero.routes);
 	});
 });
 
 describe('mapLiveKpis', () => {
-	it('maps a full payload onto HeroData and exposes usable routes', () => {
+	it('maps a full payload onto HeroData', () => {
 		const snap = mapLiveKpis(validPayload);
 		expect(snap).not.toBeNull();
 		expect(snap!.freshnessS).toBe(20);
@@ -62,22 +60,20 @@ describe('mapLiveKpis', () => {
 		expect(vehicles).toEqual({ value: 448, key: 'vehicles' });
 		expect(delay).toEqual({ value: 64, key: 'delay' });
 		expect(routes).toEqual({ value: 143, key: 'routes', total: 227 });
-		expect(snap!.routes).toEqual(['439', '747', '141', '48', '49']);
 	});
 
-	it('accepts fewer than 5 topRoutes (overnight) and caps at 5', () => {
-		const two = { ...validPayload, topRoutes: validPayload.topRoutes.slice(0, 2) };
-		expect(mapLiveKpis(two)!.routes).toHaveLength(2);
-		const seven = { ...validPayload, topRoutes: [...validPayload.topRoutes, ...validPayload.topRoutes.slice(0, 2)] };
-		expect(mapLiveKpis(seven)!.routes).toHaveLength(5);
+	it('stays live without a delay and leaves that figure out', () => {
+		const noDelay = mapLiveKpis({ ...validPayload, avgDelayS: null, coverage: null });
+		expect(noDelay!.data.metrics.map(({ key }) => key)).toEqual(['vehicles', 'routes']);
+		expect(mapLiveKpis({ ...validPayload, avgDelayS: 0 })!.data.metrics[1]).toEqual({ value: 0, key: 'delay' });
 	});
 
-	it('returns null when any lane is null (honest-null: DEMO, not partial-live)', () => {
-		expect(mapLiveKpis({ ...validPayload, avgDelayS: null })).toBeNull();
-		expect(mapLiveKpis({ ...validPayload, coverage: null })).toBeNull();
+	it('returns null without a fresh reading of running vehicles', () => {
 		expect(mapLiveKpis({ ...validPayload, vehicles: null })).toBeNull();
-		expect(mapLiveKpis({ ...validPayload, topRoutes: [] })).toBeNull();
-		expect(mapLiveKpis({ ...validPayload, topRoutes: [{ route: '51', vehicles: null, avgDelayS: 3 }] })).toBeNull();
+		expect(mapLiveKpis({ ...validPayload, vehicles: 0 })).toBeNull();
+		expect(mapLiveKpis({ ...validPayload, routesLive: 0 })).toBeNull();
+		expect(mapLiveKpis({ ...validPayload, freshnessS: null })).toBeNull();
+		expect(mapLiveKpis({ ...validPayload, avgDelayS: 'late' })).toBeNull();
 		expect(mapLiveKpis(null)).toBeNull();
 		expect(mapLiveKpis('nope')).toBeNull();
 	});
@@ -135,7 +131,6 @@ describe('fetchLiveKpis', () => {
 		}) as typeof fetch;
 		const snap = await fetchLiveKpis(fetchFn);
 		expect(snap).not.toBeNull();
-		expect(snap!.routes).toEqual(['439', '747', '141', '48', '49']);
 	});
 
 	it('resolves null on 503 (pipeline cold) and on network error', async () => {
