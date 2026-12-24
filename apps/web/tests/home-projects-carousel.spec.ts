@@ -413,10 +413,13 @@ test.describe('Home projects carousel navigation and continuity', () => {
 		await page.mouse.wheel(500, 0);
 		await expect(position).not.toHaveText(initial);
 		const beforeShift = (await position.textContent())!;
+		// Wheel events close together count as one gesture, so repeat until a new gesture starts.
 		await page.keyboard.down('Shift');
-		await page.mouse.wheel(0, 500);
+		await expect(async () => {
+			await page.mouse.wheel(0, 500);
+			await expect(position).not.toHaveText(beforeShift, { timeout: 500 });
+		}).toPass();
 		await page.keyboard.up('Shift');
-		await expect(position).not.toHaveText(beforeShift);
 		const beforeY = await page.evaluate(() => scrollY);
 		await page.mouse.wheel(0, 160);
 		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(beforeY);
