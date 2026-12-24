@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import contract from '../../../contracts/kpis-v1.examples.json' with { type: 'json' };
 import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '../src/lib/utils/locale';
-import { fixturePost } from './_support/content-fixtures';
 import { nextFrames } from './_support/helpers';
 
 test.describe('Hero annotation geometry, anchors, and links', () => {
@@ -214,7 +213,7 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 	});
 });
 
-test.describe('Live Transit KPIs, touch demo, and CSP hydration', () => {
+test.describe('Live Transit KPIs and touch demo', () => {
 	for (const rowCount of [4, 1]) {
 		test(`live Transit card renders ${rowCount} usable route(s) without overflow`, async ({ page }, testInfo) => {
 			test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'Desktop and phone contract coverage.');
@@ -266,23 +265,8 @@ test.describe('Live Transit KPIs, touch demo, and CSP hydration', () => {
 		await expect(page).toHaveURL(/\/contact$/);
 	});
 
-	test('hydration respects CSP across core routes and Transit figure words never split across widths', async ({ page }, testInfo) => {
-		test.skip(testInfo.project.name !== 'desktop', 'Route CSP and figure word-fit matrix runs once on desktop.');
-		await page.addInitScript(() => {
-			const violations: object[] = [];
-			Object.assign(window, { cspViolations: violations });
-			document.addEventListener('securitypolicyviolation', (event) =>
-				violations.push({ blocked: event.blockedURI, directive: event.violatedDirective, source: event.sourceFile }),
-			);
-		});
-		for (const path of ['/', '/projects/transit-data-pipeline', `/blog/${fixturePost('en').slug}`, '/about', '/services', '/fr/services/data-pipeline']) {
-			await page.goto(path);
-			await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
-			expect(await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content')).not.toContain("'unsafe-eval'");
-			await nextFrames(page, 2);
-			expect(await page.evaluate(() => Reflect.get(window, 'cspViolations')), path).toEqual([]);
-		}
-
+	test('Transit figure words never split across widths and locales', async ({ page }, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'Figure word-fit matrix runs once on desktop.');
 		for (const locale of PUBLISHED_LOCALES) {
 			await page.goto(locale === 'en' ? '/' : `/${locale}`);
 			await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');

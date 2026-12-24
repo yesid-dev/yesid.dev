@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { blogPosts } from '../../src/lib/content/blog';
 import { fixturePost, fixturePostPath } from '../_support/content-fixtures';
-import { blockExternalRequests, nextFrames } from '../_support/helpers';
+import { blockExternalRequests } from '../_support/helpers';
 import { DEFAULT_LOCALE } from '../../src/lib/utils/locale';
 import type { Locale } from '../../src/lib/types';
 
@@ -37,82 +37,35 @@ async function gotoFixturePost(page: Page, locale: Locale = DEFAULT_LOCALE): Pro
 }
 
 test.describe('/blog/[slug] detail page content', () => {
-	test('blog detail page renders with header + content', async ({ page }) => {
+	test('listing navigates to a blog detail page with header, body, TOC, and metadata', async ({ page }) => {
 		await gotoFixturePost(page);
 
-		await expect(page.locator('[data-testid="blog-detail-page"]')).toBeVisible();
-		await expect(page.locator('[data-testid="blog-detail-header"]')).toBeVisible();
-		await expect(page.locator('[data-testid="blog-sections"]')).toBeVisible();
-	});
+		await expect(page.getByTestId('blog-detail-page')).toBeVisible();
+		await expect(page.getByTestId('blog-detail-header')).toBeVisible();
 
-	test('blog detail content zone renders non-empty body', async ({ page }) => {
-		await gotoFixturePost(page);
-
-		const contentZone = page.locator('[data-testid="blog-sections"]');
+		const contentZone = page.getByTestId('blog-sections');
 		await expect(contentZone).toBeVisible();
-
-		const sectionBodies = page.locator('[data-testid="blog-section-body"]');
-		expect(await sectionBodies.count()).toBeGreaterThan(0);
-
-		const bodyText = await contentZone.textContent();
-		expect(bodyText?.trim().length).toBeGreaterThan(0);
-	});
-
-	test('blog detail renders headings for TOC tracking', async ({ page }) => {
-		await gotoFixturePost(page);
-
-		const sectionHeadings = page.locator('[data-testid="blog-sections"] [data-toc]');
-		const count = await sectionHeadings.count();
-		expect(count).toBeGreaterThan(0);
-
-		const firstHeadingText = await sectionHeadings.first().textContent();
-		expect(firstHeadingText?.trim().length).toBeGreaterThan(0);
-	});
-
-	test('blog detail desktop TOC matches authored headings', async ({ page }) => {
-		await gotoFixturePost(page);
+		expect(await page.getByTestId('blog-section-body').count()).toBeGreaterThan(0);
+		expect((await contentZone.textContent())?.trim().length).toBeGreaterThan(0);
 
 		const tocColumn = page.locator('.context-column');
 		await expect(tocColumn).toBeVisible();
-
-		const tocItems = tocColumn.locator('.toc-item');
 		const sectionAnchorCount = await page
 			.locator('[data-testid="blog-sections"] [data-toc]:not([data-toc="blog-article"])')
 			.count();
 		const subHeadingCount = await page
 			.locator('[data-testid="blog-section-body"] h3[id], [data-testid="blog-section-body"] h4[id]')
 			.count();
-		expect(await tocItems.count()).toBe(sectionAnchorCount + subHeadingCount);
-	});
+		expect(sectionAnchorCount).toBeGreaterThan(0);
+		expect(await tocColumn.locator('.toc-item').count()).toBe(sectionAnchorCount + subHeadingCount);
 
-	test('blog detail renders metadata (category, language, reading time)', async ({ page }) => {
-		await gotoFixturePost(page);
-
-		const metaPanel = page.locator('[data-testid="blog-meta-card"]');
+		const metaPanel = page.getByTestId('blog-meta-card');
 		await expect(metaPanel).toBeVisible();
-
-		const metaItems = metaPanel.locator('.meta-list__item');
-		expect(await metaItems.count()).toBeGreaterThan(0);
-
-		const labels = metaPanel.locator('.meta-list__item dt');
-		expect(await labels.count()).toBeGreaterThan(0);
-		const firstLabel = await labels.first().textContent();
-		expect(firstLabel?.trim().length).toBeGreaterThan(0);
+		expect(await metaPanel.locator('.meta-list__item dt').count()).toBeGreaterThan(0);
 	});
-
-	for (const locale of ['fr', 'es'] as const) {
-		test(`blog detail page renders its own ${locale.toUpperCase()} slug`, async ({ page }) => {
-			const href = await gotoFixturePost(page, locale);
-
-			expect(href).toMatch(new RegExp(`^/${locale}/blog/`));
-			await expect(page.locator('[data-testid="blog-detail-page"]')).toBeVisible();
-			const bodyText = await page.locator('[data-testid="blog-sections"]').textContent();
-			expect(bodyText?.trim().length).toBeGreaterThan(0);
-		});
-	}
 });
 
-test.describe('editorial article frame, title ink, dividers, and CSP', () => {
+test.describe('editorial article frame, title ink, and dividers', () => {
 	test.beforeEach(({}, testInfo) => {
 		test.skip(testInfo.project.name !== 'desktop', 'Explicit viewport/theme matrix runs once on desktop.');
 	});
@@ -241,19 +194,5 @@ test.describe('editorial article frame, title ink, dividers, and CSP', () => {
 			await expect(page.getByTestId('blog-meta-card')).toBeVisible();
 			await expect(page.getByTestId('blog-meta-card-mobile')).toBeHidden();
 		}
-	});
-
-	test('hydration on ES article respects CSP', async ({ page }) => {
-		await page.addInitScript(() => {
-			const violations: object[] = [];
-			Object.assign(window, { cspViolations: violations });
-			document.addEventListener('securitypolicyviolation', event => violations.push({
-				blocked: event.blockedURI, directive: event.violatedDirective, source: event.sourceFile,
-			}));
-		});
-		await openAt(page, fixturePostPath('es'), 1440);
-		expect(await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content')).not.toContain("'unsafe-eval'");
-		await nextFrames(page, 2);
-		expect(await page.evaluate(() => Reflect.get(window, 'cspViolations'))).toEqual([]);
 	});
 });

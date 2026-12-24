@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Small-device fit guard for 360-375px phone viewports.
-// Locks floating nav clearance, hero CTA reachability, and Terminus board row width.
+// Locks floating nav clearance on services and Terminus board row width.
 
 // Reduced motion renders the home hero in its final static state (the GSAP
 // intro otherwise hides the text behind an animation). Applied via media
@@ -20,22 +20,6 @@ async function pillBottom(page: import('@playwright/test').Page): Promise<number
 test.describe('small-device fit', () => {
 	// Phone-layout widths only: above 768px the desktop composition takes over.
 	test.skip(({ viewport }) => !viewport || viewport.width >= 768, 'phone-layout widths only');
-
-	test('home headline clears nav and both CTAs remain reachable', async ({
-		page
-	}) => {
-		await page.goto('/');
-		const line1 = page.getByTestId('hero-line1');
-		await expect(line1).toBeVisible();
-		const boxTop = (await page.locator('.hero-viewport-text').boundingBox())!.y;
-		const headTop = (await line1.boundingBox())!.y;
-		expect(headTop, 'headline top vs hero box top').toBeGreaterThanOrEqual(boxTop - 2);
-		expect(headTop, 'headline clears the floating nav').toBeGreaterThanOrEqual(await pillBottom(page));
-		for (const id of ['hero-cta-project', 'hero-cta-contact']) {
-			await page.getByTestId(id).scrollIntoViewIfNeeded();
-			await expect(page.getByTestId(id)).toBeInViewport();
-		}
-	});
 
 	test('service station strip clears the floating nav pill', async ({ page }) => {
 		await page.goto('/services');

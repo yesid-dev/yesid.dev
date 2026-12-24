@@ -1,14 +1,7 @@
 name: web
 
-# CI runs on every PR, merge queue group and manual dispatch. ci-work keeps all existing checks.
-# classify selects e2e unless a PR changes only audited root documentation;
-# manual runs select all.
-# Deliberately no push trigger (Q28): the main merge queue reruns these checks on
-# each merge_group, so the combined change that lands on main has been tested.
-# Policy CLI/env changes require a two-step migration: this PR runs base policy;
-# later PRs run the policy landed on main through their own workflow.
-# A shared build artifact serves E2E; the aggregate gate requires both lanes.
-# The always-run required ci gate includes classification, prerelease-guard, ci-work and e2e.
+# CI runs on every PR, merge queue group, and manual dispatch.
+# A shared build artifact serves E2E; the required ci gate requires every job to succeed.
 
 on:
   pull_request:
@@ -23,13 +16,9 @@ concurrency:
   group: web-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Turbo Remote Cache: when TURBO_TOKEN (a Vercel access token) and TURBO_TEAM
-# (the Vercel team slug) are set as a repo secret + variable, `turbo run` shares
-# a content-addressed cache across every run/branch/PR, so check/test/build go
-# near-instant on unchanged inputs (even on a fresh PR). The credential is
-# scoped only to the steps that invoke Turbo; every action and other step
-# stays outside that trust boundary. Empty values degrade gracefully to the
-# local .turbo/cache.
+# Turbo Remote Cache: when TURBO_TOKEN and TURBO_TEAM are set, `turbo run`
+# shares a content-addressed cache across runs. The credential is scoped only to
+# steps that invoke Turbo; empty values degrade to the local .turbo/cache.
 
 jobs:
   prerelease-guard:
@@ -45,42 +34,7 @@ jobs:
       - name: Require stable design dependencies
         run: bun .github/scripts/design-prerelease-guard.mjs
 
-  classify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      e2e: ${{ steps.select.outputs.e2e }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Materialize trusted policy
-        id: policy
-        uses: ./.github/actions/materialize-policy
-        with:
-          event-name: ${{ github.event_name }}
-          base-sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-      - name: Select e2e
-        id: select
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}
-          FORCE_E2E: ${{ steps.policy.outputs.force_e2e }}
-          GIT_DIR: ${{ steps.policy.outputs.git_dir }}
-          GIT_WORK_TREE: ${{ github.workspace }}
-        working-directory: ${{ steps.policy.outputs.directory }}
-        shell: bash
-        run: |
-          if [[ "$FORCE_E2E" == true ]]; then
-            echo 'e2e=true' >> "$GITHUB_OUTPUT"
-          else
-            bun .github/scripts/web-ci.ts classify
-          fi
-
   build:
-    if: ${{ needs.classify.outputs.e2e != 'false' }}
-    needs: [classify]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -94,7 +48,12 @@ jobs:
           PUBLIC_PLAUSIBLE_DOMAIN: "yesid.dev"
         run: bun x turbo run build --filter=@repo/web
       - name: Run build contracts
-        run: bun run --cwd apps/web check:build
+        working-directory: apps/web
+        run: >-
+          node --no-experimental-require-module scripts/check-ssr-runtime.mjs
+          && node --test scripts/check-page-contracts.test.mjs
+          && node scripts/check-client-payload.mjs
+          && bun scripts/check-csp.ts
       - name: Package preview output
         run: tar -czf "$RUNNER_TEMP/web-build.tar.gz" -C apps/web .svelte-kit/output src/lib/content
       - name: Upload prebuilt site
@@ -109,18 +68,12 @@ jobs:
   ci-work:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup
 
-      - name: Test CI scripts
-        run: bun test ./.github/scripts/web-ci*.test.ts ./.github/scripts/e2e-shards.test.ts ./.github/scripts/design-prerelease-guard.test.ts
-
-      # A stall must leave evidence (#760). In CI, Turbo holds each task's output until the task
-      # ends, so stream it. A step limit fails only its step, which keeps the log and lets the
-      # summaries upload; the job limit cancels everything. Both limits leave room for setup.
+      # Stream Turbo task output and bound each step so stalls leave logs and summaries.
       - name: Type check
         timeout-minutes: 4
         env:
@@ -157,20 +110,12 @@ jobs:
       - name: Product shared-package tests
         run: bun run --cwd packages/shared test
 
-  # E2E (Playwright) against a local hermetic preview
-  # The webServer previews the fixture build on :4173: no CMS calls and no
-  # Vercel edge requests.
+  # E2E (Playwright) against a local hermetic preview of the fixture build on :4173.
   e2e:
-    if: >-
-      ${{ needs.classify.outputs.e2e != 'false' }}
-    # Wait for the site artifact, independently of ci-work checks.
-    needs: [classify, build]
-    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.59 refuses to install Chromium.
+    needs: [build]
+    # Pinned to ubuntu-24.04 for Playwright Chromium compatibility.
     runs-on: ubuntu-24.04
-    # Four duration-balanced file groups retain the configured two workers per runner.
     timeout-minutes: 30
-    # The assignment includes every discovered spec, including files without timing history.
-    # Each shard previews the same site built in the build job.
     strategy:
       fail-fast: false
       matrix:
@@ -180,9 +125,6 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # The runner image already ships Chromium's system libraries. --with-deps
-      # only added extra fonts and package upgrades through apt, which a slow
-      # Ubuntu mirror stalled for up to 10 minutes. The browser download takes seconds.
       - name: Resolve Playwright version
         id: playwright
         working-directory: apps/web
@@ -194,7 +136,6 @@ jobs:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
 
-      # Keep the idempotent install on cache hits to validate the required revision.
       - name: Install Playwright Chromium
         working-directory: apps/web
         run: bun x playwright install chromium
@@ -211,9 +152,7 @@ jobs:
         working-directory: apps/web
         env:
           E2E_PREBUILT: "1"
-        run: >-
-          bun ../../.github/scripts/e2e-shards.ts ${{ matrix.shard }}
-          --reporter=blob
+        run: bun x playwright test --shard=${{ matrix.shard }}/4 --reporter=blob
 
       - name: Upload blob report
         if: ${{ !cancelled() }}
@@ -225,26 +164,26 @@ jobs:
 
   ci:
     if: always()
-    needs: [classify, build, ci-work, e2e, prerelease-guard]
+    needs: [prerelease-guard, build, ci-work, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Materialize trusted policy
-        id: policy
-        uses: ./.github/actions/materialize-policy
-        with:
-          event-name: ${{ github.event_name }}
-          base-sha: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-      - name: Required CI decision
+      - name: Require all checks to succeed
         env:
-          NEEDS: ${{ toJSON(needs) }}
-        working-directory: ${{ steps.policy.outputs.directory }}
-        run: bun .github/scripts/web-ci.ts required
+          PRERELEASE_GUARD: ${{ needs.prerelease-guard.result }}
+          BUILD: ${{ needs.build.result }}
+          CI_WORK: ${{ needs.ci-work.result }}
+          E2E: ${{ needs.e2e.result }}
+        shell: bash
+        run: |
+          for job in PRERELEASE_GUARD BUILD CI_WORK E2E; do
+            if [[ "${!job}" != "success" ]]; then
+              echo "::error::Required job ${job} finished with '${!job}'"
+              exit 1
+            fi
+          done
 
-  # Merge the shard blob reports into one HTML report when a shard fails
+  # Merge the shard blob reports into one HTML report when a shard fails.
   e2e-merge-reports:
     if: ${{ !cancelled() && needs.e2e.result == 'failure' }}
     needs: [e2e]

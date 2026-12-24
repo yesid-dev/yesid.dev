@@ -1,3 +1,4 @@
+import { projects } from '../src/lib/content/projects';
 import { siteLabels } from '../src/lib/content/site-labels';
 import { test, expect } from '@playwright/test';
 
@@ -94,22 +95,45 @@ test.describe('Project listing filters', () => {
     await expect(page).not.toHaveURL(/[?&]service=/);
   });
 
-  test('service and stack filters use AND logic', async ({ page }) => {
-    const sidebar = desktopSidebar(page);
+  test('service and stack filters narrow results using AND logic', async ({ page }) => {
+    const available = projects.filter((p) => p.status !== 'private');
+    const serviceIds = [...new Set(available.flatMap((p) => p.relatedServices))];
+    const stacks = [...new Set(available.flatMap((p) => p.stack))];
+    let pair: { serviceId: string; stack: string; byService: typeof available; both: typeof available } | undefined;
+    for (const serviceId of serviceIds) {
+      const byService = available.filter((p) => p.relatedServices.includes(serviceId));
+      for (const stack of stacks) {
+        const byStack = available.filter((p) => p.stack.includes(stack));
+        const both = byService.filter((p) => p.stack.includes(stack));
+        if (both.length > 0 && both.length < byService.length && both.length < byStack.length) {
+          pair = { serviceId, stack, byService, both };
+          break;
+        }
+      }
+      if (pair) break;
+    }
+    if (!pair) throw new Error('Fixture requires a service and stack pair with a strict non-empty intersection');
 
-    const serviceBtn = sidebar.locator('[data-testid^="service-filter-"]').first();
+    const sidebar = desktopSidebar(page);
+    const cards = page.locator('[data-testid="project-card"]');
+
+    const serviceBtn = sidebar.getByTestId(`service-filter-${pair.serviceId}`);
     await expect(serviceBtn).toBeVisible();
     await serviceBtn.click();
-    await expect(page).toHaveURL(/[?&]service=/);
+    await expect(page).toHaveURL(new RegExp(`[?&]service=${pair.serviceId}(?:&|$)`));
+    await expect(cards).toHaveCount(pair.byService.length);
 
-    // Expand Tech Stack, then apply a stack filter so both params coexist (AND logic).
-    await sidebar.locator('button.label-section', { hasText: siteLabels.projectsChrome.listing.filters.techStack.en }).click();
-    const stackBtn = sidebar.locator('[data-testid^="stack-filter-"]').first();
+    // Expand Tech Stack and apply a stack filter that intersects the service results.
+    await sidebar.getByRole('button', { name: siteLabels.projectsChrome.listing.filters.techStack.en, exact: true }).click();
+    const stackBtn = sidebar.getByTestId(`stack-filter-${pair.stack}`);
     await expect(stackBtn).toBeVisible();
     await stackBtn.click();
 
-    await expect(page).toHaveURL(/[?&]service=/);
+    await expect(page).toHaveURL(new RegExp(`[?&]service=${pair.serviceId}(?:&|$)`));
     await expect(page).toHaveURL(/[?&]stack=/);
+    await expect(cards).toHaveCount(pair.both.length);
+    const renderedTitles = (await cards.getByRole('heading').allTextContents()).map((t) => t.trim()).sort();
+    expect(renderedTitles).toEqual(pair.both.map((p) => p.title.en).sort());
   });
 });
 

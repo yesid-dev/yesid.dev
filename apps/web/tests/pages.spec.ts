@@ -4,7 +4,8 @@ import { aboutPageContent } from '../src/lib/content/about-page';
 import { sitePages } from '../src/lib/content/site-pages';
 import { DEFAULT_LOCALE } from '../src/lib/utils/locale';
 import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '../src/lib/utils/locale';
-import { blockExternalRequests, wcagContrastRatio } from './_support/helpers';
+import { blockExternalRequests, nextFrames, wcagContrastRatio } from './_support/helpers';
+import { fixturePostPath, fixtureProject, fixtureService } from './_support/content-fixtures';
 
 const localized = (path: string, locale: string) =>
 	locale === DEFAULT_LOCALE ? path : `/${locale}${path === '/' ? '' : path}`;
@@ -49,6 +50,44 @@ test.describe('Core routes, redirects, and localized 404s', () => {
 			expect(response.headers()['location']).toBe(location);
 		});
 	}
+
+	test('hydration respects CSP across every page template', async ({ page }, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'CSP hydration check runs once on desktop.');
+		await blockExternalRequests(page);
+		await page.addInitScript(() => {
+			const violations: object[] = [];
+			Object.assign(window, { cspViolations: violations });
+			document.addEventListener('securitypolicyviolation', (event) =>
+				violations.push({
+					blocked: event.blockedURI,
+					directive: event.violatedDirective,
+					source: event.sourceFile,
+				}),
+			);
+		});
+		const templateRoutes = [
+			'/',
+			'/about',
+			'/contact',
+			'/services',
+			`/services/${fixtureService.id}`,
+			'/projects',
+			`/projects/${fixtureProject.slug}`,
+			'/blog',
+			fixturePostPath('en'),
+			'/legal/privacy',
+		];
+		for (const path of templateRoutes) {
+			await page.goto(path);
+			await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+			expect(
+				await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content'),
+				path,
+			).not.toContain("'unsafe-eval'");
+			await nextFrames(page, 2);
+			expect(await page.evaluate(() => Reflect.get(window, 'cspViolations')), path).toEqual([]);
+		}
+	});
 
 	test('unknown and unpublished routes return localized 404s, clean topics, and graceful weather absence', async ({ page }) => {
 		await blockExternalRequests(page);

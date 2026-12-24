@@ -1,33 +1,16 @@
 name: cms
 
-# CI for apps/cms (Directus config → Railway).
-#
-# Task 22 (post-21): replaced curl-based /schema/diff + /schema/apply with
-# `bun run sync:diff` / `bun run sync:push` - directus-sync CLI backed by
-# directus-extension-sync@3.0.6 on the Railway Directus image.
+# CI and manual production operations for apps/cms (Directus on Railway).
 #
 # Jobs:
-# - test (always, required check): apps/cms type check and unit tests, including
-#   the committed Directus snapshot contracts (no network or CMS credentials).
-# - live-diff (push to main or main-only diff dispatch): read-only preview of
-#   what sync:push WOULD apply against prod, from trusted main code only.
-# - push (workflow_dispatch with action=push): applies the JSON tree to
-#   cms.yesid.dev. Gated behind production environment for operator review.
-# - permission-control-audit (workflow_dispatch): GET-only semantic comparison
-#   of the repository permission declaration with production.
+# - test (required check): apps/cms type check and unit tests (no network or credentials).
+# - live-diff (workflow_dispatch, action=diff): read-only preview against production.
+# - push (workflow_dispatch, action=push): applies the schema snapshot to production.
+# - flows-push (workflow_dispatch, action=flows-push): pushes only the flows collection.
+# - permission-control-audit (workflow_dispatch, action=permission-control-audit):
+#   GET-only semantic comparison of repository permission declarations with production.
 #
-# slice-17f Phase 7: shared setup extracted to .github/actions/setup
-# (Bun + cache restores + install). concurrency cancel-in-progress on
-# pull_request kills duplicate runs on force-push / fast follow-up commits.
-#
-# Required GitHub secrets (Settings -> Secrets and variables -> Actions):
-#   DIRECTUS_PROD_ADMIN_TOKEN      = static admin token (cms.yesid.dev/admin ->
-#                                    User Profile -> Token -> Generate). Bypasses
-#                                    OTP - required since admin enrolled 2FA in
-#                                    slice 18j (2026-04-30).
-# DIRECTUS_URL is hardcoded (public domain - not a secret).
-#
-# Source: Notion slice-18 plan, Phase 2 Task 22.
+# Required GitHub secret: DIRECTUS_PROD_ADMIN_TOKEN (static admin token).
 
 on:
   # No path filters: `test` is a required check on main and must always report.
@@ -39,28 +22,15 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'Action: diff preview, push config apply, flows-only push, read-only permission audit'
+        description: 'Action: diff preview, schema push, flows-only push, read-only permission audit'
         type: choice
         options: [diff, push, flows-push, permission-control-audit]
         default: diff
         required: true
-      include_permissions:
-        description: 'Include directus_permissions collection in push (dangerous; default false)'
-        type: boolean
-        default: false
-        required: false
-      push_scope:
-        description: 'push only: full (schema + config collections) or schema-only (snapshot, no collections)'
-        type: choice
-        options: [full, schema-only]
-        default: full
-        required: false
 
 permissions:
   contents: read
 
-# Cancel in-progress duplicate runs on PR pushes; let main pushes
-# AND workflow_dispatch (which may apply to prod) run to completion.
 concurrency:
   group: cms-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -80,29 +50,25 @@ jobs:
           TURBO_TEAM: ${{ vars.TURBO_TEAM }}
         run: bun x turbo run check --filter=@repo/cms
 
-      - name: Run apps/cms unit tests (fixtures + seed dry-runs + sync-push + lib)
+      - name: Run apps/cms unit tests
         env:
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           TURBO_TEAM: ${{ vars.TURBO_TEAM }}
         run: bun x turbo run test --filter=@repo/cms
 
   live-diff:
-    # The live comparison needs the production API, so it runs only after main
-    # is trusted: immediately post-merge or by an explicit dispatch from main.
     if: |
       !cancelled() &&
       needs.test.result == 'success' &&
       github.ref == 'refs/heads/main' &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event_name == 'workflow_dispatch' &&
-          github.event.inputs.action == 'diff'
-        )
-      )
+      github.event_name == 'workflow_dispatch' &&
+      github.event.inputs.action == 'diff'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: test
+    environment:
+      name: production
+      url: https://cms.yesid.dev
     env:
       DIRECTUS_URL: https://cms.yesid.dev
     steps:
@@ -117,9 +83,7 @@ jobs:
         run: bun run sync:diff
 
   push:
-    # Apply apps/cms/directus/**.json to cms.yesid.dev. workflow_dispatch only.
-    # Gated by environment:production for operator review. WARN: schema/
-    # permissions/flows changes can affect live content - review diff first.
+    # Applies the schema snapshot only; policy and permission pushes to production are refused.
     if: |
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.action == 'push' &&
@@ -138,24 +102,15 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: sync:push - apply to production
+      - name: sync:push - apply schema snapshot to production
         working-directory: apps/cms
         env:
           DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH: '1'
           DIRECTUS_SYNC_PUSH_ACK: sync-push-can-delete-cms-data
-          DIRECTUS_SYNC_INCLUDE_PERMISSIONS: ${{ inputs.include_permissions && '1' || '' }}
-          DIRECTUS_SYNC_PERMISSIONS_ACK: ${{ inputs.include_permissions && 'permissions-push-can-delete-parallel-work' || '' }}
-          PUSH_SCOPE: ${{ inputs.push_scope }}
-        run: |
-          if [ "$PUSH_SCOPE" = "schema-only" ]; then
-            bun run sync:push -- --no-collections
-          else
-            bun run sync:push
-          fi
+        run: bun run sync:push -- --no-collections
 
   permission-control-audit:
-    # Read-only semantic comparison by policy name + collection + action. This
-    # job cannot invoke either a permission reconciler or directus-sync.
+    # Read-only semantic comparison by policy name + collection + action.
     if: |
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.action == 'permission-control-audit' &&

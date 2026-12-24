@@ -27,16 +27,9 @@ test.beforeEach(async ({ page }) => {
 	await page.route('**/api/weather*', (route) => route.fulfill({ json: { temp: 24, condition: 'clear sky', icon: '01d' } }));
 });
 
-test.describe('About page structure, outline, CTA, and CSP', () => {
-	test('renders all bento cells, clean heading outline, drawn rules, and zero CSP violations across locales', async ({ page }, testInfo) => {
-		test.skip(testInfo.project.name !== 'desktop', 'Locale outline and CSP check runs once on desktop.');
-		await page.addInitScript(() => {
-			const violations: object[] = [];
-			Object.assign(window, { cspViolations: violations });
-			document.addEventListener('securitypolicyviolation', (event) =>
-				violations.push({ blocked: event.blockedURI, directive: event.violatedDirective }),
-			);
-		});
+test.describe('About page structure, outline, and CTA', () => {
+	test('renders all bento cells, clean heading outline, and drawn rules across locales', async ({ page }, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop', 'Locale outline check runs once on desktop.');
 
 		for (const locale of LOCALES) {
 			await openAbout(page, locale);
@@ -126,9 +119,6 @@ test.describe('About page structure, outline, CTA, and CSP', () => {
 				await expect(link).toHaveCSS('text-decoration-line', /underline/);
 			}
 			await expect(cta.getByTestId('about-cta-button')).toHaveAttribute('href', locale === 'en' ? '/contact' : `/${locale}/contact`);
-
-			await nextFrames(page, 2);
-			expect(await page.evaluate(() => Reflect.get(window, 'cspViolations')), locale).toEqual([]);
 		}
 	});
 

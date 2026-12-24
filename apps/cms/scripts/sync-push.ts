@@ -3,17 +3,15 @@
  * Guarded wrapper for directus-sync push.
  *
  * `directus-sync push` can mutate production schema and delete tracked config
- * rows that are missing from the local dump. Keep the casual command guarded;
- * use explicit env acks when you really intend to push.
+ * rows missing from the local dump. Production pushes require explicit env
+ * acknowledgements, permissions are always excluded, and production pushes that
+ * touch policies or permissions are refused.
  *
- * Per-env file-FK protection (slice-18k #120):
- *   `directus_settings.{project_logo, public_foreground, public_favicon}` are
- *   per-env file UUIDs (committed as null). Before invoking directus-
- *   sync push, this wrapper reads the live env's current values for those
- *   fields and merges them into the committed settings.json in place; after
- *   push completes the file is restored from a backup so git stays clean.
- *   This preserves env-specific branding across sync:push runs without
- *   recreating the #120 baked-UUID FK constraint failure.
+ * Per-environment file-FK protection:
+ *   `directus_settings.{project_logo, public_foreground, public_favicon}` hold
+ *   per-environment file UUIDs and are committed as null. Before pushing
+ *   settings, this wrapper reads the target environment's live values, merges
+ *   them into settings.json in place, and restores the backup in a finally block.
  */
 
 import { readFileSync, writeFileSync, copyFileSync, unlinkSync, existsSync } from 'node:fs';
@@ -26,12 +24,7 @@ function requireExactAcknowledgement<T>(actual: T, required: T, error: string): 
 
 export const PROD_DIRECTUS_URL = 'https://cms.yesid.dev';
 export const PROD_SCHEMA_PUSH_ACK = 'sync-push-can-delete-cms-data';
-export const PERMISSIONS_PUSH_ACK = 'permissions-push-can-delete-parallel-work';
 
-/** Settings fields that hold per-env file UUIDs. Committed as null in
- *  apps/cms/directus/collections/settings.json (per slice-18k #120 fix); the
- *  live env value is merged in at push-time by this wrapper.
- */
 export const PROTECTED_SETTINGS_FILE_FK_FIELDS = [
 	'project_logo',
 	'public_foreground',
@@ -46,10 +39,8 @@ interface SettingsRow {
 	public_favicon?: string | null;
 }
 
-/** Pure function: merge live env values into the committed settings array
- *  for protected fields where the committed value is null AND the live value
- *  is non-null. Returns the merged copy plus the set of fields actually
- *  merged (for logging). Doesn't touch other fields.
+/** Merge live environment values into committed settings where the committed
+ *  value is null and the live value is non-null.
  */
 export function mergeProtectedSettingsFields(
 	committed: SettingsRow[],
@@ -73,8 +64,6 @@ export interface SyncPushEnv {
 	DIRECTUS_URL?: string;
 	DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH?: string;
 	DIRECTUS_SYNC_PUSH_ACK?: string;
-	DIRECTUS_SYNC_INCLUDE_PERMISSIONS?: string;
-	DIRECTUS_SYNC_PERMISSIONS_ACK?: string;
 }
 
 function isTruthy(value: string | undefined): boolean {
@@ -139,37 +128,26 @@ export function buildDirectusSyncPushArgs(
 
 	if (isProd) {
 		requireExactAcknowledgement(
-			isTruthy(env.DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH), true,
+			isTruthy(env.DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH),
+			true,
 			`Refusing production sync:push to ${PROD_DIRECTUS_URL}. ` +
 				`Set DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH=1 and ` +
 				`DIRECTUS_SYNC_PUSH_ACK=${PROD_SCHEMA_PUSH_ACK} after reviewing sync:diff.`,
 		);
 		requireExactAcknowledgement(
-			env.DIRECTUS_SYNC_PUSH_ACK, PROD_SCHEMA_PUSH_ACK,
+			env.DIRECTUS_SYNC_PUSH_ACK,
+			PROD_SCHEMA_PUSH_ACK,
 			`Missing production push ack. Expected ` +
 				`DIRECTUS_SYNC_PUSH_ACK=${PROD_SCHEMA_PUSH_ACK}.`,
 		);
 	}
 
-	const includePermissions = isTruthy(env.DIRECTUS_SYNC_INCLUDE_PERMISSIONS);
 	const onlyCollections = readLastCsvOption(userArgs, ['--only-collections', '-o']);
 	const excludeCollections = readLastCsvOption(userArgs, ['--exclude-collections', '-x']);
 
-	if (includePermissions) {
-		if (env.DIRECTUS_SYNC_PERMISSIONS_ACK !== PERMISSIONS_PUSH_ACK) {
-			throw new Error(
-				`Permission collection pushes can delete parallel branch work. ` +
-					`Expected DIRECTUS_SYNC_PERMISSIONS_ACK=${PERMISSIONS_PUSH_ACK}.`,
-			);
-		}
-		return [...userArgs];
-	}
-
 	if (onlyCollections.includes('permissions')) {
 		throw new Error(
-			`Refusing permissions sync:push by default. Set ` +
-				`DIRECTUS_SYNC_INCLUDE_PERMISSIONS=1 and ` +
-				`DIRECTUS_SYNC_PERMISSIONS_ACK=${PERMISSIONS_PUSH_ACK} if this is deliberate.`,
+			'Refusing permissions sync:push. Permission changes require a separately reviewed targeted operation.',
 		);
 	}
 
@@ -185,19 +163,11 @@ export function buildDirectusSyncPushArgs(
 	);
 }
 
-/** Read the last value of an option from args (supports both `--key value`
- *  and `--key=value` forms via existing readOptionValues helper). Returns
- *  undefined if not present.
- */
 export function readLastOptionValue(args: readonly string[], names: readonly string[]): string | undefined {
 	const values = readOptionValues(args, names);
 	return values.length > 0 ? values[values.length - 1] : undefined;
 }
 
-/** directus-sync supports `--directus-url <url>` (alias `-u`) to override
- *  the target URL on the command line. Returns the override URL if present,
- *  else undefined (caller falls back to env).
- */
 export function extractDirectusUrlOverride(args: readonly string[]): string | undefined {
 	return readLastOptionValue(args, ['--directus-url', '-u']);
 }
@@ -206,11 +176,6 @@ function resolveDirectusUrl(args: readonly string[], envUrl?: string): string {
 	return normalizeUrl(extractDirectusUrlOverride(args) || envUrl);
 }
 
-/** directus-sync supports `--collections-path` (directly the path to the
- *  collections dump dir) and `--dump-path` (parent path, with collections at
- *  <dump-path>/collections). Returns the effective collections directory
- *  override if either flag is set, else undefined.
- */
 export function extractCollectionsPathOverride(args: readonly string[]): string | undefined {
 	const collectionsPath = readLastOptionValue(args, ['--collections-path']);
 	if (collectionsPath) return collectionsPath;
@@ -219,30 +184,16 @@ export function extractCollectionsPathOverride(args: readonly string[]): string 
 	return undefined;
 }
 
-/** Throws if --config-path is present. The preflight reads + writes
- *  settings.json based on the assumed config layout (collectionsPath
- *  resolved from CLI overrides above). Loading + evaluating an arbitrary
- *  user-supplied config file at preflight-time is out of scope; operators
- *  using --config-path should bypass this wrapper.
- */
 export function refuseUnsupportedConfigPathOverride(args: readonly string[]): void {
 	if (readOptionValues(args, ['--config-path', '-c']).length > 0) {
 		throw new Error(
-			`[sync-push] --config-path override is not supported by the slice-18k per-env settings preflight. ` +
-				`Reading an arbitrary config file at preflight-time would require evaluating the user's directus-sync.config.* — out of scope for the wrapper. ` +
-				`Either: (a) remove --config-path and use the default apps/cms/directus-sync.config.cjs, ` +
-				`OR (b) bypass this wrapper and invoke directus-sync push directly (which skips the per-env settings merge protection — your responsibility to keep settings.json in sync with the target env).`,
+			`[sync-push] --config-path override is not supported by the per-env settings preflight. ` +
+				`Either remove --config-path to use apps/cms/directus-sync.config.cjs, ` +
+				`or invoke directus-sync push directly (skipping per-env settings protection).`,
 		);
 	}
 }
 
-/** Returns true if the push will touch directus_settings.
- *
- *  Pushes settings when: `--no-collections` is not set AND `settings` is not
- *  in `--exclude-collections` AND (either `--only-collections` is empty OR
- *  includes `settings`). directus-sync 3.5.1's collection enum uses
- *  `settings` (not `directus_settings`).
- */
 export function syncPushWillTouchSettings(args: readonly string[]): boolean {
 	return syncPushWillTouchCollection(args, 'settings');
 }
@@ -264,13 +215,12 @@ function syncPushWillTouchCollection(args: readonly string[], collection: string
 
 function refuseProductionPolicySync(directusUrl: string, args: readonly string[]): void {
 	if (new URL(directusUrl).hostname.replace(/\.$/, '') !== 'cms.yesid.dev') return;
-	// Production policy/permission changes require a separately reviewed,
-	// targeted operation. The historical asset-registry plan includes deferred
-	// bot grants; the live snapshot alone cannot authorize adding those grants.
+	// Production policy and permission changes require a separately reviewed,
+	// targeted operation so deferred grants are never pushed from the dump.
 	if (['policies', 'permissions'].some((collection) => syncPushWillTouchCollection(args, collection))) {
 		throw new Error(
-			'[sync-push] Refusing production policy/permission sync:push: the historical plan includes ' +
-				'deferred asset-registry grants that production intentionally lacks. Narrow the push ' +
+			'[sync-push] Refusing production policy/permission sync:push: production intentionally ' +
+				'lacks deferred asset-registry grants present in the repository dump. Narrow the push ' +
 				'away from policies and permissions or use a separately reviewed targeted permission ' +
 				'change. Existing push acknowledgements do not authorize adding grants.',
 		);
@@ -283,27 +233,18 @@ interface SettingsMergeContext {
 	restoreBackup: () => void;
 }
 
-/** Read live env's protected settings, merge into committed settings.json,
- *  write merged version to disk (with backup). Returns context with restore
- *  function for try/finally cleanup. No-op + returns empty restore if push
- *  isn't touching settings, or if there's nothing to merge.
- */
 async function preMergeProtectedSettings(
 	cmsRoot: string,
 	directusUrl: string,
 	finalArgs: readonly string[],
 ): Promise<SettingsMergeContext> {
-	// CLI overrides may redirect the target URL or dump path; the preflight
-	// must read live values from the SAME URL the push will target, and edit
-	// the SAME settings.json file the push will read. (Codex review cycle 6
-	// P2 catches on slice-18k Phase 1.)
 	refuseUnsupportedConfigPathOverride(finalArgs);
 	const collectionsPathOverride = extractCollectionsPathOverride(finalArgs);
 	const collectionsDir = collectionsPathOverride
 		? (collectionsPathOverride.startsWith('/') ? collectionsPathOverride : joinPath(cmsRoot, collectionsPathOverride))
 		: joinPath(cmsRoot, 'directus', 'collections');
 	const settingsPath = joinPath(collectionsDir, 'settings.json');
-	const backupPath = `${settingsPath}.slice-18k-merge-backup`;
+	const backupPath = `${settingsPath}.merge-backup`;
 	const noop: SettingsMergeContext = { settingsPath, backupPath, restoreBackup: () => {} };
 
 	if (!syncPushWillTouchSettings(finalArgs)) return noop;
@@ -315,31 +256,20 @@ async function preMergeProtectedSettings(
 	const nullFks = PROTECTED_SETTINGS_FILE_FK_FIELDS.filter((f) => committed[0]![f] === null);
 	if (nullFks.length === 0) return noop;
 
-	// At this point, settings.json has null protected fields AND we're about
-	// to push directus_settings. Push WILL wipe live env values for these
-	// fields unless we successfully preflight + merge. Fail-closed semantics
-	// from here on: any unrecoverable preflight error aborts the push (Codex
-	// review P1 + P2 catches on slice-18k Phase 1).
+	// Fail closed when settings.json has null protected fields and push touches settings.
 	let token: string;
 	const directusTokenFallback = process.env.DIRECTUS_TOKEN;
 	if (directusTokenFallback) {
-		// directus-sync.config.cjs explicitly aliases DIRECTUS_TOKEN to the
-		// admin token, so preserve invocations like `DIRECTUS_TOKEN=...
-		// bun run sync:push` that worked before this wrapper landed.
 		token = directusTokenFallback;
 	} else {
 		try {
-			// getAdminToken supports DIRECTUS_ADMIN_TOKEN (static) and
-			// DIRECTUS_ADMIN_EMAIL+DIRECTUS_ADMIN_PASSWORD (POST /auth/login
-			// fallback). Same auth paths directus-sync supports per its
-			// config.cjs.
 			token = await getAdminToken(directusUrl);
 		} catch (err) {
 			throw new Error(
 				`[sync-push] cannot authenticate for settings preflight (${err instanceof Error ? err.message : String(err)}). ` +
-					`settings.json has null ${nullFks.join(', ')} which would WIPE live env values on push. ` +
-					`Either: (a) set DIRECTUS_ADMIN_TOKEN (or DIRECTUS_TOKEN, or DIRECTUS_ADMIN_EMAIL + DIRECTUS_ADMIN_PASSWORD), ` +
-					`OR (b) run with --exclude-collections settings to skip the settings push entirely.`,
+					`settings.json has null ${nullFks.join(', ')} which would wipe live env values on push. ` +
+					`Set DIRECTUS_ADMIN_TOKEN (or DIRECTUS_TOKEN, or DIRECTUS_ADMIN_EMAIL + DIRECTUS_ADMIN_PASSWORD), ` +
+					`or run with --exclude-collections settings.`,
 			);
 		}
 	}
@@ -352,9 +282,8 @@ async function preMergeProtectedSettings(
 		const body = await liveRes.text().catch(() => '');
 		throw new Error(
 			`[sync-push] failed to read live settings: ${liveRes.status} ${liveRes.statusText}. ` +
-				`settings.json has null ${nullFks.join(', ')} which would WIPE live env values on push. Aborting. ` +
-				`Either: (a) fix the auth/network/permission error and retry, ` +
-				`OR (b) run with --exclude-collections settings to skip the settings push entirely.` +
+				`settings.json has null ${nullFks.join(', ')} which would wipe live env values on push. Aborting. ` +
+				`Fix the auth/network/permission error and retry, or run with --exclude-collections settings.` +
 				(body ? `\nResponse body: ${body.slice(0, 500)}` : ''),
 		);
 	}
@@ -389,15 +318,11 @@ async function main(): Promise<void> {
 		DIRECTUS_URL,
 		DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH,
 		DIRECTUS_SYNC_PUSH_ACK,
-		DIRECTUS_SYNC_INCLUDE_PERMISSIONS,
-		DIRECTUS_SYNC_PERMISSIONS_ACK,
 	} = process.env;
 	const finalArgs = buildDirectusSyncPushArgs(process.argv.slice(2), {
 		DIRECTUS_URL,
 		DIRECTUS_SYNC_ALLOW_PROD_SCHEMA_PUSH,
 		DIRECTUS_SYNC_PUSH_ACK,
-		DIRECTUS_SYNC_INCLUDE_PERMISSIONS,
-		DIRECTUS_SYNC_PERMISSIONS_ACK,
 	});
 	const cmsRoot = resolvePath(import.meta.dir, '..');
 	const entrypoint = joinPath(
@@ -408,10 +333,6 @@ async function main(): Promise<void> {
 		'entrypoint.js',
 	);
 
-	// Resolve effective Directus URL: CLI override (--directus-url / -u)
-	// wins over DIRECTUS_URL env which wins over PROD default. Same precedence
-	// directus-sync itself uses. The preflight MUST hit the same URL the push
-	// will target — otherwise we'd merge wrong-env values into settings.json.
 	const directusUrl = resolveDirectusUrl(finalArgs, process.env.DIRECTUS_URL);
 	refuseProductionPolicySync(directusUrl, finalArgs);
 	const mergeContext = await preMergeProtectedSettings(cmsRoot, directusUrl, finalArgs);
@@ -427,9 +348,6 @@ async function main(): Promise<void> {
 		});
 		exitCode = await proc.exited;
 	} finally {
-		// Restore BEFORE exiting; calling process.exit() inside the try block
-		// would skip this restore and leak the merged settings.json + backup
-		// file to disk. (Codex review P2 catch on slice-18k Phase 1.)
 		mergeContext.restoreBackup();
 	}
 	if (exitCode !== 0) process.exit(exitCode);
