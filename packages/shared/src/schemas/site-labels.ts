@@ -1,6 +1,5 @@
-// Global UI microcopy singleton.
-// CMS columns are prefix-grouped (a11y_/ui_/pages_/email_); this schema
-// regroups them into nested objects for ergonomic component reads.
+// Site interface copy. The CMS exporter derives each label's column from its path here, so
+// renaming or adding a label needs the matching column in Directus.
 
 import { z } from 'zod';
 import { LocalizedStringSchema } from './shared';
@@ -74,7 +73,7 @@ export const SiteLabelsSchema = z.object({
 			'web-development': LocalizedStringSchema,
 		}),
 		markerService: LocalizedStringSchema,
-		/** "← All Projects" back-to-listing link on /projects/[slug] (go2/w4). */
+		/** Back link on a project page. */
 		backToProjects: LocalizedStringSchema,
 		errorStatusNote: LocalizedStringSchema,
 		errorSignLabel: LocalizedStringSchema,
@@ -84,8 +83,7 @@ export const SiteLabelsSchema = z.object({
 		categoryProfessional: LocalizedStringSchema,
 		watermarkPersonal: LocalizedStringSchema,
 		watermarkProfessional: LocalizedStringSchema,
-		/** Hero metro-art caption, ONE line naming the art: "STM métro + REM"
-		 *  (go2/w5 taste-2; replaces the two-row in-frame legend). */
+		/** One line naming the hero's metro map: "STM métro + REM". */
 		metroCaption: LocalizedStringSchema,
 		terminalTitle: LocalizedStringSchema,
 		/** Accessible fallback of a diagram that could not render. */
@@ -160,10 +158,7 @@ export const SiteLabelsSchema = z.object({
 		website: LocalizedStringSchema,
 		repo: LocalizedStringSchema,
 	}),
-	// Recompose flat CMS columns into stable chrome groups consumed from
-	// siteLabels.*. Leaves stay LocalizedString.
 	projectsChrome: z.object({
-		// Former projectsListingContent shape.
 		listing: z.object({
 			heading: LocalizedStringSchema,
 			searchPlaceholder: LocalizedStringSchema,
@@ -175,7 +170,6 @@ export const SiteLabelsSchema = z.object({
 				allLabel: LocalizedStringSchema,
 			}),
 		}),
-		// Former projectsDetailContent shape.
 		detail: z.object({
 			backToListingLabel: LocalizedStringSchema,
 			readmeSectionTitle: LocalizedStringSchema,
@@ -193,7 +187,6 @@ export const SiteLabelsSchema = z.object({
 		}),
 	}),
 	blogChrome: z.object({
-		// Former blogListingContent shape.
 		listing: z.object({
 			/** Fallback for the /blog heading when Blog page text has none. */
 			mobileHeading: LocalizedStringSchema,
@@ -213,7 +206,6 @@ export const SiteLabelsSchema = z.object({
 				allLabel: LocalizedStringSchema,
 			}),
 		}),
-		// Former blogDetailContent shape.
 		detail: z.object({
 			code: z.object({
 				title: LocalizedStringSchema,
@@ -239,7 +231,6 @@ export const SiteLabelsSchema = z.object({
 		}),
 	}),
 	servicesChrome: z.object({
-		// Former servicesListingContent shape.
 		listing: z.object({
 			heading: LocalizedStringSchema,
 			stationLabelTemplate: LocalizedStringSchema,
@@ -255,7 +246,6 @@ export const SiteLabelsSchema = z.object({
 				'web-development': LocalizedStringSchema,
 			}),
 		}),
-		// Former servicesDetailContent shape.
 		detail: z.object({
 			backToServicesLabel: LocalizedStringSchema,
 			valuePropositionHeading: LocalizedStringSchema,
@@ -271,12 +261,10 @@ export const SiteLabelsSchema = z.object({
 	navChrome: z.object({
 		/** Grouped-menu "Work" heading; Explore and Connect reuse the footer labels. */
 		menuGroupWork: LocalizedStringSchema,
-		// Former navDirections shape.
 		directions: z.object({
 			previous: LocalizedStringSchema,
 			next: LocalizedStringSchema,
 		}),
-		// Former sharedChromeContent shape.
 		shared: z.object({
 			footerNavAria: LocalizedStringSchema,
 			clearFiltersLabel: LocalizedStringSchema,
@@ -287,8 +275,6 @@ export const SiteLabelsSchema = z.object({
 		}),
 	}),
 	footerChrome: z.object({
-		// Former footerContent shape. Receiver r2: the full-bleed footer's
-		// column headings (EXPLORE / LEGAL / CONNECT).
 		footer: z.object({
 			tagline: LocalizedStringSchema,
 			location: LocalizedStringSchema,
@@ -298,7 +284,6 @@ export const SiteLabelsSchema = z.object({
 		}),
 	}),
 	heroDashboard: z.object({
-		// Live dashboard labels and runtime-templated supporting text.
 		vehiclesLabel: LocalizedStringSchema,
 		vehiclesSub: LocalizedStringSchema,
 		/** Vehicles sub-label when REAL KPIs are on screen (vehiclesSub = DEMO state). */

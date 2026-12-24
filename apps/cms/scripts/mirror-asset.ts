@@ -1,22 +1,18 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, extname, isAbsolute, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { getAdminToken } from './lib/auth';
 import { assertPinnedCmsOrigin, defaultDirectusUrl } from './lib/sdk';
-import { FILE_ID } from './lib/content-media';
-import manifest from '../fixtures/assets-manifest.json';
-import idMap from '../../../packages/shared/fixtures/assets-id-map.json';
+import { mirroredImages, STATIC_ROOT, type MirroredImage } from './lib/mirrored-images';
 
 interface MirrorOptions {
 	directusUrl: string;
 	token: string;
-	repoRoot: string;
-	sourceRoot: string;
-	legacyPath: string;
-	assets: readonly { legacyPath: string }[];
-	idMap: Readonly<Record<string, string>>;
+	/** The folder that mirrored paths are relative to. */
+	root: string;
+	path: string;
+	images: readonly Pick<MirroredImage, 'path' | 'id'>[];
 	applySha256?: string;
 }
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -26,10 +22,10 @@ const cmsOrigin = (value: string) => assertPinnedCmsOrigin(value, 'Expected an e
 /** Read one registered CMS image; preview by default, replace local bytes only by reviewed hash. */
 export async function mirrorAsset(options: MirrorOptions, fetcher: (url: string, init: RequestInit) => Promise<Response> = fetch) {
 	const origin = cmsOrigin(options.directusUrl);
-	const id = options.idMap[options.legacyPath];
-	if (!options.assets.some(asset => asset.legacyPath === options.legacyPath) || !id || !FILE_ID.test(id)) throw new Error('Asset must be registered in the manifest and UUID map before mirroring.');
-	const root = await realpath(resolve(options.repoRoot, options.sourceRoot));
-	const target = resolve(root, options.legacyPath);
+	const id = options.images.find(({ path }) => path === options.path)?.id;
+	if (!id) throw new Error('Image must be registered in fixtures/mirrored-images.json before mirroring.');
+	const root = await realpath(options.root);
+	const target = resolve(root, options.path);
 	if (!within(root, target)) throw new Error('Mirror path escapes the static root.');
 	if (!within(root, await realpath(dirname(target)))) throw new Error('Mirror directory escapes the static root.');
 	let before: Buffer | null = null;
@@ -53,13 +49,13 @@ export async function mirrorAsset(options: MirrorOptions, fetcher: (url: string,
 		try { await writeFile(temporary, bytes, { flag: 'wx' }); owned = true; await rename(temporary, target); }
 		finally { if (owned) await rm(temporary, { force: true }); }
 	}
-	return { legacyPath: options.legacyPath, fileId: id, beforeSha256: before && sha256(before), afterSha256, bytes: bytes.length, changed, applied };
+	return { path: options.path, fileId: id, beforeSha256: before && sha256(before), afterSha256, bytes: bytes.length, changed, applied };
 }
 
 if (import.meta.main) {
 	const { values } = parseArgs({ options: { path: { type: 'string' }, 'apply-sha256': { type: 'string' } }, strict: true });
-	if (!values.path) throw new Error('Use --path=<registered legacyPath>; preview first, then --apply-sha256=<reviewed digest>. No CMS writes or deletes.');
+	if (!values.path) throw new Error('Use --path=<registered path>; preview first, then --apply-sha256=<reviewed digest>. No CMS writes or deletes.');
 	const directusUrl = cmsOrigin(defaultDirectusUrl());
 	const token = await getAdminToken(directusUrl, { allowBuildToken: false });
-	console.log(JSON.stringify(await mirrorAsset({ directusUrl, token, repoRoot: fileURLToPath(new URL('../../..', import.meta.url)), sourceRoot: manifest.sourceRoot, legacyPath: values.path, assets: manifest.assets, idMap, applySha256: values['apply-sha256'] }), null, 2));
+	console.log(JSON.stringify(await mirrorAsset({ directusUrl, token, root: STATIC_ROOT, path: values.path, images: mirroredImages, applySha256: values['apply-sha256'] }), null, 2));
 }
