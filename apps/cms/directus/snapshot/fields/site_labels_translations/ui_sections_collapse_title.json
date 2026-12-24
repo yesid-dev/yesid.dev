@@ -1,0 +1,49 @@
+{
+  "collection": "site_labels_translations",
+  "field": "ui_sections_collapse_title",
+  "type": "string",
+  "meta": {
+    "collection": "site_labels_translations",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "ui_sections_collapse_title",
+    "group": "grp_shared",
+    "hidden": false,
+    "interface": "input",
+    "note": "Default: \"Collapse all sections on this page\".",
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 225,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Page sections - collapse all, full name"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "ui_sections_collapse_title",
+    "table": "site_labels_translations",
+    "data_type": "character varying",
+    "default_value": null,
+    "max_length": 255,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

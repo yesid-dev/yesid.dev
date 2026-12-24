@@ -1,0 +1,49 @@
+{
+  "collection": "site_labels_translations",
+  "field": "nav_chrome_shared_skip_to_content_label",
+  "type": "string",
+  "meta": {
+    "collection": "site_labels_translations",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "nav_chrome_shared_skip_to_content_label",
+    "group": "grp_global_header",
+    "hidden": false,
+    "interface": "input",
+    "note": "Default: \"Skip to content\".",
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 6,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Skip to content link"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "nav_chrome_shared_skip_to_content_label",
+    "table": "site_labels_translations",
+    "data_type": "character varying",
+    "default_value": null,
+    "max_length": 255,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}
