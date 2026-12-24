@@ -85,15 +85,15 @@
 		}
 		const inkRight = Math.max(x, ...rights);
 		// A long last line puts the dot near the edge; the arrow then turns in the margin beside the heading.
-		const margin = Math.max(0, document.documentElement.clientWidth - box.right - 8);
-		const farthest = Math.max(boxWidth - 8, Math.min(x + 16, boxWidth + margin));
+		const pageEdge = document.documentElement.clientWidth - box.left - 8;
+		const farthest = Math.max(boxWidth - 8, Math.min(x + 16, pageEdge));
 		let edge = Math.min(farthest, Math.max(inkRight + 24, x + 48));
 		annotationX = Math.max(0, edge - lettering.width - 40);
 		const startX = annotationX + lettering.end.x + 1;
 		const startY = annotationY + lettering.end.y;
 		edge = Math.min(farthest, Math.max(edge, startX + 20));
 		const bendY = Math.max(startY + 18, y - 12);
-		arrow = `M${startX} ${startY} C${Math.max(startX, edge - 16)} ${startY} ${edge} ${startY} ${edge} ${startY + 16} C${edge + 6} ${startY + 32} ${edge + 6} ${bendY - 16} ${edge} ${bendY} C${edge} ${y + 24} ${x + 25} ${y} ${x} ${y}`;
+		arrow = `M${startX} ${startY} C${Math.max(startX, edge - 16)} ${startY} ${edge} ${startY} ${edge} ${startY + 16} C${edge + 6} ${startY + 32} ${edge + 6} ${bendY - 16} ${edge} ${bendY} C${edge} ${y + 24} ${Math.min(x + 25, edge + 6)} ${y} ${x} ${y}`;
 		arrowHead = `M${x + 9} ${y - 5} L${x} ${y} L${x + 9} ${y + 5}`;
 	}
 

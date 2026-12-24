@@ -19,6 +19,7 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 				const get = (id: string) => document.querySelector(`[data-testid="${id}"]`)!;
 				const rect = (id: string) => get(id).getBoundingClientRect();
 				const label = rect('hero-annotation-label');
+				const annotation = get('hero-dot-annotation');
 				const dot = rect('hero-dot');
 				const lastWord = get('hero-dot-replay').closest('.hero-title-tail')!.getBoundingClientRect();
 				const path = get('hero-annotation-arrow') as SVGPathElement;
@@ -65,11 +66,15 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 					const p = path.getPointAtLength((length * i) / 100).matrixTransform(matrix);
 					if (obstacles.some((r) => p.x > r.left - 1 && p.x < r.right + 1 && p.y > r.top - 1 && p.y < r.bottom + 1)) arrowHits++;
 				}
-				const drawn = [path, get('hero-annotation-tip')].map((mark) => mark.getBoundingClientRect());
+				// The shaft comes down right of the dot, and nothing the arrow draws is cut off.
+				const drawnRight = Math.max(...[path, get('hero-annotation-tip')].map((mark) => mark.getBoundingClientRect().right));
+				const visibleRight = getComputedStyle(annotation).overflowX === 'visible' ? innerWidth : annotation.getBoundingClientRect().right;
+				const shaft = Array.from({ length: 101 }, (_, i) => path.getPointAtLength((length * i) / 100).matrixTransform(matrix)).filter(
+					(point) => point.y > label.bottom && point.y < tip.y - 12,
+				);
 				return {
-					// The arrow reaches the dot from its right, inside the page.
-					arrowRight: Math.max(...drawn.map((mark) => mark.right)),
-					arrowTurnsRightOfTip: drawn[0]!.right > tip.x + 4,
+					arrowCutOff: drawnRight - visibleRight,
+					shaftRightOfTip: Math.max(...shaft.map((point) => point.x)) - tip.x,
 					overflow: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth,
 					dotOnWordLine: dot.top + dot.height / 2 >= lastWord.top && dot.top + dot.height / 2 <= lastWord.bottom,
 					labelInside: label.left >= 0 && label.right <= innerWidth && label.top >= rect('nav-pill').bottom,
@@ -85,8 +90,8 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 				};
 			});
 			expect(geometry.overflow).toBeLessThanOrEqual(1);
-			expect(geometry.arrowRight).toBeLessThanOrEqual(page.viewportSize()!.width);
-			expect(geometry.arrowTurnsRightOfTip).toBe(true);
+			expect(geometry.arrowCutOff).toBeLessThanOrEqual(0);
+			expect(geometry.shaftRightOfTip).toBeGreaterThan(4);
 			expect(geometry.dotOnWordLine).toBe(true);
 			expect(geometry.headlineClearsNav).toBe(true);
 			expect(geometry.labelInside).toBe(true);
