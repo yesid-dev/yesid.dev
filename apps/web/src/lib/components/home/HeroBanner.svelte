@@ -1,6 +1,6 @@
 <!-- Scroll-driven metro intro with an in-place collapse and reversible replay. -->
 <script lang="ts">
-	import { onMount, onDestroy, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import type { HeroData } from '#lib/live/hero-data.ts';
 	import type { HeroContent, HeroAnimContent, ProjectSummary } from '#lib/types.ts';
@@ -83,20 +83,6 @@
 				: sceneWords.open
 			: resolveLocale(sitePageLabels.a11y.replayIntro, locale),
 	);
-
-	onMount(() => {
-		const stopIntro = intro.start();
-		const stopLivePolling = reading.start();
-		return () => {
-			stopIntro();
-			stopLivePolling();
-		};
-	});
-
-	onDestroy(() => {
-		reading.destroy();
-		intro.destroy();
-	});
 </script>
 
 <section

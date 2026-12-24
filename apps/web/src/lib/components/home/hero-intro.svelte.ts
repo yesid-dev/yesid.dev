@@ -1,4 +1,4 @@
-import { flushSync, tick, untrack } from 'svelte';
+import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
 import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 import { isViewportAtMost } from '@yesid/motion/utils/device';
 import {
@@ -28,10 +28,8 @@ export interface HeroIntro {
 	readonly replayEnabled: boolean;
 	readonly reducedMotion: boolean;
 	readonly stillOpen: boolean;
-	start(): () => void;
+	/** Play the intro backwards from its end, or open and close the still scene under reduced motion. */
 	replay(): Promise<void>;
-	stop(): void;
-	destroy(): void;
 }
 
 const REWIND_STOP_KEYS = new Set([
@@ -44,6 +42,7 @@ const REWIND_STOP_KEYS = new Set([
 	'End',
 ]);
 
+/** Call during component setup. The intro starts collapsed and stops when the component is destroyed. */
 export function createHeroIntro(options: HeroIntroOptions): HeroIntro {
 	let mounted = $state(false);
 	let prefersReduced = $state(false);
@@ -331,7 +330,7 @@ export function createHeroIntro(options: HeroIntroOptions): HeroIntro {
 		});
 	});
 
-	function start(): () => void {
+	onMount(() => {
 		mounted = true;
 		window.addEventListener('wheel', stop, { passive: true });
 		window.addEventListener('touchstart', stop, { passive: true });
@@ -341,14 +340,13 @@ export function createHeroIntro(options: HeroIntroOptions): HeroIntro {
 			window.removeEventListener('touchstart', stop);
 			window.removeEventListener('keydown', onKeydownRewind);
 		};
-	}
+	});
 
-	function destroy(): void {
+	onDestroy(() => {
 		destroyed = true;
 		stop();
 		cleanupTimeline?.();
-		cleanupTimeline = undefined;
-	}
+	});
 
 	return {
 		get collapsed() {
@@ -363,9 +361,6 @@ export function createHeroIntro(options: HeroIntroOptions): HeroIntro {
 		get stillOpen() {
 			return stillOpen;
 		},
-		start,
 		replay,
-		stop,
-		destroy,
 	};
 }

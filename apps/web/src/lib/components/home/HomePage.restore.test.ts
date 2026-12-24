@@ -38,10 +38,6 @@ import { catalog } from '#lib/catalog/index.ts';
 import { siteMeta } from '#lib/content/site-meta.ts';
 import { INITIAL_HERO_DATA } from '#lib/live/hero-data.ts';
 
-const featuredProjects = catalog.projects
-	.featured()
-	.map((project) => catalog.projects.find(project.slug)!);
-
 let originalScrollHeight: PropertyDescriptor | undefined;
 let originalInnerHeight: PropertyDescriptor | undefined;
 let originalScrollY: PropertyDescriptor | undefined;
@@ -92,7 +88,7 @@ describe('HomePage scroll restore', () => {
 				closer: closerContent,
 				initialHeroData: INITIAL_HERO_DATA,
 				services: catalog.services.available(),
-				featuredProjects,
+				featuredProjects: catalog.projects.featured(),
 				siteMeta,
 				bookingHref: 'https://cal.com/fixture',
 			},
