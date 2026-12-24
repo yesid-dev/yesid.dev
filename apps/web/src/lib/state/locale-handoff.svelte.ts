@@ -213,19 +213,12 @@ function followLayout(elements: HTMLElement[], align: () => void): () => void {
 	return dispose;
 }
 
-function revealId(target: HTMLElement): string | undefined {
-	const marked = target.matches('[data-toc]') ? target : target.querySelector<HTMLElement>('[data-toc]');
-	return target.dataset.sectionIndex !== undefined
-		? `section-${target.dataset.sectionIndex}`
-		: marked?.dataset.toc || target.id;
-}
-
-/** Browser ports retain each selected element while measuring its current layout. */
-export function detailReadingPosition(selector: string, navigation?: Pick<SectionJump, 'jump'>): DetailReadingContext {
+/** Browser ports retain each reading section while measuring its current layout. */
+export function detailReadingPosition(navigation?: Pick<SectionJump, 'jump'>): DetailReadingContext {
 	const elements = new WeakMap<ReadingSection, HTMLElement>();
 	return createDetailReading({
 		sections: () =>
-			[...document.querySelectorAll<HTMLElement>(selector)]
+			[...document.querySelectorAll<HTMLElement>('[data-reading-section]')]
 				.filter((el) => {
 					const box = el.getBoundingClientRect();
 					return box.height > 0 && box.width > 0;
@@ -236,7 +229,7 @@ export function detailReadingPosition(selector: string, navigation?: Pick<Sectio
 							return sectionBox(el);
 						},
 						get revealId() {
-							return revealId(el);
+							return el.dataset.readingSection;
 						},
 					};
 					elements.set(section, el);
@@ -253,8 +246,8 @@ export function detailReadingPosition(selector: string, navigation?: Pick<Sectio
 }
 
 /** Called during initialization. Kit owns the per-history-entry snapshot lifetime. */
-export function registerDetailReadingPosition(selector: string, navigation?: Pick<SectionJump, 'jump'>): void {
-	const context = detailReadingPosition(selector, navigation);
+export function registerDetailReadingPosition(navigation: Pick<SectionJump, 'jump'>): void {
+	const context = detailReadingPosition(navigation);
 	snapshot({
 		id: 'detail-reading-position',
 		capture: context.capture,

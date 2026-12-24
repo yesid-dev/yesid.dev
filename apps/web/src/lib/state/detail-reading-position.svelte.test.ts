@@ -3,7 +3,7 @@ import { detailReadingPosition } from './locale-handoff.svelte';
 
 function section(top: number, height: number): HTMLElement {
 	const el = document.createElement('section');
-	el.className = 'reading-section';
+	el.dataset.readingSection = 'section-0';
 	vi.spyOn(el, 'getBoundingClientRect').mockImplementation(() => ({
 		top: top - window.scrollY, bottom: top + height - window.scrollY,
 		height, width: 600, left: 0, right: 600, x: 0, y: top - window.scrollY, toJSON() {},
@@ -13,7 +13,7 @@ function section(top: number, height: number): HTMLElement {
 }
 
 describe('detail reading position', () => {
-	const context = detailReadingPosition('.reading-section');
+	const context = detailReadingPosition();
 	let scrollToSpy: ReturnType<typeof vi.spyOn>;
 
 	beforeEach(() => {
@@ -43,17 +43,15 @@ describe('detail reading position', () => {
 
 	it('reveals a body reading target before measuring its translated progress without changing the bulk choice', async () => {
 		const original = section(400, 1200);
-		original.dataset.sectionIndex = '0';
 		original.innerHTML = '<div data-slot="collapsible-content">Reading body</div>';
 		vi.spyOn(original.firstElementChild!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -320, 600, 1120));
 		const saved = context.capture();
 		document.body.replaceChildren();
 		const translated = section(600, 64);
-		translated.dataset.sectionIndex = '0';
 		let height = 64;
 		vi.spyOn(translated, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 600 - window.scrollY, 600, height));
 		const jump = vi.fn(async () => { height = 1800; return true; });
-		const restoring = detailReadingPosition('.reading-section', { jump });
+		const restoring = detailReadingPosition({ jump });
 		localStorage.setItem('sections-choice', 'collapsed');
 		await restoring.restore(saved);
 		expect(jump).toHaveBeenCalledWith('section-0', { behavior: 'auto' });

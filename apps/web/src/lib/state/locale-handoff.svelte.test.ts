@@ -64,7 +64,7 @@ it('captures activation before layout moves and clears only its own completed na
 	const nav = { type: 'link', from: { url: new URL('https://yesid.dev/projects/yesid-dev') },
 		to: { url: new URL('https://yesid.dev/projects') }, shallow: false, willUnload: false, event, complete };
 	hooks.before(nav);
-	const reading = detailReadingPosition('.reading-section');
+	const reading = detailReadingPosition();
 	expect(reading.capture()).toEqual({ kind: 'offset', y: 1400 });
 	// A prior completion must not clear the capture for a later navigation.
 	let finishNext = () => {};

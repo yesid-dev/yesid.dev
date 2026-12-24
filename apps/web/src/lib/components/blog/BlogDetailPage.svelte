@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { topicLabel } from '#lib/utils/blog-topics.ts';
 	import '#lib/styles/article-body.css';
-	import { afterNavigate } from '$app/navigation';
 	import type { BlogPost, BlockEditorDoc, TocHeading } from '#lib/types.ts';
 	import { localeCopy } from '#lib/locales/index.ts';
 	import BlockRenderer from '#lib/components/cms/BlockRenderer.svelte';
@@ -16,14 +15,12 @@
 		SectionIcon,
 		SectionsToggle,
 		TocNav,
-		useSectionJump,
 		type TocEntry,
 	} from '@yesid/ui/brand';
 	import { ArticleHeader, DetailFrame, PageSection, PageSections } from '@yesid/ui/layout';
 	import ManifestoCanvas from '#lib/components/shared/ManifestoCanvas.svelte';
 	import BlogEntryRail from './BlogEntryRail.svelte';
-	import { registerDetailReadingPosition } from '#lib/state/locale-handoff.svelte.ts';
-	import { pillStepsAside } from '#lib/components/shared/pill-steps-aside.svelte.ts';
+	import { createReadingSurface } from '#lib/state/reading-surface.svelte.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale, intl } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
@@ -38,9 +35,6 @@
 	const metaLanguageLabel = resolveLocale(detailPageChrome.metaLanguage, locale);
 	const metaTagsLabel = resolveLocale(detailPageChrome.metaTags, locale);
 	const readingTimeTemplate = resolveLocale(siteLabels.blogChrome.detail.header.readingTimeLabel, locale);
-	const tocHeading = resolveLocale(siteLabels.navChrome.shared.tocHeading, locale);
-	const tocOpenAria = resolveLocale(siteLabels.navChrome.shared.tocMobileButton, locale);
-	const tocCloseAria = resolveLocale(siteLabels.navChrome.shared.tocCloseAria, locale);
 
 	let {
 		post,
@@ -107,7 +101,6 @@
 		languageName,
 	]);
 
-	let activeHeadingId = $state('');
 	const articleSections = $derived(sectionizeBlogBody(body, post.title));
 	const galleryImages = $derived(collectProjectImages([body]));
 	const galleryVideos = $derived(collectProjectVideos([body]));
@@ -188,15 +181,7 @@
 		return entries;
 	});
 
-	const navigation = useSectionJump(afterNavigate);
-
-	// Step the floating mobile TOC pill aside before it overlaps the footer links.
-	const pill = pillStepsAside('[data-testid="footer"]');
-	const pillLabels = $derived(
-		pill.aside ? {} : { openAria: tocOpenAria, closeAria: tocCloseAria },
-	);
-
-	registerDetailReadingPosition('[data-testid="blog-sections"] > .blog-section-block', navigation);
+	const reading = createReadingSurface();
 </script>
 
 <div style="padding-top: var(--chrome-offset);">
@@ -237,13 +222,7 @@
 		<div class="context-column">
 			<div class="context-panel toc-scroll">
 				{#if tocEntries.length > 0}
-					<TocNav
-						entries={tocEntries}
-						activeId={activeHeadingId}
-						{navigation}
-						heading={tocHeading}
-						counter={false}
-					/>
+					<TocNav {...reading.contents} entries={tocEntries} />
 				{/if}
 
 				{@render metaCard(false)}
@@ -276,15 +255,11 @@
 				rule="none"
 				measure="46rem"
 				railScroll
-				bind:activeId={activeHeadingId}
 				toc={{
+					...reading.frame,
 					entries: tocEntries,
-					...pillLabels,
-					counter: false,
-					navigation,
 					selector:
 						'[data-testid="blog-section-body"] h3[id], [data-testid="blog-section-body"] h4[id]',
-					landFragments: true,
 				}}
 			>
 				{#snippet header()}
@@ -309,7 +284,7 @@
 
 				<div class="sections-column" data-testid="blog-sections">
 					{#each articleSections as section, i (section.id)}
-						<div class="blog-section-block">
+						<div class="blog-section-block" data-reading-section={section.anchor}>
 							<CollapsibleSection
 								title={section.title}
 								anchor={section.anchor}
@@ -328,7 +303,7 @@
 						</div>
 					{/each}
 					{#if galleryImages.length > 0}
-						<div class="blog-section-block" data-testid="blog-image-gallery">
+						<div class="blog-section-block" data-testid="blog-image-gallery" data-reading-section="blog-images">
 							<CollapsibleSection title={imageGalleryTitle} anchor="blog-images" open={true} {accentColor}>
 								{#snippet icon()}
 									<SectionIcon name="image" class="h-4 w-4 shrink-0 text-primary" />
@@ -338,7 +313,7 @@
 						</div>
 					{/if}
 					{#if galleryVideos.length > 0}
-						<div class="blog-section-block" data-testid="blog-video-gallery">
+						<div class="blog-section-block" data-testid="blog-video-gallery" data-reading-section="blog-videos">
 							<CollapsibleSection title={videoGalleryTitle} anchor="blog-videos" open={true} {accentColor}>
 								{#snippet icon()}
 									<SectionIcon name="image" class="h-4 w-4 shrink-0 text-primary" />

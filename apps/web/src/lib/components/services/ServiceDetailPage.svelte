@@ -7,8 +7,7 @@
 <script lang="ts">
 	import { Separator } from '@yesid/ui/separator';
 	import '#lib/styles/article-body.css';
-	import { afterNavigate } from '$app/navigation';
-	import { registerDetailReadingPosition } from '#lib/state/locale-handoff.svelte.ts';
+	import { createReadingSurface } from '#lib/state/reading-surface.svelte.ts';
 	import type { Service, ProjectSummary } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
@@ -29,7 +28,6 @@
 		SectionIcon,
 		SectionsToggle,
 		TocNav,
-		useSectionJump,
 		type SectionIconName,
 		type TocEntry,
 	} from '@yesid/ui/brand';
@@ -132,7 +130,6 @@
 
 	const FIT_ICON: SectionIconName = 'grid';
 	const APPROACH_ICON: SectionIconName = 'arrow';
-	const tocHeading = $derived(resolveLocale(siteLabels.navChrome.shared.tocHeading, locale));
 	const tocEntries = $derived.by((): TocEntry[] => {
 		const entries: TocEntry[] = [];
 		const add = (id: string, entryTitle: string, icon?: SectionIconName, rail = false) =>
@@ -157,9 +154,7 @@
 		return entries;
 	});
 
-	let activeTocId = $state('');
-	const navigation = useSectionJump(afterNavigate);
-	registerDetailReadingPosition('.sections.article-body > div > [data-toc]', navigation);
+	const reading = createReadingSurface({ pill: false });
 	const hasImpact = $derived(Boolean(metricValue) || tocEntries.length > 0);
 	const hasSidePanel = $derived(hasStack || relatedProjects.length > 0);
 </script>
@@ -191,13 +186,7 @@
 	<div class="impact-column">
 		{#if tocEntries.length > 0}
 			<div class="impact-toc">
-				<TocNav
-					entries={tocEntries}
-					activeId={activeTocId}
-					{navigation}
-					heading={tocHeading}
-					counter={false}
-				/>
+				<TocNav {...reading.contents} entries={tocEntries} />
 			</div>
 		{/if}
 
@@ -332,8 +321,7 @@
 				left={hasImpact ? impact : undefined}
 				right={hasSidePanel ? projectsAside : undefined}
 				railScroll
-				bind:activeId={activeTocId}
-				toc={{ entries: tocEntries, navigation, landFragments: true }}
+				toc={{ ...reading.frame, entries: tocEntries }}
 			>
 				<div class="sections article-body">
 					<!-- Phones and tablets: the metric before the story. -->
@@ -361,7 +349,7 @@
 
 					<!-- Is this you? The answer to "is this for me" never folds. -->
 					{#if fitSection}
-						<div>
+						<div data-reading-section={fitSection.anchor}>
 							<CollapsibleSection
 								title={fitSection.title}
 								anchor={fitSection.anchor}
@@ -377,7 +365,7 @@
 					{/if}
 
 					{#if valueProposition}
-						<div>
+						<div data-reading-section="svc-valueprop">
 							<CollapsibleSection title={valuePropositionHeading} anchor="svc-valueprop" open={true}>
 								{#snippet icon()}
 									<SectionIcon name="eye" class="h-4 w-4 shrink-0 text-primary" />
@@ -393,7 +381,7 @@
 					{/if}
 
 					{#if service.deliverables && service.deliverables.length > 0}
-						<div>
+						<div data-reading-section="svc-deliverables">
 							<CollapsibleSection title={deliverablesHeading} anchor="svc-deliverables" open={true}>
 								{#snippet icon()}
 									<SectionIcon name="list" class="h-4 w-4 shrink-0 text-primary" />
@@ -411,7 +399,7 @@
 					{/if}
 
 					{#each laterSections as section, index (section.anchor)}
-						<div>
+						<div data-reading-section={section.anchor}>
 							<CollapsibleSection
 								title={section.title}
 								anchor={section.anchor}
