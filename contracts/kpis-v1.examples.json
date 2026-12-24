@@ -21,7 +21,7 @@
           { "route": "50", "vehicles": 1, "avgDelayS": 60 }
         ]
       },
-      "hero": { "mode": "live", "routes": ["10", "20", "30", "40", "50"] }
+      "hero": { "mode": "live" }
     },
     {
       "name": "one-route-without-delay",
@@ -43,7 +43,7 @@
           { "route": "50", "vehicles": 1, "avgDelayS": null }
         ]
       },
-      "hero": { "mode": "live", "routes": ["10", "20", "30", "40"] }
+      "hero": { "mode": "live" }
     },
     {
       "name": "no-route-with-delay",
@@ -65,10 +65,10 @@
           { "route": "50", "vehicles": 1, "avgDelayS": null }
         ]
       },
-      "hero": { "mode": "demo", "routes": [] }
+      "hero": { "mode": "live" }
     },
     {
-      "name": "nullable-lanes",
+      "name": "no-delay-reading",
       "status": 200,
       "headers": {},
       "body": {
@@ -87,7 +87,7 @@
           { "route": "50", "vehicles": 1, "avgDelayS": null }
         ]
       },
-      "hero": { "mode": "demo", "routes": [] }
+      "hero": { "mode": "live" }
     },
     {
       "name": "empty-network",
@@ -98,22 +98,44 @@
         "freshnessS": 5,
         "vehicles": 0,
         "avgDelayS": null,
-        "coverage": 0.97,
+        "coverage": null,
         "routesLive": 0,
         "routesTotal": 6,
         "topRoutes": []
       },
-      "hero": { "mode": "demo", "routes": [] }
+      "hero": { "mode": "demo" }
     },
     {
-      "name": "pipeline-cold",
-      "status": 503,
-      "headers": { "retry-after": "30" },
+      "name": "stale-vehicles-with-schedule",
+      "status": 200,
+      "headers": {},
       "body": {
-        "error": "pipeline_cold",
-        "detail": "live snapshot missing or older than 90s"
+        "snapshotAt": null,
+        "freshnessS": null,
+        "vehicles": null,
+        "avgDelayS": null,
+        "coverage": null,
+        "routesLive": null,
+        "routesTotal": 6,
+        "topRoutes": []
       },
-      "hero": { "mode": "demo", "routes": [] }
+      "hero": { "mode": "demo" }
+    },
+    {
+      "name": "cold-unavailable",
+      "status": 200,
+      "headers": {},
+      "body": {
+        "snapshotAt": null,
+        "freshnessS": null,
+        "vehicles": null,
+        "avgDelayS": null,
+        "coverage": null,
+        "routesLive": null,
+        "routesTotal": null,
+        "topRoutes": []
+      },
+      "hero": { "mode": "demo" }
     }
   ]
 }

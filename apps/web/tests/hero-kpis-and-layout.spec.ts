@@ -214,37 +214,42 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 });
 
 test.describe('Live Transit KPIs and touch demo', () => {
-	for (const rowCount of [4, 1]) {
-		test(`live Transit card renders ${rowCount} usable route(s) without overflow`, async ({ page }, testInfo) => {
+	for (const { name, figures } of [
+		{ name: 'live', figures: 3 },
+		{ name: 'no-delay-reading', figures: 2 },
+	]) {
+		test(`live Transit card shows ${figures} figures without overflow (${name})`, async ({ page }, testInfo) => {
 			test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'Desktop and phone contract coverage.');
 			await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			const body = structuredClone(contract.examples[1]!.body);
-			if ('topRoutes' in body && body.topRoutes) {
-				body.topRoutes = body.topRoutes.map((row, index) => ({ ...row, avgDelayS: index < rowCount ? row.avgDelayS : null }));
-			}
+			const { body } = contract.examples.find((example) => example.name === name)!;
 			await page.route('https://transit.yesid.dev/api/v1/kpis', (route) => route.fulfill({ json: body }));
 			await page.goto('/');
 			const card = page.getByTestId('hero-transit-card');
 			await expect(page.getByTestId('hero-transit-proof')).toHaveAttribute('data-state', 'live');
 			await expect(page.getByTestId('hero-transit-state')).toHaveText(/^Live · updated/);
-			await expect(page.getByTestId('hero-transit-figure')).toHaveCount(3);
+			await expect(page.getByTestId('hero-transit-figure')).toHaveCount(figures);
 			await expect(page.getByTestId('hero-transit-figures')).toContainText('10');
-			await expect(page.getByTestId('hero-transit-figures')).toContainText('of 6');
+			if (figures === 3) await expect(page.getByTestId('hero-transit-figures')).toContainText('of 6');
 			await page.evaluate(() => document.fonts.ready);
 			const geometry = await card.evaluate((el) => {
 				const box = el.getBoundingClientRect();
-				const figures = [...el.querySelectorAll('[data-testid="hero-transit-figure"]')].map((figure) => {
+				const boxes = [...el.querySelectorAll('[data-testid="hero-transit-figure"]')].map((figure) => {
 					const rect = figure.getBoundingClientRect();
 					const value = figure.querySelector('dd')!;
 					return { bottom: rect.bottom, left: rect.left, right: rect.right, clipped: value.scrollWidth > value.clientWidth + 1 };
 				});
-				return { width: innerWidth, left: box.left, right: box.right, bottom: box.bottom, figures, overflow: document.documentElement.scrollWidth - innerWidth };
+				return { width: innerWidth, left: box.left, right: box.right, bottom: box.bottom, boxes, overflow: document.documentElement.scrollWidth - innerWidth };
 			});
 			expect(geometry.overflow).toBeLessThanOrEqual(1);
 			expect(geometry.left).toBeGreaterThanOrEqual(0);
 			expect(geometry.right).toBeLessThanOrEqual(geometry.width);
-			for (const figure of geometry.figures) {
+			// The figures share the whole width of a wide card and stack in a narrow one.
+			const first = geometry.boxes[0]!;
+			const last = geometry.boxes.at(-1)!;
+			if (last.left > first.left) expect(geometry.right - last.right).toBeLessThan((first.right - first.left) / 2);
+			else expect(last.bottom).toBeGreaterThan(first.bottom);
+			for (const figure of geometry.boxes) {
 				expect(figure.bottom).toBeLessThan(geometry.bottom);
 				expect(figure.left).toBeGreaterThanOrEqual(geometry.left);
 				expect(figure.right).toBeLessThanOrEqual(geometry.right);

@@ -350,4 +350,16 @@ describe('HeroBanner multi-network aggregate state line', () => {
 		);
 		expect(figures).toEqual(['2,867', '120 s', '796']);
 	});
+
+	it('stays live without a delay reading and shows two figures', async () => {
+		const reading = contract.examples.find(({ name }) => name === 'no-delay-reading')!;
+		liveFetch().mockImplementation(async () => Response.json(reading.body));
+		const view = mountHero('en');
+		await settle();
+		expect(stateOf(view)).toBe('live');
+		const figures = Array.from(view.container.querySelectorAll('[data-testid="hero-transit-figures"] dd')).map((el) =>
+			el.textContent?.replace(/\s+/g, ' ').trim(),
+		);
+		expect(figures).toEqual(['10', '5']);
+	});
 });
