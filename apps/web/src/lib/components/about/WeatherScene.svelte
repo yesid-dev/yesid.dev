@@ -56,7 +56,7 @@
 	let shown = $state<WeatherPlaceId>('skyline');
 	$effect(() => {
 		const want = place;
-		const next = PLACES[(PLACES.indexOf(want) + 1) % PLACES.length];
+		const next = PLACES[(PLACES.indexOf(want) + 1) % PLACES.length]!;
 		if (placeSvg(want) !== undefined) shown = want;
 		else
 			void loadPlace(want).then(() => {
@@ -108,11 +108,12 @@
 	// Precipitation: two tiled pattern layers (far and near), never thousands of nodes.
 	const precipTile = $derived.by(() => {
 		const { kind, intensity } = scene.precip;
-		const n = intensity === 'heavy' ? 2 : intensity === 'moderate' ? 1 : 0;
-		if (kind === 'snow') return { w: 60, h: 60, flakes: true, size: [1.1, 1.5, 2.1][n], count: [5, 8, 12][n], streak: 0 };
-		if (kind === 'drizzle') return { w: 24, h: 40, flakes: false, size: 0.7, count: [4, 6, 9][n], streak: 5 };
-		if (kind === 'sleet' || kind === 'freezing') return { w: 40, h: 70, flakes: true, size: 1.1, count: [5, 7, 10][n], streak: 10 };
-		return { w: 30, h: 80, flakes: false, size: 1, count: [4, 7, 11][n], streak: [12, 15, 18][n] };
+		const by = (light: number, moderate: number, heavy: number) =>
+			intensity === 'heavy' ? heavy : intensity === 'moderate' ? moderate : light;
+		if (kind === 'snow') return { w: 60, h: 60, flakes: true, size: by(1.1, 1.5, 2.1), count: by(5, 8, 12), streak: 0 };
+		if (kind === 'drizzle') return { w: 24, h: 40, flakes: false, size: 0.7, count: by(4, 6, 9), streak: 5 };
+		if (kind === 'sleet' || kind === 'freezing') return { w: 40, h: 70, flakes: true, size: 1.1, count: by(5, 7, 10), streak: 10 };
+		return { w: 30, h: 80, flakes: false, size: 1, count: by(4, 7, 11), streak: by(12, 15, 18) };
 	});
 	// Deterministic scatter inside one tile.
 	const scatter = (count: number, w: number, h: number, seed: number) =>

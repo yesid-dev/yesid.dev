@@ -1,5 +1,5 @@
-# `railway up apps/cms --path-as-root` reads ignore rules from this folder, so local
-# secrets and packages must be listed here as well as in the root file.
+# `railway up apps/cms --path-as-root` makes this folder the archive root, and Railway does not
+# document that ignore rules from a parent folder still apply. Keep local secrets out here too.
 .env
 .env.*
 !.env.example

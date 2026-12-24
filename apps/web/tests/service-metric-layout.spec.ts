@@ -17,10 +17,10 @@ async function installMetricProofFixture(page: Page) {
 			for (const item of [...data]) {
 				if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
 				const row = item as Record<string, number>;
-				const id = data[row.id];
+				const id = data[row.id!];
 				if (id === 'web-development' || id === 'data-pipeline') delete row.impactMetric;
 				if (id === 'analytics-reporting' || id === 'database-engineering') {
-					const metric = data[row.impactMetric] as Record<string, number>;
+					const metric = data[row.impactMetric!] as Record<string, number>;
 					if (!metric) continue;
 					metric.sourceUrl = ref(proofUrl);
 					metric.asOf = ref('2026-11-04');
@@ -32,7 +32,7 @@ async function installMetricProofFixture(page: Page) {
 				}
 				if (row.impactMetrics !== undefined) {
 					const metrics = data[row.impactMetrics] as number[];
-					const metric = data[metrics?.[0]] as Record<string, number>;
+					const metric = data[metrics?.[0]!] as Record<string, number>;
 					if (metric) {
 						metric.sourceUrl = ref(proofUrl);
 						metric.asOf = ref('2026-11-04');
@@ -96,8 +96,8 @@ for (const locale of ['en', 'fr', 'es']) {
 		}
 		if (page.viewportSize()!.width >= 1024) {
 			const heights = await cards.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
-			expect(Math.abs(heights[0] - heights[1])).toBeLessThan(1);
-			expect(Math.abs(heights[2] - heights[3])).toBeLessThan(1);
+			expect(Math.abs(heights[0]! - heights[1]!)).toBeLessThan(1);
+			expect(Math.abs(heights[2]! - heights[3]!)).toBeLessThan(1);
 		}
 		if (page.viewportSize()!.width <= 412) {
 			const longMetric = cards.nth(3).getByTestId('service-metric');

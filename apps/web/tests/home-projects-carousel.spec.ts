@@ -596,7 +596,7 @@ test.describe('Project card geometry, images, and row alignment', () => {
 			for (const item of data) {
 				if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
 				const row = item as Record<string, number>;
-				if (data[row.slug] !== 'yesid-design' || row.image === undefined) continue;
+				if (data[row.slug!] !== 'yesid-design' || row.image === undefined) continue;
 				delete row.imageSecondary;
 				delete row.imageSecondaryLight;
 				replacements++;

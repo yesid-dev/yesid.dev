@@ -152,8 +152,8 @@ describe('buildBreadcrumbListNode', () => {
 		expect(node['@id']).toBe('https://yesid.dev/blog/my-post#breadcrumb');
 		expect(node.itemListElement).toHaveLength(3);
 		expect(node.itemListElement.map((el) => el.position)).toEqual([1, 2, 3]);
-		expect(node.itemListElement[2].name).toBe('My Post');
-		expect(node.itemListElement[2].item).toBe('https://yesid.dev/blog/my-post');
+		expect(node.itemListElement[2]!.name).toBe('My Post');
+		expect(node.itemListElement[2]!.item).toBe('https://yesid.dev/blog/my-post');
 	});
 });
 
@@ -175,7 +175,7 @@ describe('buildBlogPostingNode', () => {
 	it('produces a Zod-parseable BlogPosting from a real post', () => {
 		const posts = catalog.blog.all();
 		if (posts.length === 0) return;
-		const post = posts[0];
+		const post = posts[0]!;
 		const node = buildBlogPostingNode(post, 'en');
 		expect(() => SchemaOrgNodeSchema.parse(node)).not.toThrow();
 		expect(node['@type']).toBe('BlogPosting');
@@ -240,7 +240,7 @@ describe('buildServiceNode', () => {
 	it('produces a Zod-parseable Service with locale-aware @id and stable EN serviceType', () => {
 		const services = catalog.services.available();
 		if (services.length === 0) return;
-		const service = services[0];
+		const service = services[0]!;
 		const en = buildServiceNode(service, 'en');
 		const fr = buildServiceNode(service, 'fr');
 		const es = buildServiceNode(service, 'es');

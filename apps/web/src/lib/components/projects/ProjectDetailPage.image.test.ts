@@ -410,7 +410,7 @@ describe('ProjectDetailPage image placement', () => {
 		expect(desktopCards[0]).toMatch(/overview/i);
 
 		const sectionsCards = [...container.querySelectorAll('.sections-column h2.section-title')];
-		expect(screen.getByTestId('project-overview-mobile').contains(sectionsCards[0])).toBe(true);
+		expect(screen.getByTestId('project-overview-mobile').contains(sectionsCards[0]!)).toBe(true);
 		expect(sectionsCards.slice(0, 2).map((node) => node.textContent?.trim())).toEqual([
 			expect.stringMatching(/overview/i),
 			'Second section',

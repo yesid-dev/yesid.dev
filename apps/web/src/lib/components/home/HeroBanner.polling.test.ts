@@ -29,7 +29,7 @@ function liveFetch() {
 	vi.useFakeTimers();
 	vi.spyOn(navigator, 'webdriver', 'get').mockReturnValue(false);
 	vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-	return vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(contract.examples[0].body));
+	return vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(contract.examples[0]!.body));
 }
 
 const proof = (view: ReturnType<typeof mountHero>) => view.getByTestId('hero-transit-proof');
@@ -106,7 +106,7 @@ describe('HeroBanner live KPI polling boundary', () => {
 		expect(stateOf(view)).toBe('failure');
 		expect(stateLine(view)).toHaveTextContent(heroContent.sqlPanel.failure.en);
 
-		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0].body));
+		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0]!.body));
 		await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
 		expect(stateOf(view)).toBe('live');
 		fetchKpis.mockRejectedValue(new Error('offline'));
@@ -125,7 +125,7 @@ describe('HeroBanner live KPI polling boundary', () => {
 		await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
 		expect(stateOf(view)).toBe('failure');
 
-		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0].body));
+		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0]!.body));
 		await fireEvent.click(view.getByTestId('hero-refresh'));
 		await settle();
 		expect(stateOf(view)).toBe('live');
@@ -144,7 +144,7 @@ describe('HeroBanner live KPI polling boundary', () => {
 		for (const fail of [true, false, true, true]) {
 			fetchKpis.mockImplementation(async () => fail
 				? new Response('cold', { status: 503 })
-				: Response.json(contract.examples[0].body));
+				: Response.json(contract.examples[0]!.body));
 			await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
 			if (!fail) expect(stateOf(view)).toBe('live');
 			else if (fetchKpis.mock.calls.length < 5) expect(stateOf(view)).toBe('held');
@@ -237,7 +237,7 @@ describe('HeroBanner Refresh', () => {
 		await fireEvent.click(button);
 		expect(fetchKpis).toHaveBeenCalledTimes(2);
 
-		finish(Response.json(contract.examples[0].body));
+		finish(Response.json(contract.examples[0]!.body));
 		await settle();
 		await vi.advanceTimersByTimeAsync(100);
 		expect(button).not.toHaveAttribute('aria-disabled');
@@ -287,7 +287,7 @@ describe('HeroBanner Refresh', () => {
 		await fireEvent.click(view.getByTestId('hero-refresh'));
 		await settle();
 		expect(stateLine(view)).toHaveTextContent('Could not refresh.');
-		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0].body));
+		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0]!.body));
 		await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
 		expect(stateLine(view)).toHaveTextContent('Live · updated just now');
 	});
@@ -316,7 +316,7 @@ describe('HeroBanner multi-network aggregate state line (Transit PR #1752)', () 
 	])('%s (%i/%i networks) shows "%s"', async (locale, citiesLive, citiesTotal, expected) => {
 		liveFetch().mockImplementation(async () =>
 			Response.json({
-				...contract.examples[0].body,
+				...contract.examples[0]!.body,
 				vehicles: 4084,
 				routesLive: 1159,
 				routesTotal: 2293,
@@ -333,7 +333,7 @@ describe('HeroBanner multi-network aggregate state line (Transit PR #1752)', () 
 	it('renders routesLive cleanly without a denominator when routesTotal is null', async () => {
 		liveFetch().mockImplementation(async () =>
 			Response.json({
-				...contract.examples[0].body,
+				...contract.examples[0]!.body,
 				vehicles: 2867,
 				routesLive: 796,
 				routesTotal: null,

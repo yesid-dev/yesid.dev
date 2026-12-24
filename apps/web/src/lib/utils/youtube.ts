@@ -34,8 +34,9 @@ const decodeEntities = (text: string) =>
 export function parseYouTubeParagraph(text: string): YouTubeVideo | null {
 	const value = text.trim();
 	const anchor = value.match(/^<a\b([^>]*)>([\s\S]*?)<\/a>$/i);
-	const href = anchor?.[1].match(/(?:^|\s)href\s*=\s*(["'])(.*?)\1/i)?.[2];
-	if (anchor && (!href || /<\/?a\b/i.test(anchor[2]))) return null;
+	const [, attributes = '', label = ''] = anchor ?? [];
+	const href = attributes.match(/(?:^|\s)href\s*=\s*(["'])(.*?)\1/i)?.[2];
+	if (anchor && (!href || /<\/?a\b/i.test(label))) return null;
 	if (!anchor && /[\s<>]/.test(value)) return null;
 	try {
 		const url = new URL((href ?? value).replace(/&amp;/gi, '&'));
@@ -49,7 +50,7 @@ export function parseYouTubeParagraph(text: string): YouTubeVideo | null {
 				: url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)\/?$/)?.[1] ?? null;
 		}
 		if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
-		const caption = anchor && !/[<>]/.test(anchor[2]) ? decodeEntities(anchor[2]).trim() : '';
+		const caption = /[<>]/.test(label) ? '' : decodeEntities(label).trim();
 		return { id, caption: caption === href || caption === value ? '' : caption };
 	} catch {
 		return null;

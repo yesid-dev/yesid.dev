@@ -25,7 +25,6 @@ export function toTextBlocks(text: string): TextBlock[] {
  * Returns no lead when the text is one sentence (nothing would be left to fold).
  */
 export function splitLeadSentence(text: string): { lead: string | null; rest: string } {
-	const match = /^\s*(.+?[.!?…])\s+(\S[\s\S]*)$/.exec(text);
-	if (!match) return { lead: null, rest: text.trim() };
-	return { lead: match[1], rest: match[2].trim() };
+	const [, lead, rest] = /^\s*(.+?[.!?…])\s+(\S[\s\S]*)$/.exec(text) ?? [];
+	return lead && rest ? { lead, rest: rest.trim() } : { lead: null, rest: text.trim() };
 }

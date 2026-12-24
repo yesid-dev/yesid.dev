@@ -17,7 +17,7 @@ const props = {
 } as const;
 
 function stackTrigger({ container }: { container: HTMLElement }): HTMLElement {
-	return within(container).getAllByRole('button')[0];
+	return within(container).getAllByRole('button')[0]!;
 }
 
 describe('ServiceStackPanel', () => {

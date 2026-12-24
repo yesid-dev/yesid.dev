@@ -57,7 +57,7 @@
 	let swipeTimer: ReturnType<typeof setTimeout> | null = null;
 
 	function onTouchStart(e: TouchEvent) {
-		touchStartX = e.touches[0].clientX;
+		touchStartX = e.touches[0]?.clientX ?? touchStartX;
 		swipeActive = false;
 		if (swipeTimer !== null) {
 			clearTimeout(swipeTimer);
@@ -66,7 +66,7 @@
 	}
 
 	function onTouchMove(e: TouchEvent) {
-		if (!swipeActive && Math.abs(e.touches[0].clientX - touchStartX) > 8) {
+		if (!swipeActive && Math.abs((e.touches[0]?.clientX ?? touchStartX) - touchStartX) > 8) {
 			swipeActive = true;
 		}
 	}

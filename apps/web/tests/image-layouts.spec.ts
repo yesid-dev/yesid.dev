@@ -52,11 +52,11 @@ test('article image layouts preserve order and fit desktop and phones', async ({
 		expect(boxes).toHaveLength(4);
 		expect(boxes.every(b => b.width <= 390)).toBe(true);
 		if (width >= 768) {
-			expect(boxes[0].y).toBeCloseTo(boxes[1].y, 0);
-			expect(boxes[3].y).toBeGreaterThan(boxes[0].y);
+			expect(boxes[0]!.y).toBeCloseTo(boxes[1]!.y, 0);
+			expect(boxes[3]!.y).toBeGreaterThan(boxes[0]!.y);
 		} else {
-			expect(boxes[1].y).toBeGreaterThan(boxes[0].y);
-			expect(boxes[0].x).toBeCloseTo(boxes[1].x, 0);
+			expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
+			expect(boxes[0]!.x).toBeCloseTo(boxes[1]!.x, 0);
 		}
 		const single = await article.getByRole('img', { name: 'Single phone', exact: true }).boundingBox();
 		expect(single!.width).toBeLessThanOrEqual(400);

@@ -69,11 +69,11 @@ describe('ManifestoCanvas', () => {
 		const first = render(ManifestoCanvas, { props: { containerEl: host() } });
 		const second = render(ManifestoCanvas, { props: { containerEl: host() } });
 		expect(ticker.subscribe).not.toHaveBeenCalled();
-		intersectionObservers[0].trigger(true);
-		intersectionObservers[1].trigger(true);
+		intersectionObservers[0]!.trigger(true);
+		intersectionObservers[1]!.trigger(true);
 		expect(ticker.subscribe).toHaveBeenCalledTimes(2);
-		const firstId = ticker.subscribe.mock.calls[0][0];
-		const secondId = ticker.subscribe.mock.calls[1][0];
+		const firstId = ticker.subscribe.mock.calls[0]![0];
+		const secondId = ticker.subscribe.mock.calls[1]![0];
 		expect(firstId).not.toBe(secondId);
 		await first.unmount();
 		expect(ticker.unsubscribe).toHaveBeenCalledExactlyOnceWith(firstId);
@@ -88,11 +88,11 @@ describe('ManifestoCanvas', () => {
 		const containerEl = host();
 		const view = render(ManifestoCanvas, { props: { containerEl } });
 		const canvas = view.getByTestId('manifesto-canvas') as HTMLCanvasElement;
-		resizeObservers[0].trigger();
+		resizeObservers[0]!.trigger();
 		expect(canvas.width).toBe(320);
 		expect(canvas.height).toBe(240);
 		containerEl.getBoundingClientRect = () => new DOMRect(0, 0, 480, 360);
-		resizeObservers[0].trigger();
+		resizeObservers[0]!.trigger();
 		expect(canvas.width).toBe(480);
 		expect(canvas.height).toBe(360);
 		expect(ticker.subscribe).not.toHaveBeenCalled();
@@ -112,9 +112,9 @@ describe('ManifestoCanvas', () => {
 		await view.rerender({ containerEl: container });
 		await tick();
 		expect(ticker.subscribe).not.toHaveBeenCalled();
-		intersectionObservers[0].trigger(true);
+		intersectionObservers[0]!.trigger(true);
 		expect(ticker.subscribe).toHaveBeenCalledTimes(1);
-		const id = ticker.subscribe.mock.calls[0][0];
+		const id = ticker.subscribe.mock.calls[0]![0];
 		expect(ticker.unsubscribe).not.toHaveBeenCalled();
 		await view.unmount();
 		expect(ticker.unsubscribe).toHaveBeenCalledExactlyOnceWith(id);
@@ -125,9 +125,9 @@ describe('ManifestoCanvas', () => {
 		const view = render(ManifestoCanvas, { props: { containerEl } });
 		const glow = view.container.querySelector<HTMLDivElement>('.manifesto__warm-glow')!;
 
-		resizeObservers[0].trigger();
-		intersectionObservers[0].trigger(true);
-		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
+		resizeObservers[0]!.trigger();
+		intersectionObservers[0]!.trigger(true);
+		const tickFrame = ticker.subscribe.mock.calls[0]![1] as () => void;
 
 		// First visible tick paints the initial static nodes and unsubscribes immediately.
 		tickFrame();
@@ -159,15 +159,15 @@ describe('ManifestoCanvas', () => {
 		const containerEl = host();
 		render(ManifestoCanvas, { props: { containerEl } });
 
-		resizeObservers[0].trigger();
-		intersectionObservers[0].trigger(true);
-		const tickFrame = ticker.subscribe.mock.calls[0][1] as () => void;
+		resizeObservers[0]!.trigger();
+		intersectionObservers[0]!.trigger(true);
+		const tickFrame = ticker.subscribe.mock.calls[0]![1] as () => void;
 		tickFrame();
 		const paintedAfterFirstResize = vi.mocked(context.clearRect).mock.calls.length;
 		expect(paintedAfterFirstResize).toBe(1);
 
 		// A same-size resize notification (e.g. mobile chrome toggle) must not clear or repaint.
-		resizeObservers[0].trigger();
+		resizeObservers[0]!.trigger();
 		tickFrame();
 		expect(vi.mocked(context.clearRect).mock.calls.length).toBe(paintedAfterFirstResize);
 

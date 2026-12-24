@@ -14,7 +14,7 @@ it.each(['en', 'fr', 'es'] as const)('selects Transit by default and keeps one p
  expect(screen.queryByText('Harrison Keely · CC BY 4.0')).toBeNull();
  await fireEvent.click(selected);
  expect(selected).toHaveAttribute('aria-pressed', 'true');
- const anime = aboutPageContent.interests[0];
+ const anime = aboutPageContent.interests[0]!;
  await fireEvent.click(screen.getByRole('button', { name: resolveLocale(anime.label, locale) }));
  expect(selected).toHaveAttribute('aria-pressed', 'false');
  expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);

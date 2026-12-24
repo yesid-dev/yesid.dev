@@ -15,9 +15,9 @@ const chrome = localeCopy;
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const localized = (href: string, locale: Locale) =>
 	locale === DEFAULT_LOCALE ? href : `/${locale}${href === '/' ? '' : href}`;
-const start = (locale: Locale) => localized(menuItems[0].href, locale);
+const start = (locale: Locale) => localized(menuItems[0]!.href, locale);
 const next = (locale: Locale) =>
-	PUBLISHED_LOCALES[(PUBLISHED_LOCALES.indexOf(locale) + 1) % PUBLISHED_LOCALES.length];
+	PUBLISHED_LOCALES[(PUBLISHED_LOCALES.indexOf(locale) + 1) % PUBLISHED_LOCALES.length]!;
 const samePath = (href: string) => (url: URL) => url.pathname === new URL(href, url).pathname;
 const toggle = (page: Page, locale: Locale) =>
 	page.getByRole('button', {
@@ -230,8 +230,8 @@ for (const locale of PUBLISHED_LOCALES) {
 					await expect.poll(async () => {
 						const after = await controlBoxes(page);
 						return Math.max(...after.flatMap((box, i) => [
-							Math.abs(box.x - before[i].x), Math.abs(box.y - before[i].y),
-							Math.abs(box.width - before[i].width), Math.abs(box.height - before[i].height),
+							Math.abs(box.x - before[i]!.x), Math.abs(box.y - before[i]!.y),
+							Math.abs(box.width - before[i]!.width), Math.abs(box.height - before[i]!.height),
 						]));
 					}).toBeLessThanOrEqual(1.5);
 				}

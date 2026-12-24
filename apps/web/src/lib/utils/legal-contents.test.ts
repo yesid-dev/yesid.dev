@@ -9,9 +9,9 @@ describe('legal contents', () => {
 	it('uses the same section key for translated editor IDs', () => {
 		const en = legalContents(document([heading('legal-privacy-en-003', 'Who I am')]));
 		const fr = legalContents(document([heading('legal-privacy-fr-003', 'Qui je suis')]));
-		expect(en.sections[0].id).toBe('legal-privacy-003');
-		expect(fr.sections[0].id).toBe(en.sections[0].id);
-		expect(fr.sections[0].title).toBe('Qui je suis');
+		expect(en.sections[0]!.id).toBe('legal-privacy-003');
+		expect(fr.sections[0]!.id).toBe(en.sections[0]!.id);
+		expect(fr.sections[0]!.title).toBe('Qui je suis');
 	});
 
 	it('keeps repeated heading text addressable through distinct editor keys', () => {
@@ -44,7 +44,7 @@ describe('legal contents', () => {
 
 	it('preserves old fragment names once while reserving them from new keys', () => {
 		const result = legalContents(document([heading('contact', 'Privacy'), heading('two', 'Contact'), heading('three', 'Contact')]));
-		expect(result.sections[0].id).toBe('contact-2');
+		expect(result.sections[0]!.id).toBe('contact-2');
 		expect(Object.values(result.headingAliases)).toEqual(['privacy', 'contact']);
 		expect(new Set([...result.sections.map(section => section.id), ...Object.values(result.headingAliases)]).size).toBe(5);
 	});

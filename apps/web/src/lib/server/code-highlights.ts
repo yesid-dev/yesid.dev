@@ -18,9 +18,8 @@ const INLINE_WRAPPERS = new Set(['b', 'strong', 'i', 'em', 'u', 'code']);
 function isStandaloneLink(html: string): boolean {
 	let nodes = parseDocument(html).children;
 	while (true) {
-		const content = nodes.filter((node) => node.type !== 'text' || node.data.trim());
-		if (content.length !== 1 || content[0].type !== 'tag') return false;
-		const element = content[0];
+		const [element, ...others] = nodes.filter((node) => node.type !== 'text' || node.data.trim());
+		if (element?.type !== 'tag' || others.length) return false;
 		if (element.name === 'a') return Boolean(element.attribs.href);
 		if (!INLINE_WRAPPERS.has(element.name)) return false;
 		nodes = element.children;

@@ -51,7 +51,7 @@ test.describe('enlarged diagrams and Mermaid fallbacks', () => {
 			for (const item of data) {
 				if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
 				const row = item as Record<string, number>;
-				if (typeof data[row.code] !== 'string' || !/mermaid\s/.test(data[row.code] as string)) continue;
+				if (typeof data[row.code!] !== 'string' || !/mermaid\s/.test(data[row.code!] as string)) continue;
 				const code =
 					'mermaid\nflowchart TD\n' +
 					Array.from({ length: 14 }, (_, i) => `N${i}["Test stage ${i}"] --> N${i + 1}["Test stage ${i + 1}"]`).join('\n');

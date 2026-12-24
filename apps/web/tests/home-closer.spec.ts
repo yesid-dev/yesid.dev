@@ -25,7 +25,7 @@ function measureCloserGap(page: Page) {
 					const range = document.createRange();
 					range.setStart(node, i); range.setEnd(node, i + 1);
 					const rect = range.getBoundingClientRect();
-					if (!rect.width || (!text && !node.textContent![i].trim())) continue;
+					if (!rect.width || (!text && !node.textContent![i]!.trim())) continue;
 					lineTop ??= rect.top;
 					if (rect.top > lineTop + 1) break lines;
 					text += node.textContent![i];
@@ -238,7 +238,7 @@ test('props and beam ease through scroll reversals, stay flush with hazard strip
 			[0.7, 0, 1],
 			[0.98, 1, 0],
 			[0.7, 0, 1],
-		]) {
+		] as const) {
 			const samples = await groundFloor.evaluate(async (el, target) => {
 				window.scrollBy(0, Math.ceil(el.getBoundingClientRect().bottom - innerHeight * target));
 				window.dispatchEvent(new Event('scroll'));

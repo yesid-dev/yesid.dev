@@ -85,8 +85,9 @@ export function measurePosition(input: {
 	const { sections, viewportHeight, y, bulkExpanded } = input;
 	const line = viewportHeight * READING_LINE;
 	const index = sections.findIndex((box) => box.top <= line && box.bottom > line);
-	if (index < 0) return { kind: 'offset', y };
-	const { top, height, body } = sections[index];
+	const section = sections[index];
+	if (!section) return { kind: 'offset', y };
+	const { top, height, body } = section;
 	return {
 		kind: 'detail-section',
 		index,
@@ -267,6 +268,7 @@ class DetailReading {
 		}
 		const current = this.request;
 		const target = sections[plan.index];
+		if (!target) return;
 		if (plan.reveal && this.ports.jump) {
 			const id = target.revealId;
 			if (id) await this.ports.jump(id);

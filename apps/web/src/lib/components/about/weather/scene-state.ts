@@ -119,8 +119,8 @@ function skyColours(sunAltitude: number, cover: number, precipDark: number): Sky
 	let i = SKY_ROWS.findIndex((row) => sunAltitude < row[0]);
 	if (i === -1) i = SKY_ROWS.length - 1;
 	if (i === 0) i = 1;
-	const [a0, t0, h0] = SKY_ROWS[i - 1];
-	const [a1, t1, h1] = SKY_ROWS[i];
+	const [a0, t0, h0] = SKY_ROWS[i - 1]!;
+	const [a1, t1, h1] = SKY_ROWS[i]!;
 	const t = clamp((sunAltitude - a0) / (a1 - a0), 0, 1);
 	let top = mix(t0, t1, t);
 	let horizon = mix(h0, h1, t);
@@ -206,7 +206,7 @@ export function classify(id: number | undefined): Condition {
 	}
 	if (id === 800) return { ...base, cover: 0, wordKey: 'clear', family: 'clear' };
 	if (id >= 801 && id <= 804) {
-		const cover = [18, 38, 68, 92][id - 801];
+		const cover = [18, 38, 68, 92][id - 801]!;
 		return { ...base, cover, wordKey: id <= 802 ? 'partly' : 'cloudy', family: 'clouds' };
 	}
 	return base;

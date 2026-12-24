@@ -58,7 +58,7 @@ it('reader input releases once and removes every lease resource', async () => {
 	state.pending = false;
 	session.before(back);
 	await session.after(back);
-	const staleInput = [...inputs][0];
+	const staleInput = [...inputs][0]!;
 	input(); staleInput(); layout(); frame(); session.dispose();
 	expect(state.suppressed).toBe(false);
 	expect(state.restores).toBe(1);

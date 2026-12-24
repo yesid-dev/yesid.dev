@@ -8,7 +8,7 @@ import { createContentCatalog } from '#lib/catalog/index.ts';
 describe('llms.txt Spanish section', () => {
 	it('keeps service and project metric values but omits source and date proof', () => {
 		const metric = { value: { en: '30 s' }, label: { en: 'synthetic test claim' }, sourceUrl: 'https://example.org/evidence', asOf: '2026-11-04' };
-		const body = llmsFullTxt(createContentCatalog({ locales: ['en', 'fr', 'es'], projects: [{ ...projects[0], impactMetrics: [metric] }], services: [{ ...services[0], impactMetric: metric }] }));
+		const body = llmsFullTxt(createContentCatalog({ locales: ['en', 'fr', 'es'], projects: [{ ...projects[0]!, impactMetrics: [metric] }], services: [{ ...services[0]!, impactMetric: metric }] }));
 		expect(body).toContain('30 s (synthetic test claim)');
 		expect(body).not.toContain('https://example.org/evidence');
 		expect(body).not.toContain('2026-11-04');
@@ -18,7 +18,7 @@ describe('llms.txt Spanish section', () => {
 	it.each([llmsTxt, llmsFullTxt])('groups project rows by locale, preserving source project order within each locale', (render) => {
 		const rows = projects.slice(0, 2).map((project) => ({ ...project, status: 'public' as const }));
 		const body = render(createContentCatalog({ projects: rows, locales: ['fr', 'en'] }));
-		const urls = body.split('## Projects')[1].split('## Blog')[0]
+		const urls = body.split('## Projects')[1]!.split('## Blog')[0]!
 			.match(/https:\/\/yesid\.dev\/(?:fr\/)?projects\/[a-z0-9-]+/g);
 		expect(urls).toEqual(['fr', 'en'].flatMap((locale) => rows.map((project) =>
 			`https://yesid.dev/${locale === 'en' ? '' : 'fr/'}projects/${project.slug}`)));
