@@ -44,11 +44,9 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version-file: .bun-version
       - name: Install Vercel CLI
         run: npm install --global vercel@65.14.0
+      # Vercel builds the uploaded source: only its own builds can read the sensitive CMS token.
       - name: Build and deploy web
         id: deploy
         shell: bash
@@ -56,9 +54,7 @@ jobs:
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          vercel pull --yes --environment=production
-          vercel build --prod
-          vercel deploy --prebuilt --prod --yes --meta githubCommitSha="$sha" | tee "$RUNNER_TEMP/web-deploy.log"
+          vercel deploy --prod --yes --meta githubCommitSha="$sha" | tee "$RUNNER_TEMP/web-deploy.log"
       - name: Web deployment summary
         if: always()
         env:
