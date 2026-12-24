@@ -319,13 +319,11 @@
 				"testimonialsTabNavAria": {"en":"Quote navigation","fr":"Navigation de citation","es":"Navegación de citas"},
 				"testimonialsPrevAria": {"en":"Previous quote","fr":"Citation précédente","es":"Cita anterior"},
 				"testimonialsNextAria": {"en":"Next quote","fr":"Citation suivante","es":"Cita siguiente"},
-				"testimonialSlideAria": {"en":"Testimonial {index} of {total}","fr":"Témoignage {index} sur {total}","es":"Testimonio {index} de {total}"},
-				"showTestimonialAria": {"en":"Show testimonial {index}","fr":"Afficher le témoignage {index}","es":"Mostrar testimonio {index}"}
+				"testimonialSlideAria": {"en":"Testimonial {index} of {total}","fr":"Témoignage {index} sur {total}","es":"Testimonio {index} de {total}"}
 			}
 		},
 		"contactPage": {
 			"pageTitle": {"en":"Contact","fr":"Contact","es":"Contacto"},
-			"stationLabel": {"en":"NEXT STOP: YOU","fr":"PROCHAIN ARRÊT : TOI","es":"PRÓXIMA PARADA: TÚ"},
 			"sendErrorMessage": {"en":"Your message was not sent. Your draft is still here. Try again or email contact@yesid.dev.","fr":"Votre message n'a pas été envoyé. Votre brouillon est conservé. Réessayez ou écrivez à contact@yesid.dev.","es":"Tu mensaje no se envió. Tu borrador sigue aquí. Inténtalo de nuevo o escribe a contact@yesid.dev."},
 			"infoTerminal": {
 				"title": "yesid@mtl ~ /info",
@@ -349,7 +347,6 @@
 				"title": "yesid@mtl ~ /contact",
 				"command": "$ yesid --contact",
 				"heading": {"en":"Send a message","fr":"Envoyer un message","es":"Enviar un mensaje"},
-				"commandOutput": {"en":"Opening contact form...","fr":"Ouverture du formulaire de contact...","es":"Abriendo formulario de contacto..."},
 				"requiredGuidance": {"en":"All fields are required.","fr":"Tous les champs sont obligatoires.","es":"Todos los campos son obligatorios."},
 				"noScript": {"en":"This form needs JavaScript. You can also email","fr":"Ce formulaire nécessite JavaScript. Vous pouvez aussi écrire à","es":"Este formulario necesita JavaScript. También puedes escribir a"},
 				"fields": {
@@ -377,13 +374,11 @@
 			},
 			"success": {
 				"command": {"en":"~ $ send --message","fr":"~ $ send --message","es":"~ $ send --message"},
-				"validating": {"en":"Validating fields...","fr":"Validation des champs...","es":"Validando campos..."},
 				"sending": {"en":"Sending your message…","fr":"Envoi du message…","es":"Enviando el mensaje…"},
 				"sent": {"en":"Message sent. Thank you for getting in touch.","fr":"Message envoyé. Merci de m'avoir écrit.","es":"Mensaje enviado. Gracias por escribir."},
 				"responseTime": {"en":"I usually reply within one business day.","fr":"Je réponds habituellement dans un délai d’un jour ouvrable.","es":"Normalmente respondo en un día hábil."},
 				"meanwhile": {"en":"Meanwhile, check out my {work} or {blog}","fr":"En attendant, jetez un œil à mes {work} ou à mon {blog}","es":"Mientras tanto, échale un ojo a mis {work} o a mi {blog}"},
 				"resetLabel": {"en":"Send another message","fr":"Envoyer un autre message","es":"Enviar otro mensaje"},
-				"fieldOk": {"en":"OK","fr":"OK","es":"OK"},
 				"workLinkLabel": {"en":"work","fr":"services","es":"servicios"},
 				"blogLinkLabel": {"en":"blog","fr":"blogue","es":"blog"}
 			},
@@ -412,48 +407,24 @@
 			"web3formsKey": "6887fd90-3348-4d31-ba03-bc0e285697b6"
 		},
 		"hero": {
-			"headline": {
-				"line1": {"en":"SYSTEMS THAT","fr":"DES SYSTÈMES QUI","es":"SISTEMAS QUE"},
-				"line2": {"en":"DON'T BREAK","fr":"NE CASSENT PAS","es":"NO SE ROMPEN"},
-				"ariaSuffix": {"en":"Don't Break.","fr":"Ne cassent pas.","es":"No se rompen."}
-			},
-			"subheadline": {"en":"I help businesses grow.","fr":"J'aide les entreprises à croître.","es":"Ayudo a las empresas a crecer."},
-			"subtitle": {"en":"More productivity for Canadian businesses, without downtime.","fr":"Plus de productivité pour les entreprises canadiennes, sans pannes.","es":"Más productividad para las empresas canadienses, sin caídas."},
-			"ctaWork": {"en":"See how I build","fr":"Vois comment je bâtis","es":"Mira cómo construyo"},
 			"ctaContact": {"en":"Book a call","fr":"Réserver un appel","es":"Agenda una llamada"},
 			"opening": {
 				"sentence": {"en":"Websites and data tools for your business","fr":"Des sites web et des outils de données pour votre entreprise","es":"Sitios web y herramientas de datos para empresas"},
 				"lead": {"en":"I build websites, automate repetitive work and make data easier to use.","fr":"Je crée des sites web, j'automatise les tâches répétitives et je rends les données plus faciles à utiliser.","es":"Creo sitios web, automatizo tareas repetitivas y hago que los datos sean más fáciles de usar."},
 				"ctaProject": {"en":"Tell me about your project","fr":"Parlez-moi de votre projet","es":"Hablar de un proyecto"}
 			},
-			"ctaWorkHref": "/projects",
 			"scene": {
 				"name": {"en":"Montréal metro scene","fr":"Scène du métro de Montréal","es":"Escena del metro de Montreal"},
 				"open": {"en":"Open Montréal metro scene","fr":"Ouvrir la scène du métro de Montréal","es":"Abrir la escena del metro de Montreal"},
 				"close": {"en":"Close Montréal metro scene","fr":"Fermer la scène du métro de Montréal","es":"Cerrar la escena del metro de Montreal"}
 			},
-			"sqlPanel": {
-				"held": {"en":"Refresh unavailable. Showing the last received reading.","fr":"Mise à jour indisponible. Les dernières données reçues sont affichées.","es":"Actualización no disponible. Se muestran los últimos datos recibidos."},
+			"reading": {
 				"failure": {"en":"Live data is unavailable. Showing a demonstration.","fr":"Les données en direct sont indisponibles. Une démonstration est affichée.","es":"Los datos en vivo no están disponibles. Se muestra una demostración."},
-				"prompt": {"en":"yesid@transit:gold>","fr":"yesid@transit:gold>","es":"yesid@transit:gold>"},
-				"liveLabel": {"en":"Simulated data","fr":"Données simulées","es":"Datos simulados"},
-				"liveBadge": {"en":"LIVE","fr":"EN DIRECT","es":"EN VIVO"},
-				"columns": {
-					"route": {"en":"route","fr":"route","es":"route"},
-					"avgDelayS": {"en":"avg_delay_s","fr":"avg_delay_s","es":"avg_delay_s"},
-					"vehicles": {"en":"vehicles","fr":"vehicles","es":"vehicles"}
-				},
-				"metaTemplate": {"en":"5 rows · {queryTime}s · {updatedAgo}","fr":"5 lignes · {queryTime}s · {updatedAgo}","es":"5 filas · {queryTime}s · {updatedAgo}"},
-				"stamps": {
-					"demo": {"en":"demo data","fr":"données démo","es":"datos de demo"},
-					"refreshed": {"en":"regenerated just now","fr":"régénéré à l'instant","es":"regenerado recién"},
-					"liveTemplate": {"en":"{seconds}s ago","fr":"il y a {seconds} s","es":"hace {seconds} s"}
-				}
+				"demo": {"en":"Simulated data","fr":"Données simulées","es":"Datos simulados"}
 			},
 			"refreshButton": {
 				"label": {"en":"Generate another example","fr":"Générer un autre exemple","es":"Generar otro ejemplo"},
-				"helper": {"en":"This is a demonstration.","fr":"Ceci est une démonstration.","es":"Esta es una demostración."},
-				"helperLive": {"en":"Refreshes metrics + query results from the live pipeline.","fr":"Actualise les métriques et les résultats de requête depuis le pipeline en direct.","es":"Actualiza las métricas y los resultados de la consulta desde el pipeline en vivo."}
+				"helper": {"en":"This is a demonstration.","fr":"Ceci est une démonstration.","es":"Esta es una demostración."}
 			},
 			"heroAnim": {
 				"scrollDown": {"en":"NEXT STOP: SCROLL DOWN","fr":"PROCHAIN ARRÊT : FAIS DÉFILER","es":"PRÓXIMA PARADA: SIGUE BAJANDO"}
@@ -500,8 +471,7 @@
 				"src": {"en":"SRC Sherbrooke, QC","fr":"SRC Sherbrooke, QC","es":"SRC Sherbrooke, QC"},
 				"via": {"en":"VIA Lennoxville, QC","fr":"VIA Lennoxville, QC","es":"VIA Lennoxville, QC"},
 				"dst": {"en":"DST Montréal, QC","fr":"DST Montréal, QC","es":"DST Montréal, QC"},
-				"node": {"en":"NODE berri-uqam","fr":"NODE berri-uqam","es":"NODE berri-uqam"},
-				"status": {"en":"STATUS active","fr":"STATUS active","es":"STATUS active"}
+				"node": {"en":"NODE berri-uqam","fr":"NODE berri-uqam","es":"NODE berri-uqam"}
 			},
 			"edgeBottom": {
 				"connected": {"en":"CONNECTED","fr":"CONNECTÉ","es":"CONECTADO"},
@@ -511,7 +481,6 @@
 				"scrollHint": {"en":"SCROLL ↓","fr":"DÉFILER ↓","es":"BAJA ↓"}
 			},
 			"transit": {
-				"arrivalLabel": {"en":"PROCHAIN / NEXT","fr":"PROCHAIN / NEXT","es":"PROCHAIN / NEXT"},
 				"platformBadge": {"en":"QUAI / PLATFORM 2","fr":"QUAI / PLATFORM 2","es":"QUAI / PLATFORM 2"},
 				"directionBadge": {"en":"DIRECTION: CENTRE-VILLE","fr":"DIRECTION: CENTRE-VILLE","es":"DIRECTION: CENTRE-VILLE"}
 			},
@@ -9801,9 +9770,7 @@
 						"label": {"en":"a month to run (November 2026 estimate)","fr":"par mois pour le faire rouler (estimation de novembre 2026)","es":"al mes para operarlo (estimación de noviembre de 2026)"},
 						"asOf": "2026-11-09"
 					}
-				],
-				"location": "Montréal / Ottawa",
-				"environment": "production"
+				]
 			},
 			{
 				"slug": "cafe-arona",
@@ -11471,9 +11438,7 @@
 							}
 						}
 					}
-				],
-				"location": "Sherbrooke, Québec",
-				"environment": "production"
+				]
 			},
 			{
 				"slug": "vitreva",
@@ -13395,9 +13360,7 @@
 							}
 						}
 					}
-				],
-				"location": "Gatineau, Québec",
-				"environment": "production"
+				]
 			},
 			{
 				"slug": "yesid-dev",
@@ -20256,126 +20219,104 @@
 							}
 						}
 					}
-				],
-				"environment": "production"
+				]
 			}
 		],
 		"nav": {
 			"navLinks": [
 				{
 					"label": {"en":"Services","fr":"Services","es":"Servicios"},
-					"href": "/services",
-					"priority": 1
+					"href": "/services"
 				},
 				{
 					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
-					"href": "/projects",
-					"priority": 1
+					"href": "/projects"
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
-					"href": "/contact",
-					"priority": 2
+					"href": "/contact"
 				}
 			],
 			"menuItems": [
 				{
 					"label": {"en":"Services","fr":"Services","es":"Servicios"},
 					"href": "/services",
-					"priority": 1,
 					"subtitle": {"en":"what I build","fr":"ce que je construis","es":"lo que construyo"}
 				},
 				{
 					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
 					"href": "/projects",
-					"priority": 1,
 					"subtitle": {"en":"proof it ships","fr":"la preuve que ça livre","es":"prueba de que se entrega"}
 				},
 				{
 					"label": {"en":"Blog","fr":"Blog","es":"Blog"},
 					"href": "/blog",
-					"priority": 1,
 					"subtitle": {"en":"thoughts in transit","fr":"pensées en transit","es":"pensamientos en tránsito"}
 				},
 				{
 					"label": {"en":"About","fr":"À propos","es":"Acerca de"},
 					"href": "/about",
-					"priority": 1,
 					"subtitle": {"en":"the operator","fr":"l'opérateur","es":"el operador"}
 				},
 				{
 					"label": {"en":"Client login","fr":"Espace client","es":"Acceso de clientes"},
 					"href": "https://login.yesid.dev",
-					"priority": 2,
 					"subtitle": {"en":"Sign in to edit your site","fr":"Connectez-vous pour modifier votre site","es":"Inicia sesión para editar tu sitio"}
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
 					"href": "/contact",
-					"priority": 1,
 					"subtitle": {"en":"open channel","fr":"canal ouvert","es":"canal abierto"}
 				}
 			],
 			"footerLinks": [
 				{
 					"label": {"en":"Home","fr":"Accueil","es":"Inicio"},
-					"href": "/",
-					"priority": 1
+					"href": "/"
 				},
 				{
 					"label": {"en":"Services","fr":"Services","es":"Servicios"},
-					"href": "/services",
-					"priority": 1
+					"href": "/services"
 				},
 				{
 					"label": {"en":"Projects","fr":"Projets","es":"Proyectos"},
-					"href": "/projects",
-					"priority": 1
+					"href": "/projects"
 				},
 				{
 					"label": {"en":"Blog","fr":"Blog","es":"Blog"},
-					"href": "/blog",
-					"priority": 1
+					"href": "/blog"
 				},
 				{
 					"label": {"en":"Personal Corner","fr":"Coin perso","es":"Rincón personal"},
-					"href": "/blog/personal",
-					"priority": 1
+					"href": "/blog/personal"
 				},
 				{
 					"label": {"en":"About","fr":"À propos","es":"Acerca de"},
-					"href": "/about",
-					"priority": 1
+					"href": "/about"
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
-					"href": "/contact",
-					"priority": 1
+					"href": "/contact"
 				},
 				{
 					"label": {"en":"Privacy Policy","fr":"Politique de confidentialité","es":"Política de privacidad"},
-					"href": "/legal/privacy",
-					"priority": 1
+					"href": "/legal/privacy"
 				},
 				{
 					"label": {"en":"Terms of Use","fr":"Conditions d'utilisation","es":"Condiciones de uso"},
-					"href": "/legal/terms",
-					"priority": 1
+					"href": "/legal/terms"
 				},
 				{
 					"label": {"en":"Cookie and Tracking Policy","fr":"Politique sur les témoins (cookies)","es":"Política de cookies"},
-					"href": "/legal/cookies",
-					"priority": 1
+					"href": "/legal/cookies"
 				},
 				{
 					"label": {"en":"Accessibility Statement","fr":"Déclaration d'accessibilité","es":"Declaración de accesibilidad"},
-					"href": "/legal/accessibility",
-					"priority": 1
+					"href": "/legal/accessibility"
 				},
 				{
 					"label": {"en":"Legal Notice","fr":"Avis juridique","es":"Aviso legal"},
-					"href": "/legal/notice",
-					"priority": 1
+					"href": "/legal/notice"
 				}
 			]
 		},
@@ -20523,7 +20464,6 @@
 				"projectImageClose": {"en":"Close image","fr":"Fermer l'image","es":"Cerrar imagen"},
 				"architectureDiagram": {"en":"Architecture diagram","fr":"Diagramme d'architecture","es":"Diagrama de arquitectura"},
 				"photoCredit": {"en":"Photo credit","fr":"Crédit photo","es":"Crédito de la foto"},
-				"technologyStackTemplate": {"en":"Technology stack: {stack}","fr":"Stack technique : {stack}","es":"Stack tecnológico: {stack}"},
 				"trainRocket": {"en":"Rocket · tap to land it back into a train","fr":"Fusée · clique pour la reposer en train","es":"Cohete · toca para aterrizarlo de vuelta en tren"},
 				"trainLaunch": {"en":"Train · tap to launch it into a rocket","fr":"Train · clique pour le lancer en fusée","es":"Tren · toca para lanzarlo como cohete"},
 				"opensNewTab": {"en":"(opens in a new tab)","fr":"(s'ouvre dans un nouvel onglet)","es":"(se abre en una pestaña nueva)"},
@@ -20533,7 +20473,8 @@
 				"carouselPosition": {"en":"{from} to {to} of {total}","fr":"{from} à {to} sur {total}","es":"{from} a {to} de {total}"},
 				"carouselPositionOne": {"en":"{from} of {total}","fr":"{from} sur {total}","es":"{from} de {total}"},
 				"quoteDot": {"en":"Quote {index} of {total}","fr":"Citation {index} sur {total}","es":"Cita {index} de {total}"},
-				"phoneView": {"en":"phone view","fr":"vue sur téléphone","es":"vista en el teléfono"}
+				"phoneView": {"en":"phone view","fr":"vue sur téléphone","es":"vista en el teléfono"},
+				"headingLink": {"en":"Link to this section","fr":"Lien vers cette section","es":"Enlace a esta sección"}
 			},
 			"ui": {
 				"topics": {
@@ -20550,12 +20491,10 @@
 					"transit-data": {"en":"Transit data","fr":"Données de transport collectif","es":"Datos de transporte público"},
 					"web-development": {"en":"Web development","fr":"Développement Web","es":"Desarrollo web"}
 				},
-				"markerService": {"en":"{num} / SERVICE","fr":"{num} / SERVICE","es":"{num} / SERVICIO"},
 				"backToProjects": {"en":"← All projects","fr":"← Tous les projets","es":"← Todos los proyectos"},
 				"errorStatusNote": {"en":"// requested path not in service","fr":"// chemin demandé hors service","es":"// ruta solicitada fuera de servicio"},
 				"errorSignLabel": {"en":"STATION","fr":"STATION","es":"STATION"},
 				"errorSuggestionsLabel": {"en":"Suggested pages","fr":"Pages suggérées","es":"Páginas sugeridas"},
-				"blogEditionTemplate": {"en":"VOL. 01 // ISS. {issue}","fr":"VOL. 01 // NO {issue}","es":"VOL. 01 // NÚM. {issue}"},
 				"categoryPersonal": {"en":"Personal","fr":"Perso","es":"Personal"},
 				"categoryProfessional": {"en":"Professional","fr":"Professionnel","es":"Profesional"},
 				"watermarkPersonal": {"en":"Personal","fr":"Perso","es":"Personal"},
@@ -20572,6 +20511,12 @@
 					"en": {"en":"English","fr":"Anglais","es":"Inglés"},
 					"fr": {"en":"French","fr":"Français","es":"Francés"},
 					"es": {"en":"Spanish","fr":"Espagnol","es":"Español"}
+				},
+				"sections": {
+					"collapse": {"en":"Collapse all","fr":"Tout replier","es":"Contraer todo"},
+					"expand": {"en":"Expand all","fr":"Tout déplier","es":"Expandir todo"},
+					"collapseTitle": {"en":"Collapse all sections on this page","fr":"Replier toutes les sections de la page","es":"Contraer todas las secciones de esta página"},
+					"expandTitle": {"en":"Expand all sections on this page","fr":"Déplier toutes les sections de la page","es":"Expandir todas las secciones de esta página"}
 				}
 			},
 			"pages": {
@@ -20619,12 +20564,26 @@
 				"second": {"en":"1 second","fr":"1 seconde","es":"1 segundo"},
 				"minutes": {"en":"{n} minutes","fr":"{n} minutes","es":"{n} minutos"},
 				"minute": {"en":"1 minute","fr":"1 minute","es":"1 minuto"},
-				"shotAlt": {"en":"Transit's live map of Montréal","fr":"La carte en direct de Transit pour Montréal","es":"El mapa en vivo de Transit para Montreal"}
+				"shotAlt": {"en":"Transit's live map of Montréal","fr":"La carte en direct de Transit pour Montréal","es":"El mapa en vivo de Transit para Montreal"},
+				"networksAll": {"en":"{n} networks","fr":"{n} réseaux","es":"{n} redes"},
+				"networksPartial": {"en":"{live} of {total} networks","fr":"{live} sur {total} réseaux","es":"{live} de {total} redes"}
 			},
 			"projectsCard": {
 				"caseStudy": {"en":"Case study","fr":"Étude de cas","es":"Caso de estudio"},
 				"website": {"en":"Website","fr":"Site web","es":"Sitio web"},
-				"repo": {"en":"Repo","fr":"Dépôt","es":"Repositorio"}
+				"repo": {"en":"Repo","fr":"Dépôt","es":"Repositorio"},
+				"workInProgress": {"en":"Work in progress","fr":"Travail en cours","es":"Trabajo en curso"}
+			},
+			"shareCard": {
+				"home": {"en":"Book a call","fr":"Réserver un appel","es":"Agenda una llamada"},
+				"contact": {"en":"Get in touch","fr":"Écris-moi","es":"Escríbeme"},
+				"about": {"en":"Meet Yesid","fr":"Rencontre Yesid","es":"Conoce a Yesid"},
+				"services": {"en":"See the services","fr":"Voir les services","es":"Ver los servicios"},
+				"service": {"en":"See what’s included","fr":"Voir ce qui est inclus","es":"Ver qué incluye"},
+				"projects": {"en":"See how I build","fr":"Vois comment je bâtis","es":"Mira cómo construyo"},
+				"project": {"en":"See the case study","fr":"Voir l’étude de cas","es":"Ver el caso de estudio"},
+				"blog": {"en":"Read the article","fr":"Lire l’article","es":"Leer el artículo"},
+				"projectEyebrow": {"en":"PROJECT","fr":"PROJET","es":"PROYECTO"}
 			},
 			"projectsChrome": {
 				"listing": {
@@ -20664,10 +20623,6 @@
 					"toProfessionalSubtitle": {"en":"Brand notes","fr":"Notes de marque","es":"Notas de marca"},
 					"filters": {
 						"filtersLabel": {"en":"Filters","fr":"Filtres","es":"Filtros"},
-						"language": {"en":"Language","fr":"Langue","es":"Idioma"},
-						"dateRange": {"en":"Date Range","fr":"Période","es":"Rango de fechas"},
-						"from": {"en":"From","fr":"De","es":"Desde"},
-						"to": {"en":"To","fr":"À","es":"Hasta"},
 						"tags": {"en":"Tags","fr":"Étiquettes","es":"Etiquetas"},
 						"allLabel": {"en":"All","fr":"Tous","es":"Todos"}
 					}
@@ -20733,7 +20688,6 @@
 			"servicesChrome": {
 				"listing": {
 					"heading": {"en":"Services","fr":"Services","es":"Servicios"},
-					"stationLabelTemplate": {"en":"Service {stationNum} / {totalStr}","fr":"Service {stationNum} / {totalStr}","es":"Servicio {stationNum} / {totalStr}"},
 					"deepDiveLabel": {"en":"Deep dive →","fr":"Voir en détail →","es":"Ver a fondo →"},
 					"stationsAria": {"en":"Services on this page","fr":"Services sur cette page","es":"Servicios en esta página"},
 					"stationShortLabels": {
@@ -20755,7 +20709,6 @@
 				}
 			},
 			"navChrome": {
-				"menuGroupWork": {"en":"WORK","fr":"TRAVAIL","es":"TRABAJO"},
 				"directions": {
 					"previous": {"en":"Previous","fr":"Précédent","es":"Anterior"},
 					"next": {"en":"Next","fr":"Suivant","es":"Siguiente"}
@@ -20766,7 +20719,19 @@
 					"tocHeading": {"en":"On this page","fr":"Sur cette page","es":"En esta página"},
 					"tocMobileButton": {"en":"Table of Contents","fr":"Table des matières","es":"Tabla de contenido"},
 					"tocCloseAria": {"en":"Close table of contents","fr":"Fermer la table des matières","es":"Cerrar tabla de contenido"},
-					"tocCounterPrefix": {"en":"SEC","fr":"SEC","es":"SEC"}
+					"openMenuAria": {"en":"Open menu","fr":"Ouvrir le menu","es":"Abrir menú"},
+					"closeMenuAria": {"en":"Close menu","fr":"Fermer le menu","es":"Cerrar menú"},
+					"menuOverlayAria": {"en":"Navigation menu","fr":"Menu de navigation","es":"Menú de navegación"},
+					"themeToggleAria": {"en":"Dark theme","fr":"Thème sombre","es":"Tema oscuro"},
+					"localeSwitcherAria": {"en":"Language","fr":"Langue","es":"Idioma"},
+					"skipToContentLabel": {"en":"Skip to content","fr":"Aller au contenu","es":"Saltar al contenido"}
+				},
+				"menu": {
+					"services": {"en":"SERVICES","fr":"SERVICES","es":"SERVICIOS"},
+					"clientProjects": {"en":"CLIENT PROJECTS","fr":"PROJETS CLIENTS","es":"PROYECTOS DE CLIENTES"},
+					"myProjects": {"en":"MY PROJECTS","fr":"MES PROJETS","es":"MIS PROYECTOS"},
+					"allServices": {"en":"All services","fr":"Tous les services","es":"Todos los servicios"},
+					"allProjects": {"en":"All projects","fr":"Tous les projets","es":"Todos los proyectos"}
 				}
 			},
 			"footerChrome": {
@@ -20780,12 +20745,8 @@
 			},
 			"heroDashboard": {
 				"vehiclesLabel": {"en":"Vehicles tracked","fr":"Véhicules suivis","es":"Vehículos registrados"},
-				"vehiclesSub": {"en":"DEMO · STM-STYLE","fr":"DÉMO · STYLE STM","es":"DEMO · ESTILO STM"},
-				"vehiclesSubLive": {"en":"STM · LIVE","fr":"STM · EN DIRECT","es":"STM · EN VIVO"},
 				"delayLabel": {"en":"Average delay","fr":"Retard moyen","es":"Retraso medio"},
-				"delaySub": {"en":"{coverage}% COVERAGE","fr":"{coverage}% DE COUVERTURE","es":"{coverage}% DE COBERTURA"},
-				"routesLabel": {"en":"Routes reporting","fr":"Lignes avec des données","es":"Rutas con datos"},
-				"routesSub": {"en":"OF {total} TOTAL","fr":"SUR {total} AU TOTAL","es":"DE {total} EN TOTAL"}
+				"routesLabel": {"en":"Routes reporting","fr":"Lignes avec des données","es":"Rutas con datos"}
 			}
 		},
 		"blogPage": {

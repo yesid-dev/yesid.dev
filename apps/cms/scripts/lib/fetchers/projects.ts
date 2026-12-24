@@ -85,9 +85,6 @@ export interface DirectusProject {
 	live_url: string | null;
 	docs_url: string | null;
 	readme_url: string | null;
-	location: string | null;
-	environment: string | null;
-	version: string | null;
 	translations?: DirectusProjectTranslation[];
 	sections?: DirectusProjectSectionRow[];
 	impact_metrics?: DirectusProjectImpactMetricRow[];
@@ -186,9 +183,6 @@ export function toProject(row: DirectusProject): Project {
 	if (row.hero_image_light) project.imageLight = row.hero_image_light;
 	if (row.hero_image_secondary) project.imageSecondary = row.hero_image_secondary;
 	if (row.hero_image_secondary_light) project.imageSecondaryLight = row.hero_image_secondary_light;
-	if (row.location) project.location = row.location;
-	if (row.environment) project.environment = row.environment;
-	if (row.version) project.version = row.version;
 
 	if (impactMetrics.length > 0) {
 		project.impactMetrics = impactMetrics;

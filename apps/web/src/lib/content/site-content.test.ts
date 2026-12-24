@@ -12,24 +12,15 @@ import {
 import { catalog } from '#lib/catalog/index.ts';
 
 describe('heroContent', () => {
-	it('has non-empty headline lines (both English)', () => {
-		expect(heroContent.headline.line1.en.length).toBeGreaterThan(0);
-		expect(heroContent.headline.line2.en.length).toBeGreaterThan(0);
-	});
-
-	it('has non-empty subheadline and subtitle', () => {
-		expect(heroContent.subheadline.en.length).toBeGreaterThan(0);
-		expect(heroContent.subtitle.en.length).toBeGreaterThan(0);
-	});
-
-	it('has non-empty CTA labels', () => {
-		expect(heroContent.ctaWork.en.length).toBeGreaterThan(0);
+	it('has a non-empty opening and call to action', () => {
+		expect(heroContent.opening.sentence.en.length).toBeGreaterThan(0);
+		expect(heroContent.opening.ctaProject.en.length).toBeGreaterThan(0);
 		expect(heroContent.ctaContact.en.length).toBeGreaterThan(0);
 	});
 
-	it('has non-empty SQL panel labels', () => {
-		expect(heroContent.sqlPanel.prompt.en.length).toBeGreaterThan(0);
-		expect(heroContent.sqlPanel.liveLabel.en.length).toBeGreaterThan(0);
+	it('says what the figures are when they are not live', () => {
+		expect(heroContent.reading.demo.en.length).toBeGreaterThan(0);
+		expect(heroContent.reading.failure.en.length).toBeGreaterThan(0);
 	});
 
 	it('has non-empty refresh button labels', () => {
@@ -77,7 +68,6 @@ describe('manifestoContent', () => {
 	});
 
 	it('has non-empty transit element text', () => {
-		expect(manifestoContent.transit.arrivalLabel.en.length).toBeGreaterThan(0);
 		expect(manifestoContent.transit.platformBadge.en.length).toBeGreaterThan(0);
 		expect(manifestoContent.transit.directionBadge.en.length).toBeGreaterThan(0);
 	});

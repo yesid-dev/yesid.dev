@@ -39,7 +39,6 @@ export const SiteLabelsSchema = z.object({
 		projectImageClose: LocalizedStringSchema,
 		architectureDiagram: LocalizedStringSchema,
 		photoCredit: LocalizedStringSchema.optional(),
-		technologyStackTemplate: LocalizedStringSchema,
 		/** Train/rocket toy accessible names on About. */
 		trainRocket: LocalizedStringSchema,
 		trainLaunch: LocalizedStringSchema,
@@ -56,6 +55,8 @@ export const SiteLabelsSchema = z.object({
 		quoteDot: LocalizedStringSchema,
 		/** Project card phone-screenshot description appended after the title. */
 		phoneView: LocalizedStringSchema,
+		/** Accessible name of the link beside a section heading. */
+		headingLink: LocalizedStringSchema,
 	}),
 	ui: z.object({
 		topics: z.object({
@@ -72,13 +73,11 @@ export const SiteLabelsSchema = z.object({
 			'transit-data': LocalizedStringSchema,
 			'web-development': LocalizedStringSchema,
 		}),
-		markerService: LocalizedStringSchema,
 		/** Back link on a project page. */
 		backToProjects: LocalizedStringSchema,
 		errorStatusNote: LocalizedStringSchema,
 		errorSignLabel: LocalizedStringSchema,
 		errorSuggestionsLabel: LocalizedStringSchema,
-		blogEditionTemplate: LocalizedStringSchema,
 		categoryPersonal: LocalizedStringSchema,
 		categoryProfessional: LocalizedStringSchema,
 		watermarkPersonal: LocalizedStringSchema,
@@ -95,6 +94,13 @@ export const SiteLabelsSchema = z.object({
 			singular: LocalizedStringSchema,
 			plural: LocalizedStringSchema,
 		}),
+		/** The button that folds or opens every section of a page. */
+		sections: z.object({
+			collapse: LocalizedStringSchema,
+			expand: LocalizedStringSchema,
+			collapseTitle: LocalizedStringSchema,
+			expandTitle: LocalizedStringSchema,
+		}),
 		/** Display names for each published language (localized endonym/exonym). */
 		languageNames: z.object({
 			en: LocalizedStringSchema,
@@ -103,6 +109,7 @@ export const SiteLabelsSchema = z.object({
 		}),
 	}),
 	pages: z.object({
+		/** Small heading above an article's title on its share card. */
 		blogEdgeTitle: LocalizedStringSchema,
 		projectsEdgeTitle: LocalizedStringSchema,
 		homeSectionProjects: LocalizedStringSchema,
@@ -151,12 +158,28 @@ export const SiteLabelsSchema = z.object({
 		minutes: LocalizedStringSchema,
 		minute: LocalizedStringSchema,
 		shotAlt: LocalizedStringSchema,
+		/** How many transit networks the live figures cover; {n}, {live} and {total} placeholders. */
+		networksAll: LocalizedStringSchema,
+		networksPartial: LocalizedStringSchema,
 	}),
 	/** Project card action labels, shared by Home and the listing. */
 	projectsCard: z.object({
 		caseStudy: LocalizedStringSchema,
 		website: LocalizedStringSchema,
 		repo: LocalizedStringSchema,
+		workInProgress: LocalizedStringSchema,
+	}),
+	/** The invitation on the picture shown when a page is shared. */
+	shareCard: z.object({
+		home: LocalizedStringSchema,
+		contact: LocalizedStringSchema,
+		about: LocalizedStringSchema,
+		services: LocalizedStringSchema,
+		service: LocalizedStringSchema,
+		projects: LocalizedStringSchema,
+		project: LocalizedStringSchema,
+		blog: LocalizedStringSchema,
+		projectEyebrow: LocalizedStringSchema,
 	}),
 	projectsChrome: z.object({
 		listing: z.object({
@@ -198,10 +221,6 @@ export const SiteLabelsSchema = z.object({
 			toProfessionalSubtitle: LocalizedStringSchema,
 			filters: z.object({
 				filtersLabel: LocalizedStringSchema,
-				language: LocalizedStringSchema,
-				dateRange: LocalizedStringSchema,
-				from: LocalizedStringSchema,
-				to: LocalizedStringSchema,
 				tags: LocalizedStringSchema,
 				allLabel: LocalizedStringSchema,
 			}),
@@ -233,7 +252,6 @@ export const SiteLabelsSchema = z.object({
 	servicesChrome: z.object({
 		listing: z.object({
 			heading: LocalizedStringSchema,
-			stationLabelTemplate: LocalizedStringSchema,
 			deepDiveLabel: LocalizedStringSchema,
 			/** Accessible name of the station strip. */
 			stationsAria: LocalizedStringSchema,
@@ -259,19 +277,30 @@ export const SiteLabelsSchema = z.object({
 		}),
 	}),
 	navChrome: z.object({
-		/** Grouped-menu "Work" heading; Explore and Connect reuse the footer labels. */
-		menuGroupWork: LocalizedStringSchema,
+		/** Menu headings and links; Explore and Connect reuse the footer labels. */
+		menu: z.object({
+			services: LocalizedStringSchema,
+			clientProjects: LocalizedStringSchema,
+			myProjects: LocalizedStringSchema,
+			allServices: LocalizedStringSchema,
+			allProjects: LocalizedStringSchema,
+		}),
 		directions: z.object({
 			previous: LocalizedStringSchema,
 			next: LocalizedStringSchema,
 		}),
 		shared: z.object({
+			openMenuAria: LocalizedStringSchema,
+			closeMenuAria: LocalizedStringSchema,
+			menuOverlayAria: LocalizedStringSchema,
+			themeToggleAria: LocalizedStringSchema,
+			localeSwitcherAria: LocalizedStringSchema,
+			skipToContentLabel: LocalizedStringSchema,
 			footerNavAria: LocalizedStringSchema,
 			clearFiltersLabel: LocalizedStringSchema,
 			tocHeading: LocalizedStringSchema,
 			tocMobileButton: LocalizedStringSchema,
 			tocCloseAria: LocalizedStringSchema,
-			tocCounterPrefix: LocalizedStringSchema,
 		}),
 	}),
 	footerChrome: z.object({
@@ -285,15 +314,8 @@ export const SiteLabelsSchema = z.object({
 	}),
 	heroDashboard: z.object({
 		vehiclesLabel: LocalizedStringSchema,
-		vehiclesSub: LocalizedStringSchema,
-		/** Vehicles sub-label when REAL KPIs are on screen (vehiclesSub = DEMO state). */
-		vehiclesSubLive: LocalizedStringSchema,
 		delayLabel: LocalizedStringSchema,
-		// Supporting labels carry runtime numbers as templates ({coverage} / {total}),
-		// keeping localizable words CMS-owned while figures stay runtime-owned.
-		delaySub: LocalizedStringSchema,
 		routesLabel: LocalizedStringSchema,
-		routesSub: LocalizedStringSchema,
 	}),
 });
 export type SiteLabels = z.infer<typeof SiteLabelsSchema>;

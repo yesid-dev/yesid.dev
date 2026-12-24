@@ -24,9 +24,6 @@ const FIXTURE: DirectusProject = {
 	docs_url: null,
 	live_url: null,
 	readme_url: null,
-	location: 'sherbrooke',
-	environment: 'production',
-	version: '2.4.1',
 	tech_stack: [
 		{ sort: 0, tech_stack_id: { id: 'postgresql', name: 'PostgreSQL' } },
 		{ sort: 1, tech_stack_id: { id: 'python', name: 'Python' } },

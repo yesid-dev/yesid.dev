@@ -1,6 +1,7 @@
 import { headerLanguageLink, pillControls } from './_support/header-controls';
 import { blockExternalRequests } from './_support/helpers';
-import { localeCopy } from '../src/lib/locales';
+import { siteLabels } from '../src/lib/content/site-labels';
+import { LANGUAGE_NAMES, resolveLabels } from '../src/lib/utils/locale';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from '@yesid/config/playwright';
 
@@ -10,7 +11,7 @@ import { DEFAULT_LOCALE, resolveLocale } from '../src/lib/utils/locale';
 import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '../src/lib/utils/locale';
 
 const CLIENT_LOGIN_URL = 'https://login.yesid.dev';
-const chrome = localeCopy;
+const headerWords = (locale: Locale) => resolveLabels(siteLabels.navChrome.shared, locale);
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const localized = (href: string, locale: Locale) =>
@@ -22,11 +23,11 @@ const samePath = (href: string) => (url: URL) => url.pathname === new URL(href, 
 const toggle = (page: Page, locale: Locale) =>
 	page.getByRole('button', {
 		name: new RegExp(
-			`^(${literal(chrome[locale].navChrome.shared.openMenuAria)}|${literal(chrome[locale].navChrome.shared.closeMenuAria)})$`,
+			`^(${literal(headerWords(locale).openMenuAria)}|${literal(headerWords(locale).closeMenuAria)})$`,
 		),
 	});
 const menu = (page: Page, locale: Locale) =>
-	page.getByRole('navigation', { name: chrome[locale].navChrome.shared.menuOverlayAria });
+	page.getByRole('navigation', { name: headerWords(locale).menuOverlayAria });
 
 // Wait for hydration before opening the menu so clicks never hit the pre-hydration popover fallback.
 async function openMenu(page: Page, locale: Locale) {
@@ -134,7 +135,7 @@ for (const locale of PUBLISHED_LOCALES) {
 		await page.goto(start(locale));
 		await headerLanguageLink(page);
 		await page
-			.getByRole('link', { name: new RegExp(`^${literal(chrome[locale].navChrome.shared.localeSwitcherAria)}\\s?:`) })
+			.getByRole('link', { name: new RegExp(`^${literal(headerWords(locale).localeSwitcherAria)}\\s?:`) })
 			.click();
 
 		await expect(page).toHaveURL(samePath(start(next(locale))));
@@ -161,14 +162,14 @@ const CONTROL_WIDTHS = [320, 360, 375, 390, 414, 480, 600, 768, 1024, 1280, 1440
 const contactLabel = (locale: Locale) => resolveLocale(menuItems.find((item) => item.href === '/contact')!.label, locale);
 
 async function expectControlsInPill(page: Page, locale: Locale) {
-	const shared = chrome[locale].navChrome.shared;
+	const shared = headerWords(locale);
 	const { theme, language } = pillControls(page);
 	await expect(theme).toBeVisible();
 	await expect(language).toBeVisible();
 	await expect(theme).toHaveAccessibleName(shared.themeToggleAria);
 	// Named by the language it leads to; French puts a no-break space before the colon (yesid.design 0.59).
 	await expect(language).toHaveAccessibleName(
-		new RegExp(`^${literal(shared.localeSwitcherAria)}\\s?: ${literal(shared.languageNames[next(locale)])} [(]`),
+		new RegExp(`^${literal(shared.localeSwitcherAria)}\\s?: ${literal(LANGUAGE_NAMES[next(locale)])} [(]`),
 	);
 	for (const control of [theme, language]) {
 		const box = (await control.boundingBox())!;

@@ -7,7 +7,7 @@
     "conditions": null,
     "display": "translations",
     "display_options": {
-      "template": "{{headline_line1}}",
+      "template": "{{headline_sentence}}",
       "languageField": "name",
       "defaultLanguage": "en",
       "userLanguage": false

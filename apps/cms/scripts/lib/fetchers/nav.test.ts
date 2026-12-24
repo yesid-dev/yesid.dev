@@ -12,7 +12,6 @@ const HEADER_ROW: DirectusNavLinkRow = {
 	status: 'published',
 	placement: 'header',
 	href: '/services',
-	priority: 1,
 	translations: [
 		{ languages_code: 'en', label: 'Services' },
 		{ languages_code: 'fr', label: 'Services' },
@@ -25,7 +24,6 @@ const MENU_ROW: DirectusNavLinkRow = {
 	status: 'published',
 	placement: 'menu',
 	href: '/about',
-	priority: 1,
 	translations: [
 		{ languages_code: 'en', label: 'About', subtitle: 'the operator' },
 		{ languages_code: 'fr', label: 'À propos', subtitle: "l'opérateur" },
@@ -39,7 +37,6 @@ describe('nav fetcher transform', () => {
 		expect(result).toEqual({
 			label: { en: 'Services', fr: 'Services', es: 'Servicios' },
 			href: '/services',
-			priority: 1,
 		});
 	});
 
@@ -57,11 +54,6 @@ describe('nav fetcher transform', () => {
 		expect(result.subtitle).toBeUndefined();
 	});
 
-	it('coerces unknown priority values to 1 (safe default)', () => {
-		const weird: DirectusNavLinkRow = { ...HEADER_ROW, priority: 99 };
-		const result = toNavLink(weird);
-		expect(result.priority).toBe(1);
-	});
 
 	it('ignores legacy icon data in old cached rows', () => {
 		for (const icon of ['home', { name: 'user' }]) {
@@ -101,7 +93,6 @@ const PAGE_LINKED_ROW: DirectusNavLinkRow = {
 	status: 'published',
 	placement: 'header',
 	href: '/legacy-href',
-	priority: 1,
 	sort: 1,
 	page: PUBLISHED_PAGE,
 	translations: [],
@@ -186,14 +177,6 @@ describe('cascade contract: applyNavCascade (filter + sort order)', () => {
 		expect(rows.map((r) => r.id)).toEqual(['b', 'a']);
 	});
 
-	it('orders by sort and ignores priority', () => {
-		const rows: DirectusNavLinkRow[] = [
-			{ ...PAGE_LINKED_ROW, id: 'low-priority-first', priority: 2, sort: 1 },
-			{ ...PAGE_LINKED_ROW, id: 'high-priority-second', priority: 1, sort: 2 },
-		];
-		const out = applyNavCascade(rows);
-		expect(out.map((r) => r.id)).toEqual(['low-priority-first', 'high-priority-second']);
-	});
 });
 
 

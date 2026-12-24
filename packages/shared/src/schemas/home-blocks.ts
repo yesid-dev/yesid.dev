@@ -6,53 +6,25 @@ export const HeroAnimContentSchema = z.object({
 });
 
 export const HeroContentSchema = z.object({
-	headline: z.object({
-		line1: LocalizedStringSchema,
-		line2: LocalizedStringSchema,
-		/** Completes the animated visual headline for assistive technology. */
-		ariaSuffix: LocalizedStringSchema,
-	}),
-	subheadline: LocalizedStringSchema,
-	subtitle: LocalizedStringSchema,
-	ctaWork: LocalizedStringSchema,
 	ctaContact: LocalizedStringSchema,
 	opening: z.object({
 		sentence: LocalizedStringSchema,
 		lead: LocalizedStringSchema,
 		ctaProject: LocalizedStringSchema,
 	}),
-	ctaWorkHref: z.string(),
 	scene: z.object({
 		name: LocalizedStringSchema,
 		open: LocalizedStringSchema,
 		close: LocalizedStringSchema,
 	}),
-	sqlPanel: z.object({
-		held: LocalizedStringSchema,
+	/** What the Transit figures are when they are not live. */
+	reading: z.object({
 		failure: LocalizedStringSchema,
-		prompt: LocalizedStringSchema,
-		/** Badge in the demo state (simulated data). */
-		liveLabel: LocalizedStringSchema,
-		/** Badge when live transit KPIs are on screen. */
-		liveBadge: LocalizedStringSchema,
-		columns: z.object({
-			route: LocalizedStringSchema,
-			avgDelayS: LocalizedStringSchema,
-			vehicles: LocalizedStringSchema,
-		}),
-		metaTemplate: LocalizedStringSchema,
-		/** Values for {updatedAgo}; liveTemplate holds the {seconds} placeholder. */
-		stamps: z.object({
-			demo: LocalizedStringSchema,
-			refreshed: LocalizedStringSchema,
-			liveTemplate: LocalizedStringSchema,
-		}),
+		demo: LocalizedStringSchema,
 	}),
 	refreshButton: z.object({
 		label: LocalizedStringSchema,
 		helper: LocalizedStringSchema,
-		/** Helper when live KPIs are on screen. */
-		helperLive: LocalizedStringSchema,
 	}),
 	heroAnim: HeroAnimContentSchema,
 });
@@ -89,7 +61,6 @@ export const ManifestoContentSchema = z.object({
 		via: LocalizedStringSchema,
 		dst: LocalizedStringSchema,
 		node: LocalizedStringSchema,
-		status: LocalizedStringSchema,
 	}),
 	edgeBottom: z.object({
 		connected: LocalizedStringSchema,
@@ -99,7 +70,6 @@ export const ManifestoContentSchema = z.object({
 		scrollHint: LocalizedStringSchema,
 	}),
 	transit: z.object({
-		arrivalLabel: LocalizedStringSchema,
 		platformBadge: LocalizedStringSchema,
 		directionBadge: LocalizedStringSchema,
 	}),

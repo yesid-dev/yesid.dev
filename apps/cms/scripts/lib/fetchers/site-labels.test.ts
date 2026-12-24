@@ -24,11 +24,12 @@ const snapshotFields = new Set(
 );
 
 describe('site labels', () => {
-	it('reads each label from its own column, and every column exists in the CMS schema', () => {
+	it('reads each label from its own column, and the CMS schema holds exactly those columns', () => {
 		const read = new Set<string>();
 		const labels = toSiteLabels({ id: 'labels', translations: [namedColumns('en', read)] });
 		expect(() => SiteLabelsSchema.parse(labels)).not.toThrow();
 		expect([...read].filter((column) => !snapshotFields.has(column))).toEqual([]);
+		expect([...snapshotFields].filter((field) => !read.has(field) && !/^(id|languages_code|site_labels_id|grp_.*)$/.test(field))).toEqual([]);
 		expect(JSON.stringify(labels).match(/"en":"/g)).toHaveLength(read.size);
 	});
 

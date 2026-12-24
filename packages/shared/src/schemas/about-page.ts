@@ -113,8 +113,6 @@ const AboutLabelsSchema = z.object({
 	testimonialsNextAria: LocalizedStringSchema,
 	/** Template placeholders: {index} and {total}. */
 	testimonialSlideAria: LocalizedStringSchema,
-	/** Template placeholder: {index}. */
-	showTestimonialAria: LocalizedStringSchema,
 });
 
 export const AboutContentSchema = z.object({

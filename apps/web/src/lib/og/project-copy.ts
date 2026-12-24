@@ -1,7 +1,7 @@
 import { extractText } from '@repo/shared';
 import type { Locale, Project, LocalizedString } from '#lib/types.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
-import { SHARE_CTA, withShareCta } from './share-copy';
+import { shareInvitation, withShareCta } from './share-copy';
 
 const normalize = (text: string) => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
 const inBounds = (text: string) => text.length >= 50 && text.length <= 200;
@@ -49,7 +49,7 @@ export function projectCopy(project: Project, locale: Locale, fallback: Localize
 	const leading = leadingSentences(normalize(overview));
 	const siteDefault = normalize(resolveLocale(fallback, locale));
 	const line = oneLiner || leading || siteDefault;
-	const cta = SHARE_CTA.project.label[locale];
+	const cta = shareInvitation('project', locale);
 	for (const candidate of [oneLiner && withShareCta(oneLiner, cta), oneLiner, leading && withShareCta(leading, cta)]) {
 		if (candidate && inBounds(candidate)) return { line, description: candidate };
 	}

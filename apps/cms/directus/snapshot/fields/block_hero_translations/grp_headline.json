@@ -11,7 +11,7 @@
     "group": null,
     "hidden": false,
     "interface": "group-detail",
-    "note": "The two big lines at the top of Home. The metric cards under them are labelled in Site labels (UI text).",
+    "note": "The offer at the top of Home. The names of the Transit figures are in Site labels.",
     "options": {
       "start": "open",
       "headerColor": "#E07800"

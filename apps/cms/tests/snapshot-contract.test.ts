@@ -6,14 +6,6 @@ const CMS_ROOT = resolve(import.meta.dir, '..');
 const FETCHERS_DIR = join(CMS_ROOT, 'scripts', 'lib', 'fetchers');
 const SNAPSHOT_DIR = join(CMS_ROOT, 'directus', 'snapshot');
 
-const ASSET_REGISTRY_COLLECTIONS = [
-	'asset_records',
-	'asset_records_translations',
-	'asset_versions',
-	'asset_usages',
-	'asset_releases',
-] as const;
-
 function fetcherSources(): { name: string; source: string }[] {
 	return readdirSync(FETCHERS_DIR)
 		.filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
@@ -42,12 +34,45 @@ describe('fetcher collection literals exist in the snapshot', () => {
 	});
 });
 
-describe('asset registry snapshot collections', () => {
-	it('retains all five asset registry collection snapshots', () => {
-		for (const collection of ASSET_REGISTRY_COLLECTIONS) {
-			const path = join(SNAPSHOT_DIR, 'collections', `${collection}.json`);
-			expect(existsSync(path), collection).toBe(true);
-		}
+describe('editor forms', () => {
+	type Field = {
+		collection: string;
+		field: string;
+		meta: {
+			group: string | null;
+			interface: string | null;
+			special: string[] | null;
+			options: { template?: string } | null;
+			display_options: { template?: string } | null;
+		};
+	};
+	const fieldsDir = join(SNAPSHOT_DIR, 'fields');
+	const fields = readdirSync(fieldsDir).flatMap((collection) =>
+		readdirSync(join(fieldsDir, collection)).map(
+			(file) => JSON.parse(readFileSync(join(fieldsDir, collection, file), 'utf8')) as Field,
+		),
+	);
+
+	it('show no empty group', () => {
+		const filled = new Set(fields.map(({ collection, meta }) => `${collection}.${meta.group}`));
+		const empty = fields
+			.filter(({ meta }) => meta.special?.includes('group'))
+			.map(({ collection, field }) => `${collection}.${field}`)
+			.filter((name) => !filled.has(name));
+		expect(empty).toEqual([]);
+	});
+
+	it('preview translations with a field that exists', () => {
+		const names = new Set(fields.map(({ collection, field }) => `${collection}.${field}`));
+		const missing = fields
+			.filter(({ meta }) => meta.interface === 'translations')
+			.flatMap(({ collection, meta }) =>
+				[meta.options?.template, meta.display_options?.template]
+					.flatMap((template) => [...(template ?? '').matchAll(/\{\{\s*(\w+)\s*\}\}/g)])
+					.map((match) => `${collection}_translations.${match[1]}`),
+			)
+			.filter((name) => !names.has(name));
+		expect(missing).toEqual([]);
 	});
 });
 
@@ -131,5 +156,15 @@ describe('published blog snapshot contracts', () => {
 				_and: [{ show_on_site: { _neq: true } }],
 			});
 		}
+	});
+});
+
+describe('permissions', () => {
+	it('grant access only to collections that exist', () => {
+		const permissions = JSON.parse(readFileSync(join(CMS_ROOT, 'directus/collections/permissions.json'), 'utf8')) as Array<{ collection: string }>;
+		const missing = [...new Set(permissions.map((row) => row.collection))].filter(
+			(collection) => !collection.startsWith('directus_') && !existsSync(join(SNAPSHOT_DIR, 'collections', `${collection}.json`)),
+		);
+		expect(missing).toEqual([]);
 	});
 });

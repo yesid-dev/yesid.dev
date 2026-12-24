@@ -5,8 +5,8 @@
 	import { HeadingPermalink } from '@yesid/ui/brand';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 
-	const permalinkLabel = { en: 'Link to this section', fr: 'Lien vers cette section', es: 'Enlace a esta sección' };
 	const locale = getLocale();
 	const uid = $props.id();
 
@@ -23,7 +23,7 @@
 <svelte:element this={tag} id={headingId} {...focusProps} aria-labelledby={textId}>
 	{#if aliasId}<span id={aliasId} class="legacy-heading-anchor" aria-hidden="true"></span>{/if}
 	{#if showAnchor}
-		<span id={textId}>{@html data.text}</span><HeadingPermalink target={headingId} label={resolveLocale(permalinkLabel, locale)} />
+		<span id={textId}>{@html data.text}</span><HeadingPermalink target={headingId} label={resolveLocale(sitePageLabels.a11y.headingLink, locale)} />
 	{:else}
 		{@html data.text}
 	{/if}

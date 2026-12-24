@@ -1,25 +1,30 @@
-// Generic UI invitations. Project copy comes from the content catalog.
+// The invitation on share cards and in descriptions. The words come from the CMS.
 
-import type { OgCtaTone } from './card';
+import { sitePageLabels } from '#lib/content/site-page-labels.ts';
+import type { Locale } from '#lib/types.ts';
+import { resolveLocale } from '#lib/utils/locale.ts';
+import type { OgCard, OgCtaTone } from './card';
 
-export type ShareLocale = 'en' | 'fr' | 'es';
-type LocalizedShareCopy = Record<ShareLocale, string>;
+/** A page that asks for contact gets the conversion colour. */
+const TONES = {
+	home: 'conversion',
+	contact: 'conversion',
+	about: 'action',
+	services: 'action',
+	service: 'action',
+	projects: 'action',
+	project: 'action',
+	blog: 'action',
+} as const satisfies Record<string, OgCtaTone>;
 
-export interface ShareCta {
-	label: LocalizedShareCopy;
-	tone: OgCtaTone;
-}
+export type ShareKind = keyof typeof TONES;
 
-export const SHARE_CTA = {
-	home: { tone: 'conversion', label: { en: 'Book a call', fr: 'Réserver un appel', es: 'Agenda una llamada' } },
-	contact: { tone: 'conversion', label: { en: 'Get in touch', fr: 'Écris-moi', es: 'Escríbeme' } },
-	about: { tone: 'action', label: { en: 'Meet Yesid', fr: 'Rencontre Yesid', es: 'Conoce a Yesid' } },
-	services: { tone: 'action', label: { en: 'See the services', fr: 'Voir les services', es: 'Ver los servicios' } },
-	service: { tone: 'action', label: { en: 'See what’s included', fr: 'Voir ce qui est inclus', es: 'Ver qué incluye' } },
-	projects: { tone: 'action', label: { en: 'See how I build', fr: 'Vois comment je bâtis', es: 'Mira cómo construyo' } },
-	project: { tone: 'action', label: { en: 'See the case study', fr: 'Voir l’étude de cas', es: 'Ver el caso de estudio' } },
-	blog: { tone: 'action', label: { en: 'Read the article', fr: 'Lire l’article', es: 'Leer el artículo' } },
-} as const satisfies Record<string, ShareCta>;
+export const shareInvitation = (kind: ShareKind, locale: Locale): string => resolveLocale(sitePageLabels.shareCard[kind], locale);
+
+export const shareCta = (kind: ShareKind, locale: Locale): Pick<OgCard, 'cta' | 'ctaTone'> => ({
+	cta: shareInvitation(kind, locale),
+	ctaTone: TONES[kind],
+});
 
 const DESCRIPTION_MAX_LENGTH = 200;
 const straightApostrophes = (text: string) => text.replaceAll('’', "'");
