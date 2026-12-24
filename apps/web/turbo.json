@@ -2,7 +2,13 @@
 	"extends": ["//"],
 	"tasks": {
 		"build": {
-			"inputs": ["$TURBO_EXTENDS$", "!tests/**", "!playwright.config.ts"]
+			"inputs": ["$TURBO_EXTENDS$", "!tests/**", "!playwright.config.ts"],
+			"outputs": [
+				"$TURBO_EXTENDS$",
+				"src/lib/content/*.ts",
+				"!src/lib/content/index.ts",
+				"!src/lib/content/*.test.ts"
+			]
 		}
 	}
 }
