@@ -54,7 +54,7 @@
 </svg>
 
 <style>
-	.annotation { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--primary); pointer-events: none; }
+	.annotation { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--primary); pointer-events: none; }
 	.concealed { visibility: hidden; }
 	path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 	.annotation:not(.scrubbed):not(.drawn) path { opacity: 0; }

@@ -6,7 +6,7 @@ import { nextFrames } from './_support/helpers';
 test.describe('Hero annotation geometry, anchors, and links', () => {
 	for (const locale of PUBLISHED_LOCALES) {
 		test(`${locale}: hero content, punctuation dot, and annotation arrow remain clear`, async ({ page }, testInfo) => {
-			test.skip(testInfo.project.name !== 'desktop' && locale !== 'en', 'Full locale check on desktop; EN also runs on mobile/tablet.');
+			test.skip(testInfo.project.name === 'reduced-motion', 'Geometry does not depend on motion.');
 			await page.goto(locale === 'en' ? '/' : `/${locale}`);
 			await expect(page.getByTestId('hero-dot-replay')).toBeEnabled();
 			await page.evaluate(() => document.fonts.ready);
@@ -65,7 +65,11 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 					const p = path.getPointAtLength((length * i) / 100).matrixTransform(matrix);
 					if (obstacles.some((r) => p.x > r.left - 1 && p.x < r.right + 1 && p.y > r.top - 1 && p.y < r.bottom + 1)) arrowHits++;
 				}
+				const drawn = [path, get('hero-annotation-tip')].map((mark) => mark.getBoundingClientRect());
 				return {
+					// The arrow reaches the dot from its right, inside the page.
+					arrowRight: Math.max(...drawn.map((mark) => mark.right)),
+					arrowTurnsRightOfTip: drawn[0]!.right > tip.x + 4,
 					overflow: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth,
 					dotOnWordLine: dot.top + dot.height / 2 >= lastWord.top && dot.top + dot.height / 2 <= lastWord.bottom,
 					labelInside: label.left >= 0 && label.right <= innerWidth && label.top >= rect('nav-pill').bottom,
@@ -81,6 +85,8 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 				};
 			});
 			expect(geometry.overflow).toBeLessThanOrEqual(1);
+			expect(geometry.arrowRight).toBeLessThanOrEqual(page.viewportSize()!.width);
+			expect(geometry.arrowTurnsRightOfTip).toBe(true);
 			expect(geometry.dotOnWordLine).toBe(true);
 			expect(geometry.headlineClearsNav).toBe(true);
 			expect(geometry.labelInside).toBe(true);
