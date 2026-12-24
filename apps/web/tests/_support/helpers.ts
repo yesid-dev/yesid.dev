@@ -80,7 +80,7 @@ export async function compositedContrast(page: Page, text: string, layers: strin
 					const c = value / 255;
 					return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 				};
-				return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.722 * channel(b);
+				return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 			};
 			const background = paint(stack);
 			const foreground = paint([...stack, fg]);
