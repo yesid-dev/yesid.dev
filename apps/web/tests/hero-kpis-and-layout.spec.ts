@@ -6,7 +6,7 @@ import { nextFrames } from './_support/helpers';
 test.describe('Hero annotation geometry, anchors, and links', () => {
 	for (const locale of PUBLISHED_LOCALES) {
 		test(`${locale}: hero content, punctuation dot, and annotation arrow remain clear`, async ({ page }, testInfo) => {
-			test.skip(testInfo.project.name !== 'desktop' && locale !== 'en', 'Full locale check on desktop; EN also runs on mobile/tablet.');
+			test.skip(testInfo.project.name === 'reduced-motion', 'Geometry does not depend on motion.');
 			await page.goto(locale === 'en' ? '/' : `/${locale}`);
 			await expect(page.getByTestId('hero-dot-replay')).toBeEnabled();
 			await page.evaluate(() => document.fonts.ready);
@@ -19,6 +19,7 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 				const get = (id: string) => document.querySelector(`[data-testid="${id}"]`)!;
 				const rect = (id: string) => get(id).getBoundingClientRect();
 				const label = rect('hero-annotation-label');
+				const annotation = get('hero-dot-annotation');
 				const dot = rect('hero-dot');
 				const lastWord = get('hero-dot-replay').closest('.hero-title-tail')!.getBoundingClientRect();
 				const path = get('hero-annotation-arrow') as SVGPathElement;
@@ -65,7 +66,15 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 					const p = path.getPointAtLength((length * i) / 100).matrixTransform(matrix);
 					if (obstacles.some((r) => p.x > r.left - 1 && p.x < r.right + 1 && p.y > r.top - 1 && p.y < r.bottom + 1)) arrowHits++;
 				}
+				// The shaft comes down right of the dot, and nothing the arrow draws is cut off.
+				const drawnRight = Math.max(...[path, get('hero-annotation-tip')].map((mark) => mark.getBoundingClientRect().right));
+				const visibleRight = getComputedStyle(annotation).overflowX === 'visible' ? innerWidth : annotation.getBoundingClientRect().right;
+				const shaft = Array.from({ length: 101 }, (_, i) => path.getPointAtLength((length * i) / 100).matrixTransform(matrix)).filter(
+					(point) => point.y > label.bottom && point.y < tip.y - 12,
+				);
 				return {
+					arrowCutOff: drawnRight - visibleRight,
+					shaftRightOfTip: Math.max(...shaft.map((point) => point.x)) - tip.x,
 					overflow: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth,
 					dotOnWordLine: dot.top + dot.height / 2 >= lastWord.top && dot.top + dot.height / 2 <= lastWord.bottom,
 					labelInside: label.left >= 0 && label.right <= innerWidth && label.top >= rect('nav-pill').bottom,
@@ -81,6 +90,8 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 				};
 			});
 			expect(geometry.overflow).toBeLessThanOrEqual(1);
+			expect(geometry.arrowCutOff).toBeLessThanOrEqual(0);
+			expect(geometry.shaftRightOfTip).toBeGreaterThan(4);
 			expect(geometry.dotOnWordLine).toBe(true);
 			expect(geometry.headlineClearsNav).toBe(true);
 			expect(geometry.labelInside).toBe(true);
