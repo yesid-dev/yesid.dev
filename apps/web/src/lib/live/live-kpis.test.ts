@@ -82,7 +82,7 @@ describe('mapLiveKpis', () => {
 		expect(mapLiveKpis('nope')).toBeNull();
 	});
 
-	it('maps additive multi-network counts (Transit PR #1752) and rejects all-stale citiesLive=0', () => {
+	it('maps additive multi-network counts and rejects all-stale citiesLive=0', () => {
 		const full = mapLiveKpis({
 			...validPayload,
 			vehicles: 4084,

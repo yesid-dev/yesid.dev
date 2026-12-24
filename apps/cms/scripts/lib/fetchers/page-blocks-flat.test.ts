@@ -101,14 +101,13 @@ describe('flat-column recomposition (go2-t1b2)', () => {
 		expect(out.success.workLinkLabel).toEqual({ en: 'work', fr: 'services' });
 		expect(out.success.blogLinkLabel).toEqual({ en: 'blog', fr: 'blogue' });
 		expect(out.socials).toEqual(channels);
-		// Best-fit columns absent (pre-seed / pre-promotion CMS): keys stay out
-		// so LocalizedStringSchema never sees an empty en.
+		// Without best-fit columns the keys stay out, so LocalizedStringSchema never sees an empty en.
 		expect(out.infoTerminal.bestFit).toBeUndefined();
 		expect(out.infoTerminal.sectionLabels.bestFit).toBeUndefined();
 		expect(() => ContactContentSchema.parse(out)).not.toThrow();
 	});
 
-	it('contact: best-fit columns recompose the optional BEST FIT section (homework #26b)', () => {
+	it('contact: best-fit columns recompose the optional BEST FIT section', () => {
 		const row = contactFixture({
 			form_field_name_label: 'name', form_field_email_label: 'email', form_field_message_label: 'message',
 			info_section_label_best_fit: 'BEST FIT',

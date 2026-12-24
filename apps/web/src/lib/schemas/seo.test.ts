@@ -134,8 +134,8 @@ describe('LocalizedStringSchema', () => {
 	});
 });
 
-describe('PageSeoSchema.jsonLd extension (Slice 15b)', () => {
-	it('accepts a base entry with no jsonLd (backward compat with 15a)', () => {
+describe('PageSeoSchema.jsonLd', () => {
+	it('accepts a base entry with no jsonLd', () => {
 		const result = PageSeoSchema.safeParse(validBase);
 		expect(result.success).toBe(true);
 	});

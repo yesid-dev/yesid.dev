@@ -3,10 +3,10 @@ import { cmsClientDouble } from '../../../tests/helpers/doubles';
 import { asSingletonRow, fetchBlockSingleton, type BlockRow } from './singleton';
 
 describe('asSingletonRow', () => {
-	it('unwraps a one-element array (pre-flip CMS shape)', () => {
+	it('unwraps a one-element array', () => {
 		expect(asSingletonRow<{ id: number }>([{ id: 7 }], 'block_hero')).toEqual({ id: 7 });
 	});
-	it('passes a plain object through (post-flip singleton shape)', () => {
+	it('passes a plain object through', () => {
 		expect(asSingletonRow<{ id: number }>({ id: 7 }, 'block_hero')).toEqual({ id: 7 });
 	});
 	it('throws on an empty array', () => {

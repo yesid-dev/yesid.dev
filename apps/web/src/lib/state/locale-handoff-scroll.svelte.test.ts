@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { instantScrollTo } from './locale-handoff.svelte';
 
-describe('slice-34.4 instantScrollTo (foundation default restore)', () => {
+describe('instantScrollTo', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 	});

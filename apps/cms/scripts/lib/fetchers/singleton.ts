@@ -32,13 +32,8 @@ export interface BlockRow {
 }
 
 /**
- * Fetch one `block_*` singleton and unwrap it shape-tolerantly. Wraps the
- * `client.request(readSingleton(collection, { fields }))` + `asSingletonRow<T>`
- * dance every singleton fetcher repeats, with the `unknown` cast localized here.
- *
- * Behavior is identical to the inline code: the request casts through `unknown`
- * before {@link asSingletonRow}, so a pre-flip array OR a post-flip object both
- * resolve. `fields` defaults to `['*', { translations: ['*'] }]`, the shape
+ * Fetch one singleton as a single row; a `block_*` row must be published.
+ * `fields` defaults to `['*', { translations: ['*'] }]`, the shape
  * the home/medium/about fetchers use, but callers needing a narrower
  * projection (page-blocks-simple, site-labels) pass their own `fields`.
  *

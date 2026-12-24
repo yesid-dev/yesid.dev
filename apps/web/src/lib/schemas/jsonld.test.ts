@@ -129,7 +129,7 @@ describe('ServiceSchema', () => {
 		expect(ServiceSchema.safeParse(validService).success).toBe(true);
 	});
 
-	it('requires the machine-legible serviceType (L2 launch Phase 4)', () => {
+	it('requires the machine-legible serviceType', () => {
 		const { serviceType: _s, ...bad } = validService;
 		expect(ServiceSchema.safeParse(bad).success).toBe(false);
 	});
@@ -170,7 +170,7 @@ describe('ProfessionalServiceSchema', () => {
 		expect(ProfessionalServiceSchema.safeParse(validBusiness).success).toBe(true);
 	});
 
-	it('requires the trilingual knowsLanguage signal (L2 launch Phase 4)', () => {
+	it('requires the trilingual knowsLanguage signal', () => {
 		const { knowsLanguage: _k, ...bad } = validBusiness;
 		expect(ProfessionalServiceSchema.safeParse(bad).success).toBe(false);
 	});

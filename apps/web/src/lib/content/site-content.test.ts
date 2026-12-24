@@ -130,8 +130,8 @@ describe('proofReelContent', () => {
 		expect(proofReelContent.viewAllHref).toBe('/projects');
 	});
 
-	it('does not carry legacy project-selection JSON', () => {
-		// Project membership now comes from the project row `featured` toggle.
+	it('does not carry a project selection', () => {
+		// Project membership comes from the project row `featured` toggle.
 		// The proof-reel block owns section chrome only.
 		expect('slugs' in proofReelContent).toBe(false);
 		expect('images' in proofReelContent).toBe(false);

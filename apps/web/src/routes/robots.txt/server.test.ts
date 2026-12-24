@@ -21,7 +21,7 @@ describe('GET /robots.txt', () => {
 		expect(contentType).toMatch(/text\/plain/);
 	});
 
-	it('edge-caches a day with a week of SWR (slice-28.1, audit #18)', async () => {
+	it('edge-caches a day with a week of SWR', async () => {
 		const { cacheControl } = await fetchBody();
 		expect(cacheControl).toBe(
 			'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',

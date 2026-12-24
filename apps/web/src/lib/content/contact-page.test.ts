@@ -14,7 +14,7 @@ describe('contactContent', () => {
 			expect(contactContent.infoTerminal.command).toContain('yesid');
 		});
 
-		it('has the BEST FIT section: label + 3 lines, en and fr (homework #26b)', () => {
+		it('has the BEST FIT section: label + 3 lines, en and fr', () => {
 			expect(contactContent.infoTerminal.sectionLabels.bestFit?.en.length).toBeGreaterThan(0);
 			expect(contactContent.infoTerminal.sectionLabels.bestFit?.fr?.length).toBeGreaterThan(0);
 			expect(contactContent.infoTerminal.bestFit).toHaveLength(3);

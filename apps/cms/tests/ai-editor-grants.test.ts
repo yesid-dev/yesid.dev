@@ -1,9 +1,9 @@
-// JSON-invariant guard for the live AI Editor grant extension (slice-43.22).
+// Guards the AI Editor grants the repository declares.
 import { describe, expect, it } from 'bun:test';
 import policies from '../directus/collections/policies.json';
 import permissions from '../directus/collections/permissions.json';
 import settings from '../directus/collections/settings.json';
-// WO-43.22 payload (45 rows) minus the 3 projects_tags grants retired with project tags; keep independent of the repo dump.
+// The expected grants, kept apart from the repository dump so a wrong dump cannot approve itself.
 import expectedGrants from './fixtures/ai-editor-grants.json';
 
 const POLICY_ID = '_sync_ai_editor_policy';
@@ -15,7 +15,7 @@ function permission(collection: string, action: string) {
 	return rows[0]!;
 }
 
-describe('AI Editor grants (slice-43.22)', () => {
+describe('AI Editor grants', () => {
 	it('keeps the AI Editor non-admin with no delete permissions', () => {
 		const policy = policies.find((row) => row._syncId === POLICY_ID);
 		expect(policy?.admin_access).toBe(false);
@@ -64,7 +64,7 @@ describe('AI Editor grants (slice-43.22)', () => {
 			.toEqual(['read']);
 	});
 
-	it('describes route SEO, file metadata, Editor.js blocks, and preset-only transforms without the retired technology body field', () => {
+	it('describes route SEO, file metadata, Editor.js blocks, and preset-only transforms, without a technology body field', () => {
 		const prompt = settings[0]!.mcp_system_prompt;
 		expect(settings[0]!.storage_asset_transform).toBe('presets');
 		expect(prompt).toContain('route SEO');
