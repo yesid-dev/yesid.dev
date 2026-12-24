@@ -11,7 +11,6 @@
 
 <script lang="ts">
 	import '#lib/styles/article-body.css';
-	import { afterNavigate } from '$app/navigation';
 	import type { BlockEditorDoc, Project, Service } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
@@ -24,7 +23,6 @@
 		SectionIcon,
 		SectionsToggle,
 		TocNav,
-		useSectionJump,
 		type TocEntry,
 	} from '@yesid/ui/brand';
 	import { ArticleHeader, DetailFrame, PageSection, PageSections } from '@yesid/ui/layout';
@@ -32,7 +30,6 @@
 	import { collectProjectGalleryImages } from '#lib/projects/project-images.ts';
 	import { collectProjectVideos, youtubeLabels } from '#lib/utils/youtube.ts';
 	import ProjectGlancePanel from './ProjectGlancePanel.svelte';
-	import { pillStepsAside } from '#lib/components/shared/pill-steps-aside.svelte.ts';
 	import MediaGallery from '#lib/components/media/MediaGallery.svelte';
 	import MediaLightbox from '#lib/components/media/MediaLightbox.svelte';
 	import { articleMediaLabels, setArticleMedia } from '#lib/media/article-media.svelte.ts';
@@ -43,13 +40,10 @@
 	import type { PreparedTables } from '#lib/components/cms/blocks/Table.svelte';
 	import CodeBlock from '#lib/components/cms/blocks/CodeBlock.svelte';
 	import type { ReadmeSegment } from '#lib/utils/code-fences.ts';
-	import { registerDetailReadingPosition } from '#lib/state/locale-handoff.svelte.ts';
+	import { createReadingSurface } from '#lib/state/reading-surface.svelte.ts';
 
 	const locale = getLocale();
 
-	const tocHeading = resolveLocale(siteLabels.navChrome.shared.tocHeading, locale);
-	const tocOpenAria = resolveLocale(siteLabels.navChrome.shared.tocMobileButton, locale);
-	const tocCloseAria = resolveLocale(siteLabels.navChrome.shared.tocCloseAria, locale);
 	const detailChrome = siteLabels.projectsChrome.detail;
 	const readmeSectionTitle = resolveLocale(detailChrome.readmeSectionTitle, locale);
 	const glanceStackTitle = resolveLocale(detailChrome.glance.stack, locale);
@@ -79,8 +73,6 @@
 	const backToListingLabel =
 		resolveLocale(siteLabels.ui.backToProjects, locale) ||
 		resolveLocale(detailChrome.backToListingLabel, locale);
-
-	let activeHeadingId = $state('');
 
 	type SectionView = {
 		originalIndex: number;
@@ -235,16 +227,7 @@
 		);
 	});
 
-	const navigation = useSectionJump(afterNavigate);
-
-	// The phone contents pill steps aside once the closing band reaches it, so it never covers
-	// "Get in touch" or a focused link (WCAG 2.4.11).
-	const pill = pillStepsAside('[data-pill-aside-start]');
-	const pillLabels = $derived(
-		pill.aside ? {} : { openAria: tocOpenAria, closeAria: tocCloseAria },
-	);
-
-	registerDetailReadingPosition('.sections-column [data-section-index]', navigation);
+	const reading = createReadingSurface();
 </script>
 
 {#snippet galleryCard(anchored: boolean)}
@@ -307,16 +290,7 @@
 				{right}
 				{after}
 				railScroll
-				bind:activeId={activeHeadingId}
-				toc={{
-					entries: tocEntries,
-					pillEntries: tocEntries,
-					...pillLabels,
-					counter: false,
-					navigation,
-					selector: '[id^="readme-h-"]',
-					landFragments: true,
-				}}
+				toc={{ ...reading.frame, entries: tocEntries, selector: '[id^="readme-h-"]' }}
 			>
 				{#snippet header()}
 					<ArticleHeader
@@ -359,13 +333,7 @@
 
 				{#snippet left()}
 					<div class="toc-column">
-						<TocNav
-							entries={tocEntries}
-							activeId={activeHeadingId}
-							{navigation}
-							heading={tocHeading}
-							counter={false}
-						/>
+						<TocNav {...reading.contents} entries={tocEntries} />
 						{#if hasImpact}
 							<div class="toc-impact-stack">
 								<ProjectImpactCard {project} />
@@ -388,7 +356,12 @@
 						{#snippet sectionSummary()}
 							<p data-testid="project-section-summary">{section.summary}</p>
 						{/snippet}
-						<div class="section-block" id={`section-${index}`} data-section-index={index}>
+						<div
+							class="section-block"
+							id={`section-${index}`}
+							data-section-index={index}
+							data-reading-section={`section-${index}`}
+						>
 							<CollapsibleSection
 								title={section.title}
 								{index}
@@ -404,7 +377,11 @@
 					{/each}
 
 					{#if readme?.length}
-						<div class="section-block" data-section-index={articleSections.length}>
+						<div
+							class="section-block"
+							data-section-index={articleSections.length}
+							data-reading-section={`section-${articleSections.length}`}
+						>
 							<CollapsibleSection title={readmeSectionTitle} open={true}>
 								{#snippet icon()}
 									<SectionIcon name="github" class="h-5 w-5 shrink-0 text-primary" />

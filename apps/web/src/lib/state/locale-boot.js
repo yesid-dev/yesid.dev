@@ -8,10 +8,7 @@
 		if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
 		const destination = new URL(link.href, location.href);
 		if (destination.origin !== location.origin || destination.pathname === location.pathname) return;
-		const sections = [...document.querySelectorAll(
-			'.sections-column [data-section-index], .sections.article-body > div > [data-toc], ' +
-			'[data-testid="blog-sections"] > .blog-section-block',
-		)].map((element) => {
+		const sections = [...document.querySelectorAll('[data-reading-section]')].map((element) => {
 			const box = element.getBoundingClientRect();
 			const body = element.querySelector('[data-slot="collapsible-content"]');
 			const bodyBox = body?.getBoundingClientRect();
