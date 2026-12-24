@@ -4,7 +4,7 @@ import { RouteSeoOverrideSchema, type RouteSeoOverride } from '@repo/shared';
 import { sortNullsLast, toLocalizedFields, unwrapRelationId } from '../locale';
 import type { FetcherContext } from './types';
 
-export interface DirectusRouteSeoTranslationRow {
+interface DirectusRouteSeoTranslationRow {
 	languages_code: string;
 	title?: string | null;
 	description?: string | null;

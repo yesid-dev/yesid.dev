@@ -10,7 +10,6 @@ import type { BlockEditorDoc } from '@repo/shared';
 // Stub Directus asset helper since PUBLIC_DIRECTUS_URL is unset in tests.
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string, _preset?: string) => `/test-assets/${id}`,
-	buildSrcSet: () => '',
 	assetImage: (id: string, _preset?: string) => ({ src: `/test-assets/${id}` }),
 }));
 

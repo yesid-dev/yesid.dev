@@ -502,8 +502,8 @@ describe('ContactPage analytics, weather, and remount persistence', () => {
 		expect(analyticsMocks.trackAnalyticsEvent).not.toHaveBeenCalled();
 	});
 
-	it('displays weather, handles null weather, and refreshes from /api/weather with locale', async () => {
-		const empty = render(ContactPage, { props: { contactPage: contactContent, weather: null } });
+	it('shows the weather for the page language and none while offline', async () => {
+		const empty = render(ContactPage, { props: { contactPage: contactContent } });
 		expect(within(empty.container).queryByText(/°C/)).toBeNull();
 		empty.unmount();
 
@@ -514,7 +514,7 @@ describe('ContactPage analytics, weather, and remount persistence', () => {
 			}),
 		) as typeof globalThis.fetch;
 		const enView = render(ContactPage, {
-			props: { contactPage: contactContent, weather: { temp: 12, condition: 'partly cloudy', icon: '02d' } },
+			props: { contactPage: contactContent },
 		});
 		await waitFor(() => expect(screen.getByText(/99°C/)).toBeInTheDocument());
 		expect(globalThis.fetch).toHaveBeenCalledWith('/api/weather');
@@ -527,7 +527,7 @@ describe('ContactPage analytics, weather, and remount persistence', () => {
 			}),
 		) as typeof globalThis.fetch;
 		const frView = render(ContactPage, {
-			props: { contactPage: contactContent, weather: { temp: 12, condition: 'partly cloudy', icon: '02d' } },
+			props: { contactPage: contactContent },
 			context: localeCtx('fr'),
 		});
 		await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith('/api/weather?lang=fr'));
@@ -535,10 +535,10 @@ describe('ContactPage analytics, weather, and remount persistence', () => {
 
 		globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline')) as typeof globalThis.fetch;
 		render(ContactPage, {
-			props: { contactPage: contactContent, weather: { temp: 12, condition: 'partly cloudy', icon: '02d' } },
+			props: { contactPage: contactContent },
 		});
 		await new Promise((r) => setTimeout(r, 20));
-		expect(screen.getByText(/12°C/)).toBeInTheDocument();
+		expect(screen.queryByText(/°C/)).toBeNull();
 	});
 
 	it('restores a half-typed draft and persisted success state across remounts without stealing focus', async () => {

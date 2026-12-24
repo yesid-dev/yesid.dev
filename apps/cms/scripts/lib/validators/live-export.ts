@@ -54,7 +54,7 @@ function requireTruth(condition: unknown, message: string): asserts condition {
 	if (!condition) throw new Error('Live content validation failed: ' + message);
 }
 
-export function validateLegalTruth(data: ExportData): void {
+function validateLegalTruth(data: ExportData): void {
 	const pages = data.legalPages;
 	requireTruth(pages, 'missing legal pages');
 	requireTruth(JSON.stringify(pages.map(page => page.slug)) === JSON.stringify([

@@ -47,7 +47,7 @@ describe('ServiceNav', () => {
 		expect(screen.queryByTestId('service-nav-next')).toBeNull();
 	});
 
-	it('localizes prev/next hrefs inside a fr locale provider (slice-28.6)', () => {
+	it('localizes prev/next hrefs inside a fr locale provider', () => {
 		render(ServiceNav, {
 			props: { prev: mockPrev, next: mockNext },
 			context: new Map([[Symbol.for('@yesid/ui/locale'), () => 'fr']]),

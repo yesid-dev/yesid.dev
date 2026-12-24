@@ -53,7 +53,7 @@
 
   <!-- Callouts -->
   <g font-family="'JetBrains Mono', monospace" fill="currentColor" stroke="none">
-    <text x="160" y="60" font-size="8" opacity="0.7">TOUCH PANEL — 6.1 IN</text>
+    <text x="160" y="60" font-size="8" opacity="0.7">TOUCH PANEL · 6.1 IN</text>
     <text x="486" y="60" font-size="8" opacity="0.7">SIDE</text>
     <text x="352" y="100" font-size="7" opacity="0.5">CAMERA MODULE</text>
     <text x="380" y="190" font-size="7" opacity="0.5">POWER KEY</text>

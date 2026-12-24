@@ -22,7 +22,7 @@ describe('resolveLocale', () => {
 	});
 
 	it('falls back to English when the requested locale is missing', () => {
-		// Spanish is not filled in — should get English, not undefined or French
+		// Spanish is not filled in: should get English, not undefined or French
 		const enFrOnly: LocalizedString = { en: 'Hello', fr: 'Bonjour' };
 		expect(resolveLocale(enFrOnly, 'es')).toBe('Hello');
 	});
@@ -45,7 +45,7 @@ describe('resolveLocale', () => {
 		expect(resolveLocale(enOnly, 'es')).toBe('English only');
 	});
 
-	it('does not fall through to French when Spanish is missing — direct fallback to English', () => {
+	it('does not fall through to French when Spanish is missing: direct fallback to English', () => {
 		// The fallback chain is: requested → en. No intermediate step.
 		const enFrOnly: LocalizedString = { en: 'English', fr: 'French' };
 		expect(resolveLocale(enFrOnly, 'es')).toBe('English');

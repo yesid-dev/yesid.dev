@@ -73,7 +73,7 @@ export function toContactContent(
 		Record<string, unknown> & { languages_code: string }
 	>;
 	// BEST FIT section (homework #26b) follows the stack_explainer rule: the
-	// columns are optional in the schema so pre-seed builds parse — include the
+	// columns are optional in the schema so pre-seed builds parse, include the
 	// keys only when real content exists.
 	const bestFitLabel = toLocalizedString(tr, 'info_section_label_best_fit');
 	const bestFit = (['info_best_fit_1', 'info_best_fit_2', 'info_best_fit_3'] as const)

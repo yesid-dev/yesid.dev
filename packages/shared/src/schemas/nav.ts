@@ -10,12 +10,6 @@ export const NavLinkSchema = z.object({
 	subtitle: LocalizedStringSchema.optional(),
 });
 
-/**
- * MenuItem is a type alias of NavLink - MenuItemSchema equals NavLinkSchema.
- * Preserved as a named export for backwards compatibility with existing callers.
- */
-export const MenuItemSchema = NavLinkSchema;
-
 export const ErrorPageContentSchema = z.object({
 	label: LocalizedStringSchema,
 	heading: LocalizedStringSchema,
@@ -33,5 +27,4 @@ export const ErrorPageContentSchema = z.object({
 });
 
 export type NavLink = z.infer<typeof NavLinkSchema>;
-export type MenuItem = z.infer<typeof MenuItemSchema>;
 export type ErrorPageContent = z.infer<typeof ErrorPageContentSchema>;

@@ -1,5 +1,5 @@
 <!--
-  Personal Corner blog listing — /blog/personal
+  Personal Corner blog listing: /blog/personal
   Shows personal posts with warmer yellow accent.
   "Back to Professional" link navigates to /blog.
 -->

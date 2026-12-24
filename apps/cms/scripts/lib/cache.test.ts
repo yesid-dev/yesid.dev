@@ -75,7 +75,7 @@ describe('cache', () => {
 		expect(readCache(path)).rejects.toThrow(/unsupported cache version/);
 	});
 
-	it('cache envelope includes directusUrl + data + version (no writtenAt — slice-18k Phase 8 fix)', async () => {
+	it('cache envelope includes directusUrl + data + version (no timestamp)', async () => {
 		// slice-18k Phase 8 Codex final fix #2: writtenAt removed because it
 		// rewrote on every successful prebuild + invalidated @repo/web turbo
 		// build cache. Use `stat` on the cache file for last-written time if

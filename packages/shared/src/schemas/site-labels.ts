@@ -34,23 +34,23 @@ export const SiteLabelsSchema = z.object({
 		navCapabilities: LocalizedStringSchema,
 		carouselPrev: LocalizedStringSchema,
 		carouselNext: LocalizedStringSchema,
-		/** "Replay intro" — hero dot replay button aria-label (go2/w5). */
+		/** "Replay intro": hero dot replay button aria-label. */
 		replayIntro: LocalizedStringSchema,
 		projectImageOpen: LocalizedStringSchema,
 		projectImageClose: LocalizedStringSchema,
 		architectureDiagram: LocalizedStringSchema,
 		photoCredit: LocalizedStringSchema.optional(),
 		technologyStackTemplate: LocalizedStringSchema,
-		/** Train/rocket toy accessible names on About (DEV-28 G2). */
+		/** Train/rocket toy accessible names on About. */
 		trainRocket: LocalizedStringSchema,
 		trainLaunch: LocalizedStringSchema,
-		/** Suffix announced after a link that opens a new tab (DEV-28 G10). */
+		/** Suffix announced after a link that opens a new tab. */
 		opensNewTab: LocalizedStringSchema,
-		/** Accessible names of a project card's own links (DEV-28 G12). */
+		/** Accessible names of a project card's own links. */
 		projectLinkCaseStudy: LocalizedStringSchema,
 		projectLinkWebsite: LocalizedStringSchema,
 		projectLinkRepo: LocalizedStringSchema,
-		/** Home carousel position, plural view and single view (DEV-28 G12). */
+		/** Home carousel position, plural view and single view. */
 		carouselPosition: LocalizedStringSchema,
 		carouselPositionOne: LocalizedStringSchema,
 		/** Accessible name of an About quote dot; placeholders {index} and {total}. */
@@ -84,13 +84,13 @@ export const SiteLabelsSchema = z.object({
 		categoryProfessional: LocalizedStringSchema,
 		watermarkPersonal: LocalizedStringSchema,
 		watermarkProfessional: LocalizedStringSchema,
-		/** Hero metro-art caption — ONE line naming the art: "STM métro + REM"
+		/** Hero metro-art caption, ONE line naming the art: "STM métro + REM"
 		 *  (go2/w5 taste-2; replaces the two-row in-frame legend). */
 		metroCaption: LocalizedStringSchema,
 		terminalTitle: LocalizedStringSchema,
-		/** Accessible fallback of a diagram that could not render (DEV-28 G4). */
+		/** Accessible fallback of a diagram that could not render. */
 		diagramFailure: LocalizedStringSchema,
-		/** Accessible name of a table's scroll region when it has no text cells (DEV-28 G6). */
+		/** Accessible name of a table's scroll region when it has no text cells. */
 		tableRegionFallback: LocalizedStringSchema,
 		/** Listing result-count, per-locale singular/plural ({count} placeholder). */
 		resultCount: z.object({
@@ -115,7 +115,7 @@ export const SiteLabelsSchema = z.object({
 	email: z.object({
 		contactSubjectTemplate: LocalizedStringSchema,
 	}),
-	/** Article and project media chrome, shared by galleries and the lightbox (DEV-28 G1). */
+	/** Article and project media chrome, shared by galleries and the lightbox. */
 	mediaChrome: z.object({
 		dark: LocalizedStringSchema,
 		light: LocalizedStringSchema,
@@ -130,11 +130,11 @@ export const SiteLabelsSchema = z.object({
 		videos: LocalizedStringSchema,
 		imagesAndVideos: LocalizedStringSchema,
 	}),
-	/** Hand-drawn annotation caption (DEV-28 G5). The glyph set stays in code. */
+	/** Hand-drawn annotation caption. The glyph set stays in code. */
 	annotation: z.object({
 		clickMe: LocalizedStringSchema,
 	}),
-	/** Home Transit card words (DEV-28 G11); figures stay runtime-owned. */
+	/** Home Transit card words; figures stay runtime-owned. */
 	transit: z.object({
 		routesOf: LocalizedStringSchema,
 		stateLive: LocalizedStringSchema,
@@ -154,13 +154,12 @@ export const SiteLabelsSchema = z.object({
 		minute: LocalizedStringSchema,
 		shotAlt: LocalizedStringSchema,
 	}),
-	/** Project card action labels, shared by Home and the listing (DEV-28 G12). */
+	/** Project card action labels, shared by Home and the listing. */
 	projectsCard: z.object({
 		caseStudy: LocalizedStringSchema,
 		website: LocalizedStringSchema,
 		repo: LocalizedStringSchema,
 	}),
-	// --- slice-30 t1: CMS chrome groups --------------------------------------
 	// Recompose flat CMS columns into stable chrome groups consumed from
 	// siteLabels.*. Leaves stay LocalizedString.
 	projectsChrome: z.object({
@@ -245,9 +244,9 @@ export const SiteLabelsSchema = z.object({
 			heading: LocalizedStringSchema,
 			stationLabelTemplate: LocalizedStringSchema,
 			deepDiveLabel: LocalizedStringSchema,
-			/** Accessible name of the station strip (DEV-28 G18). */
+			/** Accessible name of the station strip. */
 			stationsAria: LocalizedStringSchema,
-			/** Compact station-tab labels keyed by service id — short forms for the
+			/** Compact station-tab labels keyed by service id, short forms for the
 			 *  horizontal tab rail (the full titles are too long). */
 			stationShortLabels: z.object({
 				'database-engineering': LocalizedStringSchema,
@@ -265,12 +264,12 @@ export const SiteLabelsSchema = z.object({
 			relatedProjectsNavAria: LocalizedStringSchema,
 			serviceNavAria: LocalizedStringSchema,
 			stackHeading: LocalizedStringSchema,
-			/** Accessible name of the previous/next links at the end of a service page (DEV-28 G18). */
+			/** Accessible name of the previous/next links at the end of a service page. */
 			otherServicesAria: LocalizedStringSchema,
 		}),
 	}),
 	navChrome: z.object({
-		/** Grouped-menu "Work" heading; Explore and Connect reuse the footer labels (DEV-28 G28). */
+		/** Grouped-menu "Work" heading; Explore and Connect reuse the footer labels. */
 		menuGroupWork: LocalizedStringSchema,
 		// Former navDirections shape.
 		directions: z.object({

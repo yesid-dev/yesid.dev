@@ -1,5 +1,5 @@
 <!--
-  Professional blog listing — /blog
+  Professional blog listing: /blog
   Shows professional posts with sidebar tag filters.
   "Personal Corner" link navigates to /blog/personal.
 -->

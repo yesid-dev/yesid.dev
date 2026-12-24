@@ -1,7 +1,7 @@
-// SchemaOrgNode — Zod contract for JSON-LD graph nodes.
+// SchemaOrgNode: Zod contract for JSON-LD graph nodes.
 // Discriminated union on @type so SchemaOrgNodeSchema.parse narrows cleanly.
 // Every factory in src/lib/adapters/jsonld.ts ends with
-// `SchemaOrgNodeSchema.parse(built)` — malformed nodes never leave the module.
+// `SchemaOrgNodeSchema.parse(built)`, malformed nodes never leave the module.
 //
 // Person + WebSite are the only nodes with stable global @ids
 // (https://yesid.dev/#person, /#website). Every other node's @id derives
@@ -73,12 +73,7 @@ export const BlogPostingSchema = z.object({
 	keywords: z.array(z.string().min(1)).optional(),
 });
 
-// Note: `availableLanguage` was dropped during 15b Codex-review iteration —
-// Schema.org defines availableLanguage on ContactPoint / Place / ServiceChannel,
-// NOT directly on Service. validator.schema.org flagged the misuse as a
-// warning. When fr/es ship, locale info re-enters via a nested ServiceChannel
-// (Service.availableChannel → ServiceChannel.availableLanguage). Out of scope
-// for 15b — PUBLISHED_LOCALES is en-only today so nothing is lost.
+// Schema.org defines `availableLanguage` on ContactPoint, Place and ServiceChannel, not on Service.
 export const ServiceSchema = z.object({
 	'@type': z.literal('Service'),
 	'@id': z.string().url(),
@@ -90,7 +85,7 @@ export const ServiceSchema = z.object({
 	areaServed: z.array(City).optional(),
 });
 
-// LocalBusiness-family entity for the practice itself — the node Google's local
+// LocalBusiness-family entity for the practice itself, the node Google's local
 // pack keys on (Person is not a LocalBusiness). `founder` links it to the
 // Person of record; `areaServed` mirrors the GBP service areas so the site and
 // the listing describe the same business over the same geography.

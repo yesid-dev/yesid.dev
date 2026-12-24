@@ -34,7 +34,7 @@ describe('GET /robots.txt', () => {
 		expect(body).toContain('Allow: /');
 	});
 
-	it('has no Disallow rules — /preview never shipped (slice-28.2)', async () => {
+	it('has no Disallow rules: every route is crawlable', async () => {
 		const { body } = await fetchBody();
 		expect(body).not.toContain('Disallow:');
 	});

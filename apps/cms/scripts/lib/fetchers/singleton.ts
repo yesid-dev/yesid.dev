@@ -1,12 +1,7 @@
 /**
- * Shape-tolerant singleton unwrap (slice go2-t1a).
- *
- * The 12 block_* collections are Directus singletons. `readSingleton` returns
- * a plain object once `meta.singleton: true` is applied — but an ARRAY while
- * an instance still has the flag off (and again if a restore ever un-flips
- * it). Tolerating both shapes makes fetcher deploys order-independent from
- * the schema apply. Keep permanently: it is 10 lines of insurance against a
- * build-breaking CMS/code mismatch on the Vercel prod prebuild.
+ * Shape-tolerant singleton unwrap. `readSingleton` returns an object when the
+ * collection has `meta.singleton: true` and an array when it does not. Accepting
+ * both keeps the exporter independent of the order of a schema change.
  */
 export function asSingletonRow<T>(result: unknown, label: string): T {
 	if (Array.isArray(result)) {
@@ -43,8 +38,8 @@ export interface BlockRow {
  *
  * Behavior is identical to the inline code: the request casts through `unknown`
  * before {@link asSingletonRow}, so a pre-flip array OR a post-flip object both
- * resolve. `fields` defaults to `['*', { translations: ['*'] }]` — the shape
- * the home/medium/about fetchers use — but callers needing a narrower
+ * resolve. `fields` defaults to `['*', { translations: ['*'] }]`, the shape
+ * the home/medium/about fetchers use, but callers needing a narrower
  * projection (page-blocks-simple, site-labels) pass their own `fields`.
  *
  * @param label the `fetchX/collection` string asSingletonRow puts in errors.

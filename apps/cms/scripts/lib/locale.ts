@@ -81,7 +81,7 @@ export function toLocalizedStringNullable<T extends { languages_code: string }>(
 	return hasAny ? toLocalizedString(rows, field) : null;
 }
 
-export type LocalizedFieldMode = 'optional' | 'nullable';
+type LocalizedFieldMode = 'optional' | 'nullable';
 
 export type LocalizedFieldEntry<Field extends string = string> =
 	| Field
@@ -202,7 +202,7 @@ export interface SortableRow {
  * Ascending comparator over a nullable `sort` column, treating a missing or null
  * `sort` as `0`. For null-last ordering with a deterministic tiebreak, use sortNullsLast.
  */
-export function bySort(a: SortableRow, b: SortableRow): number {
+function bySort(a: SortableRow, b: SortableRow): number {
 	return (a.sort ?? 0) - (b.sort ?? 0);
 }
 

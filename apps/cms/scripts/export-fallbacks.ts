@@ -13,7 +13,6 @@ import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
-import { createLogger } from './lib/logger';
 import { EXPORTED_MODULE_FILES } from './lib/export-manifest';
 import { VARIANT_ALGORITHM_REVISION } from './lib/variant-config';
 import type { ModuleEmitConfig } from './lib/emitters/emit-module';
@@ -24,7 +23,12 @@ import type { CmsSchema } from './lib/fetchers/types';
 import type { PreparedMediaVariants } from './lib/media-variants';
 import type { BuildMediaOptions } from './lib/build-media';
 
-const log = createLogger('export-fallbacks');
+const PREFIX = '[export-fallbacks]';
+const log = {
+	info: (...parts: unknown[]) => console.log(PREFIX, ...parts),
+	warn: (...parts: unknown[]) => console.warn(PREFIX, '[warn]', ...parts),
+	error: (...parts: unknown[]) => console.error(PREFIX, '[error]', ...parts),
+};
 
 // Anchor output paths to the script's own location so cwd does not matter.
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));

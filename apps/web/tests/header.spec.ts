@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from '@yesid/config/playwright';
 
 import { menuItems } from '../src/lib/content/nav';
-import { menuGroupLabels } from '../src/lib/navigation/menu-groups';
+import { menuGroupLabels } from '../src/lib/navigation/menu';
 
 const CLIENT_LOGIN_URL = 'https://login.yesid.dev';
 import type { Locale } from '../src/lib/types';

@@ -14,7 +14,7 @@ function setup() {
 	const paint = deferred();
 	const values = new Map<string, string>();
 	const calls: unknown[] = [];
-	const state = { y: 1400, identity: undefined as string | undefined, mask: false };
+	const state = { y: 1400, identity: undefined as string | undefined };
 	const ports: SessionPorts = {
 		history: {
 			suppressAnchoring: () => () => {}, pendingDiagrams: () => false,
@@ -26,7 +26,6 @@ function setup() {
 		focus: { capture: () => ({ key: 'search', start: 1, end: 3 }),
 			restore: (focus) => { calls.push(['focus', focus]); } },
 		afterPaint: () => paint.promise, now: () => 123, stableIdentity: () => state.identity,
-		setRestoring: (value) => { state.mask = value; },
 		routing: {
 			key: (path, identity) => identity ? `id:${identity}` : path.replace(/^\/fr(?=\/|$)/, '') || '/',
 			isHandoff: (from, to, identity) => from !== to && (Boolean(identity) || to === `/fr${from}`),
@@ -51,7 +50,7 @@ describe('reading session', () => {
 		paint.resolve();
 		await pending;
 		expect(restored).toEqual([]);
-		expect(state.mask).toBe(false);
+		expect(session.restoring).toBe(false);
 	});
 
 	it('restores an early native locale switch after the destination context mounts', async () => {
@@ -61,11 +60,11 @@ describe('reading session', () => {
 		const restore = session.after({ type: 'enter', toPath: '/fr/projects', shallow: false, willUnload: false });
 		let received: unknown;
 		session.register({ capture: () => null, restore: (value) => { received = value; } });
-		expect(state.mask).toBe(true);
+		expect(session.restoring).toBe(true);
 		paint.resolve();
 		await restore;
 		expect(received).toEqual(initial);
-		expect(state.mask).toBe(false);
+		expect(session.restoring).toBe(false);
 	});
 
 	it('keeps the activation offset when layout moves before navigation (6757fc2)', async () => {
@@ -107,7 +106,6 @@ it('restores a locale switch after paint, scroll before focus, then clears stora
 		focus: { key: 'search', start: 1, end: 3 }, ts: 123,
 	});
 	expect(session.restoring).toBe(true);
-	expect(state.mask).toBe(true);
 	const restored = session.after(switchNav);
 	await Promise.resolve();
 	expect(calls).toEqual([]);
@@ -120,7 +118,6 @@ it('restores a locale switch after paint, scroll before focus, then clears stora
 	expect(calls).toEqual([['context', { heading: 'intro' }], ['focus', ports.focus.capture()]]);
 	expect(values.size).toBe(0);
 	expect(session.restoring).toBe(false);
-	expect(state.mask).toBe(false);
 });
 
 it('keeps the first blob when a second switch arrives while restoring', () => {
@@ -143,7 +140,6 @@ it('clears the blob and mask when the stable identity changes', async () => {
 	expect(values.size).toBe(0);
 	expect(calls).toEqual([]);
 	expect(session.restoring).toBe(false);
-	expect(state.mask).toBe(false);
 });
 
 it('drops the mask when a blob is missing and tolerates a following non-switch navigation', async () => {
@@ -151,7 +147,7 @@ it('drops the mask when a blob is missing and tolerates a following non-switch n
 	session.before(switchNav);
 	values.clear();
 	await session.after(switchNav);
-	expect(state.mask).toBe(false);
+	expect(session.restoring).toBe(false);
 	await session.after({ ...switchNav, toPath: '/blog' });
 	expect(session.restoring).toBe(false);
 	expect(calls).toEqual([]);
@@ -160,11 +156,11 @@ it('drops the mask when a blob is missing and tolerates a following non-switch n
 it('drops an interrupted switch mask on a non-switch after navigation', async () => {
 	const { session, paint, state } = setup();
 	session.before(switchNav);
-	expect(state.mask).toBe(true);
+	expect(session.restoring).toBe(true);
 	const pending = session.after({ ...switchNav, toPath: '/blog' });
 	paint.resolve();
 	await pending;
-	expect(state.mask).toBe(false);
+	expect(session.restoring).toBe(false);
 });
 
 it('ignores shallow goto in both hooks and enter after navigation', async () => {
@@ -191,7 +187,7 @@ it('guards storage failures and degrades to no handoff', async () => {
 	expect(() => session.before(switchNav)).not.toThrow();
 	await expect(session.after(switchNav)).resolves.toBeUndefined();
 	expect(calls).toEqual([]);
-	expect(state.mask).toBe(false);
+	expect(session.restoring).toBe(false);
 	state.identity = 'one';
 	session.before(switchNav);
 	state.identity = 'two';

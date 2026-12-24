@@ -35,14 +35,14 @@ export interface NormalizedPermissionPayload {
 	presets: unknown;
 }
 
-export type AuditClassification =
+type AuditClassification =
 	| 'equivalent'
 	| 'mismatch'
 	| 'missing'
 	| 'duplicate'
 	| 'untracked';
 
-export interface PermissionAuditEntry {
+interface PermissionAuditEntry {
 	classification: AuditClassification;
 	policyName: string;
 	collection: string;
@@ -54,7 +54,7 @@ export interface PermissionAuditEntry {
 	live?: NormalizedPermissionPayload;
 }
 
-export interface PermissionAuditSummary {
+interface PermissionAuditSummary {
 	equivalent: number;
 	mismatch: number;
 	missing: number;
@@ -68,7 +68,7 @@ export interface PermissionAudit {
 	summary: PermissionAuditSummary;
 }
 
-export interface ResolvedDesiredPermission {
+interface ResolvedDesiredPermission {
 	sourceIndex: number;
 	policyName: string;
 	collection: string;
@@ -104,7 +104,7 @@ export function normalizePermissionPayload(
 	};
 }
 
-export function permissionPayloadDifferences(
+function permissionPayloadDifferences(
 	desired: NormalizedPermissionPayload,
 	live: NormalizedPermissionPayload,
 ): Array<keyof NormalizedPermissionPayload> {
@@ -113,7 +113,7 @@ export function permissionPayloadDifferences(
 	);
 }
 
-export function resolveDesiredPermissions(
+function resolveDesiredPermissions(
 	repoPolicies: readonly RepoPolicyRow[],
 	desiredPermissions: readonly DesiredPermissionRow[],
 ): ResolvedDesiredPermission[] {

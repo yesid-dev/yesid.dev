@@ -16,7 +16,7 @@ export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@yesid-dev';
 
 export const DEFAULT_OG_IMAGE = '/og/default.en.png';
 export const SITE_NAME = 'yesid.';
-export const TWITTER_HANDLE = '@mgkDante';
+const TWITTER_HANDLE = '@mgkDante';
 
 export { AVAILABLE_LOCALES, DEFAULT_LOCALE };
 
@@ -54,7 +54,7 @@ export function shareImageAlt(title: string, brand: string): string {
 }
 
 /** Default OG image path for a locale, falling back to EN for unavailable locales. */
-export function defaultOgImageFor(locale: Locale): string {
+function defaultOgImageFor(locale: Locale): string {
 	if (AVAILABLE_LOCALES.includes(locale)) return `/og/default.${locale}.png`;
 	return DEFAULT_OG_IMAGE;
 }

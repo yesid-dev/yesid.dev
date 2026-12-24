@@ -12,7 +12,3 @@ export function setAnimationPaused(paused: boolean): void {
 	stored.value = paused;
 	animationPaused.set(paused);
 }
-
-export function toggleAnimationPause(): void {
-	setAnimationPaused(!stored.value);
-}

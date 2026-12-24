@@ -165,7 +165,7 @@ export async function fetchManifestoContent({ client }: FetcherContext): Promise
 // block_proof_reel
 // ---------------------------------------------------------------------------
 
-export function toProofReelContent(raw: BlockRow): ProofReelContent {
+function toProofReelContent(raw: BlockRow): ProofReelContent {
 	const tr = (raw.translations ?? []) as ReadonlyArray<
 		Record<string, unknown> & { languages_code: string }
 	>;
@@ -188,7 +188,7 @@ export async function fetchProofReelContent({ client }: FetcherContext): Promise
 // block_services_grid
 // ---------------------------------------------------------------------------
 
-export function toServicesGridContent(raw: BlockRow): ServicesGridContent {
+function toServicesGridContent(raw: BlockRow): ServicesGridContent {
 	const tr = (raw.translations ?? []) as ReadonlyArray<
 		Record<string, unknown> & { languages_code: string }
 	>;
@@ -235,7 +235,7 @@ export async function fetchAboutIntroContent({
 // block_cta
 // ---------------------------------------------------------------------------
 
-export function toCtaContent(raw: BlockRow): CtaContent {
+function toCtaContent(raw: BlockRow): CtaContent {
 	const tr = (raw.translations ?? []) as ReadonlyArray<
 		Record<string, unknown> & { languages_code: string }
 	>;

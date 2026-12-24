@@ -9,7 +9,7 @@ import {
 	type DirectusBlogPostTranslation,
 } from './blog-posts';
 import { BlogPostSchema } from '@repo/shared/schemas';
-import { serializeBlocksToHtml, type BlockEditorDoc } from '@repo/shared';
+import type { BlockEditorDoc } from '@repo/shared';
 
 const BODY: BlockEditorDoc = {
 	time: 0,
@@ -94,8 +94,6 @@ describe('blog language availability', () => {
 		if (tableBlock?.type === 'table') {
 			expect(tableBlock.data.content[1]).toEqual(['Bun', '<b>Runtime</b><a>Link</a>']);
 		}
-		expect(serializeBlocksToHtml(bodies[ENGLISH.slug]!)).toContain('<th scope="col">Tool</th>');
-		expect(serializeBlocksToHtml(bodies[ENGLISH.slug]!)).toContain('<td><b>Runtime</b><a>Link</a></td>');
 	});
 
 	it('drops a post with no available language', () => {

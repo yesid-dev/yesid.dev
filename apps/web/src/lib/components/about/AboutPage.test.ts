@@ -6,7 +6,6 @@ import { siteLabels } from '#lib/content/site-labels.ts';
 
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string) => `/test-assets/${id}`,
-	buildSrcSet: () => '',
 	assetImage: (id: string) => ({ src: `/test-assets/${id}` }),
 }));
 
@@ -101,7 +100,7 @@ const fixture = {
 
 describe('AboutPage', () => {
 	it('renders decorative interest images with responsive variants and no background images', () => {
-		render(AboutPage, { props: { aboutPage: fixture, weather: null } });
+		render(AboutPage, { props: { aboutPage: fixture } });
 		const interests = screen.getByTestId('about-interests');
 		const image = interests.querySelector('img[src="/fixture-interest.webp"]');
 		expect(image?.closest('.strip-bg')).not.toBeNull();
@@ -132,7 +131,6 @@ describe('AboutPage', () => {
 					...fixture,
 					identity: { ...fixture.identity, polaroids: [] },
 				},
-				weather: null,
 			},
 		});
 		expect(screen.getByTestId('about-polaroids').querySelector('img')).toBeNull();
@@ -145,7 +143,7 @@ describe('AboutPage', () => {
 	])
 		it(`renders supplied content with a semantic outline in ${locale}`, () => {
 			const { container } = render(AboutPage, {
-				props: { aboutPage: fixture, weather: null },
+				props: { aboutPage: fixture },
 				context: new Map([[Symbol.for('@yesid/ui/locale'), () => locale]]),
 			});
 			expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
@@ -161,7 +159,7 @@ describe('AboutPage', () => {
 		});
 
 	it('renders supplied media, education, languages and intentional credits', () => {
-		render(AboutPage, { props: { aboutPage: fixture, weather: null } });
+		render(AboutPage, { props: { aboutPage: fixture } });
 		expect(screen.getByTestId('about-headshot')).toHaveAttribute('alt', fixture.identity.name.en);
 		expect(screen.getByTestId('about-headshot')).toHaveAttribute('src', fixture.identity.headshot);
 		expect(screen.getByTestId('about-headshot')).toHaveAttribute(
@@ -186,7 +184,7 @@ describe('AboutPage', () => {
 	});
 
 	it('keeps provided carousel content and controls working through repeated wraps', async () => {
-		render(AboutPage, { props: { aboutPage: fixture, weather: null } });
+		render(AboutPage, { props: { aboutPage: fixture } });
 		const quotes = screen.getByTestId('about-testimonials');
 		for (let cycle = 0; cycle < 3; cycle++) {
 			expect(quotes).toHaveTextContent('First supplied quote.');
@@ -209,7 +207,7 @@ describe('AboutPage', () => {
 	for (const [locale, name] of [['en', 'Quote 3 of 3'], ['fr', 'Citation 3 sur 3'], ['es', 'Cita 3 de 3']] as const)
 		it(`names each quote dot by its place in ${locale}`, () => {
 			render(AboutPage, {
-				props: { aboutPage: aboutPageContent, weather: null },
+				props: { aboutPage: aboutPageContent },
 				context: new Map([[Symbol.for('@yesid/ui/locale'), () => locale]]),
 			});
 			const dots = screen.getAllByTestId('about-quote-dot');
@@ -218,7 +216,7 @@ describe('AboutPage', () => {
 		});
 
 	it('starts each card with a plain heading, no stop label, lamp or glow', () => {
-		const { container } = render(AboutPage, { props: { aboutPage: aboutPageContent, weather: null } });
+		const { container } = render(AboutPage, { props: { aboutPage: aboutPageContent } });
 		expect(container.querySelector('[data-slot="stop-label"]')).toBeNull();
 		expect(container.textContent).not.toMatch(/\b(STOP|ARRÊT|PARADA)\s*\d/);
 		const headings = [...container.querySelectorAll('h2')].map((el) => el.textContent?.trim());
@@ -233,14 +231,14 @@ describe('AboutPage', () => {
 	});
 
 	it('marks only the card with links as interactive', () => {
-		const { container } = render(AboutPage, { props: { aboutPage: aboutPageContent, weather: null } });
+		const { container } = render(AboutPage, { props: { aboutPage: aboutPageContent } });
 		const interactive = [...container.querySelectorAll('[data-slot="card"][data-interactive="true"]')].map((el) => el.getAttribute('data-testid'));
 		expect(interactive).toEqual(['about-cta']);
 	});
 
 	it('speaks to French visitors as "vous" in the introduction', () => {
 		render(AboutPage, {
-			props: { aboutPage: aboutPageContent, weather: null },
+			props: { aboutPage: aboutPageContent },
 			context: new Map([[Symbol.for('@yesid/ui/locale'), () => 'fr']]),
 		});
 		const intro = screen.getByTestId('about-identity');
@@ -253,8 +251,7 @@ describe('AboutPage', () => {
 			render(AboutPage, {
 				props: {
 					aboutPage: { ...fixture, testimonials, education: [], languages: [] },
-					weather: null,
-				},
+					},
 			});
 			expect(screen.queryByTestId('about-quote-controls')).toBeNull();
 			expect(screen.queryAllByTestId('about-language-image')).toHaveLength(0);
@@ -271,7 +268,7 @@ describe('AboutPage', () => {
 			testimonialSlideAria: { en: 'Quote {index} of {total}' },
 		};
 		render(AboutPage, {
-			props: { aboutPage: { ...fixture, labels }, weather: null },
+			props: { aboutPage: { ...fixture, labels } },
 		});
 		expect(screen.getByRole('region', { name: 'Fixture carousel' })).toBeInTheDocument();
 		expect(screen.getByRole('list', { name: 'Choose quote' })).toBeInTheDocument();
@@ -281,7 +278,7 @@ describe('AboutPage', () => {
 	});
 
 	it('renders supplied CTA output and destination with configured terminal chrome', () => {
-		render(AboutPage, { props: { aboutPage: fixture, weather: null } });
+		render(AboutPage, { props: { aboutPage: fixture } });
 		expect(screen.getByTestId('about-cta')).toHaveTextContent('Supplied terminal output');
 		expect(screen.getByTestId('about-cta')).toHaveTextContent(siteLabels.ui.terminalTitle.en);
 		expect(screen.getByRole('link', { name: 'Discuss this' })).toHaveAttribute(
@@ -291,20 +288,11 @@ describe('AboutPage', () => {
 	});
 
 	it('renders weather fallback when no data', () => {
-		render(AboutPage, { props: { aboutPage: fixture, weather: null } });
+		render(AboutPage, { props: { aboutPage: fixture } });
 		expect(screen.getByTestId('about-weather')).not.toHaveTextContent('-');
 	});
-	it('renders weather data when provided', () => {
-		render(AboutPage, {
-			props: { aboutPage: aboutPageContent, weather: { temp: 15, condition: 'clear sky', icon: '01d' } }
-		});
-		const weatherWidget = screen.getByTestId('about-weather');
-		expect(weatherWidget.textContent).toContain('15°C');
-		expect(weatherWidget.textContent).toContain(aboutPageContent.weather.conditions.clear.en);
-	});
 
-	// Override the null weather stub to exercise hydration refresh of CDN-stale weather.
-	it('refreshes weather from /api/weather on mount', async () => {
+	it('shows weather from /api/weather after mount', async () => {
 		const prevFetch = globalThis.fetch;
 		globalThis.fetch = vi.fn().mockResolvedValue(
 			new Response(JSON.stringify({ temp: -21, condition: 'blowing snow', icon: '13d' }), {
@@ -313,22 +301,19 @@ describe('AboutPage', () => {
 			}),
 		) as typeof globalThis.fetch;
 		try {
-			render(AboutPage, {
-				props: { aboutPage: aboutPageContent, weather: { temp: 15, condition: 'clear sky', icon: '01d' } }
-			});
+			render(AboutPage, { props: { aboutPage: aboutPageContent } });
 			const weatherWidget = screen.getByTestId('about-weather');
 			await waitFor(() => {
 				expect(weatherWidget.textContent).toContain('-21°C');
 			});
 			expect(weatherWidget.textContent).toContain(aboutPageContent.weather.conditions.snow.en);
-			expect(weatherWidget.textContent).not.toContain('15°C');
 		} finally {
 			globalThis.fetch = prevFetch;
 		}
 	});
 
 	it('does not render its own footer (layout provides it)', () => {
-		render(AboutPage, { props: { aboutPage: aboutPageContent, weather: null } });
+		render(AboutPage, { props: { aboutPage: aboutPageContent } });
 		// Footer comes from +layout.svelte, not AboutPage
 		const footers = screen.queryAllByTestId('footer');
 		expect(footers.length).toBe(0);

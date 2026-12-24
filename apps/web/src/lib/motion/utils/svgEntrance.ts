@@ -1,35 +1,28 @@
 // Shared entrance animations for decorative SVG art. Morphing stays held until `onComplete`.
 
-import { gsap, type ScrollTrigger } from '@yesid/motion/utils/gsap';
+import { gsap } from '@yesid/motion/utils/gsap';
 import type { BlogAnimation } from '#lib/types.ts';
 
 export interface SvgEntranceOptions {
 	animation: BlogAnimation;
-	scrollTrigger?: ScrollTrigger.Vars;
-	/** Seconds before the entrance starts, e.g. to cascade a group. */
-	delay?: number;
-	/** Overrides the main step's duration for this entrance. */
-	duration?: number;
-	/** Overrides the main step's stagger for this entrance. */
-	stagger?: number;
 	/** Fires once the whole entrance has finished. */
 	onComplete?: () => void;
 }
 
 export function playSvgEntrance(
 	targets: readonly SVGElement[],
-	{ animation, scrollTrigger, delay, duration, stagger, onComplete }: SvgEntranceOptions,
+	{ animation, onComplete }: SvgEntranceOptions,
 ): gsap.core.Timeline {
 	const elements = targets as SVGElement[];
-	const timeline = gsap.timeline({ scrollTrigger, delay, onComplete });
+	const timeline = gsap.timeline({ onComplete });
 
 	switch (animation) {
 		case 'draw':
 			gsap.set(elements, { drawSVG: '0%' });
 			timeline.to(elements, {
 				drawSVG: '100%',
-				duration: duration ?? 0.55,
-				stagger: stagger ?? 0.06,
+				duration: 0.55,
+				stagger: 0.06,
 				ease: 'power2.out',
 			});
 			break;
@@ -38,8 +31,8 @@ export function playSvgEntrance(
 			timeline.to(elements, {
 				opacity: 1,
 				scale: 1,
-				duration: duration ?? 0.45,
-				stagger: stagger ?? 0.05,
+				duration: 0.45,
+				stagger: 0.05,
 				ease: 'back.out(1.7)',
 			});
 			break;
@@ -47,8 +40,8 @@ export function playSvgEntrance(
 			gsap.set(elements, { drawSVG: '0%', fillOpacity: 0 });
 			timeline.to(elements, {
 				drawSVG: '100%',
-				duration: duration ?? 0.5,
-				stagger: stagger ?? 0.05,
+				duration: 0.5,
+				stagger: 0.05,
 				ease: 'power2.out',
 			});
 			timeline.to(

@@ -3,7 +3,7 @@
 import type { OgCtaTone } from './card';
 
 export type ShareLocale = 'en' | 'fr' | 'es';
-export type LocalizedShareCopy = Record<ShareLocale, string>;
+type LocalizedShareCopy = Record<ShareLocale, string>;
 
 export interface ShareCta {
 	label: LocalizedShareCopy;

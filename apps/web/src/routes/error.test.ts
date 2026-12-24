@@ -53,7 +53,7 @@ describe('404 Error Page', () => {
 		expect(screen.getByTestId('construction-scene').textContent).toContain('500');
 	});
 
-	it('renders exactly ONE hazard tape (top) — the footer platform edge owns the bottom seam', () => {
+	it('renders exactly ONE hazard tape (top), the footer platform edge owns the bottom seam', () => {
 
 		render(ErrorPage);
 		const tapes = screen.getAllByTestId('hazard-tape');

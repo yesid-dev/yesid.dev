@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingHref, directContactChannel, isDirectContactHref, isProjectProofHref } from './high-intent-links';
+import { bookingHref, directContactChannel, isProjectProofHref } from './high-intent-links';
 
 describe('bookingHref', () => {
 	it('uses the Calendar contact channel link', () => {
@@ -14,13 +14,13 @@ describe('bookingHref', () => {
 	});
 });
 
-describe('isDirectContactHref', () => {
+describe('directContactChannel', () => {
 	it.each([
 		'mailto:contact@yesid.dev',
 		'tel:+12025550100',
 		'https://wa.me/12025550100',
 	])('accepts the approved direct-contact URL %s', (href) => {
-		expect(isDirectContactHref(href)).toBe(true);
+		expect(directContactChannel(href)).not.toBeNull();
 	});
 
 	it.each([
@@ -39,7 +39,7 @@ describe('isDirectContactHref', () => {
 		'https://cal.com/yesid-dev',
 		'https://example.com/contact',
 	])('rejects the ineligible direct-contact URL %s', (href) => {
-		expect(isDirectContactHref(href)).toBe(false);
+		expect(directContactChannel(href)).toBeNull();
 	});
 });
 

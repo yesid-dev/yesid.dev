@@ -6,7 +6,7 @@ import { loadWebConfig } from './load-web-config';
 
 import boot from '@yesid/ui/boot.json' with { type: 'json' };
 import { SECURITY_HEADERS } from '@yesid/seo-kit/headers';
-import { createCspDirectives } from '../../scripts/csp-policy.mjs';
+import { createCspDirectives } from '../../scripts/csp-policy.ts';
 
 vi.stubEnv('VERCEL_ENV', undefined);
 const config = await loadWebConfig().finally(() => vi.unstubAllEnvs());

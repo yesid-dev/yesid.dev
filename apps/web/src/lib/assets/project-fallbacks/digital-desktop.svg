@@ -75,10 +75,10 @@
 
   <!-- Callouts (JetBrains Mono, all caps) -->
   <g font-family="'JetBrains Mono', monospace" fill="currentColor" stroke="none">
-    <text x="86" y="70" font-size="8" opacity="0.7">DISPLAY PANEL — TELEMETRY</text>
+    <text x="86" y="70" font-size="8" opacity="0.7">DISPLAY PANEL · TELEMETRY</text>
     <text x="310" y="376" font-size="7" opacity="0.5">STAND / VESA 100</text>
     <text x="640" y="128" font-size="8" opacity="0.7">MOBILE DEVICE</text>
-    <text x="500" y="78" font-size="7" opacity="0.5">DATA LINK — SYNC</text>
+    <text x="500" y="78" font-size="7" opacity="0.5">DATA LINK · SYNC</text>
   </g>
 
   <!-- Dimensions -->

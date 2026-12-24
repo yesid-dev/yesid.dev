@@ -10,7 +10,7 @@
  *   - inline format for short primitive arrays + LocalizedString-style objects;
  *     multiline for everything else
  *
- * No prettier dependency — pure custom logic. Run twice on the same data and
+ * No prettier dependency, pure custom logic. Run twice on the same data and
  * the byte output is identical (P4 idempotency acceptance criterion).
  */
 

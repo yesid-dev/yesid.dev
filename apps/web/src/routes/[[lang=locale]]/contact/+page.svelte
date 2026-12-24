@@ -6,4 +6,4 @@
 	let { data } = $props();
 </script>
 
-<ContactPage contactPage={data.contactPage} weather={data.weather} />
+<ContactPage contactPage={data.contactPage} />

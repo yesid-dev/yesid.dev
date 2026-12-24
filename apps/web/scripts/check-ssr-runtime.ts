@@ -4,8 +4,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const output = new URL('../.svelte-kit/output/server/', import.meta.url);
-const { create_server } = await import(new URL('index.js', output));
-const { manifest } = await import(new URL('manifest.js', output));
+const { create_server } = await import(new URL('index.js', output).href);
+const { manifest } = await import(new URL('manifest.js', output).href);
 const server = create_server(manifest);
 await server.init({ env: {} });
 const response = await server.respond(new Request('https://yesid.dev/no-such-page-xyz'), {

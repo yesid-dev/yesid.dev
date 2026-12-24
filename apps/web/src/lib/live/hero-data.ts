@@ -1,4 +1,4 @@
-export type HeroMetricKey = 'vehicles' | 'delay' | 'routes';
+type HeroMetricKey = 'vehicles' | 'delay' | 'routes';
 
 export interface HeroMetric {
 	value: number;

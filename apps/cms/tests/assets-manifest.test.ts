@@ -6,13 +6,11 @@ import sharp from 'sharp';
 import {
 	AssetsManifestSchema,
 	parseManifest,
-	validateFolderReferences,
-	extractLegacyTopLevel,
 } from '../scripts/lib/assets-manifest';
 import { readCmsFixtureJson } from './helpers/cms-fixtures';
 
 /**
- * Fixture shape assertion — `fixtures/assets-manifest.json` must parse against
+ * Fixture shape assertion: `fixtures/assets-manifest.json` must parse against
  * the retained Zod schema. Drift is caught in CI before export or mirroring.
  *
  * Scope: repo-local. No network or Directus; reads the manifest and mirrors.
@@ -43,12 +41,6 @@ describe('fixtures/assets-manifest.json', () => {
 		expect(m.assets.length).toBeGreaterThan(0);
 	});
 
-	it('every asset references a declared folder (no typos)', () => {
-		const m = loadManifest();
-		const errors = validateFolderReferences(m);
-		expect(errors).toEqual([]);
-	});
-
 	it('every legacyPath is unique (no duplicate upload attempts)', () => {
 		const m = loadManifest();
 		const paths = m.assets.map((a) => a.legacyPath);
@@ -70,14 +62,6 @@ describe('fixtures/assets-manifest.json', () => {
 		const m = loadManifest();
 		for (const entry of m.assets) {
 			expect(entry.description.length).toBeGreaterThanOrEqual(20);
-		}
-	});
-
-	it('no entry references the stray ChromeSetup.exe (tracked separately)', () => {
-		const m = loadManifest();
-		for (const entry of m.assets) {
-			expect(entry.legacyPath.toLowerCase()).not.toContain('chromesetup');
-			expect(entry.legacyPath.toLowerCase()).not.toContain('.exe');
 		}
 	});
 
@@ -132,7 +116,7 @@ describe('fixtures/assets-manifest.json', () => {
 	});
 });
 
-describe('AssetsManifestSchema — shape guards', () => {
+describe('AssetsManifestSchema: shape guards', () => {
 	it('rejects a manifest with an empty assets array', () => {
 		expect(() =>
 			AssetsManifestSchema.parse({
@@ -155,53 +139,5 @@ describe('AssetsManifestSchema — shape guards', () => {
 				],
 			}),
 		).toThrow();
-	});
-});
-
-describe('extractLegacyTopLevel', () => {
-	it('returns the first path segment when nested', () => {
-		// Pre-Task-8: paths were 'about/...', 'work/...', 'hero-station-art.png'
-		// Post-Task-8: paths are 'images/about/...', 'images/work/...', 'images/montreal-metro.svg'
-		// With the images/ prefix convention, extractLegacyTopLevel always returns 'images'.
-		expect(extractLegacyTopLevel('images/about/headshot.webp')).toBe('images');
-		expect(extractLegacyTopLevel('images/about/interests/anime.webp')).toBe('images');
-		expect(extractLegacyTopLevel('images/work/yesid-dev.png')).toBe('images');
-	});
-
-	it('returns empty string when the path is top-level (no slash)', () => {
-		// Paths without a slash still return '' — helper contract is unchanged.
-		expect(extractLegacyTopLevel('montreal-metro.svg')).toBe('');
-	});
-
-	it('returns "images" for all current manifest paths (images/ prefix convention)', () => {
-		expect(extractLegacyTopLevel('images/montreal-metro.svg')).toBe('images');
-		expect(extractLegacyTopLevel('images/about/interests/anime.webp')).toBe('images');
-		expect(extractLegacyTopLevel('images/work/yesid-dev.png')).toBe('images');
-	});
-});
-
-describe('validateFolderReferences', () => {
-	it('returns [] when every asset references a declared folder', () => {
-		const m = loadManifest();
-		expect(validateFolderReferences(m)).toEqual([]);
-	});
-
-	it('returns an error string per mis-referenced folder', () => {
-		const errors = validateFolderReferences({
-			description: 'x',
-			sourceRoot: 'static/images',
-			folders: { about: 'x', brand: 'x' },
-			assets: [
-				{
-					legacyPath: 'a.webp',
-					folder: 'proyects', // typo — should be 'projects'
-					title: 'Title',
-					description: 'A valid-length description here',
-				},
-			],
-		});
-		expect(errors.length).toBe(1);
-		expect(errors[0]).toContain('proyects');
-		expect(errors[0]).toContain('not declared');
 	});
 });

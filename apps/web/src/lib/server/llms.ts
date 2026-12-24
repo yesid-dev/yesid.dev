@@ -60,7 +60,7 @@ function spanishSection(content: ContentCatalog): string {
 		`- [${es(service.title)}](${canonicalFor(`/services/${service.id}`, 'es')}): ${es(service.description)}`,
 	);
 	return [
-		'## Español — infraestructura digital en Montreal, Québec',
+		'## Español: infraestructura digital en Montreal, Québec',
 		`Yesid O. trabaja como Desarrollador freelance de infraestructura digital en Montreal y atiende en español, francés e inglés. Ayuda a las pymes de Quebec y Canadá a ser más competitivas, más productivas y a generar más valor por empleado: ${serviceList(content, 'es', 'y')}. Todo el sitio existe en español bajo ${SITE_HOST}/es.`,
 		...serviceLines,
 		...(content.isPathPublished('/contact') ? [`Contacto en español: ${canonicalFor('/contact', 'es')}`] : []),

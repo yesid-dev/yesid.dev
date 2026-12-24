@@ -18,7 +18,7 @@ const FIXTURE: DirectusService = {
 			title: 'SQL Development & Optimization',
 			description: 'Write, refactor, and tune SQL queries.',
 			subtitle: '& Optimization',
-			value_proposition: 'Slow queries cost money — I audit and rewrite them.',
+			value_proposition: 'Slow queries cost money: I audit and rewrite them.',
 			benefit_headline: 'Queries that run in seconds, not minutes',
 			impact_metric_value: '3x faster',
 			impact_metric_label: 'avg query improvement',

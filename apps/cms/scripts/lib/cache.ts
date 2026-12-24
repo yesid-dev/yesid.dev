@@ -3,7 +3,7 @@
  *
  * Writes a snapshot of the last successful fetch to a single JSON file beside
  * the generated TS modules. When the next run can't reach Directus, reads
- * the snapshot and emits TS from it — keeping `bun run prebuild` non-fatal
+ * the snapshot and emits TS from it, keeping `bun run prebuild` non-fatal
  * during transient CMS outages.
  *
  * The cache is meant to be ephemeral: it's gitignored, regenerated on every
@@ -44,12 +44,7 @@ export async function writeCache(
 	data: ExportData,
 	directusUrl: string,
 ): Promise<void> {
-	// slice-18k Phase 8 Codex final fix #2: do NOT include `writtenAt`
-	// timestamp in the envelope. Every successful prebuild writes this
-	// file; including a fresh timestamp invalidates the @repo/web turbo
-	// build cache on every run even when source files + CMS data are
-	// unchanged. Use `stat` on this file for last-written time if needed
-	// for debugging.
+	// No timestamp here: it would invalidate the web build cache on every run.
 	const envelope: CacheEnvelope = {
 		version: '1',
 		directusUrl,

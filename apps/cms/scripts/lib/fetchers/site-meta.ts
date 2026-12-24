@@ -9,7 +9,7 @@ import { SiteMetaSchema, SiteSeoDefaultsSchema } from '@repo/shared/schemas';
 import type { SiteMeta, SiteSeoDefaults } from '@repo/shared';
 import type { FetcherContext } from './types';
 
-export interface DirectusSiteMetaTranslation {
+interface DirectusSiteMetaTranslation {
 	languages_code: string;
 	tagline?: string | null;
 	description?: string | null;
@@ -74,7 +74,7 @@ export function toSiteMeta(row: DirectusSiteMetaRow): SiteMeta {
 }
 
 /** Pure transform: DirectusSiteMetaRow -> SiteSeoDefaults. */
-export function toSiteSeoDefaults(row: DirectusSiteMetaRow): SiteSeoDefaults {
+function toSiteSeoDefaults(row: DirectusSiteMetaRow): SiteSeoDefaults {
 	return {
 		defaultOgImage: row.default_og_image,
 		themeColor: row.theme_color,

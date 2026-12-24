@@ -88,7 +88,7 @@ describe('StationTabs', () => {
 	});
 });
 
-describe('StationTabs — locale-resolved fallback label (slice-28.6)', () => {
+describe('StationTabs: locale-resolved fallback label', () => {
 	it('falls back to the locale-resolved full title when an id has no CMS short-label (no provider → en)', () => {
 		const service = serviceFactory.build({
 			id: 'new-service',

@@ -3,7 +3,7 @@ import type { ErrorPageContent, NavLink } from '@repo/shared/types';
 import { errorPageContent, footerLinks, menuItems, navLinks } from '#lib/content/nav.ts';
 import { siteMeta } from '#lib/content/site-meta.ts';
 import { STATIC_SITE_SEO_DEFAULTS } from '#lib/content/site-seo-defaults.ts';
-import type { MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
+import type { MenuCatalogLink } from '#lib/navigation/menu.ts';
 import { errorSeoFallback } from '#lib/seo/site.ts';
 import type { Locale, PageSeo, SiteSeoDefaults } from '#lib/types.ts';
 import { pathLocale } from '#lib/utils/locale-routing.ts';

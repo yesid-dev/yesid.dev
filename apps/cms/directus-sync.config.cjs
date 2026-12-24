@@ -1,27 +1,15 @@
 // directus-sync CLI config. See: https://github.com/tractr/directus-sync
 //
-// Why .cjs (not .js)?  apps/cms/package.json declares "type": "module", which
-// makes .js files ESM. directus-sync's loader doesn't unwrap `.default` from
-// ESM imports — an ESM config resolves with all fields as undefined. .cjs
-// forces CommonJS regardless of package.json type (verified 2026-04-24
-// against directus-sync@3.5.1).
+// CommonJS on purpose: the package is ESM, and directus-sync's loader does not
+// unwrap `.default`, so an ESM config resolves with every field undefined.
 //
-// Usage:
-//   cd apps/cms
-//   $env:DIRECTUS_ADMIN_TOKEN = "<token>"            # PowerShell
-//   export DIRECTUS_ADMIN_TOKEN="<token>"            # bash
-//   bun run sync:diff                                # preview changes
-//   bun run sync:pull                                # overwrite local with remote
-//   bun run sync:push                                # overwrite remote with local (prod — gated)
-//
-// dumpPath is relative to this config file (apps/cms/). Files land at
-// apps/cms/directus/**/*.json per 18c plan target layout (D3 amendment).
+// Usage and credentials: apps/cms/README.md. dumpPath is relative to this file.
 
 /** @type {import('directus-sync').Config} */
 module.exports = {
 	// Connection. The CLI's native env parsing reads DIRECTUS_URL +
-	// DIRECTUS_TOKEN; we also accept DIRECTUS_ADMIN_TOKEN as an alias so
-	// seed scripts + sync CLI share one token env.
+	// DIRECTUS_TOKEN; DIRECTUS_ADMIN_TOKEN is an alias so
+	// the scripts and the sync CLI share one token variable.
 	directusUrl: process.env.DIRECTUS_URL || 'https://cms.yesid.dev',
 	directusToken:
 		process.env.DIRECTUS_ADMIN_TOKEN || process.env.DIRECTUS_TOKEN,
@@ -35,17 +23,10 @@ module.exports = {
 	dumpPath: './directus',
 	collectionsPath: 'collections',
 	snapshotPath: 'snapshot',
-	// specs dump disabled (slice-28.5, audit #36): the GraphQL/OpenAPI dump
-	// (1.7MB) had zero consumers and went 5+ weeks stale the moment a snapshot
-	// was hand-edited without re-running sync:pull. The directus/specs/ tree
-	// was deleted with this change; re-enable (specs: true + specsPath) only
-	// if something actually reads the specs.
+	// Nothing reads the GraphQL/OpenAPI dump.
 	specs: false,
 
-	// Features — all enabled; directus-sync tracks schema + roles +
-	// permissions + policies + flows + operations + settings + translations
-	// + presets + panels + dashboards by default. Webhooks disabled
-	// (deprecated in favor of flows per Directus 11).
+	// Webhooks are deprecated in favor of flows.
 	flows: { enabled: true, path: 'flows' },
 	operations: { enabled: true, path: 'operations' },
 	permissions: { enabled: true, path: 'permissions' },

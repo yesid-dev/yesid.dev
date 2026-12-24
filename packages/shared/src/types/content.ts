@@ -58,6 +58,6 @@ export type {
 } from '../schemas/home-blocks';
 export type { BlogPageContent, ProjectsPageContent } from '../schemas/listing-pages';
 export type { MorphShape } from '../schemas/morph-shape';
-export type { NavLink, MenuItem, ErrorPageContent } from '../schemas/nav';
+export type { NavLink, ErrorPageContent } from '../schemas/nav';
 export type { SitePage, SitePageType } from '../schemas/site-pages';
 export type { SiteLabels, BlogEntryRail, BlogEntryRailLink } from '../schemas/site-labels';

@@ -6,7 +6,7 @@
 // `getComputedStyle`), which means it automatically tracks the active light/dark
 // theme: re-running the builder after a `data-theme` flip yields the new palette.
 //
-// Client-only — calls `getComputedStyle` / `document`. Reading CSS custom
+// Client-only: calls `getComputedStyle` / `document`. Reading CSS custom
 // properties is the only side-effect-free thing it does; it owns no state and
 // triggers no rendering itself.
 

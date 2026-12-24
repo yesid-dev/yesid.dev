@@ -12,7 +12,6 @@ const mermaid = vi.hoisted(() => ({
 vi.mock('mermaid', () => ({ default: mermaid }));
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string) => `/test-assets/${id}`,
-	buildSrcSet: () => '',
 	assetImage: (id: string) => ({ src: `/test-assets/${id}` }),
 }));
 

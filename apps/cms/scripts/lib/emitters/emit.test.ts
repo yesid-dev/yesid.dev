@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { emitValue, emitExport } from './format';
 import { emitModule } from './emit-module';
 
-describe('emitValue — primitives', () => {
+describe('emitValue: primitives', () => {
 	it('emits null, undefined (preserves nothing), numbers, booleans', () => {
 		expect(emitValue(null)).toBe('null');
 		expect(emitValue(undefined)).toBe('undefined');
@@ -21,7 +21,7 @@ describe('emitValue — primitives', () => {
 	});
 });
 
-describe('emitValue — objects', () => {
+describe('emitValue: objects', () => {
 	it('emits inline for short LocalizedString objects', () => {
 		expect(emitValue({ en: 'Hello' })).toBe("{ en: 'Hello' }");
 		expect(emitValue({ en: 'Hi', fr: 'Salut' })).toBe("{ en: 'Hi', fr: 'Salut' }");
@@ -58,7 +58,7 @@ describe('emitValue — objects', () => {
 	});
 });
 
-describe('emitValue — arrays', () => {
+describe('emitValue: arrays', () => {
 	it('emits empty array as `[]`', () => {
 		expect(emitValue([])).toBe('[]');
 	});
@@ -75,7 +75,7 @@ describe('emitValue — arrays', () => {
 		expect(out.startsWith('[\n\t')).toBe(true);
 	});
 
-	it('preserves array order (semantic — never sorted)', () => {
+	it('preserves array order (semantic, never sorted)', () => {
 		expect(emitValue(['z', 'a', 'm'])).toBe("['z', 'a', 'm']");
 	});
 
@@ -92,7 +92,7 @@ describe('emitValue — arrays', () => {
 	});
 });
 
-describe('emitValue — idempotency', () => {
+describe('emitValue: idempotency', () => {
 	it('produces byte-identical output across runs on the same input', () => {
 		const fixture = {
 			id: 'svc-1',

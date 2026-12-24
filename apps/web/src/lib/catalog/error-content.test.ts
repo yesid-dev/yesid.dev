@@ -5,10 +5,10 @@ import { errorPagesById } from '#lib/content/error-pages.ts';
 import { ErrorPageContentSchema } from '@repo/shared';
 
 // ---------------------------------------------------------------------------
-// FIX A — content.errorPage per-statusCode lookup
+// content.errorPage per-statusCode lookup
 // ---------------------------------------------------------------------------
 
-describe('catalog.content.errorPage — per-statusCode lookup (FIX A)', () => {
+describe('catalog.content.errorPage: per-statusCode lookup', () => {
 	it.each([undefined, 0, 404, 500, 9999])('direct and catalog error reads agree for %s', async (status) => {
 		const result = resolveErrorPage(status);
 		expect(result).not.toBeInstanceOf(Promise);

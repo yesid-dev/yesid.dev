@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const REPOSITORY_ROOT = resolve(process.cwd(), '../..');
-const CHECKER = resolve(REPOSITORY_ROOT, 'apps/web/scripts/check-client-payload.mjs');
+const CHECKER = resolve(REPOSITORY_ROOT, 'apps/web/scripts/check-client-payload.ts');
 
 const ROOT_KEY = '.svelte-kit/generated/build/client-optimized/nodes/0.js';
 const BUDGET_ENV = [

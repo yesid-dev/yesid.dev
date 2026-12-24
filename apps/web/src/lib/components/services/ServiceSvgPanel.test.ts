@@ -27,15 +27,7 @@ describe('ServiceSvgPanel', () => {
 		expect(screen.queryByTestId('service-svg-panel')).toBeNull();
 	});
 
-	it('applies variant="banner" class for mobile layout', () => {
-		render(ServiceSvgPanel, {
-			props: { svgContent: '<svg></svg>', variant: 'banner' }
-		});
-		const el = screen.getByTestId('service-svg-panel');
-		expect(el.classList.contains('svg-panel--banner')).toBe(true);
-	});
-
-	it('round 5 — the svg markup itself renders inside the icon slot', () => {
+	it('the svg markup itself renders inside the icon slot', () => {
 		render(ServiceSvgPanel, {
 			props: { svgContent: '<svg data-fun-art><circle r="10"/></svg>' }
 		});
@@ -45,14 +37,14 @@ describe('ServiceSvgPanel', () => {
 		expect(slot?.querySelector('svg[data-fun-art] circle')).toBeTruthy();
 	});
 
-	it('round 5 — the art wrapper is pointer-transparent (panel-wide hover morph)', () => {
+	it('the art wrapper is pointer-transparent (panel-wide hover morph)', () => {
 		render(ServiceSvgPanel, { props: { svgContent: '<svg></svg>' } });
 		const art = screen.getByTestId('service-svg-panel').querySelector('.svg-art');
 		expect(art).toBeTruthy();
 		expect(art?.classList.contains('pointer-events-none')).toBe(true);
 	});
 
-	it('round 6 — the panel is a tap-able button outside the a11y tree', () => {
+	it('the panel is a tap-able button outside the a11y tree', () => {
 		render(ServiceSvgPanel, { props: { svgContent: '<svg></svg>' } });
 		const el = screen.getByTestId('service-svg-panel');
 		expect(el.tagName).toBe('BUTTON');

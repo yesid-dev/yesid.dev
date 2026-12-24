@@ -52,7 +52,7 @@
 				<AboutEducation education={c.education} heading={headings.education} />
 			</div>
 			<div class="badge-cell badge-cell--weather">
-				<AboutWeather config={c.weather} weather={null} heading={headings.weather} />
+				<AboutWeather config={c.weather} heading={headings.weather} />
 			</div>
 			<div class="badge-cell badge-cell--interests">
 				<AboutInterests interests={c.interests} heading={headings.interests} />

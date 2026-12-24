@@ -31,12 +31,15 @@ content from the committed fixture, requiring no credentials or CMS access. Only
 Vercel production builds export live content from Directus. Merges go through
 the `main` merge queue (`gh pr merge --auto --squash`).
 
-Check, test and build:
+Check, test and build. `lint:dead` finds unused code and `lint:seams` keeps the
+apps apart:
 
 ```bash
 bun run check
 bun run test
 bun run build
+bun run lint:dead
+bun run lint:seams
 ```
 
 End-to-end tests build and preview the site, then run Playwright against it:

@@ -21,7 +21,7 @@ export const PageSeoSchema = z.object({
 		},
 		{ message: 'description must be 50–200 characters in every provided locale' },
 	),
-	// Canonical ships verbatim into <link rel="canonical"> — must be absolute.
+	// Canonical ships verbatim into <link rel="canonical">, must be absolute.
 	canonical: z.string().url(),
 	ogImage: z
 		.object({

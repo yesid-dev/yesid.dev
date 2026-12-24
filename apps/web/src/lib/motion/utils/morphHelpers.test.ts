@@ -17,7 +17,7 @@ describe('convertSvgToMorphPaths', () => {
 
 		const result = convertSvgToMorphPaths(svg);
 
-		// MorphSVGPlugin.convertToPath is mocked in setup — returns the element wrapped
+		// MorphSVGPlugin.convertToPath is mocked in setup: returns the element wrapped
 		expect(result.paths).toHaveLength(1);
 		expect(result.originals).toHaveLength(1);
 	});

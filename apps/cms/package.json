@@ -15,7 +15,7 @@
 		"@directus/sdk": "^20.3.0",
 		"@repo/shared": "workspace:*",
 		"bottleneck": "^2.19.5",
-		"bun-types": "1.3.14",
+		"bun-types": "1.4.4",
 		"directus-sync": "^3.5.0",
 		"sharp": "^0.35.5",
 		"typescript": "^6.0.3",

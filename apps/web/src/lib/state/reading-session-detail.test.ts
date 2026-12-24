@@ -15,7 +15,7 @@ function setup() {
 		store: { get: (key) => values.get(key) ?? null,
 			set: (key, value) => { values.set(key, value); }, remove: (key) => { values.delete(key); } },
 		focus: { capture: () => null, restore: () => {} }, afterPaint: () => paint,
-		now: () => 123, stableIdentity: () => 'project:one', setRestoring: () => {},
+		now: () => 123, stableIdentity: () => 'project:one',
 		routing: { key: () => 'project:one', isHandoff: () => true, isSwitch: () => true },
 	};
 	const session = createReadingSession(ports);

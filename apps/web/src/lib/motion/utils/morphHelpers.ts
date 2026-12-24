@@ -4,7 +4,7 @@
 
 import { gsap } from '@yesid/motion/utils/gsap';
 
-export const SVG_SHAPE_SELECTOR = 'path, circle, ellipse, rect, line, polyline, polygon';
+const SVG_SHAPE_SELECTOR = 'path, circle, ellipse, rect, line, polyline, polygon';
 
 type SVGPrimitive =
 	| SVGCircleElement

@@ -13,15 +13,13 @@
 
 	let {
 		contactPage,
-		weather = null,
 	}: {
 		contactPage: ContactContent;
-		weather?: WeatherData | null;
 	} = $props();
 
 	let freshWeather = $state<WeatherData | null>(null);
 	let hydrated = $state(false);
-	const currentWeather = $derived(freshWeather ?? weather);
+	const currentWeather = $derived(freshWeather);
 
 	const replyTime = $derived(resolveLocale(contactPage.infoTerminal.responseTime, locale));
 	const connectLabel = $derived(resolveLocale(contactPage.infoTerminal.sectionLabels.connect, locale));

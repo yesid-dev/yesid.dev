@@ -39,7 +39,6 @@ describe('loadBlogCategory', () => {
 
 		expect(result.posts.map((entry) => entry.slug)).toEqual(['article-fr']);
 		expect(result.tags).toEqual(['francais', 'partage']);
-		expect(result.languages).toEqual(['fr']);
 		expect(Object.keys(result.svgContents)).toEqual(['article-fr']);
 		expect(result.svgContents['article-fr']).toContain('<svg');
 	});

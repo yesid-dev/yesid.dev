@@ -6,7 +6,7 @@
  */
 
 /** The pill's band from the viewport's bottom: its 20px offset, its 44px height and 8px of air. */
-export const PILL_CLEARANCE_PX = 72;
+const PILL_CLEARANCE_PX = 72;
 
 export interface PillStepsAside {
 	/** True once the closing band's top has reached the pill's line, and while it stays above it. */

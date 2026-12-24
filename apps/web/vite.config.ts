@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-vercel';
 import { projectRunes } from '@yesid/config/svelte/project-runes.js';
 import boot from '@yesid/ui/boot.json' with { type: 'json' };
-import { createCspDirectives } from './scripts/csp-policy.mjs';
+import { createCspDirectives } from './scripts/csp-policy.ts';
 import globalData from '@csstools/postcss-global-data';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';

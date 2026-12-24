@@ -9,7 +9,7 @@ import { SitePageSchema, type SitePage } from '@repo/shared';
 import { sortNullsLast, toLocalizedFields } from '../locale';
 import type { FetcherContext } from './types';
 
-export interface DirectusSitePageTranslation {
+interface DirectusSitePageTranslation {
 	languages_code: string;
 	title?: string | null;
 }

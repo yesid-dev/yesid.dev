@@ -127,7 +127,7 @@ export function isAvailableTranslation(
 
 const LEGACY_ICON_PREFIX = /^(?:pro|personal)-/;
 
-export function normalizeSvgIllustrationId(id: string): string {
+function normalizeSvgIllustrationId(id: string): string {
 	return id.replace(LEGACY_ICON_PREFIX, '');
 }
 

@@ -43,7 +43,7 @@ import {
 	titleForSeo,
 } from './site';
 
-export { appendBrandPerLocale, errorSeoFallback, errorTitleBody, shareImageAltPerLocale, titleForSeo };
+export { appendBrandPerLocale, errorSeoFallback, errorTitleBody,   };
 
 export interface CodeRouteSeoDefaults {
 	ogType: PageSeo['ogType'];
@@ -387,7 +387,7 @@ export function legalSlugSeoFactory(args: FactoryArgs): PageSeo {
 	};
 }
 
-export const routeSeoFactories: Record<string, (args: FactoryArgs) => PageSeo> = {
+const routeSeoFactories: Record<string, (args: FactoryArgs) => PageSeo> = {
 	'/services/[id]': servicesIdSeoFactory,
 	'/projects/[slug]': projectsSlugSeoFactory,
 	'/blog/[slug]': blogSlugSeoFactory,

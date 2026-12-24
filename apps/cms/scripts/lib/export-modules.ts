@@ -353,7 +353,7 @@ export const EXPORT_MODULES = [
 		z.object({
 			nav: z.object({
 				navLinks: z.array(schemas.NavLinkSchema).readonly(),
-				menuItems: z.array(schemas.MenuItemSchema).readonly(),
+				menuItems: z.array(schemas.NavLinkSchema).readonly(),
 				footerLinks: z.array(schemas.NavLinkSchema).readonly(),
 			}),
 			errorPageFallback: schemas.ErrorPageContentSchema,
@@ -391,11 +391,11 @@ export const EXPORT_MODULES = [
 				description:
 					'Navigation links (header + menu + footer placements) and error page fallback.',
 				imports: [
-					typeImport('@repo/shared/types', 'NavLink', 'MenuItem', 'ErrorPageContent'),
+					typeImport('@repo/shared/types', 'NavLink', 'ErrorPageContent'),
 				],
 				exports: [
 					declaration('navLinks', 'readonly NavLink[]', data.nav.navLinks),
-					declaration('menuItems', 'readonly MenuItem[]', data.nav.menuItems),
+					declaration('menuItems', 'readonly NavLink[]', data.nav.menuItems),
 					declaration('footerLinks', 'readonly NavLink[]', data.nav.footerLinks),
 					declaration('errorPageContent', 'ErrorPageContent', data.errorPageFallback),
 				],

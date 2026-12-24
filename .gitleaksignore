@@ -1,11 +1,9 @@
-# .gitleaksignore — fingerprints of known-false-positive findings in immutable
-# git history (slice-28.4, task 10). The weekly scheduled full-history scan in
-# secret-scan.yml had failed on these 5 since 2026-04-27; PR/push scans never
-# see them because their commit ranges exclude old history.
+# Fingerprints of known false positives in git history. The weekly full-history
+# scan in secret-scan.yml reads them; PR and push scans do not reach these commits.
 #
 # Fingerprint format: <commit>:<file>:<rule-id>:<line>
 # None of these are live credentials:
-#  - web3formsKey (3x): Web3Forms public form-submission key — public by
+#  - web3formsKey (3x): Web3Forms public form-submission key: public by
 #    design per https://docs.web3forms.com (same rationale as the JSON-form
 #    allowlist regexes in .gitleaks.toml; these occurrences are the TS
 #    single-quote / markdown forms the regexes don't cover, in files deleted

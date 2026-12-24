@@ -25,7 +25,6 @@
 		found.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 		// Mobile: crop viewBox to a taller region so the SVG renders bigger,
 		// keeping Berri-UQAM at the same ~80% horizontal position
-		// (replaces `window.innerWidth < 768` — same boundary at integer widths)
 		const isMobile = isViewportAtMost(767);
 		if (isMobile && !still) {
 			found.setAttribute('viewBox', '972 300 600 600');
@@ -49,7 +48,7 @@
 			const stroke = path.getAttribute('stroke');
 
 			if (stroke === '#E07800') {
-				// Metro line — stroke path for DrawSVGPlugin
+				// Metro line: stroke path for DrawSVGPlugin
 				path.classList.add('metro-line');
 				path.style.opacity = '0';
 			} else if (fill === '#E07800') {
@@ -73,7 +72,7 @@
 				path.classList.add('metro-label');
 				path.style.opacity = '0';
 			} else if (fill === 'white') {
-				// Mask path — hide
+				// Mask path: hide
 				path.style.opacity = '0';
 			}
 		});

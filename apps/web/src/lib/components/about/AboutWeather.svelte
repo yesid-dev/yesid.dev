@@ -18,18 +18,16 @@
 
 	let {
 		config,
-		weather,
 		heading,
 	}: {
 		config: AboutWeatherConfig;
-		weather?: WeatherData | null;
 		heading: string;
 	} = $props();
 
 	const locale = getLocale();
 
 	let freshWeather = $state<WeatherData | null>(null);
-	const currentWeather = $derived(freshWeather ?? weather ?? null);
+	const currentWeather = $derived(freshWeather);
 
 	// Prerendered pages cannot know the hour. The head boot (weather-daypart-boot.js)
 	// stamps the card's data-theme from Montréal's sun before the first paint; the

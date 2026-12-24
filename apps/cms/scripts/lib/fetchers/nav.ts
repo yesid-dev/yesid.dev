@@ -17,7 +17,7 @@ import { NavLinkSchema } from '@repo/shared/schemas';
 import type { NavLink } from '@repo/shared';
 import type { FetcherContext } from './types';
 
-export interface DirectusNavLinkTranslation {
+interface DirectusNavLinkTranslation {
 	languages_code: string;
 	label?: string | null;
 	subtitle?: string | null;

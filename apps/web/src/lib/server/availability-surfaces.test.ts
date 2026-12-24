@@ -6,7 +6,7 @@ import { sitePages } from '#lib/content/site-pages.ts';
 import type { Locale, Project, Service, BlogPost } from '#lib/types.ts';
 import { canonicalFor } from '#lib/seo/site.ts';
 import { ogSlugParam } from '#lib/og/og-path.ts';
-import { projectEntries, serviceEntries, blogEntriesFor } from './prerender-entries';
+import { projectEntries, serviceEntries, blogEntries } from './prerender-entries';
 import { llmsTxt, llmsFullTxt } from './llms';
 import { _buildSitemapEntries } from '../../routes/sitemap.xml/+server';
 import { entries as ogEntries, _createOgHandler as createOgHandler } from '../../routes/og/[type=ogType]/[slug].png/+server';
@@ -46,7 +46,7 @@ describe('availability agreement at the delivered surfaces', () => {
 			const expected = pages === sitePages ? row.expected : [];
 			const path = row.kind === 'project' ? '/projects/availability-project' : row.kind === 'service' ? '/services/availability-service' : '/blog/availability-post';
 			const sitemap = (await _buildSitemapEntries(context)).join('');
-			const prerender = row.kind === 'project' ? projectEntries(context) : row.kind === 'service' ? serviceEntries(context) : blogEntriesFor(context.posts, context);
+			const prerender = row.kind === 'project' ? projectEntries(context) : row.kind === 'service' ? serviceEntries(context) : blogEntries(context);
 			const cards = ogEntries(context);
 			for (const locale of ALL) {
 				const available = expected.includes(locale);

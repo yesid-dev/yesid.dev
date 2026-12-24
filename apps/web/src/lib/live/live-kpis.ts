@@ -53,9 +53,9 @@ export interface LiveHeroSnapshot {
 	data: HeroData;
 	/** Seconds since snapshotAt, computed server-side at serve time. */
 	freshnessS: number;
-	/** Fresh public networks included in the aggregate (Transit Slice 9.1 additive field). */
+	/** Fresh public networks included in the aggregate. */
 	citiesLive?: number;
-	/** Total declared public networks (Transit Slice 9.1 additive field). */
+	/** Total declared public networks. */
 	citiesTotal?: number;
 }
 
