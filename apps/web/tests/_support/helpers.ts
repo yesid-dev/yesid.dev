@@ -6,10 +6,10 @@
 import { type Page, type Locator, expect } from '@playwright/test';
 
 /** Web3Forms submit endpoint, intercepted so contact tests never touch the network. */
-export const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
+const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 
 /** External third-party and analytics URLs aborted in offline-safe E2E specs. */
-export const EXTERNAL_REQUEST_PATTERN =
+const EXTERNAL_REQUEST_PATTERN =
 	/plausible|web3forms|cal\.com|\/api\/event|\/relay\/e|cloudflareinsights|cdn-cgi\/rum|vitals\.vercel|\/_vercel\/(?:insights|speed-insights)/;
 
 /** Abort third-party requests so specs stay hermetic and fast. */

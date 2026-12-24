@@ -5,8 +5,8 @@ const config: KnipConfig = {
 	ignoreBinaries: ['op'],
 	workspaces: {
 		'.': {
-			entry: ['.github/scripts/*.{ts,mjs}'],
-			project: ['.github/scripts/**/*.{ts,mjs}'],
+			entry: ['.github/scripts/*.ts'],
+			project: ['.github/scripts/**/*.ts'],
 		},
 		'apps/web': {
 			entry: ['src/env.ts', 'src/lib/state/*-boot.js', 'scripts/*.ts', 'tests/**/*.spec.ts'],

@@ -108,7 +108,7 @@ describe('manifest-backed client payload budgets', () => {
 
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 		expect(result.stderr).toBe('');
-		expect(result.stdout).toContain(`root layout payload: 3 files (2 static imports) — ${expectedRaw} bytes raw`);
+		expect(result.stdout).toContain(`root layout payload: 3 files (2 static imports): ${expectedRaw} bytes raw`);
 		expect(result.stdout).toContain('OK: client payload budgets pass');
 	});
 

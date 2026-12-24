@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'bun:test';
-import { checkManifests, checkRepository } from './design-prerelease-guard.mjs';
+import { checkManifests, checkRepository } from './design-prerelease-guard';
 
 const stable = (pkg: string, version = '0.71.0') =>
 	`https://github.com/yesid-dev/yesid.design/releases/download/v${version}/yesid-${pkg}-${version}.tgz`;
