@@ -219,7 +219,7 @@ test.describe('Live Transit KPIs and touch demo', () => {
 			test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'Desktop and phone contract coverage.');
 			await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			const body = structuredClone(contract.examples[1].body);
+			const body = structuredClone(contract.examples[1]!.body);
 			if ('topRoutes' in body && body.topRoutes) {
 				body.topRoutes = body.topRoutes.map((row, index) => ({ ...row, avgDelayS: index < rowCount ? row.avgDelayS : null }));
 			}

@@ -433,7 +433,7 @@ describe('image article layouts', () => {
 		const { container } = render(BlockRenderer, { doc: doc([image('one', 'row'), image('two', 'row'), image('three', 'row'), image('four', 'row'), { id: 'p', type: 'paragraph', data: { text: 'Break' } }, image('five', 'row')]) });
 		const lists = container.querySelectorAll('[role="list"]');
 		expect(lists).toHaveLength(2);
-		expect(lists[0].querySelectorAll('[role="listitem"]')).toHaveLength(4);
+		expect(lists[0]!.querySelectorAll('[role="listitem"]')).toHaveLength(4);
 		expect([...container.querySelectorAll('figcaption')].map(n => n.textContent)).toEqual(['one', 'two', 'three', 'four', 'five']);
 	});
 	it.each(['paragraph', 'table', 'nestedlist'] as const)('pairs beside with following %s only', (type) => {

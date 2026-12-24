@@ -94,7 +94,7 @@ it('composes every place with every sky and condition: at most one sky body, its
 				expect(container.querySelector('.wx')?.getAttribute('data-place')).toBe(place);
 				const bodies = container.querySelectorAll('[data-body]');
 				expect(bodies.length).toBe(state.body ? 1 : 0);
-				if (state.body) expect(bodies[0].getAttribute('data-body')).toBe(state.body.kind);
+				if (state.body) expect(bodies[0]!.getAttribute('data-body')).toBe(state.body.kind);
 				expect(container.querySelector('.wx')?.getAttribute('data-time')).toBe(state.dark ? 'night' : 'day');
 				expect(container.querySelectorAll('.weather-skyline .weather-windows')).toHaveLength(1);
 				expect(container.querySelectorAll('.wx-precip').length).toBe(state.precip.kind === 'none' ? 0 : 2);

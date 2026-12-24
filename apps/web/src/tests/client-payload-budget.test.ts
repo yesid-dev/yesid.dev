@@ -88,8 +88,8 @@ afterEach(() => {
 describe('manifest-backed client payload budgets', () => {
 	it('counts the transitive static closure once per output and ignores dynamic or unreferenced files', () => {
 		const root = fixture((manifest, files) => {
-			manifest[ROOT_KEY].imports = ['_shared.js', '_shared-alias.js'];
-			manifest['_shared.js'].imports = ['_root-transitive.js'];
+			manifest[ROOT_KEY]!.imports = ['_shared.js', '_shared-alias.js'];
+			manifest['_shared.js']!.imports = ['_root-transitive.js'];
 			manifest['_shared-alias.js'] = {
 				file: '_app/immutable/chunks/shared.js',
 				imports: ['_root-transitive.js'],
@@ -100,8 +100,8 @@ describe('manifest-backed client payload budgets', () => {
 			files['_app/immutable/chunks/stale.js'] = 'x'.repeat(50_000);
 		});
 		const expectedRaw =
-			Buffer.byteLength(DEFAULT_FILES['_app/immutable/nodes/0.root.js']) +
-			Buffer.byteLength(DEFAULT_FILES['_app/immutable/chunks/shared.js']) +
+			Buffer.byteLength(DEFAULT_FILES['_app/immutable/nodes/0.root.js']!) +
+			Buffer.byteLength(DEFAULT_FILES['_app/immutable/chunks/shared.js']!) +
 			Buffer.byteLength('export const rootTransitive = "counted-once";\n');
 
 		const result = runChecker(root);
@@ -126,13 +126,13 @@ describe('manifest-backed client payload budgets', () => {
 		expect(runChecker(createRoot()).status).toBe(1);
 
 		const missingOutput = fixture((manifest) => {
-			manifest['_shared.js'].imports = ['_missing.js'];
+			manifest['_shared.js']!.imports = ['_missing.js'];
 			manifest['_missing.js'] = { file: '_app/immutable/chunks/missing.js' };
 		});
 		expect(runChecker(missingOutput).status).toBe(1);
 
 		const escapingOutput = fixture((manifest) => {
-			manifest['_shared.js'].imports = ['_escape.js'];
+			manifest['_shared.js']!.imports = ['_escape.js'];
 			manifest['_escape.js'] = { file: '../../../../outside.js' };
 		});
 		const escapeResult = runChecker(escapingOutput);

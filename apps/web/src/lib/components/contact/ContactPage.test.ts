@@ -116,9 +116,9 @@ describe('ContactPage layout and details', () => {
 		expect(headings).toHaveLength(1);
 		expect(headings[0]).toHaveTextContent('Contact fixture.');
 		expect(headings[0]).toHaveAttribute('id', 'contact-title');
-		const rail = headings[0].closest('[data-slot="rail-title"]');
+		const rail = headings[0]!.closest('[data-slot="rail-title"]');
 		expect(rail).toHaveAttribute('data-side', 'left');
-		expect(headings[0].querySelector('[data-slot="rail-title-dot"]')).toHaveAttribute('aria-hidden', 'true');
+		expect(headings[0]!.querySelector('[data-slot="rail-title-dot"]')).toHaveAttribute('aria-hidden', 'true');
 
 		const section = container.querySelector('[data-slot="page-section"]');
 		const info = screen.getByTestId('contact-info-terminal');
@@ -264,7 +264,7 @@ describe('ContactPage form validation, submission, and focus', () => {
 			'#contact-field-message',
 		]);
 		for (const [index, label] of ['name:', 'email:', 'message:'].entries()) {
-			await fireEvent.click(links[index]);
+			await fireEvent.click(links[index]!);
 			expect(document.activeElement).toBe(screen.getByRole('textbox', { name: label }));
 		}
 		for (const field of screen.getAllByRole('textbox') as (HTMLInputElement | HTMLTextAreaElement)[]) {

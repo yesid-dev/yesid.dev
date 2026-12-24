@@ -246,9 +246,9 @@ describe('BlogDetailPage', () => {
 			'href',
 			workWithMe.primary.href,
 		);
-		expect(screen.getAllByRole('link', { name: routes.links[1].label.en })[0]).toHaveAttribute(
+		expect(screen.getAllByRole('link', { name: routes.links[1]!.label.en })[0]).toHaveAttribute(
 			'href',
-			routes.links[1].href,
+			routes.links[1]!.href,
 		);
 	});
 

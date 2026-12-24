@@ -43,7 +43,7 @@ test.describe('Core routes, redirects, and localized 404s', () => {
 	for (const [path, location] of [
 		['/tech-stack', '/services'],
 		['/fr/tech-stack', '/fr/services'],
-	]) {
+	] as const) {
 		test(`${path} permanently redirects to ${location}`, async ({ request }) => {
 			const response = await request.get(path, { maxRedirects: 0 });
 			expect(response.status()).toBe(301);

@@ -67,6 +67,6 @@ describe('glance fact text parsing', () => {
 			['Business', 'Safe <scr<script>ipt>alert(1)</scr</script>ipt> words'],
 		]) } as unknown as LocalizedBlockEditorDoc;
 		const [fact] = keyGlanceFacts(doc, 'en');
-		expect(fact.value).not.toContain('<script');
+		expect(fact!.value).not.toContain('<script');
 	});
 });

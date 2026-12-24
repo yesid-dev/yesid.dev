@@ -41,9 +41,8 @@ export function contactLines(lines: AboutCta['lines'], locale: Locale): AboutCon
 		.filter((line) => !RETIRED_CTA_LINES.has(englishText(line)))
 		.map((line): AboutContactLine => {
 			const text = stripPrompt(lineText(line, locale));
-			const match = /^(.*?:)\s*(\S+@\S+\.\S+|https?:\/\/\S+)$/u.exec(text);
-			if (!match) return { kind: 'text', text };
-			const [, label, target] = match;
+			const [, label, target] = /^(.*?:)\s*(\S+@\S+\.\S+|https?:\/\/\S+)$/u.exec(text) ?? [];
+			if (!label || !target) return { kind: 'text', text };
 			if (!/^https?:\/\//u.test(target)) {
 				return { kind: 'link', label: label.trim(), href: `mailto:${target}`, display: [target], external: false };
 			}

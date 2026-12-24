@@ -13,7 +13,7 @@ describe('CtaBand', () => {
 		const headingLines = ctaContent.heading.en.split('\n');
 		expect(lines).toHaveLength(headingLines.length);
 		headingLines.forEach((line, i) => {
-			expect(lines[i].textContent).toBe(line + (i === headingLines.length - 1 ? '.' : ''));
+			expect(lines[i]!.textContent).toBe(line + (i === headingLines.length - 1 ? '.' : ''));
 		});
 		expect(screen.getByText(ctaContent.subtitle.en)).toBeInTheDocument();
 

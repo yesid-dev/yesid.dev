@@ -23,7 +23,7 @@ async function liveTransit(page: Page) {
 	await page.route(KPIS, async (route) => {
 		if (control.hold) await new Promise<void>((resolve) => { control.release = resolve; });
 		if (control.fail) await route.fulfill({ status: 503, body: '' });
-		else await route.fulfill({ json: contract.examples[0].body });
+		else await route.fulfill({ json: contract.examples[0]!.body });
 	});
 	return control;
 }
@@ -107,7 +107,7 @@ test.describe('Home opening and Transit states', () => {
 			);
 			let failing = false;
 			await page.route(KPIS, (route) =>
-				failing ? route.fulfill({ status: 503, body: '' }) : route.fulfill({ json: contract.examples[1].body }),
+				failing ? route.fulfill({ status: 503, body: '' }) : route.fulfill({ json: contract.examples[1]!.body }),
 			);
 			await page.goto(`/${locale}`);
 			await page.evaluate(() => sessionStorage.removeItem('forceDemo'));
@@ -208,8 +208,8 @@ test.describe('Home section order, rails, boundaries, and About teaser', () => {
 			await expect(page.getByTestId('closer-section').locator('[data-construction-prop]')).toHaveCount(4);
 
 			for (let i = 1; i < HOME_SECTIONS.length; i++) {
-				const previous = page.getByTestId(HOME_SECTIONS[i - 1]).locator('a[href], button:not([disabled]), [tabindex="0"]').filter({ visible: true }).last();
-				const next = page.getByTestId(HOME_SECTIONS[i]).locator('a[href], button:not([disabled]), [tabindex="0"]').filter({ visible: true }).first();
+				const previous = page.getByTestId(HOME_SECTIONS[i - 1]!).locator('a[href], button:not([disabled]), [tabindex="0"]').filter({ visible: true }).last();
+				const next = page.getByTestId(HOME_SECTIONS[i]!).locator('a[href], button:not([disabled]), [tabindex="0"]').filter({ visible: true }).first();
 				await previous.focus();
 				await page.keyboard.press('Tab');
 				await expect(next).toBeFocused();

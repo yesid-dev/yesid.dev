@@ -59,18 +59,19 @@
 
 	function paintProgress(t: number, settled = false): void {
 		progress = t;
-		for (let idx = 0; idx < parsed.length; idx++) {
+		for (const [idx, p] of parsed.entries()) {
 			const el = pathEls[idx];
 			if (!el) continue;
-			const p = parsed[idx];
 			let d: string;
 			if (settled) {
 				d = t >= 0.5 ? p.rocketD : p.trainD;
 			} else if (p.parity) {
 				let out = '';
-				for (let i = 0; i < p.parts.length; i++) {
-					out += p.parts[i];
-					if (i < p.trainN.length) out += lerp(p.trainN[i], p.rocketN[i], t).toFixed(2);
+				for (const [i, part] of p.parts.entries()) {
+					out += part;
+					const from = p.trainN[i];
+					const to = p.rocketN[i];
+					if (from !== undefined && to !== undefined) out += lerp(from, to, t).toFixed(2);
 				}
 				d = out;
 			} else {

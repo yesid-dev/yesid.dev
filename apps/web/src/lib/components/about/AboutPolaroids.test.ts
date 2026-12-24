@@ -86,12 +86,12 @@ describe('AboutPolaroids (render contract)', () => {
 		expect(image).toHaveAttribute('width', '1100');
 		expect(image).toHaveAttribute('height', '1382');
 		expect(image.parentElement?.parentElement).toHaveStyle('transform: rotate(3deg)');
-		expect(screen.getByText(polaroids[1].caption.en)).toBeInTheDocument();
+		expect(screen.getByText(polaroids[1]!.caption.en)).toBeInTheDocument();
 		expect(counter().textContent).toBe(`2/${total}`);
 	});
 
 	it('keeps the canonical source and omits responsive attributes for unmapped media', () => {
-		const unmappedPolaroids = [{ ...polaroids[0], src: '/images/about/unmapped-polaroid.webp' }];
+		const unmappedPolaroids = [{ ...polaroids[0]!, src: '/images/about/unmapped-polaroid.webp' }];
 		render(AboutPolaroids, {
 			props: { polaroids: unmappedPolaroids, heading: 'Snapshots' },
 		});

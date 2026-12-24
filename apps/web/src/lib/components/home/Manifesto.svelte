@@ -47,7 +47,7 @@
 	});
 
 	// Existing CMS readouts contain a field prefix and an optional province suffix.
-	const place = (value: string) => value.replace(/^\S+\s+/, '').split(',')[0].trim();
+	const place = (value: string) => value.replace(/^\S+\s+/, '').replace(/,.*$/s, '').trim();
 	const compactRoute = $derived(
 		[edgeRight.src, edgeRight.via, edgeRight.dst, edgeRight.node].map(place).join(' · '),
 	);

@@ -50,8 +50,8 @@ describe('HomeCloser', () => {
 	it('renders the Blog row as the listing, not individual latest posts', () => {
 		render(HomeCloser, { props });
 		const rows = screen.getAllByTestId('closer-row');
-		expect(rows[2].getAttribute('href')).toBe('/blog');
-		expect(rows[2].textContent).toContain(
+		expect(rows[2]!.getAttribute('href')).toBe('/blog');
+		expect(rows[2]!.textContent).toContain(
 			closerContent.rows.read.description.en,
 		);
 		expect(screen.queryByText('First dispatch')).not.toBeInTheDocument();

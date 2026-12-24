@@ -18,7 +18,7 @@ it('aligns multi-column cards, clears single-column heights, and realigns after 
 	let width = 1440;
 	let cardWidth = 700;
 	vi.spyOn(node, 'getBoundingClientRect').mockImplementation(() => ({ width }) as DOMRect);
-	vi.spyOn(node.children[0], 'getBoundingClientRect').mockImplementation(() => ({ width: cardWidth }) as DOMRect);
+	vi.spyOn(node.children[0]!, 'getBoundingClientRect').mockImplementation(() => ({ width: cardWidth }) as DOMRect);
 	const rows = [...node.querySelectorAll('p')];
 	rows.forEach((row, index) => vi.spyOn(row, 'getBoundingClientRect').mockReturnValue({ height: 30 + index * 20 } as DOMRect));
 	const action = equalizeRows(node, ['p']);
