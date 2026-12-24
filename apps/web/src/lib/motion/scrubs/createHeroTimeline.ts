@@ -1,6 +1,5 @@
 // Synchronous pinned hero timeline; callers preload DrawSVG and CustomEase before construction.
 
-import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
 import { gsap, ScrollTrigger } from '@yesid/motion/utils/gsap';
 
 interface CustomEaseHandle {
@@ -23,14 +22,10 @@ export interface HeroTimelineOpts {
 	zoomDotOverlay?: SVGSVGElement;
 
 	scrollPrompt: HTMLElement;
-	/** Pin length as a GSAP-compatible percent string. Default '800%'. Mobile callers pass '300%'. */
-	pinLength?: string;
-	/* Replay refreshes before rewinding; a deferred refresh would cancel native smooth scrolling. */
-	skipDeferredRefresh?: boolean;
+	/** Pin length as a GSAP-compatible percent string (for example '220%' or '450%'). */
+	pinLength: string;
 	/* Complete only when crossing the pin end from below; first rendering at the end must stay silent. */
 	onIntroComplete?: () => void;
-	/** The final small-scale approach may resume the dot heartbeat before release. */
-	onHeroApproach?: (approaching: boolean) => void;
 }
 
 // ---- Measurement utilities ----
@@ -132,37 +127,6 @@ function readGsapNumber(el: Element, key: string, fallback: number): number {
 	return Number.isFinite(value) ? value : fallback;
 }
 
-/**
- * Ensure the Berri-UQAM zoom target is tagged `.metro-berri`. MetroNetwork tags
- * it at mount (the biggest `#E07800` station, found via getBBox), but getBBox
- * returns a ZERO box when the metro is `display:none` at that instant (exactly
- * the case on a same-day reload, where the hero paints collapsed (the wrapper is
- * hidden) before MetroNetwork measures, so `.metro-berri` is never applied). This
- * factory only ever runs with the metro visible (first visit, or a replay after
- * the track re-enlarges), so re-derive and tag Berri here when it is missing;
- * otherwise the `!berri` guard below would silently build NO pin and the dot
- * replay would do nothing. The `.metro-station` set is tagged by fill colour, so
- * it is reliable even when the reload classification ran while hidden.
- */
-function ensureBerriTagged(svg: Element): void {
-	if (svg.querySelector('.metro-berri')) return;
-	let biggest: Element | null = null;
-	let biggestSize = 0;
-	svg.querySelectorAll('.metro-station').forEach((station) => {
-		try {
-			const bbox = (station as SVGGraphicsElement).getBBox();
-			const size = bbox.width * bbox.height;
-			if (size > biggestSize) {
-				biggestSize = size;
-				biggest = station;
-			}
-		} catch {
-			/* not measurable yet: skip; the !berri guard still handles a total miss */
-		}
-	});
-	if (biggest) (biggest as Element).classList.add('metro-berri');
-}
-
 // ---- Factory ----
 
 /**
@@ -170,8 +134,7 @@ function ensureBerriTagged(svg: Element): void {
  * lines, fade labels + stations, zoom to Berri-UQAM, cross-fade to the hero
  * text, zoom text back to scale=1, then release.
  *
- * **Precondition:** caller must `await loadDrawSVG()` + `await loadCustomEase()`
- * before invoking.
+ * Precondition: caller preloads DrawSVG and CustomEase and skips reduced motion.
  */
 export function createHeroTimeline(
 	pinContainer: HTMLElement,
@@ -183,23 +146,14 @@ export function createHeroTimeline(
 		heroDot,
 		zoomDotOverlay,
 		scrollPrompt,
-		pinLength = '800%',
+		pinLength,
 		onIntroComplete,
-		onHeroApproach,
-		skipDeferredRefresh = false,
 	} = opts;
 
 	const svg = pinContainer.querySelector('[data-testid="metro-network"]');
 	if (!svg) {
-		// SVG has not mounted yet (or this container is not the hero): no-op.
 		return () => {};
 	}
-
-	// A same-day reload paints the hero collapsed, so MetroNetwork may have
-	// classified the metro while it was display:none and failed to tag Berri.
-	// The metro is visible by the time we build the timeline, so re-tag it here
-	// if needed; otherwise the `!berri` guard below no-ops the whole pin.
-	ensureBerriTagged(svg);
 
 	const lines = svg.querySelectorAll('.metro-line');
 	const stations = svg.querySelectorAll('.metro-station:not(.metro-berri)');
@@ -208,34 +162,19 @@ export function createHeroTimeline(
 	const labels = svg.querySelectorAll('.metro-label');
 	if (!berri) return () => {};
 
-	// Reduced-motion static preview matching HeroBanner so the hero stays readable without scroll.
-	if (isPrefersReducedMotion()) {
-		svg.querySelectorAll(
-			'.metro-line, .metro-station, .metro-bg, .metro-label, .metro-berri',
-		).forEach((el) => {
-			(el as HTMLElement).style.opacity = '0.2';
-		});
-		heroTextContainer.style.opacity = '1';
-		heroTextContainer.style.transform = 'scale(1)';
-		return () => {};
-	}
-
 	(berri as HTMLElement).style.opacity = '1';
 
 	registeredCustomEase()?.create('networkDraw', 'M0,0 C0.2,0.6 0.4,1 1,1');
 
-	// Measure origins before applying scale; HeroBanner reverts transforms
-	// before calling this, so heroTextContainer is at natural scale=1.
+	// Measure origins before applying scale; the caller reverts transforms before construction so text starts at scale=1.
 	let berriCircle = updateZoomOrigin(pinContainer, svgWrapper);
 	let dotCircle = updateHeroTextOrigin(heroDot, heroTextContainer, pinContainer);
 
 	const staggerEls = heroTextContainer.querySelectorAll('[data-hero-stagger]');
 	gsap.set(staggerEls, { opacity: 0 });
-	const refreshEl = heroTextContainer.querySelector('[data-hero-stagger="7"]');
-	if (refreshEl) gsap.set(refreshEl, { y: 12 });
 
 	// Keep 3D layer promotion off so browsers do not lock a 1x bitmap texture during 100x+ zoom
-	// (preventing both pixelated zoom edges on desktop and compositor texture stalls on mobile #717).
+	// (preventing both pixelated zoom edges on desktop and compositor texture stalls on mobile).
 	gsap.set([svgWrapper, heroTextContainer], { force3D: false });
 	gsap.set(heroTextContainer, { scale: calcHeroTextScale(heroDot, heroTextContainer, pinContainer) });
 
@@ -290,16 +229,13 @@ export function createHeroTimeline(
 
 	let introCompleteArmed = false;
 	const tl = gsap.timeline({
-		onUpdate: () => {
-			syncZoomDot();
-			onHeroApproach?.(introCompleteArmed && tl.time() >= 1.36);
-		},
+		onUpdate: syncZoomDot,
 	});
 
 	tl.to(berri, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0);
 	tl.to(bg, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0);
 
-	// Hide the billboard promptly while its typewriter continues off-screen.
+	// Hide the billboard promptly once scrolling begins.
 	tl.to(scrollPrompt, { opacity: 0, duration: 0.01, ease: 'power2.in' }, 0.005);
 
 	tl.to(berri, { opacity: 0.2, duration: 0.02, ease: 'power1.out' }, 0.03);
@@ -412,14 +348,6 @@ export function createHeroTimeline(
 		},
 		onScrubComplete: finishIntro,
 	});
-
-	// Force-sync timeline to current scroll position after layout settles.
-	// Skipped for the replay rebuild; see skipDeferredRefresh docs above.
-	if (!skipDeferredRefresh) {
-		requestAnimationFrame(() => {
-			ScrollTrigger.refresh();
-		});
-	}
 
 	return () => {
 		resetZoomDot();
