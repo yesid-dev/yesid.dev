@@ -24,7 +24,7 @@ page content at request time.
 | `src/lib/assets/blog-icons/*.svg` | 21 blog topic icons | Vite `?raw` glob |
 | `src/lib/assets/project-fallbacks/*.svg` | Digital-infrastructure fallback blueprints | Vite `?raw` imports |
 | `src/lib/components/blueprints/` | Decorative blueprint drawings and `BlueprintShell` | Inline Svelte modules |
-| `static/svg/services/*.svg` | 6 service line icons | Vite `?raw` glob (SSR) |
+| `static/svg/services/*.svg` | Service line icons | Vite `?raw` glob (SSR) |
 | `static/images/**` | Committed raster/SVG mirrors; `images/cms/` is build-generated and ignored | Static via `media-assets.ts` |
 | `static/og/**.png` | 27 committed route/service OG cards minted by `scripts/generate-og-cards.ts`; blog/project cards prerender at build | Static `/og/*` |
 

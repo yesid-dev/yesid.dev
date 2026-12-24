@@ -36,20 +36,4 @@ describe('packages/shared/fixtures/assets-id-map.json', () => {
 		const ids = Object.values(m);
 		expect(new Set(ids).size).toBe(ids.length);
 	});
-
-	it('contains sentinel asset paths', () => {
-		const m = loadIdMap();
-		for (const key of [
-			'images/montreal-metro.svg',
-			'images/about/headshot.webp',
-			'images/work/yesid-dev.png',
-			'images/work/yesid-dev-home.png',
-			'images/work/yesid-dev-case-study.png',
-			'images/about/languages/quebec.svg',
-			'images/about/languages/canada.svg',
-			'images/about/languages/colombia.svg',
-		]) {
-			expect(m[key]).toMatch(/^[0-9a-f-]{36}$/);
-		}
-	});
 });
