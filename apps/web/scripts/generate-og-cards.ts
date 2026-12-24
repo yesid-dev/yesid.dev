@@ -8,8 +8,9 @@
  * EN keeps the legacy no-suffix filename (services/<id>.png, routes/<route>.png);
  * fr + es land at the .<locale>.png sibling the locale-aware resolver reaches for.
  *
- * The copy below is explicit and reviewable: this script does not import CMS
- * copy. Titles and support lines reuse approved site wording where it exists.
+ * Titles and support lines are written below and reuse approved site wording.
+ * The invitation on each card comes from the CMS labels, so generate the content
+ * first: `bun run content:fixture` in the repository root.
  *
  *   bun scripts/generate-og-cards.ts                 # writes into static/og
  *   bun scripts/generate-og-cards.ts --out <dir>     # mockup run

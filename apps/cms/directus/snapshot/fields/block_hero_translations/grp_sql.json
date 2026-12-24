@@ -11,7 +11,7 @@
     "group": null,
     "hidden": false,
     "interface": "group-detail",
-    "note": "Query panel beside the headline. Its rows and numbers come from data, not from here.",
+    "note": "What the Transit figures are when they are not live, and the words of the metro scene.",
     "options": {
       "start": "open",
       "headerColor": "#E07800"
@@ -28,7 +28,7 @@
     "translations": [
       {
         "language": "en-US",
-        "translation": "SQL panel"
+        "translation": "Transit figures and metro scene"
       }
     ],
     "validation": null,

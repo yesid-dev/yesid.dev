@@ -52,7 +52,6 @@ const ContactSuccessSchema = z.object({
 	responseTime: LocalizedStringSchema,
 	meanwhile: LocalizedStringSchema,
 	resetLabel: LocalizedStringSchema,
-	/** Used as the OK suffix in the field-status message. */
 	workLinkLabel: LocalizedStringSchema,
 	blogLinkLabel: LocalizedStringSchema,
 });

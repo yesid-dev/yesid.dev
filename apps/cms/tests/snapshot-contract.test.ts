@@ -51,6 +51,48 @@ describe('asset registry snapshot collections', () => {
 	});
 });
 
+describe('editor forms', () => {
+	type Field = {
+		collection: string;
+		field: string;
+		meta: {
+			group: string | null;
+			interface: string | null;
+			special: string[] | null;
+			options: { template?: string } | null;
+			display_options: { template?: string } | null;
+		};
+	};
+	const fieldsDir = join(SNAPSHOT_DIR, 'fields');
+	const fields = readdirSync(fieldsDir).flatMap((collection) =>
+		readdirSync(join(fieldsDir, collection)).map(
+			(file) => JSON.parse(readFileSync(join(fieldsDir, collection, file), 'utf8')) as Field,
+		),
+	);
+
+	it('show no empty group', () => {
+		const filled = new Set(fields.map(({ collection, meta }) => `${collection}.${meta.group}`));
+		const empty = fields
+			.filter(({ meta }) => meta.special?.includes('group'))
+			.map(({ collection, field }) => `${collection}.${field}`)
+			.filter((name) => !filled.has(name));
+		expect(empty).toEqual([]);
+	});
+
+	it('preview translations with a field that exists', () => {
+		const names = new Set(fields.map(({ collection, field }) => `${collection}.${field}`));
+		const missing = fields
+			.filter(({ meta }) => meta.interface === 'translations')
+			.flatMap(({ collection, meta }) =>
+				[meta.options?.template, meta.display_options?.template]
+					.flatMap((template) => [...(template ?? '').matchAll(/\{\{\s*(\w+)\s*\}\}/g)])
+					.map((match) => `${collection}_translations.${match[1]}`),
+			)
+			.filter((name) => !names.has(name));
+		expect(missing).toEqual([]);
+	});
+});
+
 describe('published blog snapshot contracts', () => {
 	type Permission = {
 		policy: string;
