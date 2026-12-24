@@ -75,7 +75,7 @@ function optionalNum(value: unknown): number | null | undefined {
 /**
  * Map a raw /api/v1/kpis payload onto the hero's HeroData shape.
  * Returns null unless vehicles are running on at least one route now. The average delay is
- * left out when Transit has none, and routesLive then stands alone without a routesTotal.
+ * left out when Transit has none, and so is routesTotal beside routesLive.
  */
 export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 	if (typeof payload !== 'object' || payload === null) return null;

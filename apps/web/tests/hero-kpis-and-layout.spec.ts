@@ -244,6 +244,11 @@ test.describe('Live Transit KPIs and touch demo', () => {
 			expect(geometry.overflow).toBeLessThanOrEqual(1);
 			expect(geometry.left).toBeGreaterThanOrEqual(0);
 			expect(geometry.right).toBeLessThanOrEqual(geometry.width);
+			// The figures share the whole width of a wide card and stack in a narrow one.
+			const first = geometry.boxes[0]!;
+			const last = geometry.boxes.at(-1)!;
+			if (last.left > first.left) expect(geometry.right - last.right).toBeLessThan((first.right - first.left) / 2);
+			else expect(last.bottom).toBeGreaterThan(first.bottom);
 			for (const figure of geometry.boxes) {
 				expect(figure.bottom).toBeLessThan(geometry.bottom);
 				expect(figure.left).toBeGreaterThanOrEqual(geometry.left);
