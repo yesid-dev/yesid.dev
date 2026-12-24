@@ -6,6 +6,11 @@
 # to load it. The patch step widens that range. Remove it when
 # `npm view directus-extension-sync 'directus:extension'` shows a host covering ^12.
 #
+# The Railway service needs IP_TRUST_PROXY=true, one of LICENSE_KEY or LICENSE_TOKEN
+# (a fresh instance refuses this schema without it, and activation binds to PUBLIC_URL),
+# and health checks on /server/ping, because /server/health requires sign-in.
+# Migrations write at boot: test database recovery before starting an upgraded image.
+#
 # Build context: apps/cms/ only.
 
 FROM node:22.23.4-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS sync-extension

@@ -18,7 +18,7 @@ export const ProjectSchema = z.object({
 	/** URL-safe, globally unique identity; never localized. */
 	slug: z.string().min(1),
 	title: LocalizedStringSchema,
-	// Normalize authored copy; export checks the actual OG layout with bundled fonts.
+	// Normalize authored copy; the build renders each published share card and fails when a line does not fit.
 	oneLiner: LocalizedStringSchema.transform((copy) => ({
 		...copy,
 		en: copy.en.normalize('NFC'),

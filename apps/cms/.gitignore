@@ -1,0 +1,6 @@
+# `railway up apps/cms --path-as-root` reads ignore rules from this folder, so local
+# secrets and packages must be listed here as well as in the root file.
+.env
+.env.*
+!.env.example
+node_modules/

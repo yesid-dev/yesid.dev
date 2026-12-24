@@ -23,8 +23,11 @@
 		"secrets:inject:cms": "op inject -i .env -o apps/cms/.env.local",
 		"secrets:whoami": "op whoami",
 		"secrets:ratelimit": "op service-account ratelimit",
+		"prelint:dead": "bun run content:fixture",
 		"lint:dead": "knip",
-		"lint:seams": "depcruise apps packages"
+		"prelint:seams": "bun run content:fixture",
+		"lint:seams": "depcruise apps packages",
+		"content:fixture": "EXPORT_FALLBACKS_SOURCE=fixture bun apps/cms/scripts/export-fallbacks.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.12.1",
