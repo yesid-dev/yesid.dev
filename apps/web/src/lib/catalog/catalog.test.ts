@@ -174,8 +174,6 @@ describe('ContentCatalog contract', () => {
 			expect(catalog.content.hero()).toBeDefined();
 			expect(catalog.content.initialHeroData()).toMatchObject({
 				metrics: expect.any(Array),
-				queryRows: expect.any(Array),
-				queryTime: expect.any(Number),
 			});
 			expect(catalog.content.errorPage(404)).toBeDefined();
 			expect(catalog.content.aboutPage()).toBeDefined();

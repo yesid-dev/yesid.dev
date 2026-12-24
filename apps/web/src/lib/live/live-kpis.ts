@@ -1,6 +1,6 @@
 // LIVE requires every aggregate lane and at least one usable route; DEMO stays labelled.
 
-import type { HeroData, HeroQueryRow } from './hero-data';
+import type { HeroData } from './hero-data';
 
 export const LIVE_KPIS_URL = 'https://transit.yesid.dev/api/v1/kpis';
 
@@ -51,6 +51,8 @@ export function startLiveKpiPolling(poll: (signal?: AbortSignal) => void | Promi
 
 export interface LiveHeroSnapshot {
 	data: HeroData;
+	/** Usable route names validated from topRoutes. */
+	routes: string[];
 	/** Seconds since snapshotAt, computed server-side at serve time. */
 	freshnessS: number;
 	/** Fresh public networks included in the aggregate. */
@@ -100,7 +102,7 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 		return null;
 	}
 
-	const queryRows: HeroQueryRow[] = [];
+	const routes: string[] = [];
 	for (const raw of rawRoutes.slice(0, 5)) {
 		if (typeof raw !== 'object' || raw === null) return null;
 		const row = raw as Record<string, unknown>;
@@ -109,9 +111,9 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 		const rowVehicles = num(row.vehicles);
 		const rowDelay = num(row.avgDelayS);
 		if (route === null || rowVehicles === null || rowDelay === null) return null;
-		queryRows.push({ route, avgDelayS: rowDelay, vehicles: rowVehicles });
+		routes.push(route);
 	}
-	if (queryRows.length === 0) return null;
+	if (routes.length === 0) return null;
 
 	const hasCityCounts =
 		citiesLive !== null &&
@@ -121,17 +123,15 @@ export function mapLiveKpis(payload: unknown): LiveHeroSnapshot | null {
 		citiesLive <= citiesTotal;
 
 	return {
+		routes,
 		freshnessS,
 		...(hasCityCounts ? { citiesLive, citiesTotal } : {}),
 		data: {
 			metrics: [
 				{ value: vehicles, key: 'vehicles' },
-				// coverage arrives as a 0-1 fraction; the CMS delaySub template interpolates "{coverage}% COVERAGE".
-				{ value: avgDelayS, unit: 's', key: 'delay', coverage: Math.round(coverage * 1000) / 10 },
+				{ value: avgDelayS, key: 'delay' },
 				{ value: routesLive, key: 'routes', ...(routesTotal !== null ? { total: routesTotal } : {}) },
 			],
-			queryRows,
-			queryTime: 0,
 		},
 	};
 }
@@ -145,15 +145,11 @@ export async function fetchLiveKpis(
 	signal?: AbortSignal,
 ): Promise<LiveHeroSnapshot | null> {
 	try {
-		const started = Date.now();
 		const timeout = AbortSignal.timeout(LIVE_FETCH_TIMEOUT_MS);
 		const combinedSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
 		const res = await fetchFn(LIVE_KPIS_URL, { cache: 'no-store', signal: combinedSignal });
 		if (!res.ok) return null;
-		const snapshot = mapLiveKpis(await res.json());
-		if (!snapshot) return null;
-		snapshot.data.queryTime = Math.max(0.001, parseFloat(((Date.now() - started) / 1000).toFixed(3)));
-		return snapshot;
+		return mapLiveKpis(await res.json());
 	} catch {
 		return null;
 	}

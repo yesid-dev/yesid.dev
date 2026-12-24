@@ -1,3 +1,4 @@
+import { onDestroy, onMount } from 'svelte';
 import { clock } from '@yesid/ui/state';
 import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 import { generateHeroData, type HeroData } from '#lib/live/hero-data.ts';
@@ -15,6 +16,7 @@ export interface HeroReadingOptions {
 	readonly locale: Locale;
 }
 
+/** Call during component setup. Polling runs while the component is mounted. */
 export function createHeroReading({ initialData, heroContent, locale }: HeroReadingOptions) {
 	const t = sitePageLabels.transit;
 	const words = (value: LocalizedString) => resolveLocale(value, locale);
@@ -159,22 +161,19 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 		heroData = generateHeroData();
 	}
 
-	function start(): () => void {
+	onMount(() => {
 		// Automated browsers use deterministic demo data so E2E runs do not depend on the transit service.
-		if (navigator.webdriver) return () => {};
+		if (navigator.webdriver) return;
 		liveEnabled = true;
 		return startLiveKpiPolling((signal) => {
 			void refreshLive(signal);
 		});
-	}
+	});
 
-	function destroy(): void {
+	onDestroy(() => {
 		destroyed = true;
-		if (announceTimer !== null) {
-			clearTimeout(announceTimer);
-			announceTimer = null;
-		}
-	}
+		if (announceTimer !== null) clearTimeout(announceTimer);
+	});
 
 	return {
 		get heroData() {
@@ -194,7 +193,5 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 		},
 		refresh,
 		regenerate,
-		start,
-		destroy,
 	};
 }

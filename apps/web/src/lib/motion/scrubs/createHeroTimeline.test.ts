@@ -1,15 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createHeroTimeline } from './createHeroTimeline.js';
-import { isPrefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-
-vi.mock('@yesid/motion/stores/reducedMotion', async (importOriginal) => {
-	const mod = (await importOriginal()) as typeof import('@yesid/motion/stores/reducedMotion');
-	return {
-		...mod,
-		isPrefersReducedMotion: vi.fn(() => false),
-	};
-});
 
 /**
  * Build a minimal DOM that mirrors what HeroBanner + MetroNetwork render:
@@ -21,7 +12,7 @@ vi.mock('@yesid/motion/stores/reducedMotion', async (importOriginal) => {
  *         .metro-bg × 1
  *         .metro-label × 2
  *     heroTextContainer
- *       [data-hero-stagger=1..7]
+ *       [data-hero-stagger=1,2,4,6]
  *       heroDot (svg)
  *     scrollPrompt
  */
@@ -61,7 +52,7 @@ function buildHeroDom(): TestRefs {
 	svgWrapper.append(svg);
 
 	const heroTextContainer = document.createElement('div');
-	for (let i = 1; i <= 7; i++) {
+	for (const i of [1, 2, 4, 6]) {
 		const el = document.createElement('div');
 		el.setAttribute('data-hero-stagger', String(i));
 		heroTextContainer.append(el);
@@ -84,7 +75,6 @@ describe('motion/scrubs/createHeroTimeline', () => {
 	beforeEach(() => {
 		ScrollTrigger.getAll().forEach((st) => st.kill());
 		vi.clearAllMocks();
-		(isPrefersReducedMotion as ReturnType<typeof vi.fn>).mockReturnValue(false);
 		refs = buildHeroDom();
 	});
 
@@ -99,6 +89,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		expect(typeof destroy).toBe('function');
 		destroy();
@@ -111,6 +102,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		expect(createSpy).toHaveBeenCalled();
 		const pinCall = createSpy.mock.calls.find((c) => c[0].pin !== undefined);
@@ -126,28 +118,12 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		expect(() => destroy()).not.toThrow();
 	});
 
-	it('reduced-motion: skips ScrollTrigger and renders a static state', () => {
-		(isPrefersReducedMotion as ReturnType<typeof vi.fn>).mockReturnValue(true);
-		const createSpy = vi.spyOn(ScrollTrigger, 'create');
-
-		const destroy = createHeroTimeline(refs.pinContainer, {
-			svgWrapper: refs.svgWrapper,
-			heroTextContainer: refs.heroTextContainer,
-			heroDot: refs.heroDot,
-			scrollPrompt: refs.scrollPrompt,
-		});
-
-		expect(createSpy).not.toHaveBeenCalled();
-		// Reduced-motion static preview: heroTextContainer becomes visible at scale=1
-		expect(refs.heroTextContainer.style.opacity).toBe('1');
-		expect(() => destroy()).not.toThrow();
-	});
-
-	it('accepts a custom pinLength option', () => {
+	it('uses the supplied pinLength option', () => {
 		const createSpy = vi.spyOn(ScrollTrigger, 'create');
 		const destroy = createHeroTimeline(refs.pinContainer, {
 			svgWrapper: refs.svgWrapper,
@@ -173,6 +149,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		const pinCall = createSpy.mock.calls.find((c) => c[0].pin !== undefined);
 		// GSAP is mocked here, so inspect the caption tween's target and opacity.
@@ -199,6 +176,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		const pinCall = createSpy.mock.calls.find((c) => c[0].pin !== undefined);
 		const tl = pinCall![0].animation as unknown as { fromTo: ReturnType<typeof vi.fn> };
@@ -220,6 +198,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 			onIntroComplete,
 		});
 		const pinCall = createSpy.mock.calls.find((c) => c[0].pin !== undefined);
@@ -260,7 +239,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 		try {
 			destroy = createHeroTimeline(refs.pinContainer, {
 				svgWrapper: refs.svgWrapper, heroTextContainer: refs.heroTextContainer,
-				heroDot: refs.heroDot, scrollPrompt: refs.scrollPrompt, onIntroComplete,
+				heroDot: refs.heroDot, scrollPrompt: refs.scrollPrompt, pinLength: '220%', onIntroComplete,
 			});
 			const vars = createSpy.mock.calls.find(call => call[0].pin)![0];
 			const state = (progress: number) => ({ progress, direction: 1 }) as ScrollTrigger;
@@ -284,6 +263,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		const pinCall = createSpy.mock.calls.find((c) => c[0].pin !== undefined);
 		const onUpdate = pinCall![0].onUpdate as (self: {
@@ -304,6 +284,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroTextContainer: refs.heroTextContainer,
 			heroDot: refs.heroDot,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		expect(createSpy).not.toHaveBeenCalled();
 		expect(() => destroy()).not.toThrow();
@@ -324,6 +305,7 @@ describe('motion/scrubs/createHeroTimeline', () => {
 			heroDot: refs.heroDot,
 			zoomDotOverlay,
 			scrollPrompt: refs.scrollPrompt,
+			pinLength: '450%',
 		});
 		destroy();
 

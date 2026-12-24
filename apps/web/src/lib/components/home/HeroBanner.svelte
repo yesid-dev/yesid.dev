@@ -1,17 +1,6 @@
 <!-- Scroll-driven metro intro with an in-place collapse and reversible replay. -->
 <script lang="ts">
-	import { onMount, onDestroy, tick, untrack, flushSync } from 'svelte';
-	import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
-	import {
-		initScrollTriggerConfig,
-		loadDrawSVG,
-		loadCustomEase,
-		ScrollTrigger,
-		gsap,
-	} from '@yesid/motion/utils/gsap';
-	import { createHeroTimeline } from '#lib/motion/scrubs/createHeroTimeline.ts';
-	import { isViewportAtMost } from '@yesid/motion/utils/device';
-	import { heroRewindEase } from '#lib/motion/utils/heroRewind.ts';
+	import { untrack } from 'svelte';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import type { HeroData } from '#lib/live/hero-data.ts';
 	import type { HeroContent, HeroAnimContent, ProjectSummary } from '#lib/types.ts';
@@ -21,6 +10,7 @@
 	import MetroNetwork from '#lib/motion/svg/MetroNetwork.svelte';
 	import HeroTextContent from './HeroTextContent.svelte';
 	import HeroTransitCard from './HeroTransitCard.svelte';
+	import { createHeroIntro } from './hero-intro.svelte.ts';
 	import { createHeroReading } from './hero-reading.svelte.ts';
 
 	const locale = getLocale();
@@ -46,9 +36,7 @@
 
 	let pinContainer: HTMLDivElement;
 	let svgWrapper: HTMLDivElement;
-	let zoomDotOverlay = $state<SVGSVGElement>();
 	let scrollPrompt: HTMLParagraphElement;
-	let scrollText: HTMLSpanElement;
 	let heroTextContainer: HTMLDivElement;
 
 	const scrollDownLabel = $derived(resolveLocale(heroAnimContent.scrollDown, locale));
@@ -64,6 +52,23 @@
 	const bookingLabel = $derived(resolveLocale(heroContent.ctaContact, locale));
 	const newTabLabel = ` ${resolveLocale(sitePageLabels.a11y.opensNewTab, locale)}`;
 	const regenerateLabel = $derived(resolveLocale(heroContent.refreshButton.label, locale));
+	const metroCaption = resolveLocale(sitePageLabels.ui.metroCaption, locale);
+
+	const sceneWords = $derived({
+		name: resolveLocale(heroContent.scene.name, locale),
+		open: resolveLocale(heroContent.scene.open, locale),
+		close: resolveLocale(heroContent.scene.close, locale),
+	});
+
+	const intro = createHeroIntro({
+		elements: () => ({
+			pinContainer,
+			svgWrapper,
+			heroTextContainer,
+			scrollPrompt,
+		}),
+		scrollDownLabel: () => scrollDownLabel,
+	});
 
 	const reading = createHeroReading({
 		initialData: untrack(() => INITIAL_HERO_DATA),
@@ -71,315 +76,17 @@
 		locale,
 	});
 
-	const sceneWords = $derived({
-		name: resolveLocale(heroContent.scene.name, locale),
-		open: resolveLocale(heroContent.scene.open, locale),
-		close: resolveLocale(heroContent.scene.close, locale),
-	});
-	let mounted = $state(false);
-	const reducedMotion = $derived(mounted && $prefersReducedMotion);
-	let stillOpen = $state(false);
-	let stillScene = $state<HTMLElement>();
 	const replayAriaLabel = $derived(
-		reducedMotion
-			? stillOpen
+		intro.reducedMotion
+			? intro.stillOpen
 				? sceneWords.close
 				: sceneWords.open
 			: resolveLocale(sitePageLabels.a11y.replayIntro, locale),
 	);
-	async function toggleStillScene(): Promise<void> {
-		stillOpen = !stillOpen;
-		await tick();
-		const target = stillOpen
-			? stillScene
-			: heroTextContainer.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]');
-		target?.scrollIntoView({ behavior: 'instant', block: 'center' });
-		target?.focus({ preventScroll: true });
-	}
-
-	const metroCaption = resolveLocale(sitePageLabels.ui.metroCaption, locale);
-
-	let cleanup: (() => void) | undefined;
-	let destroyed = false;
-	onDestroy(() => {
-		destroyed = true;
-		reading.destroy();
-		stopRewind();
-		cleanup?.();
-	});
-
-	let replayEnabled = $state(false);
-	let introCollapsed = $state(true);
-	let replayArming = false;
-	let restoreReplayFocus = false;
-
-	function setupIntroSync(): void {
-		if (destroyed) return;
-
-		const svg = pinContainer?.querySelector('[data-testid="metro-network"]');
-		if (!svg) return;
-
-		const heroDot = heroTextContainer.querySelector('.hero-dot') as SVGSVGElement;
-		initScrollTriggerConfig();
-
-		// The scroll instruction stays still throughout the intro.
-		scrollText.textContent = scrollDownLabel;
-
-		// Choose pin length once at mount; resizing across the breakpoint does not rebuild the timeline.
-		const isMobile = isViewportAtMost(1023);
-
-		const destroyHero = createHeroTimeline(pinContainer, {
-			svgWrapper,
-			heroTextContainer,
-			heroDot,
-			zoomDotOverlay,
-			scrollPrompt,
-			pinLength: isMobile ? '220%' : '450%',
-			// Refresh before rewind because a deferred refresh would restore scroll and cancel native smooth scrolling.
-			skipDeferredRefresh: true,
-			// Collapse synchronously on the next microtask before the browser paints an intermediate frame.
-			onIntroComplete: () => {
-				if (replayArming) return;
-				queueMicrotask(() => {
-					collapseIntroTrack();
-				});
-			},
-		});
-
-		cleanup = () => {
-			destroyHero();
-		};
-	}
-
-	let rewindFrame: number | undefined;
-	let rewindTrigger: ReturnType<typeof ScrollTrigger.getAll>[number] | undefined;
-	let finishRewind: (() => void) | undefined;
-	let refreshProgress: number | undefined;
-	function setRewindLayers(): void {
-		// Keep 3D layer promotion and will-change off so 100x+ zoom stays vector-sharp and avoids mobile texture stalls (#717).
-		gsap.set([heroTextContainer, svgWrapper], { force3D: false });
-		heroTextContainer.style.willChange = '';
-		svgWrapper.style.willChange = '';
-	}
-	function prepareRewindRefresh(): void {
-		if (!rewindTrigger?.animation) return;
-		refreshProgress = rewindTrigger.animation.progress();
-		// Global refresh reverts every pin, including disabled ones. Let it measure and restore ours too.
-		rewindTrigger.enable(false, false);
-	}
-	function restoreRewindRefresh(): void {
-		if (!rewindTrigger?.animation || refreshProgress === undefined) return;
-		rewindTrigger.disable(false);
-		rewindTrigger.animation.progress(refreshProgress);
-		setRewindLayers();
-		refreshProgress = undefined;
-	}
-	function stopRewind(): void {
-		ScrollTrigger.removeEventListener('refreshInit', prepareRewindRefresh);
-		ScrollTrigger.removeEventListener('refresh', restoreRewindRefresh);
-		refreshProgress = undefined;
-		if (rewindFrame !== undefined) cancelAnimationFrame(rewindFrame);
-		rewindFrame = undefined;
-		const trigger = rewindTrigger;
-		rewindTrigger = undefined;
-		if (trigger?.animation && !destroyed) {
-			// Match the document to the already-painted frame before handing control back to scrolling.
-			const paintedProgress = trigger.animation.progress();
-			const top = trigger.start + paintedProgress * (trigger.end - trigger.start);
-			jumpTo(top);
-			trigger.enable(false, false);
-			ScrollTrigger.update();
-			const scrub = trigger.getTween();
-			if (scrub) scrub.pause();
-			trigger.animation.progress(paintedProgress);
-		}
-		if (trigger) {
-			gsap.set([heroTextContainer, svgWrapper], { force3D: 'auto' });
-			heroTextContainer.style.willChange = '';
-			svgWrapper.style.willChange = '';
-		}
-		const finish = finishRewind;
-		finishRewind = undefined;
-		finish?.();
-	}
-
-	function scrollBackToTop(): Promise<void> {
-		stopRewind();
-		const trigger = ScrollTrigger.getAll().find((t) => t.trigger === pinContainer && Boolean(t.vars.pin));
-		if (!trigger?.animation) {
-			jumpTo(0);
-			return Promise.resolve();
-		}
-		const animation = trigger.animation;
-		// Touch scrubbing may still be catching up to the prepared end frame.
-		const scrub = trigger.getTween();
-		if (scrub) scrub.progress(1);
-		animation.progress(1);
-		rewindTrigger = trigger;
-		// Keep the pin's geometry, but avoid full-page scroll/layout work for every reverse frame.
-		trigger.disable(false);
-		ScrollTrigger.addEventListener('refreshInit', prepareRewindRefresh);
-		ScrollTrigger.addEventListener('refresh', restoreRewindRefresh);
-		setRewindLayers();
-		const startedAt = performance.now();
-		return new Promise((resolve) => {
-			finishRewind = resolve;
-			const frame = () => {
-				// A busy touch frame can deliver an old RAF timestamp. Use the current clock so the final handoff cannot lag behind it.
-				const elapsed = Math.min(1, (performance.now() - startedAt) / 2000);
-				animation.progress(1 - heroRewindEase(elapsed));
-				if (elapsed < 1) rewindFrame = requestAnimationFrame(frame);
-				else stopRewind();
-			};
-			rewindFrame = requestAnimationFrame(frame);
-		});
-	}
-
-	// Clear all intro inline styles so replay starts from the same CSS baseline as a fresh mount.
-	function clearIntroSceneStyles(): void {
-		const pieces = pinContainer.querySelectorAll(
-			'.metro-line, .metro-station, .metro-bg, .metro-label, .metro-caption',
-		);
-		const staggers = heroTextContainer.querySelectorAll('[data-hero-stagger]');
-		gsap.set(
-			[svgWrapper, scrollPrompt, heroTextContainer, ...Array.from(staggers), ...Array.from(pieces)],
-			{ clearProps: 'all' },
-		);
-		svgWrapper.style.transformOrigin = '';
-		svgWrapper.style.willChange = '';
-		heroTextContainer.style.transformOrigin = '';
-		heroTextContainer.style.willChange = '';
-		const heroDot = heroTextContainer.querySelector<SVGSVGElement>('.hero-dot');
-		if (heroDot) heroDot.style.opacity = '';
-		const berri = pinContainer.querySelector<SVGElement>('.metro-berri');
-		if (berri) berri.style.visibility = '';
-	}
-
-	// Collapse the track synchronously and subtract its removed height before paint so the hero never flashes or shifts.
-	function collapseIntroTrack(): void {
-		if (destroyed || introCollapsed) return;
-		const beforeHeight = document.documentElement.scrollHeight;
-		const beforeY = window.scrollY;
-		cleanup?.();
-		cleanup = undefined;
-		clearIntroSceneStyles();
-		flushSync(() => {
-			introCollapsed = true;
-		});
-		if (destroyed) return;
-		const delta = Math.max(0, beforeHeight - document.documentElement.scrollHeight);
-		jumpTo(Math.max(0, beforeY - delta));
-		ScrollTrigger.refresh();
-		if (restoreReplayFocus && document.activeElement === document.body) {
-			heroTextContainer
-				.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')
-				?.focus({ preventScroll: true });
-		}
-		restoreReplayFocus = false;
-	}
-
-	function jumpTo(top: number): void {
-		window.scrollTo({ top, behavior: 'auto' });
-	}
-
-	// Rebuild and correct the pin end before paint, then rewind; jumping directly to the end must not arm completion.
-	async function handleReplay(): Promise<void> {
-		if (destroyed || replayArming || !replayEnabled) return;
-		if (reducedMotion) {
-			await toggleStillScene();
-			return;
-		}
-		restoreReplayFocus =
-			document.activeElement === heroTextContainer.querySelector('[data-testid="hero-dot-replay"]');
-		replayArming = true;
-		try {
-			if (introCollapsed) {
-				// Preload plugins and fonts BEFORE mutating layout so no intermediate frame can paint.
-				await Promise.all([loadDrawSVG(), loadCustomEase(), document.fonts?.ready ?? Promise.resolve()]);
-				if (destroyed) return;
-				const beforeHeight = document.documentElement.scrollHeight;
-				const beforeY = window.scrollY;
-				// Shield the settled text across the class flip until the rebuilt timeline owns opacity.
-				heroTextContainer.style.opacity = '1';
-				flushSync(() => {
-					introCollapsed = false; // re-enlarge the track and mount the metro SVG synchronously
-				});
-				if (destroyed) return;
-				// Overshoot by one viewport so the first render cannot arm completion and collapse the rebuilt track.
-				jumpTo(
-					beforeY +
-						Math.max(0, document.documentElement.scrollHeight - beforeHeight) +
-						window.innerHeight,
-				);
-				setupIntroSync();
-				if (destroyed) return;
-				// Remove the shield before tween initialization so backward scrubbing restores CSS opacity instead of the shield.
-				heroTextContainer.style.opacity = '';
-				// Refresh materializes pin bounds and updates downstream triggers before the corrective jump.
-				ScrollTrigger.refresh();
-
-				const st = ScrollTrigger.getAll().find(
-					(t) => t.trigger === pinContainer && Boolean(t.vars.pin),
-				);
-				if (st) {
-					jumpTo(st.end + Math.max(0, beforeY - st.start));
-					ScrollTrigger.update();
-				}
-			}
-			await scrollBackToTop();
-		} finally {
-			replayArming = false;
-		}
-	}
-
-	$effect(() => {
-		if (!mounted) return;
-		const reduce = $prefersReducedMotion;
-		untrack(() => {
-			if (reduce) stopRewind();
-			if (stillOpen) {
-				stillOpen = false;
-				heroTextContainer
-					?.querySelector<HTMLButtonElement>('[data-testid="hero-dot-replay"]')
-					?.focus({ preventScroll: true });
-			}
-			if (reduce && !introCollapsed) queueMicrotask(collapseIntroTrack);
-		});
-	});
-
-	function onKeydownRewind(event: KeyboardEvent): void {
-		if (rewindFrame === undefined) return;
-		if (
-			event.key === 'PageDown' ||
-			event.key === 'PageUp' ||
-			event.key === 'ArrowDown' ||
-			event.key === 'ArrowUp' ||
-			event.key === ' ' ||
-			event.key === 'Home' ||
-			event.key === 'End'
-		) {
-			stopRewind();
-		}
-	}
-
-	onMount(() => {
-		mounted = true;
-		replayEnabled = true;
-		const stopLivePolling = reading.start();
-		window.addEventListener('wheel', stopRewind, { passive: true });
-		window.addEventListener('touchstart', stopRewind, { passive: true });
-		window.addEventListener('keydown', onKeydownRewind, { passive: true });
-		return () => {
-			stopLivePolling();
-			window.removeEventListener('wheel', stopRewind);
-			window.removeEventListener('touchstart', stopRewind);
-			window.removeEventListener('keydown', onKeydownRewind);
-		};
-	});
 </script>
 
 <section
-	class="hero-section-reserve relative {introCollapsed ? 'hero-intro-done' : ''}"
+	class="hero-section-reserve relative {intro.collapsed ? 'hero-intro-done' : ''}"
 	data-testid="hero-banner"
 >
 	<div
@@ -391,7 +98,7 @@
 			bind:this={svgWrapper}
 			class="hero-metro-wrapper absolute inset-0 flex items-center justify-center md:px-4 md:pr-20"
 		>
-			{#if !introCollapsed}
+			{#if !intro.collapsed}
 				<!-- Size the lamp against the pin viewport so track-height changes cannot rescale it. -->
 				<div class="hero-lamp" aria-hidden="true"></div>
 				<MetroNetwork svg={metroSvg} />
@@ -404,9 +111,8 @@
 			{/if}
 		</div>
 
-		{#if !introCollapsed}
+		{#if !intro.collapsed}
 			<svg
-				bind:this={zoomDotOverlay}
 				class="hero-zoom-dot"
 				width="100%"
 				height="100%"
@@ -431,11 +137,11 @@
 						{bookingLabel}
 						{bookingHref}
 						{newTabLabel}
-						{replayEnabled}
-						beaconSettled={introCollapsed}
+						replayEnabled={intro.replayEnabled}
+						beaconSettled={intro.collapsed}
 						{replayAriaLabel}
-						replayExpanded={reducedMotion ? stillOpen : undefined}
-						onReplay={handleReplay}
+						replayExpanded={intro.reducedMotion ? intro.stillOpen : undefined}
+						onReplay={intro.replay}
 					/>
 
 					<div class="hero-transit-slot" data-hero-stagger="4">
@@ -460,14 +166,13 @@
 			class="scroll-prompt pointer-events-none absolute left-0 w-full text-center font-mono font-black uppercase leading-[0.95] text-primary md:whitespace-nowrap md:leading-none"
 			style="--billboard-vw: {billboardVw}vw"
 		>
-			<span bind:this={scrollText}></span>
+			<span></span>
 		</p>
 	</div>
 
-	{#if reducedMotion && stillOpen}
+	{#if intro.reducedMotion && intro.stillOpen}
 		<section
 			id="metro-still-scene"
-			bind:this={stillScene}
 			tabindex="-1"
 			aria-label={sceneWords.name}
 			class="metro-still-scene mx-auto w-full max-w-5xl p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

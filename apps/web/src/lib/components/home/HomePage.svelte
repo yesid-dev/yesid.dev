@@ -89,14 +89,14 @@
 
 	let destroyFns: Array<() => void> = [];
 
-	/** Max scrollable distance for the current (post-pin-refresh) document. */
+	/** Max scrollable distance for the current document. */
 	function maxScroll(): number {
 		return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 	}
 
-	/** The pin ScrollTrigger if the hero intro is live (absent once collapsed). */
-	function findPinTrigger(): ReturnType<typeof ScrollTrigger.getAll>[number] | undefined {
-		return ScrollTrigger.getAll().find((t) => Boolean(t.vars.pin));
+	/** Whether a hero replay pin is currently active. */
+	function hasHeroPin(): boolean {
+		return ScrollTrigger.getAll().some((t) => Boolean(t.vars.pin));
 	}
 
 	onMount(() => {
@@ -108,13 +108,13 @@
 			let height = projects.getBoundingClientRect().height;
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			const observer = new ResizeObserver(() => {
-				if (!findPinTrigger()) return;
+				if (!hasHeroPin()) return;
 				const next = projects.getBoundingClientRect().height;
 				if (Math.abs(next - height) < 1) return;
 				height = next;
 				clearTimeout(timer);
 				timer = setTimeout(() => {
-					if (findPinTrigger()) ScrollTrigger.refresh();
+					if (hasHeroPin()) ScrollTrigger.refresh();
 				}, 150);
 			});
 			observer.observe(projects);
@@ -124,7 +124,7 @@
 			});
 		}
 
-		// Restore a scroll fraction after the hero pin refresh because locale and intro state change document height.
+		// Restore scroll position as a document-height fraction across locale switches.
 		destroyFns.push(
 			registerScrollContext({
 				capture: () => {
@@ -135,38 +135,14 @@
 						y: window.scrollY,
 					};
 				},
-				restore: async (snap) => {
-					const s = snap as { fraction?: number; y?: number } | null;
+				restore: (snap) => {
+					const s = snap as { fraction?: number } | null;
 					const fraction = Math.min(1, Math.max(0, s?.fraction ?? 0));
-
-					// The pin ScrollTrigger is built in a rAF after paint; poll a bounded number of
-					// frames, refresh to lock its geometry, then jump. A collapsed intro never builds
-					// one, so the poll times out fast and the jump uses the short collapsed height.
-					await waitForPinOrTimeout(30);
-					const pin = findPinTrigger();
-					if (pin) ScrollTrigger.refresh();
-
 					instantScrollTo(Math.round(fraction * maxScroll()));
 				},
 			}),
 		);
 	});
-
-	/** Resolve once the pin ScrollTrigger exists, or after `maxFrames` rAFs. */
-	function waitForPinOrTimeout(maxFrames: number): Promise<void> {
-		return new Promise((resolve) => {
-			let frames = 0;
-			const tick = () => {
-				if (findPinTrigger() || frames >= maxFrames) {
-					resolve();
-					return;
-				}
-				frames++;
-				requestAnimationFrame(tick);
-			};
-			requestAnimationFrame(tick);
-		});
-	}
 
 	onDestroy(() => {
 		destroyFns.forEach((fn) => fn());

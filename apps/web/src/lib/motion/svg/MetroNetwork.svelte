@@ -6,18 +6,16 @@
 	interface Props {
 		svg: string;
 		still?: boolean;
-		containerEl?: HTMLDivElement;
-		svgEl?: SVGSVGElement;
 	}
 
-	let { svg, still = false, containerEl = $bindable(), svgEl = $bindable() }: Props = $props();
+	let { svg, still = false }: Props = $props();
+	let containerEl: HTMLDivElement | undefined;
 
 	onMount(() => {
 		if (!containerEl) return;
 
 		const found = containerEl.querySelector('svg');
 		if (!found) return;
-		svgEl = found;
 
 		found.setAttribute('class', 'h-full w-full');
 		found.setAttribute('aria-hidden', 'true');
