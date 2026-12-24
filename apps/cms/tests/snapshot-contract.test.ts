@@ -6,14 +6,6 @@ const CMS_ROOT = resolve(import.meta.dir, '..');
 const FETCHERS_DIR = join(CMS_ROOT, 'scripts', 'lib', 'fetchers');
 const SNAPSHOT_DIR = join(CMS_ROOT, 'directus', 'snapshot');
 
-const ASSET_REGISTRY_COLLECTIONS = [
-	'asset_records',
-	'asset_records_translations',
-	'asset_versions',
-	'asset_usages',
-	'asset_releases',
-] as const;
-
 function fetcherSources(): { name: string; source: string }[] {
 	return readdirSync(FETCHERS_DIR)
 		.filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
@@ -39,15 +31,6 @@ describe('fetcher collection literals exist in the snapshot', () => {
 		const collectionsDir = join(SNAPSHOT_DIR, 'collections');
 		const missing = [...literals].filter((c) => !existsSync(join(collectionsDir, `${c}.json`)));
 		expect(missing).toEqual([]);
-	});
-});
-
-describe('asset registry snapshot collections', () => {
-	it('retains all five asset registry collection snapshots', () => {
-		for (const collection of ASSET_REGISTRY_COLLECTIONS) {
-			const path = join(SNAPSHOT_DIR, 'collections', `${collection}.json`);
-			expect(existsSync(path), collection).toBe(true);
-		}
 	});
 });
 
@@ -173,5 +156,15 @@ describe('published blog snapshot contracts', () => {
 				_and: [{ show_on_site: { _neq: true } }],
 			});
 		}
+	});
+});
+
+describe('permissions', () => {
+	it('grant access only to collections that exist', () => {
+		const permissions = JSON.parse(readFileSync(join(CMS_ROOT, 'directus/collections/permissions.json'), 'utf8')) as Array<{ collection: string }>;
+		const missing = [...new Set(permissions.map((row) => row.collection))].filter(
+			(collection) => !collection.startsWith('directus_') && !existsSync(join(SNAPSHOT_DIR, 'collections', `${collection}.json`)),
+		);
+		expect(missing).toEqual([]);
 	});
 });

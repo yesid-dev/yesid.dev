@@ -30,7 +30,6 @@ Thumbs.db
 /apps/web/src/lib/content/.cms-cache.json
 /apps/web/.cache/cms-media/
 /apps/web/static/images/cms/
-/apps/cms/.asset-audit/
 
 # Local agent tooling
 AGENTS.local.md

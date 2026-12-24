@@ -21,41 +21,6 @@ type Perm = {
 	_syncId?: string;
 };
 
-const ASSET_REGISTRY_COLLECTIONS = [
-	'asset_records',
-	'asset_records_translations',
-	'asset_versions',
-	'asset_usages',
-	'asset_releases',
-] as const;
-
-const EXPECTED_HUMAN_EDITOR_ASSET_GRANTS: ReadonlyArray<[string, string, boolean]> = [
-	['asset_records', 'create', false],
-	['asset_records', 'read', false],
-	['asset_records', 'update', true],
-	['asset_records_translations', 'create', false],
-	['asset_records_translations', 'read', false],
-	['asset_records_translations', 'update', true],
-	['asset_releases', 'read', false],
-	['asset_usages', 'read', false],
-	['asset_versions', 'create', false],
-	['asset_versions', 'read', false],
-	['asset_versions', 'update', true],
-];
-
-const EXPECTED_ASSET_BOOKMARKS: ReadonlyArray<[string, string]> = [
-	['asset_records', 'By owner'],
-	['asset_records', 'Code-owned'],
-	['asset_records', 'Live'],
-	['asset_records', 'Needs attention'],
-	['asset_records', 'OG assets'],
-	['asset_records', 'Superseded'],
-	['asset_records', 'Unused or orphaned'],
-	['asset_releases', 'Failed'],
-	['asset_releases', 'Rollbacks'],
-	['asset_versions', 'Ready to promote'],
-];
-
 const IMPACT_PROOF_PERMISSION_IDS = [
 	'he-services-impact-proof-read',
 	'he-services-impact-proof-update',
@@ -96,48 +61,6 @@ describe('Editor role wiring', () => {
 		for (const id of ['content', 'files', 'insights', 'deployments', 'settings']) {
 			expect(byId[id]).toBe(true);
 		}
-	});
-
-	it('retains the 11 live Human Editor asset-registry grants with row-filtered updates only', () => {
-		const byKey = (a: readonly [string, string, boolean], b: readonly [string, string, boolean]) =>
-			a[0] === b[0] ? (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0) : a[0] < b[0] ? -1 : 1;
-		const actual = (permissions as Perm[])
-			.filter((row) => (ASSET_REGISTRY_COLLECTIONS as readonly string[]).includes(row.collection))
-			.map((row) => [
-				row.collection,
-				row.action,
-				row.permissions !== null && row.permissions !== undefined,
-			] as const)
-			.sort(byKey);
-
-		for (const row of (permissions as Perm[]).filter((r) =>
-			(ASSET_REGISTRY_COLLECTIONS as readonly string[]).includes(r.collection),
-		)) {
-			expect(row.policy).toBe('_sync_human_editor_policy');
-			expect(Array.isArray(row.fields) && row.fields.length > 0).toBe(true);
-		}
-		expect(actual).toEqual([...EXPECTED_HUMAN_EDITOR_ASSET_GRANTS].sort(byKey));
-	});
-
-	it('retains the 10 role-scoped asset-registry editor bookmarks without per-user fields', () => {
-		const managedRows = (
-			presets as Array<{
-				_syncId: string;
-				role: string | null;
-				user?: unknown;
-				collection: string;
-				bookmark: string | null;
-			}>
-		).filter((row) => (ASSET_REGISTRY_COLLECTIONS as readonly string[]).includes(row.collection));
-
-		for (const row of managedRows) {
-			expect(Object.hasOwn(row, 'user'), row.bookmark ?? row.collection).toBe(false);
-			expect(row.role).toBe('_sync_editor_role');
-		}
-		const actual = managedRows
-			.map((row) => [row.collection, row.bookmark ?? ''] as const)
-			.sort((a, b) => `${a[0]}\0${a[1]}`.localeCompare(`${b[0]}\0${b[1]}`));
-		expect(actual).toEqual([...EXPECTED_ASSET_BOOKMARKS]);
 	});
 
 	it('gives every permission and preset a distinct, non-empty sync identity', () => {
