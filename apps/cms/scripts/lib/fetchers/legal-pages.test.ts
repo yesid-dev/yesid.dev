@@ -8,7 +8,7 @@ const doc = (text: string): BlockEditorDoc => ({
 	blocks: [{ id: 'b1', type: 'paragraph', data: { text } }],
 });
 
-describe('toLegalPage (OPS1)', () => {
+describe('toLegalPage', () => {
 	it('recomposes slug, per-locale title, and per-locale body', () => {
 		const out = toLegalPage({
 			id: 'privacy',

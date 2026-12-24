@@ -59,10 +59,6 @@ describe('manifestoContent', () => {
 		}
 	});
 
-	// ── GO2-T8-UNSKIP ──────────────────────────────────────────────────────
-	// Post-consolidation baseline (GO-2 Track 3, T8 step 8b). SKIPPED until
-	// the orchestrator's Gate A CMS apply + regen lands. T8 unskip step:
-
 	it('has non-empty edge decoration text', () => {
 		expect(manifestoContent.edgeLeft.sectionNumber.en.length).toBeGreaterThan(0);
 		expect(manifestoContent.edgeLeft.sectionName.en.length).toBeGreaterThan(0);

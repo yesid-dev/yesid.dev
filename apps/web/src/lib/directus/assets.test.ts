@@ -106,7 +106,7 @@ describe('mirrored media assets', () => {
 	});
 });
 
-describe('assetImage (responsive variants: consolidation-deploy-honesty)', () => {
+describe('assetImage responsive variants', () => {
 	const UUID = '6048a712-de42-4cca-ab51-6f92d64685c2';
 	const MIRRORED_PATH = '/images/work/yesid-dev-home.png';
 	const withVariants = createAssets('https://cms.yesid.dev', {
