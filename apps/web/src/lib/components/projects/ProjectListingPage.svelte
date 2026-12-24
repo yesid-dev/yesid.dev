@@ -46,15 +46,7 @@
 	const emptyStateText = $derived(
 		projects.length === 0
 			? resolveLocale(projectsPage.emptyStateNoPosts, locale)
-			: resolveLocale(projectsPage.emptyState, locale) ||
-					resolveLocale(
-						{
-							en: 'No projects match the selected filters.',
-							fr: 'Aucun projet ne correspond aux filtres choisis.',
-							es: 'Ningún proyecto coincide con los filtros elegidos.',
-						},
-						locale,
-					),
+			: resolveLocale(projectsPage.emptyState, locale),
 	);
 
 	// Persist the locale-free search string; URL filters travel through the language switch.

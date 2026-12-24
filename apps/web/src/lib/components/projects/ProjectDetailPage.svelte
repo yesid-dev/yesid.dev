@@ -12,12 +12,12 @@
 <script lang="ts">
 	import '#lib/styles/article-body.css';
 	import type { BlockEditorDoc, Project, Service } from '#lib/types.ts';
-	import { resolveLocale } from '#lib/utils/locale.ts';
+	import { resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { siteLabels } from '#lib/content/site-labels.ts';
 	import CtaBand from '#lib/components/shared/CtaBand.svelte';
-	import { localeCopy } from '#lib/locales/index.ts';
 	import {
 		CollapsibleSection,
 		SectionIcon,
@@ -324,7 +324,7 @@
 							<ProjectProofLinks {project} />
 						{/snippet}
 						{#snippet controls()}
-							<SectionsToggle copy={localeCopy[locale].sections} activeEffect="none" />
+							<SectionsToggle copy={resolveLabels(sitePageLabels.ui.sections, locale)} activeEffect="none" />
 						{/snippet}
 					</ArticleHeader>
 				{/snippet}

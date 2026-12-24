@@ -5,7 +5,6 @@
 	import { isProjectProofHref } from '#lib/utils/high-intent-links.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
-	import { localeCopy } from '#lib/locales/index.ts';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { SectionIcon } from '@yesid/ui/brand';
 	import Globe from '@lucide/svelte/icons/globe';
@@ -18,7 +17,7 @@
 	const githubLabel = resolveLocale(glanceChrome.githubLabel, locale);
 	const docsLabel = resolveLocale(glanceChrome.docsLabel, locale);
 	const repoPrivateLabel = resolveLocale(glanceChrome.repoPrivateLabel, locale);
-	const progressLabel = localeCopy[locale].projects.workInProgress;
+	const progressLabel = resolveLocale(sitePageLabels.projectsCard.workInProgress, locale);
 
 	let { project }: { project: ProjectSummary } = $props();
 

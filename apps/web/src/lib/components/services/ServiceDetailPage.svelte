@@ -9,7 +9,8 @@
 	import '#lib/styles/article-body.css';
 	import { createReadingSurface } from '#lib/state/reading-surface.svelte.ts';
 	import type { Service, ProjectSummary } from '#lib/types.ts';
-	import { resolveLocale } from '#lib/utils/locale.ts';
+	import { resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { splitLeadSentence, toTextBlocks } from '#lib/utils/text-blocks.ts';
@@ -33,7 +34,6 @@
 	} from '@yesid/ui/brand';
 	import { DetailFrame, PageSection, PageSections } from '@yesid/ui/layout';
 	import CtaBand from '#lib/components/shared/CtaBand.svelte';
-	import { localeCopy } from '#lib/locales/index.ts';
 	import TitleWithDot from '#lib/components/shared/TitleWithDot.svelte';
 
 	const locale = getLocale();
@@ -306,7 +306,7 @@
 					<p class="detail-description">{description}</p>
 
 					<div class="sections-slot">
-						<SectionsToggle copy={localeCopy[locale].sections} activeEffect="none" />
+						<SectionsToggle copy={resolveLabels(sitePageLabels.ui.sections, locale)} activeEffect="none" />
 					</div>
 				</header>
 			</div>

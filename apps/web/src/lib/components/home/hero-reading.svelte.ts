@@ -8,7 +8,6 @@ import { fillTemplate } from '#lib/utils/labels.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import { intl } from '#lib/utils/locale-context.ts';
 import type { ReadingState } from './HeroTransitCard.svelte';
-import { homeLabels } from './home-labels.ts';
 
 export interface HeroReadingOptions {
 	readonly initialData: HeroData;
@@ -60,9 +59,9 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 		if (!citiesLive || !citiesTotal || citiesTotal <= 1) return null;
 		const fmt = intl.number(locale);
 		if (citiesLive >= citiesTotal) {
-			return fillTemplate(words(homeLabels.transit.networksAll), { n: fmt.format(citiesTotal) });
+			return fillTemplate(words(t.networksAll), { n: fmt.format(citiesTotal) });
 		}
-		return fillTemplate(words(homeLabels.transit.networksPartial), {
+		return fillTemplate(words(t.networksPartial), {
 			live: fmt.format(citiesLive),
 			total: fmt.format(citiesTotal),
 		});
@@ -84,9 +83,9 @@ export function createHeroReading({ initialData, heroContent, locale }: HeroRead
 			};
 		}
 		if (readingState === 'held') return { text: fillTemplate(words(t.stateHeld), { age }) };
-		if (readingState === 'failure') return { text: resolveLocale(heroContent.sqlPanel.failure, locale) };
+		if (readingState === 'failure') return { text: resolveLocale(heroContent.reading.failure, locale) };
 		return {
-			text: `${resolveLocale(heroContent.sqlPanel.liveLabel, locale)}. ${resolveLocale(heroContent.refreshButton.helper, locale)}`,
+			text: `${resolveLocale(heroContent.reading.demo, locale)}. ${resolveLocale(heroContent.refreshButton.helper, locale)}`,
 		};
 	});
 

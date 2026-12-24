@@ -26,7 +26,6 @@ export const load = (({ route, params, url }, content: ContentCatalog = defaultC
 		href: `/services/${service.id}`,
 		label: service.title,
 		iconKey: service.svg || undefined,
-		priority: 1 as const,
 	}));
 	const availableProjects = [...content.projects.available(locale)].sort(
 		(a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)),
@@ -37,7 +36,6 @@ export const load = (({ route, params, url }, content: ContentCatalog = defaultC
 			href: `/projects/${project.slug}`,
 			label: project.title,
 			iconSrc: clientFaviconUrl(project.liveUrl),
-			priority: 1 as const,
 		}));
 	const menuOwnProjects = availableProjects
 		.filter((project) => project.kind !== 'client')
@@ -45,7 +43,6 @@ export const load = (({ route, params, url }, content: ContentCatalog = defaultC
 			href: `/projects/${project.slug}`,
 			label: project.title,
 			iconKey: 'own-project',
-			priority: 1 as const,
 		}));
 	return {
 		headerLinks: content.nav.byPlacement('header'),

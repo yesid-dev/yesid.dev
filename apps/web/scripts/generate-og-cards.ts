@@ -8,8 +8,9 @@
  * EN keeps the legacy no-suffix filename (services/<id>.png, routes/<route>.png);
  * fr + es land at the .<locale>.png sibling the locale-aware resolver reaches for.
  *
- * The copy below is explicit and reviewable: this script does not import CMS
- * copy. Titles and support lines reuse approved site wording where it exists.
+ * Titles and support lines are written below and reuse approved site wording.
+ * The invitation on each card comes from the CMS labels, so generate the content
+ * first: `bun run content:fixture` in the repository root.
  *
  *   bun scripts/generate-og-cards.ts                 # writes into static/og
  *   bun scripts/generate-og-cards.ts --out <dir>     # mockup run
@@ -23,7 +24,8 @@ import { dirname, resolve } from 'node:path';
 import sharp from 'sharp';
 import { escapeXml, OG_CARD_WIDTH, type OgCard, type OgCardArt } from '../src/lib/og/card';
 import { createOgCardRenderer } from '../src/lib/og/render';
-import { SHARE_CTA, type ShareCta, type ShareLocale } from '../src/lib/og/share-copy';
+import { shareCta } from '../src/lib/og/share-copy';
+import type { Locale } from '../src/lib/types';
 
 const WEB_ROOT = resolve(import.meta.dirname, '..');
 const REPO_ROOT = resolve(WEB_ROOT, '../..');
@@ -35,7 +37,7 @@ const OUT_DIR =
 const BUDGET_BYTES = 150_000;
 const { muted: MUTED, accent: ORANGE, accentText: YELLOW } = OG_PALETTE;
 
-const LOCALES: readonly ShareLocale[] = ['en', 'fr', 'es'];
+const LOCALES: readonly Locale[] = ['en', 'fr', 'es'];
 const LOCALE_EQ_ARG = process.argv.find((arg) => arg.startsWith('--locale='));
 const LOCALE_FLAG = process.argv.indexOf('--locale');
 const requestedLocale =
@@ -44,9 +46,9 @@ const requestedLocale =
 if (requestedLocale && !(LOCALES as readonly string[]).includes(requestedLocale)) {
 	throw new Error(`unsupported locale: ${requestedLocale}`);
 }
-const SELECTED_LOCALES: readonly ShareLocale[] = requestedLocale ? [requestedLocale as ShareLocale] : LOCALES;
+const SELECTED_LOCALES: readonly Locale[] = requestedLocale ? [requestedLocale as Locale] : LOCALES;
 /** EN keeps the legacy no-suffix path; fr/es get a .<locale> suffix. */
-const suffix = (locale: ShareLocale) => (locale === 'en' ? '' : `.${locale}`);
+const suffix = (locale: Locale) => (locale === 'en' ? '' : `.${locale}`);
 
 const renderer = createOgCardRenderer(ogFontFiles);
 
@@ -98,7 +100,7 @@ function serviceListArt(rows: readonly string[]): OgCardArt {
 
 // --- Trilingual card copy --------------------------------------------------
 
-type L = Record<ShareLocale, string>;
+type L = Record<Locale, string>;
 
 const SERVICES: ReadonlyArray<{ id: string; icon: string; title: L; subtitle: L }> = [
 	{
@@ -157,7 +159,7 @@ const SERVICES: ReadonlyArray<{ id: string; icon: string; title: L; subtitle: L 
 
 const SERVICE_EYEBROW: L = { en: 'SERVICE · MONTRÉAL', fr: 'SERVICE · MONTRÉAL', es: 'SERVICIO · MONTREAL' };
 
-const SERVICE_LIST: Record<ShareLocale, readonly string[]> = {
+const SERVICE_LIST: Record<Locale, readonly string[]> = {
 	en: ['WEBSITES & STORES', 'AUTOMATION & AI', 'REPORTS & DASHBOARDS', 'SOFTWARE & DATABASES'],
 	fr: ['SITES WEB ET BOUTIQUES', 'AUTOMATISATION ET IA', 'RAPPORTS ET TABLEAUX', 'LOGICIELS ET BASES'],
 	es: ['SITIOS WEB Y TIENDAS', 'AUTOMATIZACIÓN E IA', 'REPORTES Y TABLEROS', 'SOFTWARE Y BASES'],
@@ -220,11 +222,6 @@ const HOME = {
 
 // --- Cards -----------------------------------------------------------------
 
-const cta = (share: ShareCta, locale: ShareLocale): Pick<OgCard, 'cta' | 'ctaTone'> => ({
-	cta: share.label[locale],
-	ctaTone: share.tone,
-});
-
 async function buildCards(): Promise<Record<string, OgCard>> {
 	const cards: Record<string, OgCard> = {};
 
@@ -237,7 +234,7 @@ async function buildCards(): Promise<Record<string, OgCard>> {
 				title: service.title[locale],
 				subtitle: service.subtitle[locale],
 				art: serviceArt(service.icon),
-				...cta(SHARE_CTA.service, locale),
+				...shareCta('service', locale),
 			};
 		}
 
@@ -245,21 +242,21 @@ async function buildCards(): Promise<Record<string, OgCard>> {
 			eyebrow: ROUTES.services.eyebrow[locale],
 			title: ROUTES.services.title[locale],
 			art: serviceListArt(SERVICE_LIST[locale]),
-			...cta(SHARE_CTA.services, locale),
+			...shareCta('services', locale),
 		};
 
 		cards[`routes/contact${sfx}.png`] = {
 			eyebrow: ROUTES.contact.eyebrow[locale],
 			title: ROUTES.contact.title[locale],
 			subtitle: ROUTES.contact.subtitle[locale],
-			...cta(SHARE_CTA.contact, locale),
+			...shareCta('contact', locale),
 		};
 
 		cards[`routes/about${sfx}.png`] = {
 			eyebrow: ROUTES.about.eyebrow[locale],
 			title: 'Yesid',
 			subtitle: ROUTES.about.subtitle[locale],
-			...cta(SHARE_CTA.about, locale),
+			...shareCta('about', locale),
 		};
 
 		cards[`routes/projects${sfx}.png`] = {
@@ -267,14 +264,14 @@ async function buildCards(): Promise<Record<string, OgCard>> {
 			title: ROUTES.projects.title[locale],
 			subtitle: ROUTES.projects.subtitle[locale],
 			art: blueprintArt(),
-			...cta(SHARE_CTA.projects, locale),
+			...shareCta('projects', locale),
 		};
 
 		cards[`default.${locale}.png`] = {
 			eyebrow: HOME.eyebrow[locale],
 			title: HOME.title[locale],
 			subtitle: HOME.subtitle[locale],
-			...cta(SHARE_CTA.home, locale),
+			...shareCta('home', locale),
 		};
 	}
 

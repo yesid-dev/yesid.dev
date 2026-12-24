@@ -88,14 +88,14 @@ export function validateSeoDescriptions(data: ExportData): void {
 export function validateLiveExport(data: ExportData): void {
 	validateLegalTruth(data);
 	validateSeoDescriptions(data);
-	validateDemoFeedDisclosure(data);
+	validateDemoDisclosure(data);
 }
 
-/** cafc9f02 HeroMetrics: demo dashboard copy must not claim a live STM feed. */
-export const demoFeedDisclosures = { en: 'DEMO · STM-STYLE', fr: 'DÉMO · STYLE STM' } as const;
+/** The words beside the hero's example figures. They must never pass for a live reading. */
+export const demoDisclosures = { en: 'Simulated data', fr: 'Données simulées', es: 'Datos simulados' } as const;
 
-export function validateDemoFeedDisclosure(data: ExportData): void {
-	for (const locale of ['en', 'fr'] as const) {
-		requireTruth(data.siteLabels?.heroDashboard?.vehiclesSub[locale] === demoFeedDisclosures[locale], locale + ' demo-feed disclosure');
+export function validateDemoDisclosure(data: ExportData): void {
+	for (const locale of ['en', 'fr', 'es'] as const) {
+		requireTruth(data.hero?.reading.demo[locale] === demoDisclosures[locale], locale + ' demo disclosure');
 	}
 }

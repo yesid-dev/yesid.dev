@@ -15,7 +15,7 @@ const DEFAULT_SOURCE = resolve(import.meta.dir, '../../web/src/lib/content/.cms-
 type JsonObject = Record<string, unknown>;
 const isObject = (value: unknown): value is JsonObject =>
 	value !== null && typeof value === 'object' && !Array.isArray(value);
-const PROSE = /^(text|title|heading|subheading|description|defaultDescription|excerpt|oneLiner|quote|caption|intro|subtitle|summary|content|body|helper|helperLive)$/;
+const PROSE = /^(text|title|heading|subheading|description|defaultDescription|excerpt|oneLiner|quote|caption|intro|subtitle|summary|content|body|helper)$/;
 const IDENTITY = /^(id|slug|translationKey|lang|path|href|url|relatedProjects|relatedServices|stack|tags)$/;
 const LOCALE = /^(en|es|fr)$/;
 const UUID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;

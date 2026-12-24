@@ -26,7 +26,6 @@ const ContactFormTerminalSchema = z.object({
 	command: z.string(),
 	/** Screen-reader-only form heading. */
 	heading: LocalizedStringSchema,
-	commandOutput: LocalizedStringSchema,
 	requiredGuidance: LocalizedStringSchema,
 	noScript: LocalizedStringSchema,
 	fields: z.object({
@@ -48,14 +47,11 @@ const ContactValidationSchema = z.object({
 const ContactSuccessSchema = z.object({
 	/** First success line, for example "~ $ send --message". */
 	command: LocalizedStringSchema,
-	validating: LocalizedStringSchema,
 	sending: LocalizedStringSchema,
 	sent: LocalizedStringSchema,
 	responseTime: LocalizedStringSchema,
 	meanwhile: LocalizedStringSchema,
 	resetLabel: LocalizedStringSchema,
-	/** Used as the OK suffix in the field-status message. */
-	fieldOk: LocalizedStringSchema,
 	workLinkLabel: LocalizedStringSchema,
 	blogLinkLabel: LocalizedStringSchema,
 });
@@ -68,7 +64,6 @@ const ContactSocialLinkSchema = z.object({
 
 export const ContactContentSchema = z.object({
 	pageTitle: LocalizedStringSchema,
-	stationLabel: LocalizedStringSchema,
 	sendErrorMessage: LocalizedStringSchema,
 	infoTerminal: ContactInfoTerminalSchema,
 	formTerminal: ContactFormTerminalSchema,

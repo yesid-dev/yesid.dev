@@ -11,7 +11,7 @@
     "group": null,
     "hidden": false,
     "interface": "group-detail",
-    "note": "Button and helper line under the SQL panel.",
+    "note": "Button and line under the example figures.",
     "options": {
       "start": "open",
       "headerColor": "#E07800"

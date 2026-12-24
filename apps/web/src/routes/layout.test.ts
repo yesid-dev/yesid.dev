@@ -19,7 +19,7 @@ const fakeSeo: PageSeo = {
 };
 
 const fakeHeaderLinks: readonly NavLink[] = [
-	{ label: { en: 'Work' }, href: '/projects', priority: 1 },
+	{ label: { en: 'Work' }, href: '/projects' },
 ];
 
 const fakeErrorPage: ErrorPageContent = {

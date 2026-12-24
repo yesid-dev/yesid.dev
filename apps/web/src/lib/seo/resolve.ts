@@ -9,7 +9,7 @@ import { asset, assetImage } from '#lib/directus/assets.ts';
 import { BLOG_TRANSLATION_LOCALES, findBlogTranslationVariants } from '#lib/blog/translations.ts';
 import { ogImagePath } from '#lib/og/og-path.ts';
 import { projectCopy } from '#lib/og/project-copy.ts';
-import { SHARE_CTA, withShareCta } from '#lib/og/share-copy.ts';
+import { shareInvitation, withShareCta } from '#lib/og/share-copy.ts';
 import type {
 	Locale,
 	LocalizedString,
@@ -306,7 +306,7 @@ export function blogSlugSeoFactory(args: FactoryArgs): PageSeo {
 		}),
 	) as Partial<Record<Locale, string>>;
 	const description = fitDescriptionForSeo(
-		{ en: withShareCta(post.seoDescription ?? post.excerpt, SHARE_CTA.blog.label[post.lang]) },
+		{ en: withShareCta(post.seoDescription ?? post.excerpt, shareInvitation('blog', post.lang)) },
 		siteSeoDefaults.defaultDescription,
 	);
 	const coverSource = post.coverImage ? assetImage(post.coverImage, 'og-1200') : undefined;

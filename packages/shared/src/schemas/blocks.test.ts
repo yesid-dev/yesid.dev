@@ -17,28 +17,11 @@ const ls = (en: string) => ({ en });
 
 describe('HeroContentSchema', () => {
 	const valid = {
-		headline: { line1: ls('Hello'), line2: ls('World'), ariaSuffix: ls('suffix') },
-		subheadline: ls('sub'),
-		subtitle: ls('sub2'),
-		ctaWork: ls('Work'),
 		ctaContact: ls('Contact'),
 		opening: { sentence: ls('Offer'), lead: ls('Lead'), ctaProject: ls('Project') },
-		ctaWorkHref: '/projects',
 		scene: { name: ls('scene'), open: ls('open'), close: ls('close') },
-		sqlPanel: {
-			held: ls('held'), failure: ls('failure'),
-			prompt: ls('SELECT'),
-			liveLabel: ls('live'),
-			liveBadge: ls('liveBadge'),
-			columns: {
-				route: ls('Route'),
-				avgDelayS: ls('Avg'),
-				vehicles: ls('Vehicles'),
-			},
-			metaTemplate: ls('{n} rows'),
-			stamps: { demo: ls('demo'), refreshed: ls('fresh'), liveTemplate: ls('{seconds}s ago') },
-		},
-		refreshButton: { label: ls('Refresh'), helper: ls('helper'), helperLive: ls('helperLive') },
+		reading: { failure: ls('failure'), demo: ls('demo') },
+		refreshButton: { label: ls('Refresh'), helper: ls('helper') },
 		heroAnim: { scrollDown: ls('scroll') },
 	};
 
@@ -47,7 +30,7 @@ describe('HeroContentSchema', () => {
 	});
 
 	it('rejects missing required field', () => {
-		const { subtitle: _omit, ...bad } = valid;
+		const { opening: _omit, ...bad } = valid;
 		expect(() => HeroContentSchema.parse(bad)).toThrow();
 	});
 });
@@ -84,7 +67,7 @@ describe('ManifestoContentSchema', () => {
 			version: ls('v1'), scrollHint: ls('Scroll'),
 		},
 		transit: {
-			arrivalLabel: ls('Arriving'), platformBadge: ls('P1'), directionBadge: ls('North'),
+			platformBadge: ls('P1'), directionBadge: ls('North'),
 		},
 		ticks: ['a', 'b'],
 		hiddenTransitLines: [{ name: ls('Green'), color: '#00ff00' }],

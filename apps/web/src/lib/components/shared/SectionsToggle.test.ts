@@ -1,14 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
-import { localeCopy } from '#lib/locales/index.ts';
+import { sitePageLabels } from '#lib/content/site-page-labels.ts';
+import { resolveLabels } from '#lib/utils/locale.ts';
 import Fixture from './_sections-fixture.svelte';
 
 afterEach(() => { cleanup(); localStorage.clear(); delete document.documentElement.dataset.sectionsChoice; });
 
 describe('SectionsToggle', () => {
-	it.each(['en', 'fr', 'es'] as const)('uses local %s copy and collapses mixed state', async (locale) => {
-		const copy = localeCopy[locale].sections;
+	it.each(['en', 'fr', 'es'] as const)('uses the %s words and collapses mixed state', async (locale) => {
+		const copy = resolveLabels(sitePageLabels.ui.sections, locale);
 		render(Fixture, { context: new Map([[Symbol.for('@yesid/ui/locale'), () => locale]]) });
 		flushSync();
 		const button = screen.getByTestId('sections-toggle');

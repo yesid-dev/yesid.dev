@@ -11,7 +11,7 @@
     "group": "grp_sql",
     "hidden": false,
     "interface": "input",
-    "note": "Badge while the panel shows simulated data, for example DEMO.",
+    "note": "Says that the example figures are not real. The build fails when this text changes, so nobody mistakes them for live data.",
     "options": null,
     "readonly": false,
     "required": false,

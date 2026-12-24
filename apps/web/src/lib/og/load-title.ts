@@ -2,12 +2,11 @@ import type { ContentCatalog } from '#lib/catalog/index.ts';
 import type { Locale } from '#lib/types.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import type { OgCard } from './card';
-import { SHARE_CTA } from './share-copy';
+import { sitePageLabels } from '#lib/content/site-page-labels.ts';
+import { shareCta } from './share-copy';
 import { projectCopy } from './project-copy';
 
 export type OgType = 'blog' | 'project';
-
-const PROJECT_EYEBROW: Record<Locale, string> = { en: 'PROJECT', fr: 'PROJET', es: 'PROYECTO' };
 
 /**
  * The share card copy of an available post or project, or undefined when there is none.
@@ -18,10 +17,9 @@ export function loadOgCard(type: OgType, slug: string, locale: Locale, content: 
 		const post = content.blog.find(slug);
 		if (!post) return undefined;
 		return {
-			eyebrow: 'BLOG',
+			eyebrow: resolveLocale(sitePageLabels.pages.blogEdgeTitle, post.lang).toLocaleUpperCase(post.lang),
 			title: requireTitle(post.title, type, slug, post.lang),
-			cta: SHARE_CTA.blog.label[post.lang],
-			ctaTone: SHARE_CTA.blog.tone,
+			...shareCta('blog', post.lang),
 		};
 	}
 
@@ -29,11 +27,10 @@ export function loadOgCard(type: OgType, slug: string, locale: Locale, content: 
 	if (!project) return undefined;
 	const { line: subtitle } = projectCopy(project, locale, content.meta.siteSeoDefaults().defaultDescription);
 	return {
-		eyebrow: PROJECT_EYEBROW[locale],
+		eyebrow: resolveLocale(sitePageLabels.shareCard.projectEyebrow, locale),
 		title: requireTitle(resolveLocale(project.title, locale), type, slug, locale),
 		...(subtitle && { subtitle, fullSubtitle: true }),
-		cta: SHARE_CTA.project.label[locale],
-		ctaTone: SHARE_CTA.project.tone,
+		...shareCta('project', locale),
 	};
 }
 

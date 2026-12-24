@@ -14,7 +14,7 @@
     "hidden": true,
     "icon": "translate",
     "item_duplication_fields": null,
-    "note": "Translated copy for block_hero (Directus-native Translations pattern). 4 string columns (subheadline, subtitle, cta_work, cta_contact) + 4 JSON columns (headline, sql_panel, refresh_button, hero_anim).",
+    "note": "The words of the home opening in one language.",
     "preview_url": null,
     "singleton": false,
     "sort": null,

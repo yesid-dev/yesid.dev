@@ -28,7 +28,6 @@
 	import { cn } from '@yesid/ui/cn';
 	import { serviceLineColor } from '#lib/utils/service-colors.ts';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
-	import { localeCopy } from '#lib/locales/index.ts';
 	import ProjectHeroPreview from './ProjectHeroPreview.svelte';
 	import ProjectCardShell from './ProjectCardShell.svelte';
 	import digitalDesktopBlueprint from '#lib/assets/project-fallbacks/digital-desktop.svg?raw';
@@ -72,7 +71,7 @@
 	);
 
 	const servicesLabel = sitePageLabels.projectsChrome.listing.filters.services;
-	const progressLabel = localeCopy[locale].projects.workInProgress;
+	const progressLabel = resolveLocale(sitePageLabels.projectsCard.workInProgress, locale);
 	const title = $derived(resolveLocale(project.title, locale));
 	const excerpt = $derived(resolveLocale(project.oneLiner, locale));
 	const secondaryAlt = $derived(`${title} ${resolveLocale(sitePageLabels.a11y.phoneView, locale)}`);

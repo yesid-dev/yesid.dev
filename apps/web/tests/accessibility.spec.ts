@@ -1,5 +1,6 @@
 import { expectAccessible } from './_support/accessibility';
-import { localeCopy } from '../src/lib/locales';
+import { siteLabels } from '../src/lib/content/site-labels';
+import { resolveLabels } from '../src/lib/utils/locale';
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoHorizontalOverflow, expectTapTargets } from '@yesid/config/playwright';
 
@@ -10,7 +11,7 @@ import { AVAILABLE_LOCALES as PUBLISHED_LOCALES, DEFAULT_LOCALE } from '../src/l
 import { visibleContactTerminal } from './_support/helpers';
 import { fixturePost, fixtureProject, fixtureService } from './_support/content-fixtures';
 
-const chrome = localeCopy;
+const headerWords = (locale: Locale) => resolveLabels(siteLabels.navChrome.shared, locale);
 
 const localized = (path: string, locale: Locale) =>
 	locale === DEFAULT_LOCALE ? path : `/${locale}${path === '/' ? '' : path}`;
@@ -57,10 +58,10 @@ async function open(page: Page, { url, post, status }: PageEntry) {
 }
 
 async function openMenu(page: Page, locale: Locale) {
-	const menu = page.getByRole('navigation', { name: chrome[locale].navChrome.shared.menuOverlayAria });
+	const menu = page.getByRole('navigation', { name: headerWords(locale).menuOverlayAria });
 	await expect(async () => {
 		if (!(await menu.isVisible()))
-			await page.getByRole('button', { name: chrome[locale].navChrome.shared.openMenuAria }).click();
+			await page.getByRole('button', { name: headerWords(locale).openMenuAria }).click();
 		await expect(menu).toBeVisible({ timeout: 1000 });
 	}).toPass();
 }
@@ -106,7 +107,7 @@ for (const entry of pages.filter((item) => item.status === 200)) {
 		await open(page, entry);
 		await page.keyboard.press('Tab');
 		await expect(page.locator(':focus')).toHaveAttribute('href', '#main');
-		await expect(page.locator(':focus')).toHaveAccessibleName(chrome[entry.locale].navChrome.shared.skipToContentLabel);
+		await expect(page.locator(':focus')).toHaveAccessibleName(headerWords(entry.locale).skipToContentLabel);
 		await expect(page.getByRole('banner')).toHaveCount(1);
 		await expect(page.getByRole('main')).toHaveAttribute('id', 'main');
 		await expect(page.getByRole('contentinfo')).toHaveCount(1);

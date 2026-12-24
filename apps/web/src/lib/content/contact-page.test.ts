@@ -2,12 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { contactContent } from './contact-page.js';
 
 describe('contactContent', () => {
-	describe('stationLabel', () => {
-		it('has en key with station label text', () => {
-			expect(contactContent.stationLabel.en).toContain('NEXT STOP');
-		});
-	});
-
 	describe('infoTerminal', () => {
 		it('has terminal title and command', () => {
 			expect(contactContent.infoTerminal.title.length).toBeGreaterThan(0);

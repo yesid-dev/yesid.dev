@@ -264,7 +264,6 @@ describe('AboutPage', () => {
 			testimonialsTabNavAria: { en: 'Choose quote' },
 			testimonialsPrevAria: { en: 'Earlier' },
 			testimonialsNextAria: { en: 'Later' },
-			showTestimonialAria: { en: 'Choose {index}' },
 			testimonialSlideAria: { en: 'Quote {index} of {total}' },
 		};
 		render(AboutPage, {

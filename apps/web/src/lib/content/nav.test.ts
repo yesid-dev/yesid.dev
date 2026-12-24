@@ -15,11 +15,6 @@ describe('navLinks', () => {
 		}
 	});
 
-	it('marks each link with priority 1 or 2 for adaptive display', () => {
-		for (const link of navLinks) {
-			expect([1, 2]).toContain(link.priority);
-		}
-	});
 });
 
 describe('menuItems', () => {
@@ -56,11 +51,6 @@ describe('footerLinks', () => {
 		}
 	});
 
-	it('marks each link with priority 1 or 2', () => {
-		for (const link of footerLinks) {
-			expect([1, 2]).toContain(link.priority);
-		}
-	});
 });
 
 describe('errorPageContent', () => {

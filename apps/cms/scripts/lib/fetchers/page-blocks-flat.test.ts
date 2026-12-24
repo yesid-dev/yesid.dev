@@ -14,18 +14,18 @@ function contactFixture(en: Record<string, unknown>, fr?: Record<string, unknown
 		form_terminal_title: 'form.sh', form_terminal_command: 'send',
 		translations: [{
 			languages_code: 'en',
-			page_title: 'Contact', station_label: '04', send_error_message: 'failed',
+			page_title: 'Contact', send_error_message: 'failed',
 			info_location: 'MTL', info_response_time: '24h', info_languages: 'EN · FR',
 			info_section_label_location: 'LOCATION', info_section_label_connect: 'CONNECT',
 			info_section_label_languages: 'LANGUAGES',
-			form_command_output: 'ready', form_submit_label: 'send', form_heading: 'Send a message',
+			form_submit_label: 'send', form_heading: 'Send a message',
 			form_required_guidance: 'All fields are required.', form_no_script: 'This form needs JavaScript.',
 			booking_prompt: 'Prefer a call?', booking_button_label: 'book --intro-call →',
 			form_field_name_placeholder: 'Your name', form_field_email_placeholder: 'you@x.dev',
 			form_field_message_placeholder: 'What breaks?',
 			validation_required: 'required', validation_invalid_email: 'bad email', validation_error_summary: 'fix {n}',
-			success_command: '~ $ send', success_validating: 'validating', success_sending: 'sending', success_sent: 'sent',
-			success_response_time: '24h', success_meanwhile: 'meanwhile', success_reset_label: 'reset', success_field_ok: 'ok',
+			success_command: '~ $ send', success_sending: 'sending', success_sent: 'sent',
+			success_response_time: '24h', success_meanwhile: 'meanwhile', success_reset_label: 'reset',
 			success_work_link_label: 'work', success_blog_link_label: 'blog',
 			...en,
 		}, ...(fr ? [{ languages_code: 'fr', ...fr }] : [])],
@@ -39,25 +39,19 @@ describe('flat-column recomposition', () => {
 			translations: [
 				{
 					languages_code: 'en',
-					headline_line1: 'SHIP FAST', headline_line2: "DON'T BREAK", headline_aria_suffix: 'production',
-					subheadline: 'sub', subtitle: 'tit', cta_work: 'See work', cta_contact: 'Contact',
+					cta_contact: 'Contact',
 					headline_sentence: 'Websites and data tools', lead: 'Clear systems.', cta_project: 'Start a project',
 					scene_name: 'Montréal metro scene', scene_open: 'Open scene', scene_close: 'Close scene',
-					sql_status_held: 'Held reading.', sql_status_failure: 'Showing demo.',
-					sql_prompt: 'select', sql_live_label: 'DEMO', sql_live_badge: 'LIVE', sql_col_route: 'route',
-					sql_col_avg_delay: 'avg_delay_s', sql_col_vehicles: 'vehicles', sql_meta_template: '{n} rows',
-					refresh_label: 'refresh', refresh_helper: 'press', refresh_helper_live: 'live press', scroll_down: 'scroll',
-					stamp_demo: 'demo', stamp_refreshed: 'fresh', stamp_live_template: '{seconds}s ago',
+					sql_status_failure: 'Showing demo.', sql_live_label: 'DEMO',
+					refresh_label: 'refresh', refresh_helper: 'press', scroll_down: 'scroll',
 				},
-				{ languages_code: 'fr', headline_line1: 'LIVREZ VITE', scroll_down: 'défiler' },
+				{ languages_code: 'fr', cta_contact: 'Écrire', scroll_down: 'défiler' },
 			],
 		};
 		const out = toHeroContent(row);
-		expect(out.headline.line1).toEqual({ en: 'SHIP FAST', fr: 'LIVREZ VITE' });
-		expect(out.sqlPanel.columns.avgDelayS).toEqual({ en: 'avg_delay_s' });
+		expect(out.ctaContact).toEqual({ en: 'Contact', fr: 'Écrire' });
+		expect(out.reading).toEqual({ failure: { en: 'Showing demo.' }, demo: { en: 'DEMO' } });
 		expect(out.heroAnim.scrollDown).toEqual({ en: 'scroll', fr: 'défiler' });
-		expect(out.sqlPanel.stamps.liveTemplate).toEqual({ en: '{seconds}s ago' });
-		expect(out.ctaWorkHref).toBe('/projects');
 		expect(() => HeroContentSchema.parse(out)).not.toThrow();
 	});
 
@@ -97,7 +91,6 @@ describe('flat-column recomposition', () => {
 		expect(out.formTerminal.fields.name).toEqual({ label: { en: 'name', fr: 'nom' }, placeholder: { en: 'Your name' } });
 		expect(out.formTerminal.fields.email.label).toEqual({ en: 'email', fr: 'courriel' });
 		expect(out.infoTerminal.title).toBe('info.sh');
-		expect(out.success.fieldOk).toEqual({ en: 'ok' });
 		expect(out.success.workLinkLabel).toEqual({ en: 'work', fr: 'services' });
 		expect(out.success.blogLinkLabel).toEqual({ en: 'blog', fr: 'blogue' });
 		expect(out.socials).toEqual(channels);
@@ -256,7 +249,7 @@ describe('flat-column recomposition', () => {
 					label_polaroid_prev_aria: 'l2', label_polaroid_next_aria: 'l3',
 					label_testimonials_carousel_aria: 'l4', label_testimonials_tab_nav_aria: 'l5',
 					label_testimonials_prev_aria: 'l5a', label_testimonials_next_aria: 'l5b',
-					label_testimonial_slide_aria: 'l6', label_show_testimonial_aria: 'l7',
+					label_testimonial_slide_aria: 'l6',
 					metrics: [{ value: '10+', label: 'projects' }],
 					methodology: [], testimonials: [], interests: [
 						{ id: 'transit', label: 'Transit', image: '/transit.svg', credit: 'EN credit' },
@@ -352,10 +345,10 @@ describe('flat-column recomposition', () => {
 				terminal_user: 'yesid', terminal_command: 'make ship',
 				edge_left_section_number: '002', edge_left_section_name: 'MANIFESTO', edge_left_location: 'MTL',
 				edge_right_lat: '45.5', edge_right_lng: '-73.5', edge_right_src: 's', edge_right_via: 'v',
-				edge_right_dst: 'd', edge_right_node: 'n', edge_right_status: 'ok',
+				edge_right_dst: 'd', edge_right_node: 'n',
 				edge_bottom_connected: 'c', edge_bottom_line: 'l', edge_bottom_url: 'u',
 				edge_bottom_version: 'v1', edge_bottom_scroll_hint: 'scroll',
-				transit_arrival_label: 'arr', transit_platform_badge: 'p', transit_direction_badge: 'dir',
+				transit_platform_badge: 'p', transit_direction_badge: 'dir',
 				pills: [{ label: 'SQL', serviceId: 'database-engineering' }],
 				hidden_transit_lines: [{ name: 'x', color: '#fff' }],
 			}],
