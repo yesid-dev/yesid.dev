@@ -178,7 +178,6 @@ export function toAboutContent(
 		['testimonialsPrevAria', 'label_testimonials_prev_aria'],
 		['testimonialsNextAria', 'label_testimonials_next_aria'],
 		['testimonialSlideAria', 'label_testimonial_slide_aria'],
-		['showTestimonialAria', 'label_show_testimonial_aria'],
 	]);
 
 	return {

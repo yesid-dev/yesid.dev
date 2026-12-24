@@ -38,45 +38,19 @@ export function toHeroContent(raw: BlockRow): HeroContent {
 		Record<string, unknown> & { languages_code: string }
 	>;
 	return {
-		headline: toLocalizedFields(tr, [
-			['line1', 'headline_line1'], ['line2', 'headline_line2'],
-			['ariaSuffix', 'headline_aria_suffix'],
-		]),
-		...toLocalizedFields(tr, [
-			'subheadline', 'subtitle',
-			['ctaWork', 'cta_work'], ['ctaContact', 'cta_contact'],
-		]),
+		...toLocalizedFields(tr, [['ctaContact', 'cta_contact']]),
 		opening: toLocalizedFields(tr, [
 			['sentence', 'headline_sentence'],
 			'lead',
 			['ctaProject', 'cta_project'],
 		]),
-		ctaWorkHref: hrefOr(raw.cta_work_href, '/projects'),
 		scene: toLocalizedFields(tr, [
 			['name', 'scene_name'],
 			['open', 'scene_open'],
 			['close', 'scene_close'],
 		]),
-		sqlPanel: {
-			...toLocalizedFields(tr, [
-				['held', 'sql_status_held'],
-				['failure', 'sql_status_failure'],
-				['prompt', 'sql_prompt'], ['liveLabel', 'sql_live_label'],
-				['liveBadge', 'sql_live_badge'],
-			]),
-			columns: toLocalizedFields(tr, [
-				['route', 'sql_col_route'], ['avgDelayS', 'sql_col_avg_delay'],
-				['vehicles', 'sql_col_vehicles'],
-			]),
-			...toLocalizedFields(tr, [['metaTemplate', 'sql_meta_template']]),
-			stamps: toLocalizedFields(tr, [
-				['demo', 'stamp_demo'], ['refreshed', 'stamp_refreshed'], ['liveTemplate', 'stamp_live_template'],
-			]),
-		},
-		refreshButton: toLocalizedFields(tr, [
-			['label', 'refresh_label'], ['helper', 'refresh_helper'],
-			['helperLive', 'refresh_helper_live'],
-		]),
+		reading: toLocalizedFields(tr, [['failure', 'sql_status_failure'], ['demo', 'sql_live_label']]),
+		refreshButton: toLocalizedFields(tr, [['label', 'refresh_label'], ['helper', 'refresh_helper']]),
 		heroAnim: toLocalizedFields(tr, [['scrollDown', 'scroll_down']]),
 	};
 }
@@ -109,7 +83,6 @@ export function toManifestoContent(raw: BlockRow): ManifestoContent {
 	const edgeRight: ManifestoContent['edgeRight'] = toLocalizedFields(tr, [
 		['lat', 'edge_right_lat'], ['lng', 'edge_right_lng'], ['src', 'edge_right_src'],
 		['via', 'edge_right_via'], ['dst', 'edge_right_dst'], ['node', 'edge_right_node'],
-		['status', 'edge_right_status'],
 	]);
 	const edgeBottom: ManifestoContent['edgeBottom'] = toLocalizedFields(tr, [
 		['connected', 'edge_bottom_connected'], ['line', 'edge_bottom_line'],
@@ -117,7 +90,7 @@ export function toManifestoContent(raw: BlockRow): ManifestoContent {
 		['scrollHint', 'edge_bottom_scroll_hint'],
 	]);
 	const transit: ManifestoContent['transit'] = toLocalizedFields(tr, [
-		['arrivalLabel', 'transit_arrival_label'], ['platformBadge', 'transit_platform_badge'],
+		['platformBadge', 'transit_platform_badge'],
 		['directionBadge', 'transit_direction_badge'],
 	]);
 	const ticks = Array.isArray(raw.ticks) ? (raw.ticks as string[]) : [];

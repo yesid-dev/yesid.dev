@@ -3,7 +3,7 @@ import { catalog } from '#lib/catalog/index.ts';
 import { bookingHref } from '#lib/utils/high-intent-links.ts';
 import { localeEntries } from '#lib/server/prerender-entries.ts';
 import { keyGlanceFacts } from '#lib/utils/glance-facts.ts';
-import { HOME_CARD_KEY_FACTS } from '#lib/components/home/home-labels.ts';
+import { HOME_CARD_KEY_FACTS } from '#lib/components/home/home-card-facts.ts';
 
 export const entries = localeEntries;
 

@@ -79,7 +79,7 @@ export function toContactContent(
 		.filter((line) => line.en.trim());
 	const content: ContactContent = {
 		...toLocalizedFields(tr, [
-			['pageTitle', 'page_title'], ['stationLabel', 'station_label'],
+			['pageTitle', 'page_title'],
 			['sendErrorMessage', 'send_error_message'],
 		]),
 		infoTerminal: {
@@ -105,7 +105,6 @@ export function toContactContent(
 				['requiredGuidance', 'form_required_guidance'],
 				['noScript', 'form_no_script'],
 				['heading', 'form_heading'],
-				['commandOutput', 'form_command_output'],
 			]),
 			fields: {
 				name: {
@@ -132,10 +131,9 @@ export function toContactContent(
 		]),
 		success: toLocalizedFields(tr, [
 			['command', 'success_command'],
-			['validating', 'success_validating'], ['sending', 'success_sending'],
+			['sending', 'success_sending'],
 			['sent', 'success_sent'], ['responseTime', 'success_response_time'],
 			['meanwhile', 'success_meanwhile'], ['resetLabel', 'success_reset_label'],
-			['fieldOk', 'success_field_ok'],
 			['workLinkLabel', 'success_work_link_label'],
 			['blogLinkLabel', 'success_blog_link_label'],
 		]),

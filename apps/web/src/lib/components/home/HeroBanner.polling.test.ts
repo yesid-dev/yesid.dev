@@ -104,7 +104,7 @@ describe('HeroBanner live KPI polling boundary', () => {
 		expect(stateLine(view)).toHaveTextContent('Last received 55 seconds ago.');
 		await vi.advanceTimersByTimeAsync(LIVE_POLL_MS - 5_000);
 		expect(stateOf(view)).toBe('failure');
-		expect(stateLine(view)).toHaveTextContent(heroContent.sqlPanel.failure.en);
+		expect(stateLine(view)).toHaveTextContent(heroContent.reading.failure.en);
 
 		fetchKpis.mockImplementation(async () => Response.json(contract.examples[0]!.body));
 		await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);

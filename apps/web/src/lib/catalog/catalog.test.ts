@@ -42,29 +42,13 @@ describe('ContentCatalog contract', () => {
 			expect(catalog.projects.byService('nonexistent')).toEqual([]);
 		});
 
-		it('transit-data-pipeline exposes its locations, environment, and impact metrics', () => {
+		it('transit-data-pipeline exposes its impact metrics', () => {
 			const project = catalog.projects.find('transit-data-pipeline');
-			expect(project?.location).toBe('Montréal / Ottawa');
-			expect(project?.environment).toBe('production');
-			expect(project?.version).toBeUndefined();
 			expect(project?.impactMetrics?.length).toBeGreaterThan(0);
 			for (const metric of project!.impactMetrics!) {
 				expect(metric.value.en).toMatch(/\S/);
 				expect(metric.label.en).toMatch(/\S/);
 			}
-		});
-
-		it('projects without optional deployment fields still work', () => {
-			const source = projects.find(
-				(p) => !p.location && !p.environment && !p.version && p.impactMetrics?.length,
-			);
-			expect(source, 'Expected a project with impact metrics and no optional deployment fields').toBeDefined();
-			const project = catalog.projects.find(source!.slug);
-			expect(project).toBeDefined();
-			expect(project?.location).toBeUndefined();
-			expect(project?.environment).toBeUndefined();
-			expect(project?.version).toBeUndefined();
-			expect(project?.impactMetrics).toEqual(source!.impactMetrics);
 		});
 	});
 

@@ -1,4 +1,4 @@
-import { legalTruth, demoFeedDisclosures } from './lib/validators/live-export';
+import { legalTruth, demoDisclosures } from './lib/validators/live-export';
 import { describe, expect, it } from 'bun:test';
 import type { BlockEditorDoc } from '@repo/shared';
 import { mkdirSync, readdirSync, rmSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
@@ -134,7 +134,7 @@ describe('failed live export retains last-good generated output', () => {
 			expect(missing).toEqual({ source: 'none', emitted: 0 });
 			expect(decideExit(missing, 'soft')).toBe(1);
 			const cached = { ...(await readCache(FIXTURE_PATH))!, mediaAssets: {}, mediaVariants: {} };
-			cached.siteLabels!.heroDashboard.vehiclesSub = { ...demoFeedDisclosures };
+			cached.hero!.reading.demo = { ...demoDisclosures };
 			const legalDoc = (slug: string, locale: 'en' | 'fr' | 'es'): BlockEditorDoc => ({ time: 1, version: '2.31.2', blocks: [
 				'contact@yesid.dev',
 				slug === 'privacy' ? legalTruth.privacyProfile[locale] : legalTruth.cookieProfile[locale],

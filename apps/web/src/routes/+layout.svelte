@@ -28,7 +28,6 @@
 	import { SiteFooter, SiteHeader, SiteRoot } from '@yesid/ui/layout';
 	import { syncHydratedTheme } from '#lib/components/media/media-theme.svelte.ts';
 	import { createNavigationLifecycle } from '@yesid/ui/brand';
-	import { localeCopy } from '#lib/locales/index.ts';
 	import { Wordmark } from '@yesid/ui/brand';
 
 	// SEO is layout-authoritative: @yesid/ui/head renders tags server-side.
@@ -40,7 +39,7 @@
 	import { menuItems as staticMenuItems } from '#lib/content/nav.ts';
 	import { siteNavigationLabels } from '#lib/content/site-navigation-labels.ts';
 	import { errorPagesById } from '#lib/content/error-pages.ts';
-	import { DEFAULT_LOCALE, resolveLocale } from '#lib/utils/locale.ts';
+	import { DEFAULT_LOCALE, LANGUAGE_NAMES, resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
 	import { provideLocale } from '#lib/utils/locale-context.ts';
 	import { delocalizePath, localizeHref } from '#lib/utils/locale-routing.ts';
 	import {
@@ -122,7 +121,7 @@
 	});
 
 	const basePath = $derived(delocalizePath(page.url.pathname));
-	const navChrome = $derived(localeCopy[locale].navChrome.shared);
+	const navChrome = $derived(resolveLabels(siteNavigationLabels.navChrome.shared, locale));
 	const navigation = createNavigationLifecycle({ beforeNavigate, onNavigate, afterNavigate });
 	const MENU_ICONS: Record<string, Component<{ class?: string }>> = {
 		'/services': Wrench,
@@ -185,9 +184,7 @@
 	);
 	const servicesColumnLabel = $derived.by(() => {
 		const navItem = footerLinks.find((item) => item.href === '/services') ?? menuItems.find((item) => item.href === '/services');
-		return navItem
-			? resolveLocale(navItem.label, locale)
-			: resolveLocale({ en: 'Services', fr: 'Services', es: 'Servicios' }, locale);
+		return resolveLocale(navItem?.label ?? siteNavigationLabels.navChrome.menu.services, locale);
 	});
 	const footerServiceLinks = $derived(
 		footerServices.map((service) => ({
@@ -211,7 +208,7 @@
 	const footerGroups = $derived([
 		{
 			label: resolveLocale(footer.exploreLabel, locale),
-			navLabel: resolveLocale(siteNavigationLabels.navChrome.shared.footerNavAria, locale),
+			navLabel: navChrome.footerNavAria,
 			links: footerNav.filter((link) => !link.legal),
 		},
 		...(footerServiceLinks.length > 0
@@ -278,7 +275,7 @@
 			language={{
 				locale,
 				locales: AVAILABLE_LOCALES,
-				names: navChrome.languageNames,
+				names: LANGUAGE_NAMES,
 				href: (next) => languageHref(new URL(page.url.href), next as Locale, data.seo.localeAlternates),
 				label: navChrome.localeSwitcherAria,
 				preserveState: !data.seo.localeAlternates || Boolean(data.seo.localeAlternates[nextLocale]),

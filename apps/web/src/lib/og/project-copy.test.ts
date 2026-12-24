@@ -12,7 +12,7 @@ import { render } from 'svelte/server';
 import { SeoHead } from '@yesid/ui/head';
 import { seoHeadProps } from '#lib/seo/site.ts';
 import { projectCopy } from './project-copy';
-import { SHARE_CTA, withShareCta } from './share-copy';
+import { shareInvitation, withShareCta } from './share-copy';
 
 const slugs = ['transit-data-pipeline', 'cafe-arona', 'yesid-design', 'yesid-dev', 'new-project'];
 const locales = ['en', 'fr', 'es'] as const;
@@ -33,7 +33,7 @@ describe('CMS project share copy', () => {
 			for (const suffix of ['', ' Updated.']) {
 				const copy = Object.fromEntries(locales.map((lang) => [lang, oneLiner[lang] + suffix])) as typeof oneLiner;
 				const { seo, card } = await outputs(projectFactory.build({ slug, oneLiner: copy }), locale);
-				expect(seo.description[locale]).toBe(withShareCta(copy[locale], SHARE_CTA.project.label[locale]));
+				expect(seo.description[locale]).toBe(withShareCta(copy[locale], shareInvitation('project', locale)));
 				expect(card?.subtitle).toBe(copy[locale]);
 			}
 		}
@@ -64,7 +64,7 @@ describe('CMS project share copy', () => {
 		for (const locale of locales) {
 			const { seo, card } = await outputs(project, locale);
 			expect(card?.subtitle).toBe(line);
-			expect(seo.description[locale]).toBe(withShareCta(overview, SHARE_CTA.project.label[locale]));
+			expect(seo.description[locale]).toBe(withShareCta(overview, shareInvitation('project', locale)));
 		}
 	});
 	it('uses the site default for metadata when neither CMS candidate fits', async () => {
@@ -81,7 +81,7 @@ describe('CMS project share copy', () => {
 		const project = projectFactory.build({ oneLiner: { en: 'One look for every site.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text: text + ' ' + 'A very long sentence '.repeat(30) + '.' } }] } } });
 		const { seo, card } = await outputs(project, 'en');
 		expect(card?.subtitle).toBe('One look for every site.');
-		expect(seo.description.en).toBe(withShareCta(text, SHARE_CTA.project.label.en));
+		expect(seo.description.en).toBe(withShareCta(text, shareInvitation('project', 'en')));
 	});
 	it.each([
 		['fr', '« Un projet utile pour toutes les équipes. » Il simplifie le travail quotidien !'],
@@ -91,7 +91,7 @@ describe('CMS project share copy', () => {
 		const project: Project = { ...projectFactory.build(), oneLiner: { en: '' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text: text + ' ' + 'Too long '.repeat(50) + '.' } }] } } };
 		const copy = projectCopy(project, locale, { en: 'Fallback' });
 		expect(copy.line).toBe(text);
-		expect(copy.description).toBe(withShareCta(text, SHARE_CTA.project.label[locale]));
+		expect(copy.description).toBe(withShareCta(text, shareInvitation('project', locale)));
 	});
 	it.each([
 		['en', 'This project helps teams publish useful reports, dashboards, maps, etc.'],
@@ -100,7 +100,7 @@ describe('CMS project share copy', () => {
 		['es', 'Este proyecto ayuda a los equipos a publicar informes útiles en U.S.'],
 	] as const)('retains complete %s overviews ending in abbreviations', (locale, text) => {
 		const project: Project = { ...projectFactory.build(), oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } };
-		expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(withShareCta(text, SHARE_CTA.project.label[locale]));
+		expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(withShareCta(text, shareInvitation('project', locale)));
 	});
 
 	it.each([
@@ -122,7 +122,7 @@ describe('CMS project share copy', () => {
 			const first = 'This project gives every website a consistent visual language.';
 			const text = `${first} Teams share useful reports and dashboards with ${abbreviation} ${'Continuation '.repeat(30)}.`;
 			const project: Project = { ...projectFactory.build(), oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } };
-			expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(first, SHARE_CTA.project.label.en));
+			expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(first, shareInvitation('project', 'en')));
 		},
 	);
 	it.each([
@@ -135,7 +135,7 @@ describe('CMS project share copy', () => {
 		for (const first of ['', 'This project gives every website a consistent visual language. ']) {
 			const text = first + prefix + ' ' + 'Continuation '.repeat(30) + '.';
 			const project: Project = { ...projectFactory.build(), oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } };
-			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), SHARE_CTA.project.label[locale]) : 'Site default');
+			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), shareInvitation('project', locale)) : 'Site default');
 		}
 	});
 
@@ -156,14 +156,14 @@ describe('CMS project share copy', () => {
 			const text = first + prefix + ' ' + 'continued observations '.repeat(20) + '.';
 			const project: Project = { ...projectFactory.build(), oneLiner: { en: 'Long project summary '.repeat(11).trim() }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } };
 			expect(project.oneLiner.en).toHaveLength(230);
-			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), SHARE_CTA.project.label[locale]) : 'Site default');
+			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), shareInvitation('project', locale)) : 'Site default');
 		}
 	});
 	it.each(['Dr', 'Dre', 'Dra', 'Pr', 'Prof', 'M', 'Mme', 'Mmes', 'Mlle', 'Mr', 'Mrs', 'Ms', 'Sr', 'Sra', 'Sres', 'Srta', 'St', 'Ste', 'No', 'Nº', 'núm', 'boul', 'av', 'ave', 'blvd', 'ch', 'pág', 'p', 'vol', 'fig', 'Lic', 'Ing', 'J.R.R', 'J\u030c', 'U.S', 'e.g', 'i.e', 'p. ex', 'p. ej'])(
 		'protects %s before uppercase continuations but accepts it at end of text', (prefix) => {
 			const sentence = `This project shares useful service observations with ${prefix}.`;
 			const project = projectFactory.build({ oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text: sentence } }] } } });
-			expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(sentence, SHARE_CTA.project.label.en));
+			expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(sentence, shareInvitation('project', 'en')));
 			const continued = { ...project, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph' as const, data: { text: sentence + ' Continuation '.repeat(30) + '.' } }] } } };
 			expect(projectCopy(continued, 'en', { en: 'Site default' }).description).toBe('Site default');
 		},
@@ -174,7 +174,7 @@ describe('CMS project share copy', () => {
 			if (suffix === 'Inc.') expect(first).toHaveLength(81);
 			const text = first + ' It helps commuters ' + 'plan their daily journeys '.repeat(20) + '.';
 			const project = projectFactory.build({ oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } });
-			expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(first, SHARE_CTA.project.label.en));
+			expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(first, shareInvitation('project', 'en')));
 		},
 	);
 	it.each(['.', '!', '?', '…', '...', '. »', '!"', '?]', '…)', '...’', '.}'])(
@@ -183,7 +183,7 @@ describe('CMS project share copy', () => {
 			for (const next of ['lowercase', '24', 'Uppercase', '¿Question', '¡Exclamation', '«Quote', '"Quote', '“Quote', '‘Quote', '(Aside', '[Aside']) {
 				const text = first + ' ' + next + ' continued observations'.repeat(30) + '.';
 				const project = projectFactory.build({ oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } });
-				expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(['lowercase', '24'].includes(next) ? 'Site default' : withShareCta(first, SHARE_CTA.project.label.en));
+				expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(['lowercase', '24'].includes(next) ? 'Site default' : withShareCta(first, shareInvitation('project', 'en')));
 			}
 		},
 	);
@@ -196,7 +196,7 @@ describe('CMS project share copy', () => {
 		for (const first of ['', 'This project gives every website a consistent visual language. ']) {
 			const text = first + opening + ' ' + 'with continued observations '.repeat(10) + '.';
 			const project: Project = { ...projectFactory.build(), oneLiner: { en: 'Long project summary '.repeat(11).trim() }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } };
-			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), SHARE_CTA.project.label[locale]) : 'Site default');
+			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), shareInvitation('project', locale)) : 'Site default');
 		}
 	});
 	it.each([
@@ -208,14 +208,14 @@ describe('CMS project share copy', () => {
 		for (const first of ['', 'This project gives every website a consistent visual language. ']) {
 			const text = first + opening + ', ' + 'Stripe for payments and more '.repeat(10) + '.';
 			const project: Project = { ...projectFactory.build(), oneLiner: { en: 'Long project summary '.repeat(11).trim() }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } };
-			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), SHARE_CTA.project.label[locale]) : 'Site default');
+			expect(projectCopy(project, locale, { en: 'Site default' }).description).toBe(first ? withShareCta(first.trim(), shareInvitation('project', locale)) : 'Site default');
 		}
 	});
 	it('closes a sentence after a complete quotation', () => {
 		const first = 'Riders kept asking “Where is my bus? Is it late?” and this project answers both.';
 		const text = first + ' It ' + 'adds observations '.repeat(20) + '.';
 		const project = projectFactory.build({ oneLiner: { en: 'Tiny.' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text } }] } } });
-		expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(first, SHARE_CTA.project.label.en));
+		expect(projectCopy(project, 'en', { en: 'Site default' }).description).toBe(withShareCta(first, shareInvitation('project', 'en')));
 	});
 	it('uses the site default when all project copy is empty or unfinished', () => {
 		const project: Project = { ...projectFactory.build(), oneLiner: { en: '' }, description: { en: { time: 1, version: '2.31.2', blocks: [{ id: 'overview', type: 'paragraph', data: { text: 'An unfinished overview' } }] } } };
@@ -225,7 +225,7 @@ describe('CMS project share copy', () => {
 		const project = { ...projectFactory.build(), oneLiner: { en: oneLiner.en, fr: missing, es: missing } };
 		for (const locale of ['fr', 'es'] as const) {
 			const { seo, card } = await outputs(project, locale);
-			expect(seo.description[locale]).toBe(withShareCta(oneLiner.en, SHARE_CTA.project.label[locale]));
+			expect(seo.description[locale]).toBe(withShareCta(oneLiner.en, shareInvitation('project', locale)));
 			expect(card?.subtitle).toBe(oneLiner.en);
 		}
 	});
@@ -234,7 +234,7 @@ describe('CMS project share copy', () => {
 			const description = { time: 1, version: '2.31.2', blocks: [{ id: 'cms-description', type: 'paragraph' as const, data: { text: oneLiner[locale] } }] };
 			const project = { ...projectFactory.build(), oneLiner: { en: 'Long sentence. '.repeat(20) }, description: { en: description, fr: description, es: description } };
 			const { seo, card } = await outputs(project, locale);
-			expect(seo.description[locale]).toBe(withShareCta(oneLiner[locale], SHARE_CTA.project.label[locale]));
+			expect(seo.description[locale]).toBe(withShareCta(oneLiner[locale], shareInvitation('project', locale)));
 			expect(card?.subtitle).toBe('Long sentence. '.repeat(20).trim());
 		}
 	});

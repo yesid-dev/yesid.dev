@@ -33,7 +33,7 @@ const contactContent: ContactContent = {
 	formTerminal: {
 		requiredGuidance: { en: 'guidance' },
 		noScript: { en: 'no script' },
-		title: 'Fixture form', command: '$ contact', heading: { en: 'Send a message' }, commandOutput: { en: 'Ready' },
+		title: 'Fixture form', command: '$ contact', heading: { en: 'Send a message' },
 		fields: {
 			name: { label: { en: 'name' }, placeholder: { en: 'Your name' } },
 			email: { label: { en: 'email' }, placeholder: { en: 'Your email' } },
@@ -45,13 +45,13 @@ const contactContent: ContactContent = {
 		required: { en: '{field} is required' }, invalidEmail: { en: 'Invalid email format' }, errorSummary: { en: '{count} errors' },
 	},
 	success: {
-		command: { en: '~ $ send' }, validating: { en: 'Checking' }, sending: { en: 'Sending' }, sent: { en: 'Delivered' },
+		command: { en: '~ $ send' }, sending: { en: 'Sending' }, sent: { en: 'Delivered' },
 		responseTime: {
 			en: 'I usually reply within one business day.',
 			fr: 'Je réponds habituellement dans un délai d’un jour ouvrable.',
 			es: 'Normalmente respondo en un día hábil.',
 		}, meanwhile: { en: 'Visit {work} and {blog}.', fr: 'En attendant, jetez un œil à mes {work} ou à mon {blog}' },
-		resetLabel: { en: 'Send another' }, fieldOk: { en: 'OK' }, workLinkLabel: { en: 'work' }, blogLinkLabel: { en: 'blog' },
+		resetLabel: { en: 'Send another' }, workLinkLabel: { en: 'work' }, blogLinkLabel: { en: 'blog' },
 	},
 	socials: [
 		{ label: { en: 'Calendar' }, href: 'https://cal.com/fixture', icon: 'calendar' },

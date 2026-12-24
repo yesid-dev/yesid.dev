@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import type { ExportData } from '../../export-data';
-import { legalTruth, demoFeedDisclosures, validateDemoFeedDisclosure, validateLiveExport, validateSeoDescriptions } from './live-export';
+import { legalTruth, demoDisclosures, validateDemoDisclosure, validateLiveExport, validateSeoDescriptions } from './live-export';
 
 const locales = ['en', 'fr', 'es'] as const;
 
 function syntheticContent(): ExportData {
 	const description = { en: 'A complete synthetic SEO description for testing the route metadata contract.' };
 	return {
-		siteLabels: { heroDashboard: { vehiclesSub: { ...demoFeedDisclosures } } },
+		hero: { reading: { demo: { ...demoDisclosures } } },
 		siteSeoDefaults: { defaultDescription: description },
 		routeSeo: [{ path: '/', description }, { path: '/fallback', description: null }],
 		services: [{ id: 'test', seoDescription: description }],
@@ -93,10 +93,10 @@ describe('live content validation', () => {
 	});
 });
 
-it('requires the approved EN/FR demo-feed disclosures', () => {
-	for (const locale of ['en', 'fr'] as const) {
+it('refuses example figures that could pass for a live reading', () => {
+	for (const locale of locales) {
 		const data = syntheticContent();
-		data.siteLabels!.heroDashboard.vehiclesSub[locale] = 'Live STM feed';
-		expect(() => validateDemoFeedDisclosure(data)).toThrow('demo-feed disclosure');
+		data.hero!.reading.demo[locale] = 'Live STM feed';
+		expect(() => validateDemoDisclosure(data)).toThrow('demo disclosure');
 	}
 });

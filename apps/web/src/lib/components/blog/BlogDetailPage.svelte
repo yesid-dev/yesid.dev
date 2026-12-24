@@ -2,7 +2,6 @@
 	import { topicLabel } from '#lib/utils/blog-topics.ts';
 	import '#lib/styles/article-body.css';
 	import type { BlogPost, BlockEditorDoc, TocHeading } from '#lib/types.ts';
-	import { localeCopy } from '#lib/locales/index.ts';
 	import BlockRenderer from '#lib/components/cms/BlockRenderer.svelte';
 	import type { PreparedTables } from '#lib/components/cms/blocks/Table.svelte';
 	import MediaGallery from '#lib/components/media/MediaGallery.svelte';
@@ -21,7 +20,8 @@
 	import ManifestoCanvas from '#lib/components/shared/ManifestoCanvas.svelte';
 	import BlogEntryRail from './BlogEntryRail.svelte';
 	import { createReadingSurface } from '#lib/state/reading-surface.svelte.ts';
-	import { resolveLocale } from '#lib/utils/locale.ts';
+	import { resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { getLocale, intl } from '#lib/utils/locale-context.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { sectionizeBlogBody } from '#lib/blog/sections.ts';
@@ -277,7 +277,7 @@
 							<ManifestoCanvas {containerEl} />
 						{/snippet}
 						{#snippet controls()}
-							<SectionsToggle copy={localeCopy[locale].sections} activeEffect="none" />
+							<SectionsToggle copy={resolveLabels(sitePageLabels.ui.sections, locale)} activeEffect="none" />
 						{/snippet}
 					</ArticleHeader>
 				{/snippet}

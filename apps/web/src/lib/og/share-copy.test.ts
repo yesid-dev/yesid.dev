@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SHARE_CTA, withShareCta } from './share-copy';
+import { sitePageLabels } from '#lib/content/site-page-labels.ts';
+import { shareCta, withShareCta, type ShareKind } from './share-copy';
 
 describe('share copy', () => {
 	it('closes a description with the invitation', () => {
@@ -18,7 +19,7 @@ describe('share copy', () => {
 	});
 
 	it('keeps yellow for the actions that reach Yesid', () => {
-		const tones = Object.entries(SHARE_CTA).filter(([, cta]) => cta.tone === 'conversion').map(([kind]) => kind);
-		expect(tones.sort()).toEqual(['contact', 'home']);
+		const kinds = Object.keys(sitePageLabels.shareCard).filter((kind) => kind !== 'projectEyebrow') as ShareKind[];
+		expect(kinds.filter((kind) => shareCta(kind, 'en').ctaTone === 'conversion').sort()).toEqual(['contact', 'home']);
 	});
 });

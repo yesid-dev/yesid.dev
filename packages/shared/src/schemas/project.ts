@@ -63,10 +63,6 @@ export const ProjectSchema = z.object({
 	sections: z.array(ProjectSectionSchema),
 	/** Ordered metrics shared by the detail panels and public text export. */
 	impactMetrics: z.array(ImpactMetricSchema).optional(),
-	/** Hero edge metadata; consumers supply defaults for omitted location/environment/version. */
-	location: z.string().optional(),
-	environment: z.string().optional(),
-	version: z.string().optional(),
 });
 
 /** Listing shape: cards never render the article body, so it stays on the detail route. */

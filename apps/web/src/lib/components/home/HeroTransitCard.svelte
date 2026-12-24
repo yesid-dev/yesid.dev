@@ -18,7 +18,6 @@
 	import ProjectHeroPreview from '#lib/components/projects/ProjectHeroPreview.svelte';
 	import ProjectCardShell from '#lib/components/projects/ProjectCardShell.svelte';
 	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
-	import { homeLabels } from './home-labels.ts';
 
 	let {
 		project,
@@ -47,13 +46,7 @@
 	const locale = getLocale();
 	const t = sitePageLabels.transit;
 	const dashboard = sitePageLabels.heroDashboard;
-	const cardLine = $derived(
-		project?.cardLine
-			? resolveLocale(project.cardLine, locale)
-			: project?.slug === 'transit-data-pipeline'
-				? resolveLocale(homeLabels.transit.line, locale)
-				: '',
-	);
+	const cardLine = $derived(project?.cardLine ? resolveLocale(project.cardLine, locale) : '');
 	const titleId = $props.id();
 	const title = $derived(project ? resolveLocale(project.title, locale) : 'Transit');
 
@@ -100,7 +93,7 @@
 {/snippet}
 
 {#snippet transitSubtitle()}
-	<p class="hero-transit__line">{cardLine}</p>
+	{#if cardLine}<p class="hero-transit__line">{cardLine}</p>{/if}
 {/snippet}
 
 {#snippet transitProof()}

@@ -51,23 +51,7 @@ const PROJECTS_HREFS: readonly string[] = ['/projects'];
 /** Opening a channel, including the client workspace. */
 const CONNECT_HREFS: readonly string[] = [CLIENT_LOGIN_URL, '/contact'];
 
-const GROUP_HEADINGS: Record<'services' | 'clientProjects' | 'myProjects', LocalizedString> = {
-	services: { en: 'SERVICES', fr: 'SERVICES', es: 'SERVICIOS' },
-	clientProjects: { en: 'CLIENT PROJECTS', fr: 'PROJETS CLIENTS', es: 'PROYECTOS DE CLIENTES' },
-	myProjects: { en: 'MY PROJECTS', fr: 'MES PROJETS', es: 'MIS PROYECTOS' },
-};
-
-const ALL_SERVICES_LABEL: LocalizedString = {
-	en: 'All services',
-	fr: 'Tous les services',
-	es: 'Todos los servicios',
-};
-
-const ALL_PROJECTS_LABEL: LocalizedString = {
-	en: 'All projects',
-	fr: 'Tous les projets',
-	es: 'Todos los proyectos',
-};
+const menuWords = siteNavigationLabels.navChrome.menu;
 
 const hrefKey = (href: string): string => href.trim().replace(/\/+$/, '').toLowerCase();
 
@@ -112,9 +96,9 @@ export function menuGroupLabels(
 		items.find((item) => hrefKey(item.href) === '/contact') ??
 		items.find((item) => hrefKey(item.href) === CLIENT_LOGIN_URL);
 	return {
-		services: resolveLocale(servicesItem?.label ?? GROUP_HEADINGS.services, locale).toLocaleUpperCase(locale),
-		clientProjects: resolveLocale(GROUP_HEADINGS.clientProjects, locale),
-		myProjects: resolveLocale(GROUP_HEADINGS.myProjects, locale),
+		services: resolveLocale(servicesItem?.label ?? menuWords.services, locale).toLocaleUpperCase(locale),
+		clientProjects: resolveLocale(menuWords.clientProjects, locale),
+		myProjects: resolveLocale(menuWords.myProjects, locale),
 		explore: resolveLocale(footer.exploreLabel, locale).toLocaleUpperCase(locale),
 		connect: resolveLocale(contact?.label ?? footer.connectLabel, locale).toLocaleUpperCase(locale),
 	};
@@ -150,7 +134,7 @@ export function groupMenuItems(
 					...catalogServices,
 					...serviceNav.map((item) => ({
 						...item,
-						label: ALL_SERVICES_LABEL,
+						label: menuWords.allServices,
 					})),
 				]
 			: serviceNav;
@@ -164,7 +148,7 @@ export function groupMenuItems(
 				...ownProjects,
 				...projectNav.map((item) => ({
 					...item,
-					label: ALL_PROJECTS_LABEL,
+					label: menuWords.allProjects,
 				})),
 			]
 		: [];

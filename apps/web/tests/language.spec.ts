@@ -270,9 +270,7 @@ test('route /fr/blog lists only the active locale with no one-choice language fi
       .first();
     await expect(langFilter).toBeVisible();
 
-    // The filters carry no Language group; the navbar toggle
-    // is the only language control, and each page lists its own locale's posts.
-    await expect(langFilter).not.toContainText(siteLabels.blogChrome.listing.filters.language.fr!);
+    // The navbar toggle is the only language control, and each page lists its own locale's posts.
     await expect(page.getByTestId('blog-lang-chip')).toHaveCount(0);
 
     const hrefs = await page.locator('a[data-testid="blog-row"]').evaluateAll(nodes =>
