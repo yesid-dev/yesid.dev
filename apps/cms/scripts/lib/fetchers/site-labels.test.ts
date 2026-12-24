@@ -56,6 +56,15 @@ describe('site labels', () => {
 		expect(labels.a11y.carouselPrev).toEqual({ en: 'Previous projects' });
 	});
 
+	it('leaves out an optional label that the CMS keeps empty', () => {
+		const row = new Proxy(namedColumns('en'), {
+			get: (columns, column) => (column === 'a11y_photo_credit' ? '' : Reflect.get(columns, column)),
+		});
+		const labels = toSiteLabels({ id: 'labels', translations: [row] });
+		expect(labels.a11y).not.toHaveProperty('photoCredit');
+		expect(() => SiteLabelsSchema.parse(labels)).not.toThrow();
+	});
+
 	it('pairs the article rail labels with their link addresses', () => {
 		const row: Row = {
 			id: 'labels',

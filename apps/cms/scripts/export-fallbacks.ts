@@ -63,7 +63,7 @@ function fixtureInputsHash(): string {
 function isCurrent(emitDir: string, inputs: string): boolean {
 	try {
 		const stamp = JSON.parse(readFileSync(resolve(emitDir, STAMP_FILE), 'utf8')) as { inputs: string; files: string[] };
-		return stamp.inputs === inputs && stamp.files.every((file) => existsSync(resolve(emitDir, file)));
+		return stamp.inputs === inputs && stamp.files.length > 0 && stamp.files.every((file) => existsSync(resolve(emitDir, file)));
 	} catch {
 		return false;
 	}
@@ -97,11 +97,12 @@ export async function run(options: RunOptions = {}): Promise<RunOutcome> {
 	// The exporter loads image and schema code, which an unchanged fixture never needs.
 	const { exportContent } = await import('./lib/export-run');
 	log.info(`source=${source} policy=${policy} target=${emitDir}`);
+	// An interrupted export must not look current to the next one.
+	if (!options.dryRun) rmSync(stampPath, { force: true });
 	const exported = await exportContent({ directusUrl: '', token: '', ...options, source, policy, emitDir });
 	if (!exported) return { source: 'none', emitted: 0 };
 	if (options.dryRun) return { source: exported.source, emitted: 0 };
 	if (stamped) writeFileSync(stampPath, `${JSON.stringify({ inputs, files: exported.files })}\n`);
-	else rmSync(stampPath, { force: true });
 	return { source: exported.source, emitted: exported.files.length };
 }
 

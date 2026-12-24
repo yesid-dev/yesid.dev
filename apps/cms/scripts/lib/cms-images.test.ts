@@ -289,10 +289,20 @@ describe('build image publication', () => {
 		['text', async () => reply(await pixels(8, 8), 'text/html'), 'Unsupported CMS image type: text/html'],
 		['mislabelled', async () => reply(await pixels(8, 8), 'image/jpeg'), 'invalid format, dimensions or multiple frames'],
 		['too wide', async () => reply(await pixels(16001, 1)), 'invalid format, dimensions or multiple frames'],
+		['too large', async () => reply(await pixels(8000, 5001)), 'exceeds pixel limit'],
 		['SVG', async () => reply('<svg/>', 'image/svg+xml'), 'SVG requires a reviewed mirror'],
 	])('refuses a %s image', async (_kind, respond, reason) => {
 		const opts = await options(respond);
 		await expect(addCmsImages({ projects: [{ image: dark }] as never }, opts)).rejects.toThrow(reason);
+	});
+
+	it('sends the build token to the pinned CMS only', async () => {
+		const opts = await options(async () => {
+			throw new Error('network forbidden');
+		});
+		await expect(
+			addCmsImages({ projects: [{ image: dark }] as never }, { ...opts, directusUrl: 'https://example.com' }),
+		).rejects.toThrow('pinned CMS origin');
 	});
 
 	it('fails production without writing anything when an image is refused', async () => {

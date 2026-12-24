@@ -89,6 +89,12 @@ describe('offline export fixture', () => {
 			expect(await run({ source: 'fixture', emitDir, mediaOptions: { staticRoot, cacheRoot: joinPath(staticRoot, 'cache') } }))
 				.toEqual({ source: 'fixture', emitted: 23 });
 			expect(await Bun.file(stampPath).json()).toEqual(stamp);
+
+			// An export that fails halfway does not leave modules that look current.
+			await expect(
+				run({ source: 'live', emitDir, directusUrl: 'https://cms.yesid.dev', token: '', contentSource: { kind: 'live', read: async () => ({ unknown: 1 }) } }),
+			).rejects.toThrow('unknown');
+			expect(await Bun.file(stampPath).exists()).toBe(false);
 		} finally {
 			rmSync(emitDir, { recursive: true, force: true });
 			rmSync(staticRoot, { recursive: true, force: true });

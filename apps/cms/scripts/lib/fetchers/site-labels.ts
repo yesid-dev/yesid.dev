@@ -11,7 +11,7 @@ import {
 	type LocalizedString,
 	type SiteLabels,
 } from '@repo/shared/schemas';
-import { hrefOr, toLocalizedFields, toLocalizedString } from '../locale';
+import { hrefOr, toLocalizedFields, toLocalizedString, toLocalizedStringOrUndef } from '../locale';
 import { fetchBlockSingleton } from './singleton';
 import type { FetcherContext } from './types';
 
@@ -34,18 +34,20 @@ const COLUMN_NAMES: Record<string, string> = {
 
 const snakeCase = (key: string) => key.replace(/-/g, '_').replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
-const isLabel = (schema: z.ZodType) =>
-	(schema instanceof z.ZodOptional ? schema.unwrap() : schema) === LocalizedStringSchema;
-
 function readLabels(schema: z.ZodObject, tr: Translations, path = '', column = ''): Record<string, unknown> {
 	return Object.fromEntries(
 		Object.entries(schema.shape as Record<string, z.ZodType>).flatMap(([key, child]) => {
 			const childPath = path ? `${path}.${key}` : key;
 			const childColumn = COLUMN_NAMES[childPath] ?? (column ? `${column}_${snakeCase(key)}` : snakeCase(key));
-			if (isLabel(child)) return [[key, toLocalizedString(tr, childColumn)]];
+			if (child === LocalizedStringSchema) return [[key, toLocalizedString(tr, childColumn)]];
+			if (child instanceof z.ZodOptional && child.unwrap() === LocalizedStringSchema) {
+				const label = toLocalizedStringOrUndef(tr, childColumn);
+				return label ? [[key, label]] : [];
+			}
 			// The article rail pairs its labels with link addresses, so it is read on its own.
 			if (childPath === 'blogChrome.detail.entryRail') return [];
-			return [[key, readLabels(child as z.ZodObject, tr, childPath, childColumn)]];
+			if (!(child instanceof z.ZodObject)) throw new Error(`SiteLabelsSchema.${childPath} is neither a label nor a group`);
+			return [[key, readLabels(child, tr, childPath, childColumn)]];
 		}),
 	);
 }

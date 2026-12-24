@@ -137,7 +137,7 @@ async function readLastExport(cachePath: string): Promise<ExportContent | undefi
 
 /** The Directus client rejects with plain objects as well as errors. */
 function reasonOf(error: unknown): string {
-	const { message, errors, response } = error as {
+	const { message, errors, response } = (error ?? {}) as {
 		message?: string;
 		errors?: readonly { message: string }[];
 		response?: { status: number };
