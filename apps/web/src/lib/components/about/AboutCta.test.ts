@@ -12,7 +12,7 @@ it.each(['en', 'fr', 'es'] as const)('renders the kept lines without prompts and
 	const lines = screen.getByTestId('about-contact-lines');
 	const first = aboutPageContent.cta.lines[0]!.text;
 	expect(lines).toHaveTextContent((typeof first === 'string' ? first : resolveLocale(first, locale)).replace(/^>\s*/, ''));
-	// The owner removed the pretend command, the ">" prompts and the filler line (D-M6).
+	// The card shows no pretend command, no ">" prompts and no filler line.
 	expect(screen.getByTestId('about-cta')).not.toHaveTextContent(aboutPageContent.cta.command);
 	expect(lines.textContent).not.toMatch(/(^|\s)>\s/);
 	expect(lines).not.toHaveTextContent(/AI-accelerated|assisté par l'IA|Con ayuda de IA/);

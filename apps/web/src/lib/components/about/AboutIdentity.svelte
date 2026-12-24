@@ -1,6 +1,6 @@
 <!--
   About page identity card: the headshot in its gradient ring beside the page's h1 and the
-  introduction. No label above the title (no eyebrow) and no glow (D-M6). A static card: it
+  introduction. No label above the title (no eyebrow) and no glow. A static card: it
   never reacts to the pointer. All text from the data layer via props.
 -->
 <script lang="ts">

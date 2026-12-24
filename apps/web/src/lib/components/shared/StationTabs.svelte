@@ -1,5 +1,5 @@
 <!--
-  The services' orange top strip and service selector (D-M5, owner 15 November 2026).
+  The services' orange top strip and service selector.
   A list of links drawn with yesid.design's station-tabs.css: in `scroll` mode (Services) each
   station jumps to its service and the one in view carries aria-current; in `navigate` mode
   (a service page) each station opens its service's page and the current one is

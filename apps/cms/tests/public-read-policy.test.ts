@@ -1,4 +1,4 @@
-// JSON-invariant guard for the live public-read narrowing (slice-43.26).
+// Guards what anonymous callers may read.
 import { describe, expect, it } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ function hasPublishedFilter(filter: unknown): boolean {
 	return status?._eq === 'published' || (Array.isArray(_and) && _and.some(hasPublishedFilter));
 }
 
-describe('Public read policy (slice-43.26)', () => {
+describe('Public read policy', () => {
 	for (const collection of ['nav_links', 'site_pages', 'error_pages', 'blog_posts', 'projects', 'tech_stack']) {
 		it(`reads only published ${collection}`, () => {
 			expect<unknown[]>([
@@ -48,7 +48,6 @@ describe('Public read policy (slice-43.26)', () => {
 		expect(violations.map((row) => row.collection)).toEqual([]);
 	});
 
-	// slice-43.28 removes the deleted empty icons folder from public file access.
 	it('exposes only delivery metadata for files in the seven retained folders', () => {
 		const files = permission('directus_files');
 		expect(files._syncId).toBe('_sync_perm_public_files_read_folder_scoped');

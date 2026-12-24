@@ -24,7 +24,7 @@
 	} = $props();
 
 	const c = $derived(aboutPage);
-	// Each card starts with its plain heading (D-M6): no "STOP 0n" numbers, no lamp.
+	// Each card starts with its plain heading: no "STOP 0n" numbers, no lamp.
 	const heading = $derived({
 		metrics: resolveLocale(c.stopLabels.metrics, locale),
 		testimonials: resolveLocale(c.stopLabels.testimonials, locale),

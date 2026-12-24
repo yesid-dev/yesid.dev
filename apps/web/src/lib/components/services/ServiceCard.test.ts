@@ -61,7 +61,7 @@ describe('ServiceCard', () => {
 		expect(screen.getByText('3x')).toBeTruthy();
 	});
 
-	it('draws no station counter above the title (owner, D-M5)', () => {
+	it('draws no station counter above the title', () => {
 		const { container } = render(ServiceCard, { props: { service: mockService, svgContent: '' } });
 		expect(container.textContent).not.toMatch(/Service\s*\d+\s*\/\s*\d+/i);
 		expect(container.querySelector('.label-station')).toBeNull();

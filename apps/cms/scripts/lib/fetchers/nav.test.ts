@@ -186,7 +186,7 @@ describe('cascade contract: applyNavCascade (filter + sort order)', () => {
 		expect(rows.map((r) => r.id)).toEqual(['b', 'a']);
 	});
 
-	it('priority no longer affects ordering (sort replaces it)', () => {
+	it('orders by sort and ignores priority', () => {
 		const rows: DirectusNavLinkRow[] = [
 			{ ...PAGE_LINKED_ROW, id: 'low-priority-first', priority: 2, sort: 1 },
 			{ ...PAGE_LINKED_ROW, id: 'high-priority-second', priority: 1, sort: 2 },

@@ -270,8 +270,8 @@ test('route /fr/blog lists only the active locale with no one-choice language fi
       .first();
     await expect(langFilter).toBeVisible();
 
-    // The one-choice Language group is gone (owner, 15 November); the navbar toggle
-    // remains the only language control, and each page lists its own locale's posts.
+    // The filters carry no Language group; the navbar toggle
+    // is the only language control, and each page lists its own locale's posts.
     await expect(langFilter).not.toContainText(siteLabels.blogChrome.listing.filters.language.fr!);
     await expect(page.getByTestId('blog-lang-chip')).toHaveCount(0);
 

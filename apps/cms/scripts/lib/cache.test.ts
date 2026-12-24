@@ -76,10 +76,7 @@ describe('cache', () => {
 	});
 
 	it('cache envelope includes directusUrl + data + version (no timestamp)', async () => {
-		// slice-18k Phase 8 Codex final fix #2: writtenAt removed because it
-		// rewrote on every successful prebuild + invalidated @repo/web turbo
-		// build cache. Use `stat` on the cache file for last-written time if
-		// needed for debugging.
+		// A timestamp would change the file on every export and invalidate the web build cache.
 		const dir = await tmp();
 		const path = join(dir, '.cms-cache.json');
 		await writeCache(path, FIXTURE, 'https://cms.example');

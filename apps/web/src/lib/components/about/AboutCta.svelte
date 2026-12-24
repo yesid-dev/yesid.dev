@@ -1,7 +1,7 @@
 <!--
-  Get in touch: the terminal panel without its console costume (D-M6). No pretend command, no
+  Get in touch: the terminal panel without its console costume. No pretend command, no
   ">" prompts and no filler line; the email, GitHub and LinkedIn are real links, and the
-  dimension line sits under the title bar (D22). The card contains links, so it is the kit's
+  dimension line sits under the title bar. The card contains links, so it is the kit's
   interactive card: it lifts 1px and lights its edge, the same in both themes. The one yellow
   "talk to Yesid" button closes it.
 -->

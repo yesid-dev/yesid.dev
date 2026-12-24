@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-describe('ServiceListingPage station (slice-34.5)', () => {
+describe('ServiceListingPage station', () => {
 	it('updates related projects from a small visible portion without writing a passive URL', async () => {
 		const original = globalThis.IntersectionObserver;
 		const observers: { callback: IntersectionObserverCallback; targets: Element[] }[] = [];
@@ -157,7 +157,7 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 	});
 });
 
-describe('ServiceListingPage composition (D-M5)', () => {
+describe('ServiceListingPage composition', () => {
 	it('titles the page "Services." on the left rail, as its one h1', () => {
 		renderPage();
 		const title = screen.getByRole('heading', { level: 1 });

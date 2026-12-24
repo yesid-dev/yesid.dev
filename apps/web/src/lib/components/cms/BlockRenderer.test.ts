@@ -57,7 +57,7 @@ describe('BlockRenderer.svelte (Editor.js block dispatch)', () => {
 		expect(screen.getByRole('link', { name: 'the example' })).toHaveAttribute('href', 'https://youtu.be/M7lc1UVf-VE');
 	});
 
-	it('renders header with deterministic id from stripped text and a real "#" permalink (homework #7c)', () => {
+	it('renders header with deterministic id from stripped text and a real "#" permalink', () => {
 		const doc = baseDoc([
 			{ id: 'h1', type: 'header', data: { text: 'Hello World', level: 2 } },
 		]);

@@ -134,7 +134,7 @@ describe('ServiceSvgPanel and the motion preference (reduced motion: the still f
 		await fireEvent.click(screen.getByTestId('service-svg-panel'));
 		await flush();
 		expect(entrances(), 'nothing restarts').toBe(1);
-		expect(morphTweens(), 'a tap no longer morphs').toBe(0);
+		expect(morphTweens(), 'a tap does not morph').toBe(0);
 	});
 
 	it('turning reduced motion on while the plugins load never starts the replaced drawing', async () => {

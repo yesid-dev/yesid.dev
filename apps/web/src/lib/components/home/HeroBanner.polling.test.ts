@@ -304,7 +304,7 @@ it.each([
 	expect(stateLine(view)).toHaveTextContent(message);
 });
 
-describe('HeroBanner multi-network aggregate state line (Transit PR #1752)', () => {
+describe('HeroBanner multi-network aggregate state line', () => {
 	it.each([
 		['en', 39, 39, 'Live · 39 networks · updated just now'],
 		['fr', 39, 39, "En direct · 39 réseaux · mis à jour à l'instant"],

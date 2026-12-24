@@ -21,7 +21,7 @@ export const ServiceSchema = z.object({
 	/** Project slugs must reference existing projects. */
 	relatedProjects: z.array(z.string()),
 
-	// Detail page fields (all optional for backward compat)
+	// Detail page fields, all optional
 	subtitle: LocalizedStringSchema.optional(),
 	valueProposition: LocalizedStringSchema.optional(),
 	seoDescription: LocalizedStringSchema.optional(),

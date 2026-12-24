@@ -4,8 +4,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import StationTabs from './StationTabs.svelte';
 import { serviceFactory } from '../../../tests/factories';
 
-// GO-2: fixtures mirror the 4 post-consolidation stations.
-// Station numbers intentionally out of order to verify the component sorts.
+// The four stations, out of order on purpose: the component sorts them.
 const mockServices = [
 	serviceFactory.build({ id: 'analytics-reporting',  title: { en: 'Dashboards & Analytics' },  description: { en: '' }, station: 3, visible: true }),
 	serviceFactory.build({ id: 'database-engineering', title: { en: 'Databases & SQL' },         description: { en: '' }, station: 1, visible: true }),
@@ -22,7 +21,7 @@ describe('StationTabs', () => {
 		}
 	});
 
-	it('draws no station numbers and no hazard tape (owner, D-M5)', () => {
+	it('draws no station numbers and no hazard tape', () => {
 		const { container } = render(StationTabs, { props: { services: mockServices, activeId: 'database-engineering' } });
 		expect(container.textContent).not.toMatch(/0[1-4]/);
 		expect(container.querySelector('[data-slot="separator"]')).toBeNull();

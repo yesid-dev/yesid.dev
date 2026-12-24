@@ -25,7 +25,7 @@ vi.mock('#lib/directus/assets.ts', () => ({
 
 // Derive featured membership from CMS data and mirror the server load's resolved collection props.
 const featuredProjects = catalog.projects.featured().map((project) => catalog.projects.find(project.slug)!);
-// Transit is the opening's showcase; the carousel shows the other featured projects (D-M1).
+// Transit is the opening's showcase; the carousel shows the other featured projects.
 const expectedProofCards = featuredProjects.filter((project) => project.slug !== 'transit-data-pipeline').length;
 
 // PageData merges +page.server.ts return + +layout.server.ts return + +layout.ts
@@ -111,7 +111,7 @@ describe('Home page', () => {
 		expect(screen.getAllByTestId('hero-transit-figure')).toHaveLength(stubData.initialHeroData.metrics.length);
 	});
 
-	it('shows no SQL demo and no "See the data example" anywhere on the home (owner, 15 November)', () => {
+	it('shows no SQL demo and no "See the data example" anywhere on the home', () => {
 		renderPage();
 		expect(screen.queryByTestId('sql-panel')).toBeNull();
 		expect(screen.queryByTestId('hero-mobile-sql')).toBeNull();

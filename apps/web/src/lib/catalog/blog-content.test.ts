@@ -97,9 +97,7 @@ describe('catalog.content.projectsPage: full schema shape, clean intro', () => {
 });
 
 describe('catalog.nav.byPlacement: footer matches generated module', () => {
-	// Network-free: catalog reads from the generated nav.ts content module.
-	// These confirm that footer no longer silently returns [] and that the
-	// generated arrays are the exact source of truth the catalog passes through.
+	// The catalog passes the generated nav.ts arrays through unchanged.
 
 	it('footer returns a non-empty array matching the generated footerLinks', async () => {
 		const result = await catalog.nav.byPlacement('footer');
@@ -107,13 +105,13 @@ describe('catalog.nav.byPlacement: footer matches generated module', () => {
 		expect(result).toEqual(footerLinks);
 	});
 
-	it('header still returns navLinks (no regression)', async () => {
+	it('header returns the generated navLinks', async () => {
 		const { navLinks } = await import('#lib/content/nav.ts');
 		const result = await catalog.nav.byPlacement('header');
 		expect(result).toEqual(navLinks);
 	});
 
-	it('menu still returns menuItems (no regression)', async () => {
+	it('menu returns the generated menuItems', async () => {
 		const { menuItems } = await import('#lib/content/nav.ts');
 		const result = await catalog.nav.byPlacement('menu');
 		expect(result).toEqual(menuItems);

@@ -61,7 +61,7 @@ describe('HomeServices', () => {
 	});
 });
 
-describe('HomeServices station ordering (GO-2)', () => {
+describe('HomeServices station ordering', () => {
 	it('renders cards in station order even when the services prop arrives shuffled', () => {
 		const shuffled = [
 			serviceFactory.build({ id: 'svc-c', title: { en: 'C' }, station: 3, visible: true }),
