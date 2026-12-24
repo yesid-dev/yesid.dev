@@ -40,11 +40,6 @@ import {
 } from './fetchers/page-blocks-home';
 import { fetchAboutContent } from './fetchers/page-blocks-about';
 
-export interface LiveExportContext extends FetcherContext {
-	mediaAssets: () => Readonly<Record<string, string>>;
-	mediaVariants: () => Promise<Readonly<Record<string, MediaVariantEntry>>>;
-}
-
 export interface ExportModuleOutput {
 	fileName: `${string}.ts`;
 	description: string;
@@ -55,13 +50,11 @@ export interface ExportModuleOutput {
 function defineModule<S extends z.ZodRawShape>(
 	name: string,
 	schema: z.ZodObject<S>,
-	fetch: (context: LiveExportContext) => Promise<z.output<z.ZodObject<S>>>,
+	fetch: (context: FetcherContext) => Promise<z.output<z.ZodObject<S>>>,
 	emit: (data: z.output<z.ZodObject<S>>) => readonly ExportModuleOutput[],
-	files: readonly `${string}.ts`[],
 	check?: (data: z.output<z.ZodObject<S>>, relations: Relations) => void,
-	fetchKind: 'network' | 'local' = 'network',
 ) {
-	return { name, schema, fetch, emit, files, check, fetchKind };
+	return { name, schema, fetch, emit, check };
 }
 
 const typeImport = (from: string, ...symbols: string[]): ImportDecl => ({
@@ -80,21 +73,22 @@ function singleExportModule<Key extends string, S extends z.ZodTypeAny>(spec: {
 	name: string;
 	key: Key;
 	schema: S;
-	fetch: (context: LiveExportContext) => Promise<z.output<S>>;
+	/** Absent for image modules: the export computes them from the content that references them. */
+	fetch?: (context: FetcherContext) => Promise<z.output<S>>;
 	fileName: `${string}.ts`;
 	description: string;
 	exportName: string;
 	typeName: string;
 	importType?: readonly [from: string, ...symbols: string[]];
 	check?: (data: Record<Key, z.output<S>>, relations: Relations) => void;
-	fetchKind?: 'network' | 'local';
 }) {
 	const schema = z.object({ [spec.key]: spec.schema } as Record<Key, S>);
 	return {
 		name: spec.name,
 		schema,
-		fetch: async (context: LiveExportContext) =>
-			({ [spec.key]: await spec.fetch(context) }) as z.output<typeof schema>,
+		fetch: spec.fetch
+			? async (context: FetcherContext) => ({ [spec.key]: await spec.fetch!(context) }) as z.output<typeof schema>
+			: undefined,
 		emit: (data: z.output<typeof schema>): readonly ExportModuleOutput[] => [
 			{
 				fileName: spec.fileName,
@@ -109,12 +103,10 @@ function singleExportModule<Key extends string, S extends z.ZodTypeAny>(spec: {
 				],
 			},
 		],
-		files: [spec.fileName] as readonly `${string}.ts`[],
 		check: spec.check
 			? (data: z.output<typeof schema>, relations: Relations) =>
 					spec.check!(data as Record<Key, z.output<S>>, relations)
 			: undefined,
-		fetchKind: (spec.fetchKind ?? 'network') as 'network' | 'local',
 	};
 }
 
@@ -171,7 +163,6 @@ export const EXPORT_MODULES = [
 				],
 			},
 		],
-		['site-meta.ts', 'site-owner-phone.server.ts', 'site-seo-defaults.ts'],
 		checkSiteMeta,
 	),
 	singleExportModule({
@@ -190,26 +181,22 @@ export const EXPORT_MODULES = [
 		name: 'media-assets',
 		key: 'mediaAssets',
 		schema: z.record(z.string(), z.string()),
-		fetch: async (context) => context.mediaAssets(),
 		fileName: 'media-assets.ts',
 		description:
 			'Directus media UUID to mirrored static asset path map. Generated from the CMS asset manifest.',
 		exportName: 'mirroredMediaAssets',
 		typeName: 'Readonly<Record<string, string>>',
-		fetchKind: 'local',
 	}),
 	singleExportModule({
 		name: 'media-variants',
 		key: 'mediaVariants',
 		schema: z.record(z.string(), schemas.MediaVariantEntrySchema),
-		fetch: (context) => context.mediaVariants(),
 		fileName: 'media-variants.ts',
 		description:
 			'Responsive webp variants of the mirrored raster assets, keyed by original static path (intrinsic width/height + ascending-width variant set).',
 		exportName: 'mediaVariants',
 		typeName: 'Readonly<Record<string, MediaVariantEntry>>',
 		importType: ['#lib/types.ts', 'MediaVariantEntry'],
-		fetchKind: 'local',
 	}),
 	singleExportModule({
 		name: 'about-page',
@@ -279,7 +266,6 @@ export const EXPORT_MODULES = [
 				],
 			},
 		],
-		['site-content.ts'],
 	),
 	defineModule(
 		'blog',
@@ -308,7 +294,6 @@ export const EXPORT_MODULES = [
 				],
 			},
 		],
-		['blog.ts', 'blog-bodies.ts'],
 		checkBlog,
 	),
 	singleExportModule({
@@ -401,7 +386,6 @@ export const EXPORT_MODULES = [
 				],
 			},
 		],
-		['error-pages.ts', 'nav.ts'],
 	),
 	singleExportModule({
 		name: 'site-pages',
@@ -475,7 +459,6 @@ export const EXPORT_MODULES = [
 				},
 			];
 		},
-		['site-page-labels.ts', 'site-navigation-labels.ts', 'site-labels.ts'],
 	),
 	singleExportModule({
 		name: 'blog-page',
@@ -511,8 +494,6 @@ export const EXPORT_MODULES = [
 		importType: ['#lib/types.ts', 'MorphShape'],
 	}),
 ] as const;
-
-export { EXPORTED_MODULE_FILES } from './export-manifest';
 
 /** Output inventory derived from the module definitions. */
 export function buildEmitConfigs(

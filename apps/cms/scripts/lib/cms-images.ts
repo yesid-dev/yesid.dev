@@ -1,16 +1,63 @@
-/** CMS originals are read on every live build; only verified encodings are cached. */
-import { createHash } from 'node:crypto';
+/**
+ * The images content references that are not mirrored in the repository. A live export downloads each
+ * original from the CMS on every build; only verified encodings are cached.
+ */
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { ImageBlock } from '@repo/shared';
 import type { ExportData } from '../export-data';
-import { FILE_ID, imageBlocks, referencedMedia } from './content-media';
-import { prepareMediaVariants, writeMediaVariants, type PreparedMediaVariants } from './media-variants';
 import { createQueuedFetch } from './queued-fetch';
+import {
+	commitImages,
+	prepareResponsiveImages,
+	sha256,
+	type ImageReceipt,
+	type ImageWrite,
+} from './responsive-images';
 import { assertPinnedCmsOrigin } from './sdk';
-import { createVariantReceipt, reuseVariant, type VariantReceipt } from './variant-receipt';
+
+const FILE_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$(?![\s\S])/i;
+const mediaFields = new Set(['image', 'imageLight', 'imageSecondary', 'imageSecondaryLight',
+	'coverImage', 'ogImage', 'defaultOgImage', 'fileId']);
+
+export function imageBlocks(value: unknown): ImageBlock['data'][] {
+	if (!value || typeof value !== 'object') return [];
+	const record = value as Record<string, unknown>;
+	return [...(record.type === 'image' && record.data ? [(record as unknown as ImageBlock).data] : []),
+		...Object.values(record).flatMap(imageBlocks)];
+}
+
+function referencedMedia(data: ExportData): string[] {
+	const ids = new Set<string>();
+	for (const block of imageBlocks(data)) {
+		for (const file of [block.file, block.variants?.light]) {
+			if (file && !file.fileId && !/^\/(images|svg|og)\//.test(file.url)) {
+				throw new Error('Image blocks must select a CMS file or an existing site-local image');
+			}
+		}
+	}
+	function visit(value: unknown): void {
+		if (!value || typeof value !== 'object') return;
+		for (const [key, child] of Object.entries(value)) {
+			if (mediaFields.has(key) && typeof child === 'string' && child && !child.startsWith('/')) {
+				if (!FILE_ID.test(child)) throw new Error(`Invalid CMS image identity: ${child}`);
+				ids.add(child);
+			} else visit(child);
+		}
+	}
+	const { mediaAssets: _assets, mediaVariants: _variants, ...content } = data;
+	visit(content);
+	return [...ids].sort();
+}
+
+/** Stand-ins for a fixture export. They are conspicuous and never resolve against the CMS. */
+export function addPlaceholderImages(data: ExportData): void {
+	const assets = { ...data.mediaAssets };
+	for (const id of referencedMedia(data)) assets[id] ??= '/images/cms-fixture-placeholder.png';
+	data.mediaAssets = assets;
+}
 
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 const MAX_PIXELS = 40_000_000;
@@ -24,7 +71,7 @@ const MIME_FORMATS: Record<string, string> = {
 	'image/avif': 'heif',
 };
 
-export interface BuildMediaOptions {
+export interface CmsImageOptions {
 	directusUrl: string;
 	token: string;
 	staticRoot: string;
@@ -54,7 +101,7 @@ async function boundedBytes(response: Response): Promise<Buffer> {
 	return Buffer.concat(chunks);
 }
 
-function cmsReader(options: BuildMediaOptions) {
+function cmsReader(options: CmsImageOptions) {
 	const origin = assertPinnedCmsOrigin(
 		options.directusUrl,
 		'Build images require the pinned CMS origin',
@@ -145,39 +192,34 @@ async function pairImages(data: ExportData, read: ReturnType<typeof cmsReader>):
 	}
 }
 
-async function encode(bytes: Buffer, hash: string, extension: string, options: BuildMediaOptions) {
+/** Encode one original in its own cache folder, or reuse the verified copies there. */
+async function encode(bytes: Buffer, hash: string, extension: string, options: CmsImageOptions) {
 	const root = resolve(options.cacheRoot, hash);
-	const legacyPath = `images/${hash}.${extension}`;
-	const source = resolve(root, legacyPath);
-	let receipt: VariantReceipt | undefined;
-	try {
-		receipt = JSON.parse(await readFile(resolve(root, 'receipt.json'), 'utf8'));
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT' && !(error instanceof SyntaxError)) {
-			throw error;
-		}
-	}
-	if (receipt && receipt.assets[legacyPath]?.sourceSha256 === hash && existsSync(source)) {
-		const reused = await reuseVariant(receipt, root, legacyPath);
-		if (reused) return { root, legacyPath, entry: reused };
-	}
+	const path = `images/${hash}.${extension}`;
+	const receiptPath = resolve(root, 'receipt.json');
+	// The copies are checked against the cached original, so it must hold the downloaded bytes.
+	await commitImages([{ filePath: resolve(root, path), content: bytes }]);
+	const saved = existsSync(receiptPath) ? await readFile(receiptPath, 'utf8') : '';
+	const prepared = await prepareResponsiveImages(root, [path], { receipt: parseReceipt(saved) });
+	await commitImages(prepared.writes);
+	const receipt = JSON.stringify(prepared.receipt);
+	if (receipt !== saved) await writeFile(receiptPath, receipt);
+	return { root, path, entry: prepared.data[`/${path}`]! };
+}
 
-	await mkdir(dirname(source), { recursive: true });
-	await writeFile(source, bytes);
-	const manifest = { sourceRoot: '.', assets: [{ legacyPath }] };
-	const prepared = await prepareMediaVariants(manifest, root, { reuse: false });
-	await writeMediaVariants(prepared);
-	await writeFile(
-		resolve(root, 'receipt.json'),
-		JSON.stringify(await createVariantReceipt(manifest, prepared, root)),
-	);
-	return { root, legacyPath, entry: prepared.data[`/${legacyPath}`]! };
+/** An interrupted build can leave a partial receipt; its image is encoded again. */
+function parseReceipt(text: string): ImageReceipt | undefined {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
 }
 
 async function prepareImage(
 	id: string,
 	read: ReturnType<typeof cmsReader>,
-	options: BuildMediaOptions,
+	options: CmsImageOptions,
 	inFlightEncodes: Map<string, ReturnType<typeof encode>>,
 ) {
 	const response = await read(`/assets/${id}`);
@@ -203,7 +245,7 @@ async function prepareImage(
 	}
 	// Metadata alone does not prove that the entire compressed image decodes.
 	await decoder.stats();
-	const hash = createHash('sha256').update(bytes).digest('hex');
+	const hash = sha256(bytes);
 	const extension = mime === 'image/jpeg' ? 'jpg' : mime.slice(6);
 	const encodeKey = `${hash}.${extension}`;
 	let encodePromise = inFlightEncodes.get(encodeKey);
@@ -213,13 +255,13 @@ async function prepareImage(
 	}
 	const cached = await encodePromise;
 	const path = `/images/cms/${id}/${hash}.${extension}`;
-	const writes: Array<PreparedMediaVariants['writes'][number]> = [
+	const writes: ImageWrite[] = [
 		{ filePath: resolve(options.staticRoot, path.slice(1)), content: bytes },
 	];
 	const variants = [];
 	for (const variant of cached.entry.variants) {
 		const output = variant.path.replace('/images/', `/images/cms/${id}/`);
-		if (variant.path !== `/${cached.legacyPath}`) {
+		if (variant.path !== `/${cached.path}`) {
 			writes.push({
 				filePath: resolve(options.staticRoot, output.slice(1)),
 				content: await readFile(resolve(cached.root, variant.path.slice(1))),
@@ -230,40 +272,28 @@ async function prepareImage(
 	return { path, entry: { ...cached.entry, variants }, writes };
 }
 
-/** Return a plan; caller commits static files only after all content validates. */
-export async function prepareBuildMedia(
-	data: ExportData,
-	options: BuildMediaOptions,
-): Promise<PreparedMediaVariants> {
-	if (referencedMedia(data).every((id) => data.mediaAssets?.[id])) {
-		return { data: data.mediaVariants ?? {}, writes: [] };
-	}
+/**
+ * Publish every referenced original that `data.mediaAssets` does not already resolve, and pair dark
+ * screenshots with their light siblings. Updates `data` and returns the files; the caller writes
+ * them only after all content validates.
+ */
+export async function addCmsImages(data: ExportData, options: CmsImageOptions): Promise<ImageWrite[]> {
+	const unresolved = () => referencedMedia(data).filter((id) => !data.mediaAssets?.[id]);
+	if (unresolved().length === 0) return [];
 	const read = cmsReader(options);
 	await pairImages(data, read);
-	const assets = { ...data.mediaAssets };
-	const variants = { ...data.mediaVariants };
-	const writes: Array<PreparedMediaVariants['writes'][number]> = [];
-	const unmirrored = referencedMedia(data).filter((id) => !assets[id]);
-	const results = new Array<Awaited<ReturnType<typeof prepareImage>>>(unmirrored.length);
+	const ids = unresolved();
+	const images = new Array<Awaited<ReturnType<typeof prepareImage>>>(ids.length);
 	const inFlightEncodes = new Map<string, ReturnType<typeof encode>>();
-	let nextIndex = 0;
+	let next = 0;
 	const worker = async () => {
-		while (nextIndex < unmirrored.length) {
-			const index = nextIndex++;
-			results[index] = await prepareImage(unmirrored[index]!, read, options, inFlightEncodes);
+		while (next < ids.length) {
+			const index = next++;
+			images[index] = await prepareImage(ids[index]!, read, options, inFlightEncodes);
 		}
 	};
-	await Promise.all(
-		Array.from({ length: Math.min(MEDIA_CONCURRENCY, unmirrored.length) }, worker),
-	);
-	for (let i = 0; i < unmirrored.length; i++) {
-		const id = unmirrored[i]!;
-		const image = results[i]!;
-		assets[id] = image.path;
-		variants[image.path] = image.entry;
-		writes.push(...image.writes);
-	}
-	data.mediaAssets = assets;
-	data.mediaVariants = variants;
-	return { data: variants, writes };
+	await Promise.all(Array.from({ length: Math.min(MEDIA_CONCURRENCY, ids.length) }, worker));
+	data.mediaAssets = { ...data.mediaAssets, ...Object.fromEntries(ids.map((id, i) => [id, images[i]!.path])) };
+	data.mediaVariants = { ...data.mediaVariants, ...Object.fromEntries(images.map(({ path, entry }) => [path, entry])) };
+	return images.flatMap(({ writes }) => writes);
 }

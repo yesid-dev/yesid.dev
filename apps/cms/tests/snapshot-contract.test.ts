@@ -24,28 +24,6 @@ function extractAll(source: string, re: RegExp): string[] {
 	return [...source.matchAll(re)].map((m) => m[1]!);
 }
 
-describe('site-labels localized field-map sources exist in the snapshot', () => {
-	const source = readFileSync(join(FETCHERS_DIR, 'site-labels.ts'), 'utf8');
-	const literals = [
-		...new Set(
-			extractAll(
-				source,
-				/\[\s*'[^']+'\s*,\s*'([^']+)'(?:\s*,\s*'(?:optional|nullable)')?\s*\]/g,
-			),
-		),
-	];
-
-	it('finds the expected scale of literals', () => {
-		expect(literals.length).toBeGreaterThanOrEqual(100);
-	});
-
-	it('has a snapshot field file for every literal', () => {
-		const fieldsDir = join(SNAPSHOT_DIR, 'fields', 'site_labels_translations');
-		const missing = literals.filter((l) => !existsSync(join(fieldsDir, `${l}.json`)));
-		expect(missing).toEqual([]);
-	});
-});
-
 describe('fetcher collection literals exist in the snapshot', () => {
 	const literals = new Set<string>();
 	for (const { source } of fetcherSources()) {

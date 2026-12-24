@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import fixture from '../../../../packages/shared/fixtures/export-data.json';
-import {
-	createFixtureSource,
-	createLiveSource,
-	loadExport,
-} from './export-pipeline';
-import { buildMirroredMediaAssets, run } from '../export-fallbacks';
-import { fixtureMedia } from './content-media';
+import { loadExport } from '../../tests/helpers/load-export';
+import { createFixtureSource, createLiveSource } from './export-pipeline';
+import { verifyMirrors } from './mirrored-images';
+import { run } from '../export-fallbacks';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { z } from 'zod';
 
 const liveSnapshot = (snapshot: unknown) => {
@@ -222,13 +220,9 @@ describe('export source checks', () => {
 
 	it('emits a valid fake live snapshot and persists only the validated cache', async () => {
 		const emitDir = await mkdtemp(join(tmpdir(), 'deepen-export-valid-'));
-		const snapshot = await loadExport(createFixtureSource({
-			...structuredClone(fixture.data),
-			mediaAssets: buildMirroredMediaAssets(),
-			mediaVariants: {},
-		}));
+		const snapshot = await loadExport(createFixtureSource(structuredClone(fixture.data)));
+		const png = await sharp({ create: { width: 300, height: 200, channels: 3, background: 'red' } }).png().toBuffer();
 		// English-only live copy must still build under the production fail policy.
-		fixtureMedia(snapshot);
 		snapshot.blogPosts = snapshot.blogPosts!.filter(
 			(post) => post.lang === 'en',
 		);
@@ -238,17 +232,30 @@ describe('export source checks', () => {
 				await run({
 					source: 'live',
 					contentSource: liveSnapshot(snapshot),
-					directusUrl: 'https://fake.invalid',
-					token: '',
+					directusUrl: 'https://cms.yesid.dev',
+					token: 'test-token',
 					dryRun: false,
 					emitDir,
 					policy: 'fail',
+					mediaOptions: {
+						staticRoot: join(emitDir, 'static'),
+						cacheRoot: join(emitDir, 'cache'),
+						fetcher: async (input) => {
+							const ids = new URL(input).searchParams.get('filter[id][_in]');
+							return ids
+								? Response.json({ data: ids.split(',').map((id) => ({ id, filename_download: 'photo.png' })) })
+								: new Response(png, { headers: { 'content-type': 'image/png' } });
+						},
+					},
 				}),
 			).toEqual({ source: 'live', emitted: 23 });
-			expect(
-				JSON.parse(await readFile(join(emitDir, '.cms-cache.json'), 'utf8'))
-					.data,
-			).toEqual(snapshot);
+			const cached = JSON.parse(await readFile(join(emitDir, '.cms-cache.json'), 'utf8')).data;
+			expect(cached).toEqual({
+				...snapshot,
+				mediaAssets: cached.mediaAssets,
+				mediaVariants: cached.mediaVariants,
+			});
+			expect(cached.mediaAssets).toMatchObject(verifyMirrors());
 			expect(
 				(await readdir(emitDir)).filter((file) => file.endsWith('.ts')),
 			).toHaveLength(23);

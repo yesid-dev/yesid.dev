@@ -1,6 +1,7 @@
 import { ProjectSchema } from '@repo/shared/schemas';
 import type { CompleteExportData, ExportData } from '../export-data';
-import { EXPORT_MODULES, type LiveExportContext } from './export-modules';
+import { EXPORT_MODULES } from './export-modules';
+import type { FetcherContext } from './fetchers/types';
 import { z } from 'zod';
 import {
 	checkLocalization,
@@ -12,11 +13,15 @@ import { validateLiveExport } from './validators/live-export';
 export class ExportValidationError extends Error {}
 
 type ExportModule = (typeof EXPORT_MODULES)[number];
+/** The modules a source provides. The export computes the image modules from their content. */
+type ContentModule = ExportModule & { fetch: NonNullable<ExportModule['fetch']> };
+const CONTENT_MODULES = EXPORT_MODULES.filter((module): module is ContentModule => module.fetch !== undefined);
+const IMAGE_MODULES = EXPORT_MODULES.filter((module) => module.fetch === undefined);
 
 /** Fixture and live provide the same module snapshots; neither adapter writes. */
 export interface ExportSource {
 	kind: 'fixture' | 'live';
-	read(module: ExportModule): Promise<unknown>;
+	read(module: ContentModule): Promise<unknown>;
 }
 
 const dataKeys = new Set(
@@ -73,17 +78,13 @@ export function createLiveSource(read: ExportSource['read']): ExportSource {
 	return { kind: 'live', read };
 }
 
-export function directusSource(context: LiveExportContext): ExportSource {
+export function directusSource(context: FetcherContext): ExportSource {
 	return createLiveSource((module) => module.fetch(context));
 }
 
-const MEDIA_OUTPUT_MODULES = EXPORT_MODULES.filter(
-	(module) => module.name === 'media-assets' || module.name === 'media-variants',
-);
-
-/** Validate only the media-assets and media-variants outputs mutated by prepareBuildMedia. */
-export function validateMediaOutputs(data: ExportData): void {
-	for (const module of MEDIA_OUTPUT_MODULES) {
+/** Check the image modules again after CMS originals join them. */
+export function validateImages(data: ExportData): void {
+	for (const module of IMAGE_MODULES) {
 		const result = module.schema.safeParse(data);
 		if (!result.success) throw schemaError(module.name, result.error, data);
 	}
@@ -125,12 +126,9 @@ export function validateExport(
 }
 
 /** Fetch only. Validation errors are never eligible for the connectivity cache fallback. */
-export async function readExport(
-	source: ExportSource,
-	modules: readonly ExportModule[] = EXPORT_MODULES,
-): Promise<ExportData> {
+export async function readExport(source: ExportSource): Promise<ExportData> {
 	const snapshots = await Promise.all(
-		modules.map(async (module) => {
+		CONTENT_MODULES.map(async (module) => {
 			let snapshot: unknown;
 			try {
 				snapshot = await source.read(module);
@@ -151,13 +149,4 @@ export async function readExport(
 		}),
 	);
 	return Object.assign({}, ...snapshots);
-}
-
-export async function loadExport(
-	source: ExportSource,
-	options: { warn?: (message: string) => void } = {},
-): Promise<CompleteExportData> {
-	const data = await readExport(source);
-	validateExport(data, { source: source.kind, ...options });
-	return data;
 }

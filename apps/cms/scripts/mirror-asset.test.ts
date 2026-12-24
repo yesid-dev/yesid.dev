@@ -12,7 +12,7 @@ describe('explicit CMS asset mirror release', () => {
 		const path = join(root, 'sample.svg');
 		const digest = createHash('sha256').update(bytes).digest('hex');
 		const fetcher = async () => new Response(bytes, { headers: { 'content-type': 'image/svg+xml' } });
-		const options = { directusUrl: 'https://cms.yesid.dev', token: 'fixture-token', repoRoot: root, sourceRoot: '.', legacyPath: 'sample.svg', assets: [{ legacyPath: 'sample.svg' }], idMap: { 'sample.svg': '12345678-1234-1234-1234-123456789abc' } };
+		const options = { directusUrl: 'https://cms.yesid.dev', token: 'fixture-token', root, path: 'sample.svg', images: [{ path: 'sample.svg', id: '12345678-1234-1234-1234-123456789abc' }] };
 		try {
 			await writeFile(path, 'last approved bytes');
 			const plan = await mirrorAsset(options, fetcher);
@@ -26,13 +26,13 @@ describe('explicit CMS asset mirror release', () => {
 	});
 	it('rejects unregistered, escaping, wrong-origin and non-image inputs before overwriting a mirror', async () => {
 		const root = await mkdtemp(join(tmpdir(), 'cms-mirror-'));
-		const options = { directusUrl: 'https://cms.yesid.dev', token: 'fixture', repoRoot: root, sourceRoot: '.', legacyPath: 'sample.svg', assets: [{ legacyPath: 'sample.svg' }], idMap: { 'sample.svg': '12345678-1234-1234-1234-123456789abc' } };
+		const options = { directusUrl: 'https://cms.yesid.dev', token: 'fixture', root, path: 'sample.svg', images: [{ path: 'sample.svg', id: '12345678-1234-1234-1234-123456789abc' }] };
 		const fetcher = async () => new Response('not image bytes', { headers: { 'content-type': 'text/plain' } });
 		try {
 			await writeFile(join(root, 'sample.svg'), 'approved bytes');
 			await mkdir(join(root, 'static'));
-			await expect(mirrorAsset({ ...options, sourceRoot: 'static', legacyPath: '../sample.svg', assets: [{ legacyPath: '../sample.svg' }], idMap: { '../sample.svg': options.idMap['sample.svg']! } }, fetcher)).rejects.toThrow('escapes the static root');
-			await expect(mirrorAsset({ ...options, idMap: {} }, fetcher)).rejects.toThrow('registered');
+			await expect(mirrorAsset({ ...options, root: join(root, 'static'), path: '../sample.svg', images: [{ ...options.images[0]!, path: '../sample.svg' }] }, fetcher)).rejects.toThrow('escapes the static root');
+			await expect(mirrorAsset({ ...options, images: [] }, fetcher)).rejects.toThrow('registered');
 			await expect(mirrorAsset({ ...options, directusUrl: 'https://example.com' }, fetcher)).rejects.toThrow('CMS origin');
 			await expect(mirrorAsset(options, fetcher)).rejects.toThrow('image');
 			expect(await readFile(join(root, 'sample.svg'), 'utf8')).toBe('approved bytes');
@@ -44,7 +44,7 @@ describe('explicit CMS asset mirror release', () => {
 		const png = await sharp({ create: { width: 2, height: 2, channels: 4, background: '#fff' } }).png().toBuffer();
 		try {
 			await writeFile(join(root, 'sample.svg'), 'approved SVG bytes');
-			const options = { directusUrl: 'https://cms.yesid.dev', token: 'fixture', repoRoot: root, sourceRoot: '.', legacyPath: 'sample.svg', assets: [{ legacyPath: 'sample.svg' }], idMap: { 'sample.svg': '12345678-1234-1234-1234-123456789abc' }, applySha256: createHash('sha256').update(png).digest('hex') };
+			const options = { directusUrl: 'https://cms.yesid.dev', token: 'fixture', root, path: 'sample.svg', images: [{ path: 'sample.svg', id: '12345678-1234-1234-1234-123456789abc' }], applySha256: createHash('sha256').update(png).digest('hex') };
 			await expect(mirrorAsset(options, async () => new Response(png, { headers: { 'content-type': 'image/png' } }))).rejects.toThrow('format');
 			expect(await readFile(join(root, 'sample.svg'), 'utf8')).toBe('approved SVG bytes');
 		} finally { await rm(root, { recursive: true, force: true }); }

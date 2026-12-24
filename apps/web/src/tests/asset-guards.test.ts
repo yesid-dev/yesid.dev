@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import assetIds from '../../../../packages/shared/fixtures/assets-id-map.json';
+import { mirroredMediaAssets } from '#lib/content/media-assets.ts';
 
 const srcRoot = join(import.meta.dirname, '..');
 
@@ -83,7 +83,7 @@ describe('injection detector', () => {
 
 describe('asset boundaries', () => {
 	it('keeps literal Directus asset URLs and registered UUIDs out of hand-written source', () => {
-		const uuids = Object.values(assetIds);
+		const uuids = Object.keys(mirroredMediaAssets);
 		const generated = new Set(sources.filter(({ file, source }) =>
 			file.startsWith('lib/content/') && source.includes('GENERATED FILE - do not edit by hand.'),
 		).map(({ file }) => file));

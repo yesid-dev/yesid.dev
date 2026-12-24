@@ -12,7 +12,7 @@ dev CMS; Vercel PR previews build from the shared fixture.
 |---|---|
 | [`Dockerfile`](Dockerfile) | Digest-pinned `directus/directus:12.5.1` with `directus-extension-sync@3.0.6`, `article-editor`, and `noindex` extensions |
 | [`directus/`](directus/) | Reviewable `directus-sync` collections and schema snapshot (single schema authority) |
-| [`fixtures/`](fixtures/) | Mirror manifest, variant receipts, and content test fixtures |
+| [`fixtures/`](fixtures/) | Inventory of the images committed under `apps/web/static`, and the receipt of their encoded copies |
 | [`scripts/lib/fetchers/`](scripts/lib/fetchers/) | Read-side adapters from Directus rows to `@repo/shared` contracts |
 | [`scripts/lib/export-modules.ts`](scripts/lib/export-modules.ts) | Export module registry, validation, and emission configs |
 | [`scripts/`](scripts/) | Export, audit, mirror, variant refresh, and guarded sync entry points |

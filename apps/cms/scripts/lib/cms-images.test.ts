@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, stat, utimes } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import type { ExportData } from '../export-data';
 import fixture from '../../../../packages/shared/fixtures/export-data.json';
-import { prepareBuildMedia, MAX_IMAGE_BYTES, type BuildMediaOptions } from './build-media';
-import { fixtureMedia, imageBlocks } from './content-media';
-import { writeMediaVariants } from './media-variants';
+import { addCmsImages, addPlaceholderImages, imageBlocks, MAX_IMAGE_BYTES, type CmsImageOptions } from './cms-images';
+import { verifyMirrors } from './mirrored-images';
+import { commitImages } from './responsive-images';
 import { createFixtureSource } from './export-pipeline';
-import { buildMirroredMediaAssets, run } from '../export-fallbacks';
+import { run } from '../export-fallbacks';
 
 const dark = 'aaaaaaaa-0000-0000-0000-000000000001';
 const light = 'aaaaaaaa-0000-0000-0000-000000000002';
@@ -20,7 +21,7 @@ afterEach(async () => {
 	for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 
-async function options(fetcher: BuildMediaOptions['fetcher']) {
+async function options(fetcher: CmsImageOptions['fetcher']) {
 	const root = await mkdtemp(resolve(tmpdir(), 'cms-images-'));
 	roots.push(root);
 	return {
@@ -30,6 +31,11 @@ async function options(fetcher: BuildMediaOptions['fetcher']) {
 		cacheRoot: resolve(root, 'cache'),
 		fetcher,
 	};
+}
+
+async function publish(data: ExportData, opts: CmsImageOptions) {
+	const writes = await addCmsImages(data, opts);
+	return { data: data.mediaVariants ?? {}, writes };
 }
 
 const image = (id: string) => ({
@@ -56,7 +62,7 @@ const transport = (
 	siblings: string[] = [],
 	filesById?: Record<string, string>,
 	siblingsByLightName?: Record<string, string[]>,
-): NonNullable<BuildMediaOptions['fetcher']> => {
+): NonNullable<CmsImageOptions['fetcher']> => {
 	return async (input, init) => {
 		expect(String(input).startsWith('https://cms.yesid.dev/')).toBe(true);
 		expect(init?.redirect).toBe('error');
@@ -97,7 +103,7 @@ describe('build image publication', () => {
 			async () => new Response(bytes, { headers: { 'content-type': 'image/jpeg' } }),
 		);
 		const data: ExportData = { projects: [{ image: dark }] as never };
-		const first = await prepareBuildMedia(data, opts);
+		const first = await publish(data, opts);
 		const entry = Object.values(first.data)[0]!;
 		expect([entry.width, entry.height]).toEqual([600, 800]);
 		expect(entry.variants.map((row) => row.width)).toEqual([240, 600]);
@@ -114,7 +120,7 @@ describe('build image publication', () => {
 		await utimes(receiptPath, pinned, pinned);
 		const beforeMtime = (await stat(receiptPath)).mtimeMs;
 
-		expect(await prepareBuildMedia({ projects: [{ image: dark }] as never }, opts)).toEqual(first);
+		expect(await publish({ projects: [{ image: dark }] as never }, opts)).toEqual(first);
 		expect((await stat(receiptPath)).mtimeMs).toBe(beforeMtime);
 	});
 
@@ -130,7 +136,7 @@ describe('build image publication', () => {
 				async () => new Response(bytes, { headers: { 'content-type': `image/${format}` } }),
 			);
 			const data: ExportData = { projects: [{ image: dark }] as never };
-			const result = await prepareBuildMedia(data, opts);
+			const result = await publish(data, opts);
 			expect(Object.values(result.data)[0]?.width).toBe(700);
 			expect(Object.values(result.data)[0]?.variants.length).toBeGreaterThan(0);
 		},
@@ -141,7 +147,7 @@ describe('build image publication', () => {
 		const opts = await options(transport(bytes));
 		const data = {
 			...structuredClone(fixture.data),
-			mediaAssets: buildMirroredMediaAssets(),
+			mediaAssets: verifyMirrors(),
 			mediaVariants: {},
 		} as ExportData;
 		data.projects![0]!.image = dark;
@@ -159,8 +165,8 @@ describe('build image publication', () => {
 		expect(outcome).toEqual({ source: 'live', emitted: 23 });
 		const module = await readFile(resolve(opts.staticRoot, '../content/media-assets.ts'), 'utf8');
 		expect(module).toContain(`/images/cms/${dark}/`);
-		const plan = await prepareBuildMedia(snapshot(), opts);
-		await writeMediaVariants(plan);
+		const plan = await publish(snapshot(), opts);
+		await commitImages(plan.writes);
 		const path = Object.keys(plan.data)[0]!;
 		expect(await readFile(resolve(opts.staticRoot, path.slice(1)))).toEqual(bytes);
 		expect(plan.data[path]!.variants.length).toBeGreaterThan(1);
@@ -170,19 +176,19 @@ describe('build image publication', () => {
 					.format,
 			).toBe('webp');
 		}
-		const again = await prepareBuildMedia(snapshot(), opts);
+		const again = await publish(snapshot(), opts);
 		expect(again).toEqual(plan);
 	});
 
 	it('supports absent images, single images and optional pairs without requiring a light file', async () => {
 		const bytes = await png();
 		const opts = await options(transport(bytes, 'example.dark.png'));
-		expect((await prepareBuildMedia({}, opts)).writes).toEqual([]);
+		expect((await publish({}, opts)).writes).toEqual([]);
 		const single = snapshot();
-		await prepareBuildMedia(single, opts);
+		await publish(single, opts);
 		expect(imageBlocks(single)[0]!.variants).toBeUndefined();
 		const pair = snapshot();
-		await prepareBuildMedia(pair, {
+		await publish(pair, {
 			...opts,
 			fetcher: transport(bytes, 'example.dark.png', [light]),
 		});
@@ -190,7 +196,7 @@ describe('build image publication', () => {
 		expect(Object.keys(pair.mediaAssets!)).toEqual([dark, light]);
 		const explicit = snapshot();
 		imageBlocks(explicit)[0]!.variants = { light: { fileId: light, fileURL: '', url: '' } };
-		await prepareBuildMedia(explicit, opts);
+		await publish(explicit, opts);
 		expect(imageBlocks(explicit)[0]!.variants?.light?.fileId).toBe(light);
 	});
 
@@ -211,7 +217,7 @@ describe('build image publication', () => {
 		const multi = {
 			blogBodies: { test: { time: 1, version: '2', blocks: [image(dark2), image(dark)] } },
 		} as ExportData;
-		await prepareBuildMedia(multi, opts);
+		await publish(multi, opts);
 		expect(filesRequests).toHaveLength(2);
 		expect(imageBlocks(multi)[0]!.variants?.light?.fileId).toBe(light2);
 		expect(imageBlocks(multi)[1]!.variants?.light?.fileId).toBe(light);
@@ -220,7 +226,7 @@ describe('build image publication', () => {
 
 		const ambiguous = snapshot();
 		await expect(
-			prepareBuildMedia(ambiguous, {
+			publish(ambiguous, {
 				...opts,
 				fetcher: transport(bytes, 'a.dark.png', [light, light2]),
 			}),
@@ -229,18 +235,18 @@ describe('build image publication', () => {
 
 	it('uses labelled placeholders without network and preserves committed mirrors', async () => {
 		const data = snapshot();
-		fixtureMedia(data);
+		addPlaceholderImages(data);
 		expect(data.mediaAssets?.[dark]).toBe('/images/cms-fixture-placeholder.png');
-		const mirrors = buildMirroredMediaAssets();
+		const mirrors = verifyMirrors();
 		const before = JSON.stringify(mirrors);
 		const opts = await options(async () => {
 			throw new Error('network forbidden');
 		});
-		await prepareBuildMedia(
+		await publish(
 			{ projects: [{ image: Object.keys(mirrors)[0] }] as never, mediaAssets: mirrors },
 			opts,
 		);
-		expect(JSON.stringify(buildMirroredMediaAssets())).toBe(before);
+		expect(JSON.stringify(verifyMirrors())).toBe(before);
 	});
 
 	it('emits an unmirrored fixture reference without credentials or network', async () => {
@@ -249,7 +255,7 @@ describe('build image publication', () => {
 		});
 		const data = {
 			...structuredClone(fixture.data),
-			mediaAssets: buildMirroredMediaAssets(),
+			mediaAssets: verifyMirrors(),
 			mediaVariants: {},
 		} as ExportData;
 		data.projects![0]!.image = dark;
@@ -269,70 +275,45 @@ describe('build image publication', () => {
 		).toContain('cms-fixture-placeholder.png');
 	}, 30_000);
 
+	const pixels = (width: number, height: number) =>
+		sharp({ create: { width, height, channels: 3, background: 'red' } }).png().toBuffer();
+	const reply = (body: ConstructorParameters<typeof Response>[0], type = 'image/png', headers = {}) =>
+		new Response(body, { headers: { 'content-type': type, ...headers } });
+
 	it.each([
-		'missing',
-		'corrupt',
-		'oversized',
-		'stream-limit',
-		'wrong-type',
-		'mime-mismatch',
-		'dimensions',
-		'svg',
-	] as const)('fails production without emitting for %s images', async (kind) => {
-		let response: Response;
-		if (kind === 'missing') response = new Response('', { status: 404 });
-		else if (kind === 'oversized')
-			response = new Response('', {
-				headers: { 'content-length': String(MAX_IMAGE_BYTES + 1), 'content-type': 'image/png' },
-			});
-		else if (kind === 'stream-limit')
-			response = new Response(new Uint8Array(MAX_IMAGE_BYTES + 1), {
-				headers: { 'content-type': 'image/png' },
-			});
-		else if (kind === 'dimensions')
-			response = new Response(
-				await sharp({ create: { width: 16001, height: 1, channels: 3, background: 'red' } })
-					.png()
-					.toBuffer(),
-				{ headers: { 'content-type': 'image/png' } },
-			);
-		else
-			response = new Response(kind === 'corrupt' ? 'bad png' : await png(), {
-				headers: {
-					'content-type':
-						kind === 'wrong-type'
-							? 'text/html'
-							: kind === 'svg'
-								? 'image/svg+xml'
-								: kind === 'mime-mismatch'
-									? 'image/jpeg'
-									: 'image/png',
-				},
-			});
-		const opts = await options(
-			async () =>
-				new Response(await response.clone().arrayBuffer(), {
-					status: response.status,
-					headers: response.headers,
-				}),
+		['missing', async () => new Response('', { status: 404 }), 'CMS image read failed (404)'],
+		['corrupt', async () => reply('bad png'), 'unsupported image format'],
+		['truncated', async () => reply((await pixels(400, 400)).subarray(0, 300)), ''],
+		['oversized', async () => reply('', 'image/png', { 'content-length': String(MAX_IMAGE_BYTES + 1) }), 'exceeds 20 MiB'],
+		['endless', async () => reply(new Uint8Array(MAX_IMAGE_BYTES + 1)), 'exceeds 20 MiB'],
+		['text', async () => reply(await pixels(8, 8), 'text/html'), 'Unsupported CMS image type: text/html'],
+		['mislabelled', async () => reply(await pixels(8, 8), 'image/jpeg'), 'invalid format, dimensions or multiple frames'],
+		['too wide', async () => reply(await pixels(16001, 1)), 'invalid format, dimensions or multiple frames'],
+		['SVG', async () => reply('<svg/>', 'image/svg+xml'), 'SVG requires a reviewed mirror'],
+	])('refuses a %s image', async (_kind, respond, reason) => {
+		const opts = await options(respond);
+		await expect(addCmsImages({ projects: [{ image: dark }] as never }, opts)).rejects.toThrow(reason);
+	});
+
+	it('fails production without writing anything when an image is refused', async () => {
+		const files = transport(await png());
+		const opts = await options(async (url, init) =>
+			new URL(url).pathname === `/assets/${dark}` ? new Response('', { status: 404 }) : files(url, init),
 		);
-		const data = {
-			...structuredClone(fixture.data),
-			mediaAssets: buildMirroredMediaAssets(),
-			mediaVariants: {},
-		} as ExportData;
+		const data = structuredClone(fixture.data) as unknown as ExportData;
 		data.projects![0]!.image = dark;
-		const source = createFixtureSource(data);
+		const emitDir = resolve(opts.staticRoot, '../content');
 		expect(
 			await run({
 				...opts,
 				mediaOptions: opts,
 				source: 'live',
 				policy: 'fail',
-				dryRun: false,
-				emitDir: resolve(opts.staticRoot, '../content'),
-				contentSource: { ...source, kind: 'live' },
+				emitDir,
+				contentSource: { ...createFixtureSource(data), kind: 'live' },
 			}),
 		).toEqual({ source: 'none', emitted: 0 });
+		expect(existsSync(emitDir)).toBe(false);
+		expect(existsSync(opts.staticRoot)).toBe(false);
 	});
 });

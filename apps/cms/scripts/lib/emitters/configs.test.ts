@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { basename } from 'node:path';
 import type { ExportData } from '../../export-data';
-import { buildEmitConfigs, EXPORT_MODULES, EXPORTED_MODULE_FILES } from '../export-modules';
+import { buildEmitConfigs } from '../export-modules';
 
 const completeExportData = {
 	siteMeta: {},
@@ -53,8 +53,6 @@ describe('export module registry', () => {
 			.map((config) => basename(config.filePath))
 			.sort();
 
-		expect(registeredFiles).toEqual([...EXPORTED_MODULE_FILES].sort());
-		expect(registeredFiles).toEqual(EXPORT_MODULES.flatMap((module) => [...module.files]).sort());
 		expect(registeredFiles).toEqual([
 			'about-page.ts', 'blog-bodies.ts', 'blog-page.ts', 'blog.ts', 'contact-page.ts',
 			'error-pages.ts', 'legal-pages.ts', 'media-assets.ts', 'media-variants.ts', 'morph-shapes.ts',
