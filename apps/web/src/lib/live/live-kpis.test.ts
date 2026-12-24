@@ -49,34 +49,32 @@ describe('shared KPI v1 examples', () => {
 			headers,
 		}));
 		expect(snapshot ? 'live' : 'demo').toBe(example.hero.mode);
-		expect(snapshot?.data.queryRows.map(row => row.route) ?? []).toEqual(example.hero.routes);
+		expect(snapshot?.routes ?? []).toEqual(example.hero.routes);
 	});
 });
 
 describe('mapLiveKpis', () => {
-	it('maps a full payload onto HeroData (metrics keyed, coverage as %)', () => {
+	it('maps a full payload onto HeroData and exposes usable routes', () => {
 		const snap = mapLiveKpis(validPayload);
 		expect(snap).not.toBeNull();
 		expect(snap!.freshnessS).toBe(20);
 		const [vehicles, delay, routes] = snap!.data.metrics;
 		expect(vehicles).toEqual({ value: 448, key: 'vehicles' });
-		expect(delay.key).toBe('delay');
-		expect(delay.value).toBe(64);
-		expect(delay.coverage).toBe(81);
+		expect(delay).toEqual({ value: 64, key: 'delay' });
 		expect(routes).toEqual({ value: 143, key: 'routes', total: 227 });
-		expect(snap!.data.queryRows).toHaveLength(5);
-		expect(snap!.data.queryRows[0]).toEqual({ route: '439', avgDelayS: -45, vehicles: 10 });
+		expect(snap!.routes).toEqual(['439', '747', '141', '48', '49']);
 	});
 
 	it('accepts fewer than 5 topRoutes (overnight) and caps at 5', () => {
 		const two = { ...validPayload, topRoutes: validPayload.topRoutes.slice(0, 2) };
-		expect(mapLiveKpis(two)!.data.queryRows).toHaveLength(2);
+		expect(mapLiveKpis(two)!.routes).toHaveLength(2);
 		const seven = { ...validPayload, topRoutes: [...validPayload.topRoutes, ...validPayload.topRoutes.slice(0, 2)] };
-		expect(mapLiveKpis(seven)!.data.queryRows).toHaveLength(5);
+		expect(mapLiveKpis(seven)!.routes).toHaveLength(5);
 	});
 
 	it('returns null when any lane is null (honest-null: DEMO, not partial-live)', () => {
 		expect(mapLiveKpis({ ...validPayload, avgDelayS: null })).toBeNull();
+		expect(mapLiveKpis({ ...validPayload, coverage: null })).toBeNull();
 		expect(mapLiveKpis({ ...validPayload, vehicles: null })).toBeNull();
 		expect(mapLiveKpis({ ...validPayload, topRoutes: [] })).toBeNull();
 		expect(mapLiveKpis({ ...validPayload, topRoutes: [{ route: '51', vehicles: null, avgDelayS: 3 }] })).toBeNull();
@@ -129,7 +127,7 @@ describe('mapLiveKpis', () => {
 });
 
 describe('fetchLiveKpis', () => {
-	it('resolves a stamped snapshot on 200 with no-store', async () => {
+	it('resolves a snapshot on 200 with no-store', async () => {
 		const fetchFn = (async (url: RequestInfo | URL, init?: RequestInit) => {
 			expect(String(url)).toBe(LIVE_KPIS_URL);
 			expect(init?.cache).toBe('no-store');
@@ -137,7 +135,7 @@ describe('fetchLiveKpis', () => {
 		}) as typeof fetch;
 		const snap = await fetchLiveKpis(fetchFn);
 		expect(snap).not.toBeNull();
-		expect(snap!.data.queryTime).toBeGreaterThan(0);
+		expect(snap!.routes).toEqual(['439', '747', '141', '48', '49']);
 	});
 
 	it('resolves null on 503 (pipeline cold) and on network error', async () => {
