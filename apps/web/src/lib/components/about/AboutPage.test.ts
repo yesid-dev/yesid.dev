@@ -140,7 +140,7 @@ describe('AboutPage', () => {
 		['en', 'A fixture title', 'A short biography.', 'First supplied quote.'],
 		['fr', 'Un titre témoin', 'Une biographie plus longue.', 'Une citation témoin.'],
 		['es', 'Un título de prueba', 'Una biografía diferente.', 'Una cita de prueba.'],
-	])
+	] as const)
 		it(`renders supplied content with a semantic outline in ${locale}`, () => {
 			const { container } = render(AboutPage, {
 				props: { aboutPage: fixture },
@@ -150,7 +150,7 @@ describe('AboutPage', () => {
 			expect(screen.getByTestId('about-identity')).toHaveTextContent(biography);
 			expect(screen.getByTestId('about-testimonials')).toHaveTextContent(quote);
 			const headings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')];
-			expect(headings[0].tagName).toBe('H1');
+			expect(headings[0]!.tagName).toBe('H1');
 			expect(headings.filter((el) => el.tagName === 'H1')).toHaveLength(1);
 			for (const heading of headings.slice(1)) {
 				expect(heading.tagName).toBe('H2');
@@ -168,12 +168,12 @@ describe('AboutPage', () => {
 		);
 		expect(screen.getByTestId('about-headshot')).toHaveAttribute('width', '800');
 		expect(screen.getByTestId('about-headshot')).toHaveAttribute('height', '800');
-		expect(screen.getByTestId('about-education')).toHaveTextContent(fixture.education[0].school.en);
-		expect(screen.getByTestId('about-education')).toHaveTextContent(fixture.education[0].program.en);
+		expect(screen.getByTestId('about-education')).toHaveTextContent(fixture.education[0]!.school.en);
+		expect(screen.getByTestId('about-education')).toHaveTextContent(fixture.education[0]!.program.en);
 		expect(screen.getByTestId('about-education').querySelector('img')).toHaveAttribute('src', '/images/about/edu-bishops.svg');
 		expect(screen.getByTestId('about-education').querySelector('img')).toHaveAttribute('alt', '');
-		expect(screen.getByRole('img', { name: fixture.identity.polaroids[0].alt.en })).toHaveAttribute('src', fixture.identity.polaroids[0].src);
-		expect(screen.getByTestId('about-polaroids')).toHaveTextContent(fixture.identity.polaroids[0].caption.en);
+		expect(screen.getByRole('img', { name: fixture.identity.polaroids[0]!.alt.en })).toHaveAttribute('src', fixture.identity.polaroids[0]!.src);
+		expect(screen.getByTestId('about-polaroids')).toHaveTextContent(fixture.identity.polaroids[0]!.caption.en);
 		expect([...screen.getByTestId('about-languages').querySelectorAll('.flag-label')].map(el => el.textContent)).toEqual(fixture.languages.map((language) => language.label.en));
 		const images = screen.getAllByTestId('about-language-image');
 		expect(images.map((el) => el.getAttribute('src'))).toEqual([
@@ -198,7 +198,7 @@ describe('AboutPage', () => {
 		expect(dots.map((dot) => dot.getAttribute('aria-label'))).toEqual(['Quote 1 of 2', 'Quote 2 of 2']);
 		expect(screen.queryAllByRole('tab')).toHaveLength(0);
 		expect(dots[0]).toHaveAttribute('aria-current', 'true');
-		await fireEvent.click(dots[1]);
+		await fireEvent.click(dots[1]!);
 		expect(quotes).toHaveTextContent('Second author');
 		expect(dots[1]).toHaveAttribute('aria-current', 'true');
 		expect(dots[0]).not.toHaveAttribute('aria-current');

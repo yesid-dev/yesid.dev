@@ -193,8 +193,8 @@
 
 		for (let i = 0; i < activeNodes.length; i++) {
 			for (let j = i + 1; j < activeNodes.length; j++) {
-				const a = activeNodes[i];
-				const b = activeNodes[j];
+				const a = activeNodes[i]!;
+				const b = activeNodes[j]!;
 				const dist = Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
 				if (dist < TRACE_PROXIMITY) {
 					ctx.beginPath();
@@ -249,7 +249,7 @@
 		// Painting and ticker subscription pause completely while off-screen or settled.
 		const visibilityObserver = new IntersectionObserver(
 			(entries) => {
-				isVisible = entries[0].isIntersecting;
+				isVisible = entries.at(-1)?.isIntersecting ?? isVisible;
 				if (isVisible) hostRect = null;
 				syncTicker();
 			},

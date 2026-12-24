@@ -75,7 +75,7 @@ test.describe('accessibility', { tag: '@theme' }, () => {
 
 	for (const locale of PUBLISHED_LOCALES) {
 		test(`${locale}: the open menu has no serious or critical axe violations`, async ({ page }) => {
-			await page.goto(localized(menuItems[0].href, locale));
+			await page.goto(localized(menuItems[0]!.href, locale));
 			await openMenu(page, locale);
 			await expectAccessible(page, { include: '[role="dialog"]' });
 		});

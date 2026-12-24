@@ -181,10 +181,10 @@ function githubRawReadmeUrl(value: string): string | null {
 	let readmePath: string[] = [];
 	if (url.hostname === 'github.com') {
 		if (segments.length < 5 || segments[2] !== 'blob') return null;
-		[owner, repository, , revision, ...readmePath] = segments;
+		[owner = '', repository = '', , revision = '', ...readmePath] = segments;
 	} else if (url.hostname === 'raw.githubusercontent.com') {
 		if (segments.length < 4) return null;
-		[owner, repository, revision, ...readmePath] = segments;
+		[owner = '', repository = '', revision = '', ...readmePath] = segments;
 	} else {
 		return null;
 	}

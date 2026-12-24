@@ -27,13 +27,13 @@ describe('sectionizeBlogBody', () => {
 			title: 'First Section',
 			anchor: 'first-section',
 		});
-		expect(sections[0].doc.blocks.map((block) => block.id)).toEqual(['lead', 'p-one', 'h-three']);
+		expect(sections[0]!.doc.blocks.map((block) => block.id)).toEqual(['lead', 'p-one', 'h-three']);
 		expect(sections[1]).toMatchObject({
 			id: 'blog-section-1',
 			title: 'Second Section',
 			anchor: 'second-section',
 		});
-		expect(sections[1].doc.blocks.map((block) => block.id)).toEqual(['p-two']);
+		expect(sections[1]!.doc.blocks.map((block) => block.id)).toEqual(['p-two']);
 	});
 
 	it('falls back to one article section when the post has no h2 headings', () => {
@@ -50,7 +50,7 @@ describe('sectionizeBlogBody', () => {
 			title: 'Article',
 			anchor: 'blog-article',
 		});
-		expect(sections[0].doc.blocks).toEqual(doc.blocks);
+		expect(sections[0]!.doc.blocks).toEqual(doc.blocks);
 	});
 
 	it('suffixes duplicate h2 anchors the same way the shared heading extractor does', () => {

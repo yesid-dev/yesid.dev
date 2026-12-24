@@ -64,14 +64,15 @@
 		}
 
 		const cards = document.querySelectorAll<HTMLElement>('[id^="service-"]');
-		if (cards.length === 0) return;
+		const [firstCard] = cards;
+		if (!firstCard) return;
 
 		let observer: IntersectionObserver;
 		let lastWidth = innerWidth;
 		let lastHeight = innerHeight;
-		function observeStations() {
+		const observeStations = () => {
 			observer?.disconnect();
-			const clearance = parseFloat(getComputedStyle(cards[0]).scrollMarginTop) || 0;
+			const clearance = parseFloat(getComputedStyle(firstCard).scrollMarginTop) || 0;
 			const top = Math.min(innerHeight - 1, Math.max(innerHeight * 0.3, clearance));
 			observer = new IntersectionObserver(
 				(entries) => {
@@ -82,7 +83,7 @@
 				{ rootMargin: `-${top}px 0px -${innerHeight - top - 1}px 0px` },
 			);
 			cards.forEach((el) => observer.observe(el));
-		}
+		};
 		function onResize() {
 			// Ignore mobile browser chrome show/hide height changes so scroll-spy never rebuilds mid-scroll.
 			if (innerWidth === lastWidth && Math.abs(innerHeight - lastHeight) <= lastHeight * 0.25) return;

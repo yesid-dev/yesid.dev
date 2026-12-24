@@ -26,11 +26,10 @@ export const equalizeRows: Action<HTMLElement, readonly string[]> = (node, initi
 			const heights = groups.map((rows) =>
 				Math.max(0, ...rows.map((row) => row.getBoundingClientRect().height)),
 			);
-			for (let i = 0; i < groups.length; i++) {
+			for (const [i, rows] of groups.entries()) {
 				const tallest = heights[i];
-				if (tallest <= 0) continue;
-				const value = `${tallest}px`;
-				for (const row of groups[i]) row.style.minHeight = value;
+				if (!tallest) continue;
+				for (const row of rows) row.style.minHeight = `${tallest}px`;
 			}
 		});
 	};

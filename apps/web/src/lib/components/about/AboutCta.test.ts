@@ -10,7 +10,7 @@ it.each(['en', 'fr', 'es'] as const)('renders the kept lines without prompts and
 	render(AboutCta, { props: { cta: aboutPageContent.cta, heading: 'Get in touch' }, context: context(locale) });
 	expect(screen.getByTestId('about-cta-button')).toHaveAttribute('href', `${locale === 'en' ? '' : `/${locale}`}/contact`);
 	const lines = screen.getByTestId('about-contact-lines');
-	const first = aboutPageContent.cta.lines[0].text;
+	const first = aboutPageContent.cta.lines[0]!.text;
 	expect(lines).toHaveTextContent((typeof first === 'string' ? first : resolveLocale(first, locale)).replace(/^>\s*/, ''));
 	// The card shows no pretend command, no ">" prompts and no filler line.
 	expect(screen.getByTestId('about-cta')).not.toHaveTextContent(aboutPageContent.cta.command);
@@ -33,9 +33,9 @@ it.each(['en', 'fr', 'es'] as const)('makes the email, GitHub and LinkedIn real 
 		expect(link.querySelector('.sr-only')?.textContent?.trim()).toMatch(/^\(.+\)$/);
 	}
 	// Short addresses, split only after a slash.
-	expect(links[1].textContent).toContain('github.com/mgkdante');
-	expect(links[2].textContent).toContain('linkedin.com/in/otaloray');
-	expect(links[2].querySelectorAll('wbr')).toHaveLength(2);
+	expect(links[1]!.textContent).toContain('github.com/mgkdante');
+	expect(links[2]!.textContent).toContain('linkedin.com/in/otaloray');
+	expect(links[2]!.querySelectorAll('wbr')).toHaveLength(2);
 });
 
 it.each(['en', 'fr', 'es'] as const)('keeps old cached string lines, without the prompt, in %s', (locale) => {

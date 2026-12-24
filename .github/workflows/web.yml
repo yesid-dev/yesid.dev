@@ -153,6 +153,9 @@ jobs:
         working-directory: apps/web
         env:
           E2E_PREBUILT: "1"
+          # Shares of the test list, not of the time: many phone tests skip themselves and desktop tests are slow.
+          # Measure again from the blob reports when the last shard takes much longer than the first.
+          PWTEST_SHARD_WEIGHTS: "36:12:24:28"
         run: bun x playwright test --shard=${{ matrix.shard }}/4 --reporter=blob
 
       - name: Upload blob report

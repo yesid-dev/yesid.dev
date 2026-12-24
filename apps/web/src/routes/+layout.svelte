@@ -172,7 +172,7 @@
 		})),
 	);
 	const nextLocale = $derived(
-		AVAILABLE_LOCALES[(Math.max(0, AVAILABLE_LOCALES.indexOf(locale)) + 1) % AVAILABLE_LOCALES.length],
+		AVAILABLE_LOCALES[(Math.max(0, AVAILABLE_LOCALES.indexOf(locale)) + 1) % AVAILABLE_LOCALES.length]!,
 	);
 
 	const footer = siteNavigationLabels.footerChrome.footer;

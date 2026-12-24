@@ -75,13 +75,13 @@ describe('page-contracts validator', () => {
 		expect(() => headContract(valid, rootEntry)).not.toThrow();
 
 		const duplicateInHead = parseDocument(validHtml());
-		tags(duplicateInHead, 'head')[0].children.push(
+		tags(duplicateInHead, 'head')[0]!.children.push(
 			...parseDocument('<link rel="canonical" href="https://yesid.dev/conflicting">').children,
 		);
 		expect(() => headContract(duplicateInHead, rootEntry)).toThrow(/exactly one/);
 
 		const duplicateInBody = parseDocument(validHtml());
-		tags(duplicateInBody, 'body')[0].children.push(
+		tags(duplicateInBody, 'body')[0]!.children.push(
 			...parseDocument('<link rel="canonical" href="https://yesid.dev/conflicting">').children,
 		);
 		expect(() => headContract(duplicateInBody, rootEntry)).toThrow(/exactly one/);

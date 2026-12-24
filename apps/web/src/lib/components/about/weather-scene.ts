@@ -24,7 +24,7 @@ const ROTATION_MS = 60_000;
 
 export function placeAt(ms: number): WeatherPlaceId {
 	const slot = Math.floor(ms / ROTATION_MS);
-	return PLACES[((slot % PLACES.length) + PLACES.length) % PLACES.length];
+	return PLACES[((slot % PLACES.length) + PLACES.length) % PLACES.length]!;
 }
 
 /** Milliseconds until the next rotation boundary (1 to ROTATION_MS). */

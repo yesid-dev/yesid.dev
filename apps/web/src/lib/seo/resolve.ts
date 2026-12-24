@@ -200,7 +200,7 @@ export function composePageSeo(args: ComposePageSeoArgs): PageSeo {
 }
 
 export interface FactoryArgs {
-	params: Record<string, string>;
+	params: { id?: string; slug?: string };
 	locale: Locale;
 	catalog: ContentCatalog;
 	siteMeta: SiteMeta;
@@ -220,7 +220,7 @@ function fitDescriptionForSeo(
 
 export function servicesIdSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const service = content.services.find(params.id, locale);
+	const service = content.services.find(params.id ?? '', locale);
 	if (!service) throw new Error(`No available service: ${params.id} (${locale})`);
 	const canonicalUrl = canonicalFor(`/services/${service.id}`, locale);
 	const seo: PageSeo = {
@@ -255,7 +255,7 @@ export function servicesIdSeoFactory(args: FactoryArgs): PageSeo {
 
 export function projectsSlugSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const project = content.projects.find(params.slug, locale);
+	const project = content.projects.find(params.slug ?? '', locale);
 	if (!project) throw new Error(`No available project: ${params.slug} (${locale})`);
 	const descriptionFor = (language: Locale) =>
 		projectCopy(project, language, siteSeoDefaults.defaultDescription).description;
@@ -290,7 +290,7 @@ export function projectsSlugSeoFactory(args: FactoryArgs): PageSeo {
 
 export function blogSlugSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const post = content.blog.find(params.slug, locale);
+	const post = content.blog.find(params.slug ?? '', locale);
 	const posts = content.blog.all();
 	if (!post) throw new Error(`No available post: ${params.slug} (${locale})`);
 	const translationVariants = findBlogTranslationVariants(posts, post.translationKey);
@@ -360,7 +360,7 @@ function legalDescriptionFor(doc: { blocks: Array<{ type: string; data: unknown 
 
 export function legalSlugSeoFactory(args: FactoryArgs): PageSeo {
 	const { params, locale, catalog: content, siteMeta, siteSeoDefaults } = args;
-	const page = content.legal.find(params.slug, locale);
+	const page = content.legal.find(params.slug ?? '', locale);
 	if (!page) throw new Error(`No available legal page: ${params.slug} (${locale})`);
 	const canonicalUrl = canonicalFor(`/legal/${page.slug}`, locale);
 	const enDescription = legalDescriptionFor(page.body.en);
@@ -394,7 +394,7 @@ const routeSeoFactories: Record<string, (args: FactoryArgs) => PageSeo> = {
 export function resolvePageSeo(
 	routeId: string,
 	locale: Locale,
-	params: Record<string, string> = {},
+	params: FactoryArgs['params'] = {},
 	options: { catalog?: ContentCatalog; ownerPhone?: string } = {},
 ): PageSeo {
 	const content = options.catalog ?? catalog;

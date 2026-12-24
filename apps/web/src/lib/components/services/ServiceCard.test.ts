@@ -72,8 +72,8 @@ describe('ServiceCard', () => {
 		const label = siteLabels.servicesChrome.listing.deepDiveLabel.en;
 		const links = screen.getAllByRole('link');
 		expect(links).toHaveLength(1);
-		expect(links[0].textContent!.replace(/\s+/g, ' ').trim()).toBe(`${label}: SQL Development & Optimization`);
-		expect(links[0].getAttribute('href')).toBe('/services/sql-development');
+		expect(links[0]!.textContent!.replace(/\s+/g, ' ').trim()).toBe(`${label}: SQL Development & Optimization`);
+		expect(links[0]!.getAttribute('href')).toBe('/services/sql-development');
 	});
 
 	it('is an interactive card whose body follows "Deep dive", while the drawing keeps its own tap', async () => {

@@ -4,7 +4,8 @@
 		"@yesid/config/tsconfig/svelte-kit.json"
 	],
 	"compilerOptions": {
-		"rewriteRelativeImportExtensions": false
+		"rewriteRelativeImportExtensions": false,
+		"noUncheckedIndexedAccess": true
 	},
 	"include": [
 		"src",

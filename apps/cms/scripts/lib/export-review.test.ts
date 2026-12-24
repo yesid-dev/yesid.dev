@@ -4,10 +4,9 @@ import {
 	createFixtureSource,
 	createLiveSource,
 	directusSource,
-	loadExport,
 	readExport,
 } from './export-pipeline';
-import { EXPORT_MODULES } from './export-modules';
+import { loadExport } from '../../tests/helpers/load-export';
 import { createClient } from './sdk';
 import type { CmsSchema } from './fetchers/types';
 
@@ -112,10 +111,7 @@ describe('export review regressions', () => {
 			readExport(createFixtureSource({ ...snapshot(), unregistered: [] })),
 		).rejects.toThrow('unregistered');
 		await expect(
-			readExport(
-				createLiveSource(async () => ({ services: [], servcies: [] })),
-				EXPORT_MODULES.filter((module) => module.name === 'services'),
-			),
+			readExport(createLiveSource(async () => ({ servcies: [] }))),
 		).rejects.toThrow('servcies');
 	});
 
@@ -207,8 +203,6 @@ describe('export review regressions', () => {
 		try {
 			const directus = directusSource({
 				client: createClient<CmsSchema>(server.url.origin, ''),
-				mediaAssets: () => ({}),
-				mediaVariants: async () => ({}),
 			});
 			const fallback = createFixtureSource(snapshot());
 			const source = createLiveSource((module) =>

@@ -14,7 +14,7 @@ describe('ContentCatalog contract', () => {
 		});
 
 		it('find() returns a project for a real slug', () => {
-			const first = projects[0];
+			const first = projects[0]!;
 			const found = catalog.projects.find(first.slug);
 			expect(found).toBeDefined();
 			expect(found?.slug).toBe(first.slug);
@@ -71,7 +71,7 @@ describe('ContentCatalog contract', () => {
 	describe('services', () => {
 		it('skips a hidden station in both directions and never offers adjacency for it', () => {
 			const rows = [0, 1, 2].map((station) => ({
-				...services[0],
+				...services[0]!,
 				id: `fixture-${station}`,
 				station,
 				visible: station !== 1,
@@ -83,8 +83,8 @@ describe('ContentCatalog contract', () => {
 		});
 
 		it('finds an entity only where it is available', () => {
-			const rows = [{ ...services[0], id: 'hidden', visible: false }, { ...services[0], id: 'shown', visible: true }];
-			const statuses = (['public', 'wip', 'private'] as const).map((status) => ({ ...projects[0], slug: status, status }));
+			const rows = [{ ...services[0]!, id: 'hidden', visible: false }, { ...services[0]!, id: 'shown', visible: true }];
+			const statuses = (['public', 'wip', 'private'] as const).map((status) => ({ ...projects[0]!, slug: status, status }));
 			const content = createContentCatalog({ services: rows, projects: statuses, locales: ['en'] });
 			expect(content.services.find('shown')?.id).toBe('shown');
 			expect(content.services.find('hidden')).toBeUndefined();
@@ -98,23 +98,23 @@ describe('ContentCatalog contract', () => {
 			expect(catalog.services.find('__nonexistent__')).toBeUndefined();
 			const available = catalog.services.available();
 			expect(available.length).toBeLessThanOrEqual(services.length);
-			expect(catalog.services.find(available[0].id)?.id).toBe(available[0].id);
+			expect(catalog.services.find(available[0]!.id)?.id).toBe(available[0]!.id);
 
-			const middle = available[Math.floor(available.length / 2)];
+			const middle = available[Math.floor(available.length / 2)]!;
 			expect(catalog.services.adjacent(middle.id)).toHaveProperty('prev');
 			expect(catalog.services.adjacent(middle.id)).toHaveProperty('next');
-			expect(catalog.services.adjacent(available[0].id).prev).toBeUndefined();
+			expect(catalog.services.adjacent(available[0]!.id).prev).toBeUndefined();
 			expect(catalog.services.adjacent(available.at(-1)!.id).next).toBeUndefined();
 		});
 
 		it('resolves committed service SVGs synchronously from the build-time glob', () => {
 			const sample: Service[] = [
-				{ ...services[0], id: 'database-engineering', svg: 'service-database.svg' },
-				{ ...services[0], id: 'data-pipeline', svg: 'service-pipeline.svg' },
-				{ ...services[0], id: 'analytics-reporting', svg: 'service-reporting.svg' },
-				{ ...services[0], id: 'web-development', svg: 'service-web.svg' },
-				{ ...services[0], id: 'missing-art', svg: 'not-in-the-repo.svg' },
-				{ ...services[0], id: 'no-art', svg: '' },
+				{ ...services[0]!, id: 'database-engineering', svg: 'service-database.svg' },
+				{ ...services[0]!, id: 'data-pipeline', svg: 'service-pipeline.svg' },
+				{ ...services[0]!, id: 'analytics-reporting', svg: 'service-reporting.svg' },
+				{ ...services[0]!, id: 'web-development', svg: 'service-web.svg' },
+				{ ...services[0]!, id: 'missing-art', svg: 'not-in-the-repo.svg' },
+				{ ...services[0]!, id: 'no-art', svg: '' },
 			];
 			const contents = catalog.services.svgContents(sample);
 			expect(contents['database-engineering']).toContain('<svg');
@@ -140,9 +140,9 @@ describe('ContentCatalog contract', () => {
 	describe('blog', () => {
 		it('filters unavailable locales and unpublished paths from all and category listings', () => {
 			const posts = [
-				{ ...blogPosts[0], slug: 'visible', lang: 'en' as const },
-				{ ...blogPosts[0], slug: 'unavailable-locale', lang: 'fr' as const },
-				{ ...blogPosts[0], slug: 'unpublished', lang: 'en' as const },
+				{ ...blogPosts[0]!, slug: 'visible', lang: 'en' as const },
+				{ ...blogPosts[0]!, slug: 'unavailable-locale', lang: 'fr' as const },
+				{ ...blogPosts[0]!, slug: 'unpublished', lang: 'en' as const },
 			];
 			const pages = ['visible', 'unavailable-locale'].map((slug) => ({
 				path: `/blog/${slug}`,
@@ -151,7 +151,7 @@ describe('ContentCatalog contract', () => {
 			}));
 			const content = createContentCatalog({ posts, pages, locales: ['en'] });
 			expect(content.blog.all().map((post) => post.slug)).toEqual(['visible']);
-			expect(content.blog.byCategory(posts[0].category).map((post) => post.slug)).toEqual(['visible']);
+			expect(content.blog.byCategory(posts[0]!.category).map((post) => post.slug)).toEqual(['visible']);
 		});
 
 		it('all(), byCategory(), and find() resolve synchronously', () => {
@@ -160,7 +160,7 @@ describe('ContentCatalog contract', () => {
 			expect(Array.isArray(catalog.blog.byCategory('professional'))).toBe(true);
 			expect(Array.isArray(catalog.blog.byCategory('personal'))).toBe(true);
 			expect(catalog.blog.find('__nonexistent__')).toBeUndefined();
-			expect(catalog.blog.find(all[0].slug)?.slug).toBe(all[0].slug);
+			expect(catalog.blog.find(all[0]!.slug)?.slug).toBe(all[0]!.slug);
 		});
 	});
 

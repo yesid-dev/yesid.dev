@@ -94,7 +94,7 @@ describe('sitemap coverage gate', () => {
 		for (const entry of entries) {
 			const m = entry.match(/<loc>([^<]+)<\/loc>/);
 			if (!m) continue;
-			const url = new URL(m[1]);
+			const url = new URL(m[1]!);
 
 			actual.add(delocalizePath(url.pathname === '' ? '/' : url.pathname));
 		}

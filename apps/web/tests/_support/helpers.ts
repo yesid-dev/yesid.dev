@@ -75,7 +75,7 @@ export async function compositedContrast(page: Page, text: string, layers: strin
 					context.fillStyle = colour;
 					context.fillRect(0, 0, 1, 1);
 				}
-				const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+				const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
 				const channel = (value: number) => {
 					const c = value / 255;
 					return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

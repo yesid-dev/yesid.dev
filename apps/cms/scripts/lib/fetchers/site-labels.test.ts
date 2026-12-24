@@ -1,121 +1,80 @@
 import { describe, expect, it } from 'bun:test';
-import { toSiteLabels } from './site-labels';
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { SiteLabelsSchema } from '@repo/shared/schemas';
-import seeds from '../../../fixtures/content/site-labels.json';
-import frSeeds from '../../../fixtures/content/site-labels.fr.json';
-import esSeeds from '../../../fixtures/content/site-labels.es.json';
+import { toSiteLabels } from './site-labels';
 
-describe('site-labels transform', () => {
-	it('preserves independently authored social headings and does not manufacture missing locales', () => {
-		const out = toSiteLabels({ id: 'labels', translations: [
-			{ languages_code: 'en', ...seeds, footer_chrome_footer_connect_label: 'Elsewhere' },
-			{ languages_code: 'fr', ...frSeeds, footer_chrome_footer_connect_label: 'Mes liens' },
-			{ languages_code: 'es', ...esSeeds, footer_chrome_footer_connect_label: 'Mis enlaces' },
-		] });
-		expect(out.footerChrome.footer.connectLabel).toEqual({ en: 'Elsewhere', fr: 'Mes liens', es: 'Mis enlaces' });
-		const english = toSiteLabels({ id: 'labels', translations: [{ languages_code: 'en', ...seeds }] });
-		expect(english.footerChrome.footer.connectLabel).toEqual({ en: 'Elsewhere' });
+type Row = Parameters<typeof toSiteLabels>[0];
+
+/** A translation whose every column holds its own name. */
+function namedColumns(languages_code: string, read = new Set<string>()) {
+	return new Proxy({ languages_code } as Record<string, unknown> & { languages_code: string }, {
+		get(row, column) {
+			if (column === 'languages_code') return row.languages_code;
+			read.add(String(column));
+			return String(column);
+		},
+	});
+}
+
+const snapshotFields = new Set(
+	readdirSync(resolve(import.meta.dirname, '../../../directus/snapshot/fields/site_labels_translations')).map((file) =>
+		file.replace(/\.json$/, ''),
+	),
+);
+
+describe('site labels', () => {
+	it('reads each label from its own column, and every column exists in the CMS schema', () => {
+		const read = new Set<string>();
+		const labels = toSiteLabels({ id: 'labels', translations: [namedColumns('en', read)] });
+		expect(() => SiteLabelsSchema.parse(labels)).not.toThrow();
+		expect([...read].filter((column) => !snapshotFields.has(column))).toEqual([]);
+		expect(JSON.stringify(labels).match(/"en":"/g)).toHaveLength(read.size);
 	});
 
-	it('exports remaining navigation copy without reading retired header fields', () => {
-		const retired = {
-			openMenuAria: 'nav_chrome_shared_open_menu_aria',
-			closeMenuAria: 'nav_chrome_shared_close_menu_aria',
-			themeToggleAria: 'nav_chrome_shared_theme_toggle_aria',
-			menuOverlayAria: 'nav_chrome_shared_menu_overlay_aria',
-			menuOverlayFooterLabel: 'nav_chrome_shared_menu_overlay_footer_label',
-			skipToContentLabel: 'nav_chrome_shared_skip_to_content_label',
-			localeSwitcherAria: 'nav_chrome_shared_locale_switcher_aria',
-		};
-		const translation = { languages_code: 'en', ...seeds };
-		for (const field of Object.values(retired)) Object.defineProperty(translation, field, {
-			get() { throw new Error(`Retired CMS field read: ${field}`); },
-		});
-		const out = toSiteLabels({ id: 'u1', translations: [translation] });
-		expect(out.navChrome.shared.footerNavAria.en).toBe(seeds.nav_chrome_shared_footer_nav_aria);
-		for (const key of Object.keys(retired)) expect(out.navChrome.shared).not.toHaveProperty(key);
-		expect(() => SiteLabelsSchema.parse(out)).not.toThrow();
+	it('names a column after the label path, with the exceptions the CMS uses', () => {
+		const labels = toSiteLabels({ id: 'labels', translations: [namedColumns('en')] });
+		expect(labels.blogChrome.listing.toPersonalLabel.en).toBe('blog_chrome_listing_to_personal_label');
+		expect(labels.ui.topics['ai-assisted-development'].en).toBe('ui_topic_ai_assisted_development');
+		expect(labels.ui.diagramFailure.en).toBe('label_diagram_failure');
+		expect(labels.transit.stateLive.en).toBe('hero_transit_state_live');
+		expect(labels.transit.minutes.en).toBe('hero_transit_age_minutes_plural');
+		expect(labels.projectsChrome.listing.filters.filtersLabel.en).toBe('projects_chrome_listing_filters_label');
+		expect(labels.servicesChrome.listing.stationShortLabels['data-pipeline'].en).toBe('services_chrome_listing_station_short_data_pipeline');
 	});
-	it('regroups prefix-named columns into the nested SiteLabels shape', () => {
-		const row = {
-			id: 'u1',
+
+	it('keeps each language as written and does not fill in a missing one', () => {
+		const labels = toSiteLabels({
+			id: 'labels',
 			translations: [
-				{ languages_code: 'en', ...seeds },
-				{ languages_code: 'fr', a11y_carousel_prev: 'Projets précédents' },
+				{ languages_code: 'en', footer_chrome_footer_connect_label: 'Elsewhere', a11y_carousel_prev: 'Previous projects' },
+				{ languages_code: 'fr', footer_chrome_footer_connect_label: 'Mes liens' },
+				{ languages_code: 'es', footer_chrome_footer_connect_label: 'Mis enlaces' },
 			],
-		};
-		const out = toSiteLabels(row);
-		expect(out.a11y.carouselPrev).toEqual({ en: 'Previous projects', fr: 'Projets précédents' });
-		expect(out.a11y.projectImageOpen).toEqual({ en: 'Open {caption}' });
-		expect(out.a11y.projectImageClose).toEqual({ en: 'Close image' });
-		expect(out.a11y.architectureDiagram).toEqual({ en: 'Architecture diagram' });
-		expect(out.a11y.technologyStackTemplate).toEqual({ en: 'Technology stack: {stack}' });
-		expect(out.ui.markerService).toEqual({ en: seeds.ui_marker_service });
-		expect(out.ui.terminalTitle).toEqual({ en: 'terminal' });
-		expect(out.email.contactSubjectTemplate.en).toContain('{name}');
-		expect(() => SiteLabelsSchema.parse(out)).not.toThrow();
+		});
+		expect(labels.footerChrome.footer.connectLabel).toEqual({ en: 'Elsewhere', fr: 'Mes liens', es: 'Mis enlaces' });
+		expect(labels.a11y.carouselPrev).toEqual({ en: 'Previous projects' });
 	});
 
-	it('recomposes translated CMS columns into the SiteLabels chrome groups', () => {
-		const row = {
-			id: 'u1',
-			translations: [
-				{ languages_code: 'en', ...seeds },
-				{ languages_code: 'fr', ...frSeeds },
-				{ languages_code: 'es', ...esSeeds },
-			],
-		};
-		const out = toSiteLabels(row);
-		expect(out.a11y.photoCredit).toEqual({ en: 'Photo credit', fr: 'Crédit photo', es: 'Crédito de la foto' });
-		// Project chrome with French values merged from the translated row.
-		expect(out.projectsChrome.listing.filters.techStack).toEqual({ en: 'Tech Stack', fr: 'Stack technique' });
-		expect(out.projectsChrome.detail.glance.liveSiteLabel).toEqual({
-			en: seeds.projects_chrome_detail_glance_live_site_label,
-			fr: frSeeds.projects_chrome_detail_glance_live_site_label,
+	it('leaves out an optional label that the CMS keeps empty', () => {
+		const row = new Proxy(namedColumns('en'), {
+			get: (columns, column) => (column === 'a11y_photo_credit' ? '' : Reflect.get(columns, column)),
 		});
-		// Blog, services, navigation, and footer chrome.
-		expect(out.blogChrome.listing.mobileHeading).toEqual({ en: 'Blog', fr: 'Blogue' });
-		expect(out.blogChrome.detail.code.title).toEqual({ en: 'code', fr: 'code' });
-		expect(out.servicesChrome.detail.backToServicesLabel).toEqual({
-			en: '← All Services',
-			fr: '← Tous les services',
-		});
-		expect(out.navChrome.shared.footerNavAria.en).toBe(seeds.nav_chrome_shared_footer_nav_aria);
-		expect(out.a11y.projectImageOpen).toEqual({
-			en: 'Open {caption}',
-			fr: 'Ouvrir {caption}',
-		});
-		expect(out.a11y.technologyStackTemplate).toEqual({
-			en: 'Technology stack: {stack}',
-			fr: 'Stack technique : {stack}',
-		});
-		expect(out.footerChrome.footer.tagline).toEqual({
-			en: '// digital infrastructure',
-			fr: '// infrastructure numérique',
-		});
-		// Live dashboard labels with runtime-templated supporting text.
-		expect(out.heroDashboard.vehiclesLabel).toEqual({ en: 'Vehicles tracked', fr: 'Véhicules suivis' });
-		expect(out.heroDashboard.delaySub).toEqual({ en: '{coverage}% COVERAGE', fr: '{coverage}% DE COUVERTURE' });
-		expect(() => SiteLabelsSchema.parse(out)).not.toThrow();
+		const labels = toSiteLabels({ id: 'labels', translations: [row] });
+		expect(labels.a11y).not.toHaveProperty('photoCredit');
+		expect(() => SiteLabelsSchema.parse(labels)).not.toThrow();
 	});
 
-	it('builds the blog article side rail from translated labels and shared link addresses', () => {
-		const out = toSiteLabels({
-			id: 'u1',
+	it('pairs the article rail labels with their link addresses', () => {
+		const row: Row = {
+			id: 'labels',
 			blog_chrome_detail_rail_services_href: '/services/sql-development',
 			blog_chrome_detail_rail_route_about_href: '  ',
-			translations: [
-				{ languages_code: 'en', ...seeds },
-				{ languages_code: 'fr', ...frSeeds },
-			],
-		});
-		const rail = out.blogChrome.detail.entryRail;
-		expect(rail.workWithMe.primary).toEqual({
-			label: { en: 'View Services', fr: 'Voir les services' },
-			href: '/services/sql-development',
-		});
-		expect(rail.workWithMe.secondary.href).toBe('/contact');
-		expect(rail.routes.links.map((link) => link.href)).toEqual(['/about', '/projects', '/services', '/contact']);
-		expect(out.blogChrome.listing.toPersonalLabel).toEqual({ en: 'Personal Corner', fr: 'Coin perso' });
+			translations: [namedColumns('en')],
+		};
+		const { workWithMe, routes } = toSiteLabels(row).blogChrome.detail.entryRail;
+		expect(workWithMe.primary).toEqual({ label: { en: 'blog_chrome_detail_rail_services_label' }, href: '/services/sql-development' });
+		expect(workWithMe.secondary.href).toBe('/contact');
+		expect(routes.links.map((link) => link.href)).toEqual(['/about', '/projects', '/services', '/contact']);
 	});
 });

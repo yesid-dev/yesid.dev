@@ -193,9 +193,7 @@
 	const tocEntries = $derived.by((): TocEntry[] => {
 		const entries: TocEntry[] = [];
 
-		for (let i = 0; i < articleSections.length; i++) {
-			entries.push(articleTocEntry(articleSections[i], i));
-		}
+		entries.push(...articleSections.map(articleTocEntry));
 
 		if (readmeTocEntry) entries.push(readmeTocEntry);
 

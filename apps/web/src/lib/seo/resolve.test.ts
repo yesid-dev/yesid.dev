@@ -134,8 +134,8 @@ describe('resolvePageSeo JSON-LD per-route coverage', () => {
 		const breadcrumb = personalSeo.jsonLd?.find((n) => n['@type'] === 'BreadcrumbList');
 		if (breadcrumb && breadcrumb['@type'] === 'BreadcrumbList') {
 			expect(breadcrumb.itemListElement).toHaveLength(3);
-			expect(breadcrumb.itemListElement[1].name).toBe(sitePages.find((page) => page.path === '/blog')!.title.en);
-			expect(breadcrumb.itemListElement[2].name).toBe(
+			expect(breadcrumb.itemListElement[1]!.name).toBe(sitePages.find((page) => page.path === '/blog')!.title.en);
+			expect(breadcrumb.itemListElement[2]!.name).toBe(
 				sitePages.find((page) => page.path === '/blog/personal')!.title.en,
 			);
 		}

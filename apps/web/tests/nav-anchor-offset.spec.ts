@@ -28,7 +28,7 @@ test.describe('native fragment clearance', () => {
 		[320, 568, 76, 92],
 		[480, 667, 80, 96],
 		[1280, 600, 88, 104],
-	]) {
+	] as const) {
 		test(`fixture heading lands below the ${width}px pill`, async ({ page }) => {
 			await page.setViewportSize({ width, height });
 			await page.route('**/legal/privacy', async (route) => {

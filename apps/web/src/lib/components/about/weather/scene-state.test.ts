@@ -238,9 +238,9 @@ describe('fallback', () => {
 
 describe('sun and moon against published tables', () => {
 	// Montréal sunrise and sunset on the 15th of each month, local minutes (NOAA, 2026).
-	const NOAA = [[450, 996], [416, 1040], [427, 1139], [368, 1179], [323, 1217], [304, 1244], [319, 1240], [354, 1202], [392, 1146], [430, 1089], [413, 984], [447, 971]];
+	const NOAA = [[450, 996], [416, 1040], [427, 1139], [368, 1179], [323, 1217], [304, 1244], [319, 1240], [354, 1202], [392, 1146], [430, 1089], [413, 984], [447, 971]] as const;
 	const local = (ms: number) => {
-		const [h, m] = new Date(ms).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).split(':').map(Number);
+		const [h = NaN, m = NaN] = new Date(ms).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).split(':').map(Number);
 		return h * 60 + m;
 	};
 
@@ -271,8 +271,8 @@ describe('sun and moon against published tables', () => {
 			up = now;
 		}
 		expect(events.map((e) => e[0])).toEqual(['rise', 'set']);
-		expect(Math.abs(events[0][1] - (11 * 60 + 49))).toBeLessThanOrEqual(6);
-		expect(Math.abs(events[1][1] - (20 * 60 + 32))).toBeLessThanOrEqual(6);
+		expect(Math.abs(events[0]![1] - (11 * 60 + 49))).toBeLessThanOrEqual(6);
+		expect(Math.abs(events[1]![1] - (20 * 60 + 32))).toBeLessThanOrEqual(6);
 	});
 
 	it('draws a true terminator: crescent, half and gibbous', () => {

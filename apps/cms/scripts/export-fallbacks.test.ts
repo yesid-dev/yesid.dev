@@ -5,15 +5,8 @@ import { mkdirSync, readdirSync, rmSync, statSync, unlinkSync, utimesSync, write
 import { join as joinPath } from 'node:path';
 import { readCache, writeCache } from './lib/cache';
 import { FIXTURE_PATH } from './trim-export-fixture';
-import {
-	buildMirroredMediaAssetsFromManifest,
-	decideExit,
-	fallbackBannerLines,
-	resolveContentSource,
-	raceWithStallGuard,
-	resolveFallbackPolicy,
-	run,
-} from './export-fallbacks';
+import { fallbackBanner, raceWithStallGuard } from './lib/export-run';
+import { decideExit, resolveContentSource, resolveFallbackPolicy, run } from './export-fallbacks';
 
 describe('offline export fixture', () => {
 	const fixtureCli = async (args: string[], env: Record<string, string | undefined> = {}) => {
@@ -72,7 +65,7 @@ describe('offline export fixture', () => {
 				emitDir,
 				mediaOptions: { staticRoot, cacheRoot: joinPath(staticRoot, 'cache') },
 			});
-			expect(warm).toEqual({ source: 'fixture', emitted: 0 });
+			expect(warm).toEqual({ source: 'current', emitted: 0 });
 			expect(statSync(siteMetaPath).mtimeMs).toBe(pinnedMtime);
 
 			// Deleting one emitted module invalidates the skip, while unchanged modules keep their mtimes.
@@ -88,6 +81,20 @@ describe('offline export fixture', () => {
 			expect(repaired).toEqual({ source: 'fixture', emitted: 23 });
 			expect(await Bun.file(joinPath(emitDir, 'nav.ts')).exists()).toBe(true);
 			expect(statSync(siteMetaPath).mtimeMs).toBe(pinnedMtime);
+
+			// Any other content, image, exporter or schema input exports again.
+			const stampPath = joinPath(emitDir, '.export-fingerprint.json');
+			const stamp = await Bun.file(stampPath).json();
+			writeFileSync(stampPath, JSON.stringify({ ...stamp, inputs: 'other inputs' }));
+			expect(await run({ source: 'fixture', emitDir, mediaOptions: { staticRoot, cacheRoot: joinPath(staticRoot, 'cache') } }))
+				.toEqual({ source: 'fixture', emitted: 23 });
+			expect(await Bun.file(stampPath).json()).toEqual(stamp);
+
+			// An export that fails halfway does not leave modules that look current.
+			await expect(
+				run({ source: 'live', emitDir, directusUrl: 'https://cms.yesid.dev', token: '', contentSource: { kind: 'live', read: async () => ({ unknown: 1 }) } }),
+			).rejects.toThrow('unknown');
+			expect(await Bun.file(stampPath).exists()).toBe(false);
 		} finally {
 			rmSync(emitDir, { recursive: true, force: true });
 			rmSync(staticRoot, { recursive: true, force: true });
@@ -181,14 +188,11 @@ describe('content source and fallback policy matrix', () => {
 	});
 });
 
-describe('fallbackBannerLines', () => {
-	it('names the fallback source and carries the fetch error', () => {
-		const cacheBanner = fallbackBannerLines('cache', 'ECONNREFUSED');
-		expect(cacheBanner.join('\n')).toContain('CONTENT FALLBACK IN USE');
-		expect(cacheBanner.join('\n')).toContain('source: cache');
-		expect(cacheBanner.join('\n')).toContain('fetch error: ECONNREFUSED');
-
-	});
+it('says loudly that a build uses the last export and why', () => {
+	const banner = fallbackBanner('ECONNREFUSED');
+	expect(banner).toContain('CONTENT FALLBACK IN USE');
+	expect(banner).toContain('source: .cms-cache.json');
+	expect(banner).toContain('fetch error: ECONNREFUSED');
 });
 
 describe('complete export boundary', () => {
@@ -272,77 +276,8 @@ describe('raceWithStallGuard', () => {
 		const { calls, timers } = spyTimers();
 		const never = new Promise<string>(() => {});
 		await expect(raceWithStallGuard(never, 5, timers)).rejects.toThrow(
-			'fetchAll timed out after 5ms',
+			'CMS read timed out after 5ms',
 		);
 		expect(calls.clear).toBe(1);
-	});
-});
-
-describe('media asset mirror export', () => {
-	it('emits UUID to site-local URL mappings only when the static mirror file exists', () => {
-		const root = joinPath(import.meta.dir, '..', `media-mirror-${Date.now()}`);
-		mkdirSync(joinPath(root, 'images', 'work'), { recursive: true });
-		writeFileSync(joinPath(root, 'images', 'work', 'cover.png'), 'image-bytes');
-
-		try {
-			const mirrored = buildMirroredMediaAssetsFromManifest(
-				{
-					sourceRoot: root,
-					assets: [
-						{
-							legacyPath: 'images/work/cover.png',
-							sha256: '2c8648d103e3dd7ad87660da0f126a1443b6d21ac1bd3ec000c5e24e2373a90c',
-						},
-					],
-				},
-				{ 'images/work/cover.png': 'uuid-cover' },
-			);
-
-			expect(mirrored).toEqual({ 'uuid-cover': '/images/work/cover.png' });
-			writeFileSync(joinPath(root, 'images', 'work', 'cover.png'), 'changed-bytes');
-			expect(() => buildMirroredMediaAssetsFromManifest(
-				{ sourceRoot: root, assets: [{
-					legacyPath: 'images/work/cover.png',
-					sha256: '2c8648d103e3dd7ad87660da0f126a1443b6d21ac1bd3ec000c5e24e2373a90c',
-				}] },
-				{ 'images/work/cover.png': 'uuid-cover' },
-			)).toThrow('[media-assets] sha256 mismatch');
-		} finally {
-			rmSync(root, { recursive: true, force: true });
-		}
-	});
-
-	it('fails the export when a manifest asset has no local mirror file', () => {
-		const root = joinPath(import.meta.dir, '..', `media-mirror-missing-${Date.now()}`);
-
-		expect(() =>
-			buildMirroredMediaAssetsFromManifest(
-				{
-					sourceRoot: root,
-					assets: [{ legacyPath: 'images/work/missing.png', sha256: '0'.repeat(64) }],
-				},
-				{ 'images/work/missing.png': 'uuid-missing' },
-			),
-		).toThrow('[media-assets] missing mirrored static asset file(s)');
-	});
-
-	it('fails the export when a manifest asset has no Directus UUID mapping', () => {
-		const root = joinPath(import.meta.dir, '..', `media-mirror-unmapped-${Date.now()}`);
-		mkdirSync(joinPath(root, 'images'), { recursive: true });
-		writeFileSync(joinPath(root, 'images', 'orphan.png'), 'image-bytes');
-
-		try {
-			expect(() =>
-				buildMirroredMediaAssetsFromManifest(
-					{
-						sourceRoot: root,
-						assets: [{ legacyPath: 'images/orphan.png', sha256: '0'.repeat(64) }],
-					},
-					{},
-				),
-			).toThrow('[media-assets] missing Directus UUID(s)');
-		} finally {
-			rmSync(root, { recursive: true, force: true });
-		}
 	});
 });

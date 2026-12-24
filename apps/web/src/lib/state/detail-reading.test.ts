@@ -46,7 +46,7 @@ it('stops the previous follow on a newer restore and on disposal', async () => {
 	const saved = reading.capture();
 	await reading.restore(saved);
 	await reading.restore(saved);
-	expect(followers[0].active).toBe(false);
+	expect(followers[0]!.active).toBe(false);
 	state.height = 2400;
 	followers.forEach((follower) => follower.layout());
 	expect(scrolls).toEqual([800, 800, 1400]);
@@ -97,13 +97,13 @@ it('keeps expanded history offsets and maps collapsed history body progress', as
 	expect(jumps).toEqual(['section-0']);
 	expect(scrolls).toEqual([800, 1300]);
 	await reading.restoreHistory({ insideBody: false });
-	expect(followers[0].active).toBe(true);
+	expect(followers[0]!.active).toBe(true);
 	state.height = 2400;
-	followers[0].layout();
+	followers[0]!.layout();
 	expect(scrolls).toEqual([800, 1300, 1600]);
 	state.expanded = true;
 	await reading.restoreHistory({ insideBody: true, bulkExpanded: true, y: NaN });
-	expect(followers[0].active).toBe(false);
+	expect(followers[0]!.active).toBe(false);
 	expect(scrolls).toEqual([800, 1300, 1600]);
 });
 

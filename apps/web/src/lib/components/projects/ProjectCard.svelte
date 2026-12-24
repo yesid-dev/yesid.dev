@@ -143,15 +143,16 @@
 						aria-label={resolveLocale(servicesLabel, locale)}
 					>
 						{#each projectServices as service}
+							{@const svgContent = serviceSvgContents[service.id]}
 							<li
 								class="project-card-service"
 								data-testid="project-card-service"
 								style="border-color: color-mix(in srgb, var(--primary) 35%, transparent);"
 							>
-								{#if serviceSvgContents[service.id]}
+								{#if svgContent}
 									<div class="service-badge-icon" aria-hidden="true">
 										<SvgIcon
-											svgContent={serviceSvgContents[service.id]}
+											{svgContent}
 											size={28}
 											framed={false}
 											trigger="scroll"

@@ -20,8 +20,8 @@ const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 const port = Number(process.env.E2E_PORT ?? 4173);
 const baseURL = externalBaseURL ?? `http://localhost:${port}`;
 
-// --shard splits tests by count in project order. Desktop and theme tests take several times longer than phone and
-// tablet tests, so this order evens out the CI shards' run time. Unlisted projects run last.
+// --shard cuts the list of tests in project order. The CI shard weights in web.yml are measured for this order.
+// Unlisted projects run last.
 const shardOrder = ['phone', 'reduced-motion', 'desktop', 'tablet', 'light', 'dark'];
 const rank = ({ name = '' }: { name?: string }) => shardOrder.indexOf(name) + 1 || shardOrder.length + 1;
 
