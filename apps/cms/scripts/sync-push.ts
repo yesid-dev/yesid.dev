@@ -215,14 +215,12 @@ function syncPushWillTouchCollection(args: readonly string[], collection: string
 
 function refuseProductionPolicySync(directusUrl: string, args: readonly string[]): void {
 	if (new URL(directusUrl).hostname.replace(/\.$/, '') !== 'cms.yesid.dev') return;
-	// Production policy and permission changes require a separately reviewed,
-	// targeted operation so deferred grants are never pushed from the dump.
+	// A dump replaces every grant at once. Access changes in production are made one by one, after review.
 	if (['policies', 'permissions'].some((collection) => syncPushWillTouchCollection(args, collection))) {
 		throw new Error(
-			'[sync-push] Refusing production policy/permission sync:push: production intentionally ' +
-				'lacks deferred asset-registry grants present in the repository dump. Narrow the push ' +
-				'away from policies and permissions or use a separately reviewed targeted permission ' +
-				'change. Existing push acknowledgements do not authorize adding grants.',
+			'[sync-push] Refusing production policy/permission sync:push. Narrow the push away from ' +
+				'policies and permissions, and make a reviewed, targeted permission change instead. ' +
+				'Push acknowledgements do not authorize access changes.',
 		);
 	}
 }
