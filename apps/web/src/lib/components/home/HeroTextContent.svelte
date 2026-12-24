@@ -198,6 +198,9 @@
 	/* Bigger on every width, never wider than the language's longest word allows. */
 	.hero-title {
 		margin: 0;
+		/* The arrow runs down this strip beside the lines above the dot. */
+		--arrow-strip: 24px;
+		padding-inline-end: var(--arrow-strip);
 		font-family: var(--font-heading);
 		font-weight: 900;
 		line-height: 1;
@@ -222,9 +225,10 @@
 		}
 	}
 
-	/* The last letter and the dot never part. */
+	/* The last letter and the dot never part. Their line ends at the arrow's tip, so it may use the strip. */
 	.hero-title-tail {
 		white-space: nowrap;
+		margin-inline-end: calc(-1 * var(--arrow-strip));
 	}
 
 	.hero-dot-anchor {
