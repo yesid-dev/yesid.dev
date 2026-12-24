@@ -86,10 +86,12 @@ describe('fixtures/assets-manifest.json', () => {
 		expect(m.sourceRoot).toBe('apps/web/static');
 	});
 
-	it('keeps the language-flag and route share-card assets', () => {
+	it('keeps the assets that pages name by path', () => {
 		const m = loadManifest();
 		expect(m.assets.map((asset) => asset.legacyPath)).toEqual(
 			expect.arrayContaining([
+				'images/montreal-metro.svg',
+				'images/about/headshot.webp',
 				'images/about/languages/quebec.svg',
 				'images/about/languages/canada.svg',
 				'images/about/languages/colombia.svg',

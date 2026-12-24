@@ -33,9 +33,6 @@ vite.config.ts.timestamp-*
 .worktrees/
 Weather_API_Key.txt
 
-# SVGO source backups kept local only — committed file is the optimized source of truth
-apps/web/static/images/*.source.svg
-
 # Migrated to Notion (Phase 2 — Notion is the single source of truth)
 /docs/project/
 /docs/roadmap/

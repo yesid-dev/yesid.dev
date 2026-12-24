@@ -32,6 +32,8 @@
 		}
 		found.style.overflow = 'visible';
 
+		// The SVG file must keep uppercase hex attributes and one path per station. Default SVGO
+		// convertColors and mergePaths break the literal matches and the station fades below.
 		// Classify elements by their visual role:
 		// Lines are stroke paths (no fill, have stroke attribute)
 		// Stations are small filled circles/paths with fill="#E07800"

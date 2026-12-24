@@ -13,7 +13,7 @@
 		"dev:op": "op run --env-file=.env -- bun run dev",
 		"dev:local-env": "bun --env-file=apps/web/.env.local run dev",
 		"build": "turbo run build",
-		"build:op": "EXPORT_FALLBACKS_SOURCE=live op run --env-file=.env -- turbo run build --force",
+		"build:op": "EXPORT_FALLBACKS_SOURCE=live op run --env-file=.env -- bun run --cwd apps/web build",
 		"test": "turbo run test",
 		"check": "turbo run check",
 		"cms:sync:diff:op": "op run --env-file=.env -- bun run --cwd apps/cms sync:diff",
