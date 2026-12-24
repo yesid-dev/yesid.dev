@@ -1,0 +1,63 @@
+{
+	"forbidden": [
+		{
+			"name": "cms-not-to-web",
+			"comment": "The exporter writes files for the web app and never runs its code.",
+			"severity": "error",
+			"from": { "path": "^apps/cms/" },
+			"to": { "path": "^apps/web/" }
+		},
+		{
+			"name": "web-not-to-cms",
+			"comment": "The web app reads generated content, never the exporter.",
+			"severity": "error",
+			"from": { "path": "^apps/web/" },
+			"to": { "path": "^apps/cms/" }
+		},
+		{
+			"name": "shared-not-to-apps",
+			"comment": "Applications depend on shared contracts, never the reverse.",
+			"severity": "error",
+			"from": { "path": "^packages/shared/" },
+			"to": { "path": "^apps/" }
+		},
+		{
+			"name": "product-not-to-tests",
+			"comment": "Shipped code never imports tests, factories or test fixtures.",
+			"severity": "error",
+			"from": { "path": "^(apps/web/src|apps/cms/scripts|packages/shared/src)/", "pathNot": ["\\.test\\.ts$", "^apps/web/src/tests/", "/tests/"] },
+			"to": { "path": "(\\.test\\.ts$|^apps/web/(src/)?tests/|^apps/cms/tests/)" }
+		},
+		{
+			"name": "lib-not-to-routes",
+			"comment": "Routes use lib. Lib never reaches into a route.",
+			"severity": "error",
+			"from": { "path": "^apps/web/src/lib/", "pathNot": "\\.test\\.ts$" },
+			"to": { "path": "^apps/web/src/routes/" }
+		},
+		{
+			"name": "playwright-not-to-sveltekit",
+			"comment": "Playwright runs outside SvelteKit, so a spec that reaches $app or $env cannot start.",
+			"severity": "error",
+			"from": { "path": "^apps/web/tests/" },
+			"to": { "path": "^\\$(app|env)/", "reachable": true }
+		},
+		{
+			"name": "unresolvable",
+			"comment": "A relative or #lib import that does not resolve hides a crossed seam.",
+			"severity": "error",
+			"from": {},
+			"to": { "couldNotResolve": true, "path": "^(\\.|#lib)", "pathNot": ["\\?raw$", "\\$types$"] }
+		}
+	],
+	"options": {
+		"doNotFollow": { "path": "node_modules" },
+		"exclude": { "path": "(^|/)(node_modules|\\.svelte-kit|\\.vercel|dist|build)/" },
+		"tsPreCompilationDeps": true,
+		"enhancedResolveOptions": {
+			"exportsFields": ["exports"],
+			"conditionNames": ["svelte", "types", "import", "node", "default"],
+			"extensions": [".ts", ".js", ".mjs", ".cjs", ".svelte", ".json", ".css"]
+		}
+	}
+}

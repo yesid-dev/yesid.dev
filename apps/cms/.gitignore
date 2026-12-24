@@ -1,12 +1,6 @@
-# Dependencies
-/node_modules
-
-# Environment
+# `railway up apps/cms --path-as-root` reads ignore rules from this folder, so local
+# secrets and packages must be listed here as well as in the root file.
 .env
-.env*.local
-
-# OS
-.DS_Store
-
-# Vercel
-.vercel
+.env.*
+!.env.example
+node_modules/

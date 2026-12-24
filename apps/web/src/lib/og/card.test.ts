@@ -126,6 +126,15 @@ describe('share card', () => {
 		expect(fromDisk.png(card({ title: 'CMS project', subtitle, fullSubtitle: true })).byteLength).toBeGreaterThan(1000);
 	}, 30_000);
 
+	it.each(['🚌', '☕', '👩‍💻'])('refuses a one-liner with the unsupported grapheme %s', (character) => {
+		const subtitle = `Des données fiables ${character} pour les équipes.`;
+		expect(() => renderer.svg(card({ title: 'CMS project', subtitle, fullSubtitle: true }))).toThrow(`unsupported graphemes ${character}`);
+	});
+
+	it.each(['‱'.repeat(200), 'a' + '\u0301'.repeat(199)])('refuses a one-liner it cannot draw in full', (subtitle) => {
+		expect(() => renderer.svg(card({ title: 'CMS project', subtitle, fullSubtitle: true }))).toThrow(/one[-_]liner/);
+	});
+
 	it('honours a manual line break in code-owned titles', () => {
 		const svg = renderer.svg(card({ title: 'Websites &\nOnline Stores' }));
 		expect(svg).toContain('>Websites &amp;<');

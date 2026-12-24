@@ -127,7 +127,7 @@ export const AboutContentSchema = z.object({
 	interests: z.array(AboutInterestSchema).readonly(),
 	weather: AboutWeatherConfigSchema,
 	cta: AboutCtaSchema,
-	/** Plain headings of the two cards whose STOP label was removed (DEV-28 G21). */
+	/** Plain headings of the two cards whose STOP label was removed. */
 	cardHeadings: z.object({
 		weather: LocalizedStringSchema,
 		cta: LocalizedStringSchema,

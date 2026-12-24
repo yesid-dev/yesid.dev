@@ -30,7 +30,7 @@ export const ParagraphBlockSchema = z.object({
 	}),
 });
 
-export const NestedListItemSchema: z.ZodType<NestedListItem> = z.lazy(() =>
+const NestedListItemSchema: z.ZodType<NestedListItem> = z.lazy(() =>
 	z.object({
 		content: z.string(),
 		items: z.array(NestedListItemSchema),

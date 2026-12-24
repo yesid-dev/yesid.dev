@@ -1,5 +1,5 @@
 <!--
-  Polaroid mini-carousel — compact 1x1 card.
+  Polaroid mini-carousel: compact 1x1 card.
   Shows one polaroid at a time with left/right arrows.
   Click arrows to cycle. Tilted frame + tape effect on current.
   Stop label always top-left.
@@ -30,7 +30,7 @@
 	}
 
 	// Clamp against the resolved set so a stale carried index can never read past
-	// the array (defensive — the polaroid count is content-stable, but cheap).
+	// the array (defensive, the polaroid count is content-stable, but cheap).
 	const currentIndex = $derived(
 		polaroids.length > 0 ? ((polaroid.value % polaroids.length) + polaroids.length) % polaroids.length : 0,
 	);

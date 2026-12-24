@@ -5,13 +5,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from '@yesid/config/playwright';
 
 import { menuItems } from '../src/lib/content/nav';
-import { menuGroupLabels } from '../src/lib/navigation/menu-groups';
-
-const CLIENT_LOGIN_URL = 'https://login.yesid.dev';
 import type { Locale } from '../src/lib/types';
 import { DEFAULT_LOCALE, resolveLocale } from '../src/lib/utils/locale';
 import { AVAILABLE_LOCALES as PUBLISHED_LOCALES } from '../src/lib/utils/locale';
 
+const CLIENT_LOGIN_URL = 'https://login.yesid.dev';
 const chrome = localeCopy;
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -279,9 +277,15 @@ for (const locale of PUBLISHED_LOCALES) {
 
 // Five-column mega-menu (Services · Client projects · My projects · Explore · Connect) with
 // collapsible catalog categories on mobile and exact current-route highlighting.
+const menuHeadings: Record<Locale, { services: string; clientProjects: string; myProjects: string; explore: string; connect: string }> = {
+	en: { services: 'SERVICES', clientProjects: 'CLIENT PROJECTS', myProjects: 'MY PROJECTS', explore: 'EXPLORE', connect: 'CONTACT' },
+	fr: { services: 'SERVICES', clientProjects: 'PROJETS CLIENTS', myProjects: 'MES PROJETS', explore: 'EXPLORER', connect: 'CONTACT' },
+	es: { services: 'SERVICIOS', clientProjects: 'PROYECTOS DE CLIENTES', myProjects: 'MIS PROYECTOS', explore: 'EXPLORA', connect: 'CONTACTO' },
+};
+
 for (const locale of PUBLISHED_LOCALES) {
 	test(`${locale}: the menu groups every destination once, keeps the current state and its locale href`, async ({ page }) => {
-		const labels = menuGroupLabels(locale);
+		const labels = menuHeadings[locale];
 		await page.goto(localized('/projects', locale));
 		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 		await assertSymmetricNavbarPipes(page);

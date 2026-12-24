@@ -11,15 +11,12 @@
 	export interface ServiceSvgPanelProps {
 		/** Raw SVG content string */
 		svgContent: string;
-		/** "panel" = sized side panel, "banner" = full-width strip */
-		variant?: 'panel' | 'banner';
 		class?: string;
 		[key: string]: unknown;
 	}
 
 	let {
 		svgContent,
-		variant = 'panel',
 		class: className = '',
 		...rest
 	}: ServiceSvgPanelProps = $props();
@@ -37,7 +34,7 @@
 {#if svgContent}
 	<button
 		type="button"
-		class={cn('svg-panel', variant === 'banner' && 'svg-panel--banner', className)}
+		class={cn('svg-panel', className)}
 		data-testid="service-svg-panel"
 		use:pointerHover={(hovering) => (panelMorphed = hovering)}
 		onclick={() => (panelMorphed = !panelMorphed)}
@@ -53,9 +50,7 @@
 				<SvgIcon
 					{svgContent}
 					trigger="scroll"
-					size={variant === 'banner'
-						? 'var(--service-svg-size, 120px)'
-						: 'var(--service-svg-size, min(224px, 100%))'}
+					size="var(--service-svg-size, min(224px, 100%))"
 					hovered={panelMorphed}
 					still={$prefersReducedMotion}
 				/>
@@ -87,17 +82,5 @@
 		justify-content: center;
 		width: 100%;
 		height: 100%;
-	}
-
-	/* Desktop/tablet: sized panel */
-	.svg-panel:not(.svg-panel--banner) {
-		width: clamp(180px, 20vw, 280px);
-		aspect-ratio: 5 / 6;
-	}
-
-	/* Full-width strip variant */
-	.svg-panel--banner {
-		width: 100%;
-		padding: 1.5rem;
 	}
 </style>

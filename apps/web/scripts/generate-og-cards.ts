@@ -19,13 +19,13 @@ import { Resvg } from '@resvg/resvg-js';
 import { OG_PALETTE } from '@yesid/seo-kit/og';
 import { ogFontFiles } from '@yesid/seo-kit/og/files';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
+import sharp from 'sharp';
 import { escapeXml, OG_CARD_WIDTH, type OgCard, type OgCardArt } from '../src/lib/og/card';
 import { createOgCardRenderer } from '../src/lib/og/render';
 import { SHARE_CTA, type ShareCta, type ShareLocale } from '../src/lib/og/share-copy';
 
-const WEB_ROOT = resolve(import.meta.dir, '..');
+const WEB_ROOT = resolve(import.meta.dirname, '..');
 const REPO_ROOT = resolve(WEB_ROOT, '../..');
 
 const OUT_FLAG = process.argv.indexOf('--out');
@@ -77,11 +77,6 @@ function blueprintArt(): OgCardArt {
 		svg: `<g transform="translate(720,170) scale(0.5)" opacity="0.32" fill="none" stroke="${ORANGE}">${inner}</g>`,
 		contentWidth: 610,
 	};
-}
-
-function loadSharp(): typeof import('sharp') {
-	const cmsRequire = createRequire(resolve(REPO_ROOT, 'apps/cms/scripts/'));
-	return cmsRequire('sharp') as typeof import('sharp');
 }
 
 /** The four services as a station list beside the /services title. */
@@ -299,7 +294,7 @@ for (const [file, card] of Object.entries(cards)) {
 		.asPng();
 	let note = '';
 	if (png.byteLength >= BUDGET_BYTES) {
-		png = await loadSharp()(Buffer.from(png)).png({ palette: true, quality: 90 }).toBuffer();
+		png = await sharp(Buffer.from(png)).png({ palette: true, quality: 90 }).toBuffer();
 		note = ', palette re-encode';
 	}
 	if (png.byteLength >= BUDGET_BYTES) {

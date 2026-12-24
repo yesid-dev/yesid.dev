@@ -5,7 +5,7 @@
 import SunCalc from 'suncalc';
 
 /** Montréal (Place Ville Marie). */
-export const MONTREAL = { lat: 45.5017, lng: -73.5673 } as const;
+const MONTREAL = { lat: 45.5017, lng: -73.5673 } as const;
 
 const DEG = 180 / Math.PI;
 const DAY_MS = 864e5;

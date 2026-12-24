@@ -157,7 +157,7 @@ describe('createQueuedFetch', () => {
 	it('aborts the fetch after timeoutMs', async () => {
 		const fake = (_input: unknown, init?: RequestInit) =>
 			new Promise<Response>((_, reject) => {
-				// Simulate a slow upstream that never resolves — abort signal fires timeout
+				// Simulate a slow upstream that never resolves, abort signal fires timeout
 				const sig = init?.signal as AbortSignal | undefined;
 				if (sig) {
 					sig.addEventListener('abort', () => reject(sig.reason ?? new Error('aborted')));

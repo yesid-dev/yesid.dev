@@ -11,15 +11,13 @@ const num = (v: unknown): number | undefined => (typeof v === 'number' && Number
 
 /** The parts of OpenWeather's 2.5 /weather response the card reads. */
 export interface OpenWeatherCurrent {
-	main: { temp: number; feels_like?: number; humidity?: number };
+	main: { temp: number };
 	weather?: Array<{ id?: number; description?: string; icon?: string }>;
 	clouds?: { all?: number };
 	wind?: { speed?: number; deg?: number; gust?: number };
 	rain?: { '1h'?: number };
 	snow?: { '1h'?: number };
 	visibility?: number;
-	sys?: { sunrise?: number; sunset?: number };
-	dt?: number;
 }
 
 /** Map an OpenWeather 2.5 /weather response to the card's data. */
@@ -36,11 +34,6 @@ export function toWeatherData(data: OpenWeatherCurrent): WeatherData {
 		rain1h: num(data.rain?.['1h']),
 		snow1h: num(data.snow?.['1h']),
 		visibility: num(data.visibility),
-		feelsLike: num(data.main?.feels_like),
-		humidity: num(data.main?.humidity),
-		sunrise: num(data.sys?.sunrise),
-		sunset: num(data.sys?.sunset),
-		dt: num(data.dt),
 	};
 }
 

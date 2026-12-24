@@ -12,31 +12,30 @@ description = "Allowlist for yesid.dev monorepo"
 # Match regexes against the full source line (not just the captured secret).
 # Lets us scope allowlist entries to specific JSON field names like
 # `"web3formsKey": "..."`, which would otherwise be unreachable because
-# gitleaks tests regexes against the substring captured by the rule —
+# gitleaks tests regexes against the substring captured by the rule:
 # i.e., only the value, with no field-name context.
 regexTarget = "line"
 
-# Known-safe CI test fixtures — Directus bootstrap needs *something* for
+# Known-safe CI test fixtures: Directus bootstrap needs *something* for
 # KEY/SECRET/ADMIN_PASSWORD even in ephemeral runs. These literals are bound
 # to throwaway localhost-only containers that never touch production.
 regexes = [
-  # Fixed CI test KEY (16 bytes hex) — hardcoded in cms.yml + contract-test.yml
+  # Fixed CI test KEY (16 bytes hex): hardcoded in cms.yml + contract-test.yml
   '''ci-test-key-16-bytes-hex-aabbccdd''',
-  # Fixed CI test SECRET (32 bytes hex) — hardcoded in cms.yml + contract-test.yml
+  # Fixed CI test SECRET (32 bytes hex): hardcoded in cms.yml + contract-test.yml
   '''ci-test-secret-32-bytes-hex-aabbccddeeff''',
-  # Fixed CI test ADMIN_PASSWORD — hardcoded; container destroyed post-job
+  # Fixed CI test ADMIN_PASSWORD: hardcoded; container destroyed post-job
   '''ci-test-pass-rotate-immediately''',
-  # Slice-18 storage_asset_presets — JSON `"key": "<preset-name>"` triggers the
-  # generic-api-key entropy rule (~3.66) on hyphenated preset labels. These are
-  # routing identifiers for image transforms, not credentials. Closed set per
-  # the Notion slice-18 conventions and 18d asset-pipeline research artifacts.
+  # storage_asset_presets: JSON `"key": "<preset-name>"` triggers the
+  # generic-api-key entropy rule on hyphenated preset labels. These are
+  # routing identifiers for image transforms, not credentials.
   '''hero-1200(-avif)?''',
   '''card-600(-avif)?''',
   '''thumb-240(-avif)?''',
   '''og-1200''',
   # Asset-audit OG test identities are route/slot/locale keys, not credentials.
   '''(usageKey|sourceKey|fallbackKey|fallbackUsageKey)\s*(:|=)\s*"route\.og\.slot-[0-9]{2}\.(en|fr|es)"''',
-  # Slice-18i web3forms public form-submission key — embedded client-side in
+  # Web3Forms public form-submission key, embedded client-side in
   # ContactForm.svelte to identify the form on web3forms.com's public submission
   # endpoint. Per https://docs.web3forms.com these access keys are PUBLIC by
   # design (the only auth is the keyholder's email validation on web3forms's

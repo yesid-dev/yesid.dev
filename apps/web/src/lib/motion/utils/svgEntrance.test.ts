@@ -15,24 +15,16 @@ describe('playSvgEntrance', () => {
 		expect(gsap.timeline).toHaveBeenCalledWith(expect.objectContaining({ onComplete }));
 	});
 
-	it('forwards the scroll trigger and start delay to the timeline', () => {
-		const scrollTrigger = { start: 'top 80%', once: true };
-
-		playSvgEntrance(targets(), { animation: 'draw', scrollTrigger, delay: 0.24 });
-
-		expect(gsap.timeline).toHaveBeenCalledWith(expect.objectContaining({ scrollTrigger, delay: 0.24 }));
-	});
-
-	it('hides draw targets immediately and lets callers override draw timing', () => {
+	it('hides draw targets before drawing them', () => {
 		const paths = targets();
 
-		playSvgEntrance(paths, { animation: 'draw', duration: 1.1, stagger: 0.04 });
+		playSvgEntrance(paths, { animation: 'draw' });
 
 		expect(gsap.set).toHaveBeenCalledWith(paths, { drawSVG: '0%' });
 		const timeline = vi.mocked(gsap.timeline).mock.results[0]!.value as gsap.core.Timeline;
 		expect(timeline.to).toHaveBeenCalledWith(
 			paths,
-			expect.objectContaining({ drawSVG: '100%', duration: 1.1, stagger: 0.04 }),
+			expect.objectContaining({ drawSVG: '100%' }),
 		);
 	});
 });

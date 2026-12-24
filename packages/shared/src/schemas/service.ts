@@ -29,7 +29,7 @@ export const ServiceSchema = z.object({
 	stack: z.array(z.string()).optional(),
 	sections: z.array(ServiceSectionSchema).optional(),
 
-	// Home page Services Grid fields (Slice 13g)
+	// Home page Services Grid fields
 	benefitHeadline: LocalizedStringSchema.optional(),
 	impactMetric: ImpactMetricSchema.optional(),
 });

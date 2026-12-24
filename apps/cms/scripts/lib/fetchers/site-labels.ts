@@ -192,7 +192,6 @@ export function toSiteLabels(raw: SiteLabelsRow): SiteLabels {
 			['website', 'projects_card_website'],
 			['repo', 'projects_card_repo'],
 		]),
-		// --- slice-30 t1: code-owned chrome groups ----------------------------
 		// Recompose the flat projects_/blog_/services_/nav_/footer_/hero_ columns
 		// back into the companion-module shapes so a future regen sources them
 		// straight from Directus into the constants the components already import.

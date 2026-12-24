@@ -9,7 +9,7 @@ let blockSeq = 0;
  * Build a minimal valid BlockEditorDoc: one paragraph block.
  * Pass `text` to override the paragraph content.
  */
-export function blockEditorDoc(text = `Sample paragraph ${++blockSeq}.`): BlockEditorDoc {
+function blockEditorDoc(text = `Sample paragraph ${++blockSeq}.`): BlockEditorDoc {
 	const id = `blk${String(++blockSeq).padStart(7, '0')}`;
 	return {
 		time: 1_736_899_200_000,

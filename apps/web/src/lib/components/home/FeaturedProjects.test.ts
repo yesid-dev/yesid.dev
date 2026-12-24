@@ -10,7 +10,6 @@ import { projectFactory } from '../../../tests/factories';
 
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string, preset?: string) => `/test-assets/${id}${preset ? `?key=${preset}` : ''}`,
-	buildSrcSet: () => '',
 	assetImage: (id: string, preset?: string) => ({
 		src: `/test-assets/${id}${preset ? `?key=${preset}` : ''}`,
 	}),

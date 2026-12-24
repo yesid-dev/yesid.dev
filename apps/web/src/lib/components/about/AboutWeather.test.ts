@@ -1,4 +1,4 @@
-import { it, expect, vi } from 'vitest';
+import { afterEach, it, expect, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import AboutWeather from './AboutWeather.svelte';
@@ -10,19 +10,26 @@ import { sceneState } from './weather/scene-state';
 import { loadPlace } from './weather/places';
 
 const config = aboutPageContent.weather;
+/** Answer the card's /api/weather request; null keeps it offline. */
+function stubWeather(weather: object | null) {
+	vi.stubGlobal('fetch', vi.fn(async () => Response.json(weather)));
+}
+afterEach(() => vi.unstubAllGlobals());
+
 const localeContext = (locale: string) => new Map([[Symbol.for('@yesid/ui/locale'), () => locale]]);
 // 14 November 2026, Montréal: 12:00 by day, 18:00 with the crescent up, 22:00 after moonset.
 const NOON = Date.UTC(2026, 10, 14, 17);
 const EVENING_MOON = Date.UTC(2026, 10, 14, 23);
 const LATE_DARK = Date.UTC(2026, 10, 15, 3);
 
-it.each(['en', 'fr', 'es'] as const)('%s prints the card own words and an Intl temperature', (locale) => {
+it.each(['en', 'fr', 'es'] as const)('%s prints the card own words and an Intl temperature', async (locale) => {
+	stubWeather({ temp: 12, condition: 'API MUST NOT APPEAR', icon: '01d', id: 800 });
 	const { container, unmount } = render(AboutWeather, {
-		props: { config, weather: { temp: 12, condition: 'API MUST NOT APPEAR', icon: '01d', id: 800 }, heading: 'Weather' },
+		props: { config, heading: 'Weather' },
 		context: localeContext(locale),
 	});
 	const temperature = new Intl.NumberFormat(locale, { style: 'unit', unit: 'celsius' }).format(12);
-	expect(screen.getByText(temperature, { normalizer: (s) => s })).toBeInTheDocument();
+	expect(await screen.findByText(temperature, { normalizer: (s) => s })).toBeInTheDocument();
 	expect(screen.getByText(config.conditions.clear[locale]!)).toBeInTheDocument();
 	expect(screen.queryByText('API MUST NOT APPEAR')).toBeNull();
 	expect(screen.queryByTestId('weather-glyph')).toBeNull();
@@ -35,18 +42,20 @@ it.each([
 	[721, 'haze'],
 	[761, 'dust'],
 	[613, 'sleet'],
-] as const)('prints the new %i word from the CMS fallback table', (id, key) => {
+] as const)('prints the new %i word from the CMS fallback table', async (id, key) => {
+	stubWeather({ temp: 3, condition: 'x', icon: '50d', id });
 	const { unmount } = render(AboutWeather, {
-		props: { config, weather: { temp: 3, condition: 'x', icon: '50d', id }, heading: 'Weather' },
+		props: { config, heading: 'Weather' },
 		context: localeContext('fr'),
 	});
-	expect(screen.getByText(config.conditions[key]!.fr!)).toBeInTheDocument();
+	expect(await screen.findByText(config.conditions[key]!.fr!)).toBeInTheDocument();
 	unmount();
 });
 
 it('offline shows the city alone', () => {
+	stubWeather(null);
 	const { container, unmount } = render(AboutWeather, {
-		props: { config, weather: null, heading: 'Weather' },
+		props: { config, heading: 'Weather' },
 		context: localeContext('fr'),
 	});
 	expect(container.querySelector('.weather-city')?.textContent).toBe(config.city.fr ?? config.city.en);
@@ -62,7 +71,7 @@ it('wears light tokens from sunrise to sunset and dark ones after, whatever the 
 		[LATE_DARK, 'theme-dark', 'night'],
 	] as const) {
 		vi.setSystemTime(time);
-		const { container, unmount } = render(AboutWeather, { props: { config, weather: null, heading: 'Weather' } });
+		const { container, unmount } = render(AboutWeather, { props: { config, heading: 'Weather' } });
 		await tick();
 		const card = container.querySelector('[data-testid="about-weather"]')!;
 		expect(card.classList.contains(theme)).toBe(true);
@@ -120,7 +129,7 @@ it('aligns every visitor to minute boundaries', () => {
 it('rotates on an open page, holds while paused, resumes to the current minute', async () => {
 	vi.useFakeTimers();
 	vi.setSystemTime(new Date('2026-11-14T17:00:00Z'));
-	const { container, unmount } = render(AboutWeather, { props: { config, weather: null, heading: 'Weather' } });
+	const { container, unmount } = render(AboutWeather, { props: { config, heading: 'Weather' } });
 	await tick();
 	const scene = () => container.querySelector('.wx') as HTMLElement;
 	const first = scene().dataset.place;

@@ -1,6 +1,6 @@
 // Unit tests for the Directus asset helper (18c Task 47).
 //
-// Scope: asset URL composition + srcset builder. Pure string work — no
+// Scope: asset URL composition + srcset builder. Pure string work, no
 // network, no env. The factory `createAssets(baseUrl)` is the test seam so
 // PUBLIC_DIRECTUS_URL isn't touched here.
 
@@ -51,7 +51,7 @@ describe('buildSrcSet', () => {
 
 	it('omits the width descriptor for presets without a -NNN suffix', () => {
 		// An ad-hoc preset with no trailing digits (the union's `string & {}`
-		// arm permits arbitrary names) falls back to 1x — no width descriptor.
+		// arm permits arbitrary names) falls back to 1x, no width descriptor.
 		expect(assets.buildSrcSet('id', ['logo-mark'])).toBe(
 			'https://cms.yesid.dev/assets/id?key=logo-mark',
 		);
@@ -106,7 +106,7 @@ describe('mirrored media assets', () => {
 	});
 });
 
-describe('assetImage (responsive variants — consolidation-deploy-honesty)', () => {
+describe('assetImage (responsive variants: consolidation-deploy-honesty)', () => {
 	const UUID = '6048a712-de42-4cca-ab51-6f92d64685c2';
 	const MIRRORED_PATH = '/images/work/yesid-dev-home.png';
 	const withVariants = createAssets('https://cms.yesid.dev', {

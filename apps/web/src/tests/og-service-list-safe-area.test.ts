@@ -103,7 +103,7 @@ describe('OG card generation contract', () => {
 	it('generates every committed card as a 1200x630 PNG and keeps service rows inside the 80px margin', () => {
 		const output = mkdtempSync(join(tmpdir(), 'yesid-og-safe-area-'));
 		try {
-			const result = spawnSync('bun', ['apps/web/scripts/generate-og-cards.ts', '--out', output], {
+			const result = spawnSync('bun', [join(WEB_ROOT, 'scripts/generate-og-cards.ts'), '--out', output], {
 				cwd: REPO_ROOT,
 				encoding: 'utf8',
 			});

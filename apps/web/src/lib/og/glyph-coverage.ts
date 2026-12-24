@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export interface GlyphMetric {
+interface GlyphMetric {
 	readonly advance: number;
 	readonly empty: boolean;
 	readonly xMin: number;

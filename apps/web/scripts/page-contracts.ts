@@ -2,54 +2,37 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseDocument } from 'htmlparser2';
 
-/**
- * @param {any} node
- * @param {string} name
- * @returns {any[]}
- */
-export function tags(node, name) {
+type HtmlDocument = ReturnType<typeof parseDocument>;
+type HtmlNode = HtmlDocument | HtmlDocument['children'][number];
+type HtmlElement = Extract<HtmlNode, { attribs: unknown }>;
+
+const isElement = (node: HtmlNode): node is HtmlElement => 'attribs' in node;
+
+export function tags(node: HtmlNode, name: string): HtmlElement[] {
+	const children = 'children' in node ? node.children : [];
 	return [
-		...(node.name === name ? [node] : []),
-		...(node.children ?? []).flatMap((/** @type {any} */ child) => tags(child, name)),
+		...(isElement(node) && node.name === name ? [node] : []),
+		...children.flatMap((child) => tags(child, name)),
 	];
 }
 
-/**
- * @param {any} node
- * @returns {string}
- */
-export function text(node) {
-	return node?.type === 'text' ? node.data : (node?.children ?? []).map(text).join('');
+function text(node: HtmlNode | undefined): string {
+	if (!node) return '';
+	if (node.type === 'text') return node.data;
+	return 'children' in node ? node.children.map(text).join('') : '';
 }
 
-/**
- * @param {any} document
- * @param {string} name
- * @param {(node: any) => boolean} predicate
- * @param {string} label
- * @returns {any}
- */
-export function oneTag(document, name, predicate, label) {
-	const matches = tags(document, name).filter(predicate);
-	assert.equal(matches.length, 1, `${label}: expected exactly one matching element`);
-	return matches[0];
+function oneTag(document: HtmlNode, name: string, predicate: (node: HtmlElement) => boolean, label: string): HtmlElement {
+	const [match, ...rest] = tags(document, name).filter(predicate);
+	assert.ok(match && rest.length === 0, `${label}: expected exactly one matching element`);
+	return match;
 }
 
-/**
- * @param {any} document
- * @param {string} name
- * @param {string} [kind]
- * @returns {string | undefined}
- */
-export function metaContent(document, name, kind = 'name') {
-	return oneTag(document, 'meta', (node) => node.attribs[kind] === name, name).attribs.content;
+function metaContent(document: HtmlNode, name: string, kind: 'name' | 'property' = 'name'): string {
+	return oneTag(document, 'meta', (node) => node.attribs[kind] === name, name).attribs.content ?? '';
 }
 
-/**
- * @param {Buffer} bytes
- * @returns {boolean}
- */
-export function imageBytes(bytes) {
+function isImage(bytes: Buffer): boolean {
 	if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return true;
 	if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return true;
 	if (/^GIF8[79]a/.test(bytes.toString('ascii', 0, 6))) return true;
@@ -59,37 +42,34 @@ export function imageBytes(bytes) {
 	return Boolean(root && 'name' in root && root.name.split(':').at(-1) === 'svg');
 }
 
-/**
- * @param {string} path
- * @param {URL[]} roots
- * @returns {Promise<Buffer>}
- */
-export async function shareImageBytes(path, roots) {
-	let missing;
+async function shareImageBytes(path: string, roots: readonly URL[]): Promise<Buffer> {
+	let missing: unknown;
 	for (const root of roots) {
 		const asset = new URL(path.slice(1), root);
 		assert.ok(asset.href.startsWith(root.href), 'Share image stays inside the asset root');
 		try {
 			return await readFile(asset);
-		} catch (/** @type {any} */ error) {
-			if (error.code !== 'ENOENT') throw error;
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
 			missing = error;
 		}
 	}
 	throw missing;
 }
 
-/**
- * @param {any} document
- * @param {{ loc: string; alternates: [string, string][] }} entry
- */
-export function headContract(document, entry) {
+export interface SitemapEntry {
+	loc: string;
+	alternates: readonly (readonly [string, string])[];
+}
+
+export function headContract(document: HtmlDocument, entry: SitemapEntry): void {
 	const head = tags(document, 'head')[0];
-	const content = (/** @type {string} */ name, kind = 'name') => metaContent(document, name, kind);
+	assert.ok(head, 'The document has a head');
+	const content = (name: string, kind?: 'name' | 'property') => metaContent(document, name, kind);
 	const title = text(tags(head, 'title')[0]);
 	assert.match(title, /\S/);
 	assert.ok(title.length <= 70, 'Title fits the share/search limit');
-	assert.match(content('description') ?? '', /\S/);
+	assert.match(content('description'), /\S/);
 	assert.equal(content('robots'), 'max-image-preview:large');
 	assert.equal(oneTag(document, 'link', (link) => link.attribs.rel === 'canonical', 'canonical').attribs.href, entry.loc);
 	const actual = tags(document, 'link')
@@ -100,22 +80,18 @@ export function headContract(document, entry) {
 	const graph = JSON.parse(text(oneTag(document, 'script', (node) => node.attribs.type === 'application/ld+json', 'JSON-LD')))['@graph'];
 	assert.ok(graph.length > 0);
 	for (const node of graph) assert.equal(typeof node['@type'], 'string');
-	const alt = content('og:image:alt', 'property') ?? '';
+	const alt = content('og:image:alt', 'property');
 	assert.match(alt, /^.+ \| yesid\.$/);
 	assert.doesNotMatch(alt, /^yesid\. [|·]/);
 	assert.ok(!alt.includes(' | yesid. | yesid.'));
 	assert.equal(content('twitter:image:alt'), alt);
 }
 
-/**
- * @param {any} document
- * @param {URL[]} roots
- */
-export async function imageContract(document, roots) {
-	const content = (/** @type {string} */ property) => metaContent(document, property, 'property');
-	const path = new URL(content('og:image') ?? '').pathname;
+export async function imageContract(document: HtmlDocument, roots: readonly URL[]): Promise<void> {
+	const content = (property: string) => metaContent(document, property, 'property');
+	const path = new URL(content('og:image')).pathname;
 	const bytes = await shareImageBytes(path, roots);
-	assert.ok(imageBytes(bytes), `${path}: not image bytes`);
+	assert.ok(isImage(bytes), `${path}: not image bytes`);
 	if (!path.startsWith('/og/')) return;
 	assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'OG bytes are PNG');
 	assert.deepEqual(

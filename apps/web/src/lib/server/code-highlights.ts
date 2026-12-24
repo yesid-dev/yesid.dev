@@ -6,7 +6,7 @@ import { parseCodeFence } from '#lib/utils/code-fences.ts';
 /** block.id -> highlighted markup for that block's fence body. */
 export type CodeHighlights = Readonly<Record<string, string>>;
 
-export type PreparedTableCell = {
+type PreparedTableCell = {
 	readonly html: string;
 	readonly standalone: boolean;
 };

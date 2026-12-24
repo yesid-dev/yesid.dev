@@ -26,7 +26,7 @@ import { canonicalFor, GBP_PROFILE_URL, SERVICE_AREAS, SITE_HOST, YOUTUBE_CHANNE
 
 export const PERSON_ID = `${SITE_HOST}/#person`;
 export const WEBSITE_ID = `${SITE_HOST}/#website`;
-export const BUSINESS_ID = `${SITE_HOST}/#business`;
+const BUSINESS_ID = `${SITE_HOST}/#business`;
 
 export const BRAND_LOGO = `${SITE_HOST}/brand/mark-512.png`;
 export const PERSON_IMAGE = `${SITE_HOST}/images/about/headshot.webp`;

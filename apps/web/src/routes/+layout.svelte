@@ -14,8 +14,14 @@
 		CATALOG_ICON_SHAPES,
 		type CatalogIconKey,
 	} from '#lib/components/layout/menu-icons/MenuCatalogIcon.svelte';
-	import { menuHref, visibleMenuItems, CLIENT_LOGIN_URL } from '#lib/navigation/menu.ts';
-	import { groupMenuItems, isMenuItemCurrent, type MenuCatalogLink } from '#lib/navigation/menu-groups.ts';
+	import {
+		CLIENT_LOGIN_URL,
+		groupMenuItems,
+		isMenuItemCurrent,
+		menuHref,
+		visibleMenuItems,
+		type MenuCatalogLink,
+	} from '#lib/navigation/menu.ts';
 	import { browser } from '$app/env';
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
 	import { viewTransition } from '@yesid/motion/utils/viewTransition';

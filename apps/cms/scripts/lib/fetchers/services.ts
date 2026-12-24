@@ -18,7 +18,7 @@ import type { Service, ServiceSection } from '@repo/shared';
 import type { FetcherContext } from './types';
 import { stackFromTechM2M, type DirectusTechStackJunctionRow } from './projects';
 
-export interface DirectusServiceTranslation {
+interface DirectusServiceTranslation {
 	languages_code: string;
 	show_on_site?: boolean | null;
 	title?: string | null;
@@ -31,30 +31,30 @@ export interface DirectusServiceTranslation {
 	impact_metric_label?: string | null;
 }
 
-export interface DirectusServiceDeliverableTranslation {
+interface DirectusServiceDeliverableTranslation {
 	languages_code: string;
 	label?: string | null;
 }
 
-export interface DirectusServiceDeliverable {
+interface DirectusServiceDeliverable {
 	id: number;
 	sort: number | null;
 	translations?: DirectusServiceDeliverableTranslation[];
 }
 
-export interface DirectusServiceSectionTranslation {
+interface DirectusServiceSectionTranslation {
 	languages_code: string;
 	title?: string | null;
 	content?: string | null;
 }
 
-export interface DirectusServiceSectionRow {
+interface DirectusServiceSectionRow {
 	id: number;
 	sort: number | null;
 	translations?: DirectusServiceSectionTranslation[];
 }
 
-export interface DirectusServiceProjectJunctionRow {
+interface DirectusServiceProjectJunctionRow {
 	project_id?: string | { id?: string | null } | null;
 }
 

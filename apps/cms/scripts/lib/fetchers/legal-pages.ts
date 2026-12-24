@@ -13,7 +13,7 @@ import {
 import { toLocalizedFields } from '../locale';
 import type { FetcherContext } from './types';
 
-export interface DirectusLegalPageTranslation {
+interface DirectusLegalPageTranslation {
 	languages_code: string;
 	title?: string | null;
 	body?: BlockEditorDoc | null;

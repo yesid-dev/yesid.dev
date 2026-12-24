@@ -25,7 +25,6 @@ function setup() {
 		store: { get: () => null, set: () => {}, remove: () => {} },
 		focus: { capture: () => null, restore: () => {} },
 		afterPaint: async () => {}, now: () => 123, stableIdentity: () => undefined,
-		setRestoring: () => {},
 		routing: { key: (path) => path, isHandoff: () => false, isSwitch: () => false },
 	};
 	const frame = () => { const ready = [...frames]; frames.clear(); ready.forEach((cb) => cb()); };

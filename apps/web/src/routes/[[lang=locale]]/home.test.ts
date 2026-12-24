@@ -18,7 +18,6 @@ import { siteMeta } from '#lib/content/site-meta.ts';
 
 vi.mock('#lib/directus/assets.ts', () => ({
 	asset: (id: string, preset?: string) => `/test-assets/${id}${preset ? `?key=${preset}` : ''}`,
-	buildSrcSet: () => '',
 	assetImage: (id: string, preset?: string) => ({
 		src: `/test-assets/${id}${preset ? `?key=${preset}` : ''}`,
 	}),

@@ -19,10 +19,8 @@
 
 	let {
 		aboutPage,
-		weather,
 	}: {
 		aboutPage: AboutContent;
-		weather?: { temp: number; condition: string; icon: string } | null;
 	} = $props();
 
 	const c = $derived(aboutPage);
@@ -61,7 +59,7 @@
 				<div class="area-snapshots" data-testid="about-polaroids-cell"><AboutPolaroids polaroids={c.identity.polaroids} heading={heading.snapshots} /></div>
 
 				<!-- ACTION ROW 4 -->
-				<div class="area-weather"><AboutWeather config={c.weather} {weather} heading={heading.weather} /></div>
+				<div class="area-weather"><AboutWeather config={c.weather} heading={heading.weather} /></div>
 				<div class="area-train"><AboutTrain /></div>
 				<div class="area-cta"><AboutCta cta={c.cta} heading={heading.cta} /></div>
 
@@ -121,7 +119,7 @@
 		}
 	}
 
-	/* Desktop: 6 col × 4 row — the target layout (1024px+) */
+	/* Desktop: 6 col × 4 row, the target layout (1024px+) */
 	@media (--desktop-min) {
 		.dashboard {
 			grid-template-columns: repeat(6, 1fr);
@@ -133,7 +131,7 @@
 		}
 	}
 
-	/* Named area assignments — DRY: one rule per card, works at all breakpoints */
+	/* One area rule per card, at every breakpoint */
 	.area-identity     { grid-area: identity; }
 	.area-metrics      { grid-area: metrics; }
 	.area-process      { grid-area: process; }

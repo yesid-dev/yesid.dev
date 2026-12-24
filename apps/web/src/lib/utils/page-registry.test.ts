@@ -38,7 +38,7 @@ describe('normalizePathname', () => {
 	});
 });
 
-describe('resolveSitePage — exact match', () => {
+describe('resolveSitePage: exact match', () => {
 	it('resolves every registry path to its own entry', () => {
 		for (const page of FULL_REGISTRY) {
 			expect(resolveSitePage(page.path, FULL_REGISTRY)?.path).toBe(page.path);
@@ -50,7 +50,7 @@ describe('resolveSitePage — exact match', () => {
 	});
 });
 
-describe('resolveSitePage — longest listing prefix', () => {
+describe('resolveSitePage: longest listing prefix', () => {
 	it('resolves service detail paths to /services', () => {
 		expect(resolveSitePage('/services/sql-development', FULL_REGISTRY)?.path).toBe('/services');
 	});
@@ -91,7 +91,7 @@ describe('resolveSitePage — longest listing prefix', () => {
 	});
 });
 
-describe('resolveSitePage — archived sections (row absent)', () => {
+describe('resolveSitePage: archived sections (row absent)', () => {
 	it('archived /blog: /blog and /blog/some-post stop resolving', () => {
 		const registry = without('/blog');
 		expect(resolveSitePage('/blog', registry)).toBeUndefined();
@@ -121,7 +121,7 @@ describe('resolveSitePage — archived sections (row absent)', () => {
 	});
 });
 
-describe('isRegistryExempt — non-page surfaces', () => {
+describe('isRegistryExempt: non-page surfaces', () => {
 	it.each(['/sitemap.xml', '/robots.txt', '/work', '/api/weather', '/og/blog', '/api', '/og'])(
 		'%s is exempt',
 		(path) => {
@@ -134,7 +134,7 @@ describe('isRegistryExempt — non-page surfaces', () => {
 	});
 });
 
-describe('isPathPublished — the route-gate predicate', () => {
+describe('isPathPublished, the route-gate predicate', () => {
 	it('/ always resolves, even against an empty registry', () => {
 		expect(isPathPublished('/', [])).toBe(true);
 		expect(isPathPublished('/', FULL_REGISTRY)).toBe(true);

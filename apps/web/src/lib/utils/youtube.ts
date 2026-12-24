@@ -15,7 +15,7 @@ const youtubeCopy = (locale: Locale): YouTubeLabels => ({
 	media: resolveLocale(siteLabels.mediaChrome.imagesAndVideos, locale),
 });
 
-/** Video chrome, resolved from CMS labels (DEV-28 G1). */
+/** Video chrome, resolved from CMS labels. */
 export const youtubeLabels: Record<Locale, YouTubeLabels> = {
 	en: youtubeCopy('en'),
 	fr: youtubeCopy('fr'),

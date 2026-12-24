@@ -22,12 +22,6 @@ export interface WeatherData {
 	snow1h?: number;
 	/** Visibility in metres (OpenWeather caps it at 10 000). */
 	visibility?: number;
-	feelsLike?: number;
-	humidity?: number;
-	/** Unix seconds (UTC). */
-	sunrise?: number;
-	sunset?: number;
-	dt?: number;
 }
 
 export async function fetchFreshWeather(locale: Locale): Promise<WeatherData | null> {

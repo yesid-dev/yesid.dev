@@ -37,20 +37,4 @@ describe('blog detail loader locale boundary', () => {
 		).rejects.toMatchObject({ status: 404 });
 	});
 
-	it('computes the station index among posts in the active locale only', async () => {
-		const posts = [
-			post('en', 'first-en'),
-			post('fr', 'first-fr'),
-			post('es', 'first-es'),
-			post('fr', 'second-fr'),
-			post('en', 'second-en'),
-		];
-		const selected = posts[3];
-
-		const result = await load({
-			params: { lang: 'fr', slug: selected.slug },
-		}, createContentCatalog({ posts, bodies: { [selected.slug]: body } }));
-
-		expect(result.postIndex).toBe(2);
-	});
 });

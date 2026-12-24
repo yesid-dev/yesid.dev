@@ -1,5 +1,5 @@
 <!--
-  CloserTerminalBoard — Departure board with destination rows and cursor.
+  CloserTerminalBoard: Departure board with destination rows and cursor.
   Data-driven rows: each row links to a destination (contact, GitHub, blog, about).
 -->
 <script lang="ts">
@@ -27,7 +27,7 @@
 		terminalTitle: string;
 		cityLabel: string;
 		encodingLabel: string;
-		/** `{count} destinations` template — `{count}` gets the current rows length. */
+		/** `{count} destinations` template: `{count}` gets the current rows length. */
 		destinationsTemplate: string;
 		promptLine: string;
 	} = $props();

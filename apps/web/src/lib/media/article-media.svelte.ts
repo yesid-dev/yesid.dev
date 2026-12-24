@@ -26,7 +26,7 @@ const mediaLabels = (locale: Locale): MediaLabels => ({
 	diagram: resolveLocale(siteLabels.mediaChrome.enlargeDiagram, locale),
 });
 
-/** Article and project media chrome, resolved from CMS labels (DEV-28 G1). */
+/** Article and project media chrome, resolved from CMS labels. */
 export const articleMediaLabels: Record<Locale, MediaLabels> = {
 	en: mediaLabels('en'),
 	fr: mediaLabels('fr'),

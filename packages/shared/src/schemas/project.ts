@@ -10,7 +10,7 @@ const ProjectKindSchema = z.enum(['client', 'own']);
 export const ProjectSectionSchema = z.object({
 	title: LocalizedStringSchema,
 	content: LocalizedBlockEditorDocSchema,
-	/** Optional one-line summary shown under a closed section heading (DEV-28 G24). */
+	/** Optional one-line summary shown under a closed section heading. */
 	summary: LocalizedStringSchema.optional(),
 });
 
@@ -18,7 +18,7 @@ export const ProjectSchema = z.object({
 	/** URL-safe, globally unique identity; never localized. */
 	slug: z.string().min(1),
 	title: LocalizedStringSchema,
-	// Normalize authored copy; export checks the actual OG layout with bundled fonts.
+	// Normalize authored copy; the build renders each published share card and fails when a line does not fit.
 	oneLiner: LocalizedStringSchema.transform((copy) => ({
 		...copy,
 		en: copy.en.normalize('NFC'),
@@ -32,7 +32,7 @@ export const ProjectSchema = z.object({
 		}
 	}),
 	description: LocalizedBlockEditorDocSchema,
-	/** One-line card subtitle for the home Transit card (DEV-28 G11.1). */
+	/** One-line card subtitle for the home Transit card. */
 	cardLine: LocalizedStringSchema.optional(),
 	/** Technology names are not localized. */
 	stack: z.array(z.string()),

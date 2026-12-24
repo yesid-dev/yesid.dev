@@ -32,7 +32,7 @@ jobs:
       - name: Test prerelease guard
         run: bun test ./.github/scripts/design-prerelease-guard.test.ts
       - name: Require stable design dependencies
-        run: bun .github/scripts/design-prerelease-guard.mjs
+        run: bun .github/scripts/design-prerelease-guard.ts
 
   build:
     runs-on: ubuntu-24.04
@@ -48,12 +48,7 @@ jobs:
           PUBLIC_PLAUSIBLE_DOMAIN: "yesid.dev"
         run: bun x turbo run build --filter=@repo/web
       - name: Run build contracts
-        working-directory: apps/web
-        run: >-
-          node --no-experimental-require-module scripts/check-ssr-runtime.mjs
-          && node --test scripts/check-page-contracts.test.mjs
-          && node scripts/check-client-payload.mjs
-          && bun scripts/check-csp.ts
+        run: bun run --cwd apps/web check:build
       - name: Package preview output
         run: tar -czf "$RUNNER_TEMP/web-build.tar.gz" -C apps/web .svelte-kit/output src/lib/content
       - name: Upload prebuilt site
@@ -107,8 +102,14 @@ jobs:
       - name: Brand gates
         run: bun run --cwd apps/web lint:design
 
-      - name: Product shared-package tests
-        run: bun run --cwd packages/shared test
+      - name: Shared package
+        run: bun run --cwd packages/shared check && bun run --cwd packages/shared test
+
+      - name: Unused code
+        run: bun run lint:dead
+
+      - name: Seams between apps
+        run: bun run lint:seams
 
   # E2E (Playwright) against a local hermetic preview of the fixture build on :4173.
   e2e:

@@ -124,7 +124,7 @@ describe('ctaContent', () => {
 describe('proofReelContent', () => {
 	it('has a non-empty view-all link', () => {
 		expect(proofReelContent.viewAllLabel.en.length).toBeGreaterThan(0);
-		// URL contract — the View all link must point at /projects so the
+		// URL contract, the View all link must point at /projects so the
 		// proof reel CTA reaches the listing page. This IS engineering's
 		// concern, not content's.
 		expect(proofReelContent.viewAllHref).toBe('/projects');
@@ -173,7 +173,7 @@ describe('closerContent', () => {
 	});
 
 	it('contact / connect / about rows have non-empty descriptions', () => {
-		// The `read` row has no description in current schema — only label + action.
+		// The `read` row has no description in current schema, only label + action.
 		for (const key of ['contact', 'connect', 'about'] as const) {
 			expect(closerContent.rows[key].description.en.length).toBeGreaterThan(0);
 		}

@@ -40,10 +40,6 @@ export function directContactChannel(href: string): DirectContactChannel | null 
 	return whatsapp ? 'whatsapp' : null;
 }
 
-export function isDirectContactHref(href: string): boolean {
-	return directContactChannel(href) !== null;
-}
-
 export function isProjectProofHref(href: string): boolean {
 	const url = parseAbsoluteUrl(href);
 	if (!url || url.username || url.password) return false;

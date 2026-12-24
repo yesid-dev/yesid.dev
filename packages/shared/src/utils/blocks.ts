@@ -7,7 +7,7 @@ import type {
 	BlockEditorDoc,
 	NestedListItem,
 } from '../types/blocks';
-import { kebabSlug, stripHtml } from './text';
+import { stripHtml } from './text';
 
 /** Inline marks supported by the CMS; shared by table HTML and Svelte output. */
 export function sanitizeTableCell(html: string): string {
@@ -91,82 +91,4 @@ function nestedListText(items: NestedListItem[]): string {
 		}
 	}
 	return parts.join(' ');
-}
-
-/**
- * Serialize an Editor.js document to an HTML string.
- * Table cells pass through the shared inline allowlist; code blocks escape entities.
- */
-export function serializeBlocksToHtml(doc: BlockEditorDoc): string {
-	const counts = new Map<string, number>();
-	return doc.blocks.map((block) => blockHtml(block, counts)).join('');
-}
-
-function blockHtml(block: BlockEditorBlock, counts: Map<string, number>): string {
-	switch (block.type) {
-		case 'table': {
-			const rows = block.data.content.map((row, index) => {
-				const heading = block.data.withHeadings && index === 0;
-				return `<tr>${row
-					.map((cell, column) => {
-						const scope = heading ? 'col' : block.data.withRowHeadings && column === 0 ? 'row' : '';
-						const tag = scope ? 'th' : 'td';
-						return `<${tag}${scope ? ` scope="${scope}"` : ''}>${sanitizeTableCell(cell)}</${tag}>`;
-					})
-					.join('')}</tr>`;
-			});
-			const head = block.data.withHeadings && rows.length ? `<thead>${rows.shift()}</thead>` : '';
-			return `<table>${head}<tbody>${rows.join('')}</tbody></table>`;
-		}
-		case 'header': {
-			const plain = stripHtml(block.data.text);
-			const baseId = kebabSlug(plain);
-			const seen = counts.get(baseId) ?? 0;
-			counts.set(baseId, seen + 1);
-			const id = seen === 0 ? baseId : `${baseId}-${seen + 1}`;
-			const anchor = baseId
-				? `<a class="heading-anchor" href="#${id}" aria-labelledby="${id}">#</a>`
-				: '';
-			return `<h${block.data.level} id="${id}">${block.data.text}${anchor}</h${block.data.level}>`;
-		}
-		case 'paragraph':
-			return `<p>${block.data.text}</p>`;
-		case 'code':
-			return `<pre><code>${escapeText(block.data.code)}</code></pre>`;
-		case 'quote': {
-			const cite = block.data.caption ? `<cite>${block.data.caption}</cite>` : '';
-			return `<blockquote><p>${block.data.text}</p>${cite}</blockquote>`;
-		}
-		case 'nestedlist':
-			return renderList(block.data.style, block.data.items);
-		case 'image':
-			return `<img src="${escapeAttr(block.data.file.url)}" alt="${escapeAttr(block.data.caption)}">`;
-		case 'delimiter':
-			return '<hr>';
-		default:
-			return '';
-	}
-}
-
-function renderList(style: 'unordered' | 'ordered', items: NestedListItem[]): string {
-	const tag = style === 'unordered' ? 'ul' : 'ol';
-	const inner = items
-		.map((item) => {
-			let html = `<li>${item.content}`;
-			if (item.items.length > 0) {
-				html += renderList(style, item.items);
-			}
-			html += '</li>';
-			return html;
-		})
-		.join('');
-	return `<${tag}>${inner}</${tag}>`;
-}
-
-function escapeText(s: string): string {
-	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeAttr(s: string): string {
-	return escapeText(s).replace(/"/g, '&quot;');
 }

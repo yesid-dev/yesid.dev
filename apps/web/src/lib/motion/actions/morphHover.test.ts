@@ -181,16 +181,6 @@ describe('motion/actions/morphHover', () => {
 		action.destroy();
 	});
 
-	it('disableClickToggle ignores taps', async () => {
-		const action = morphHover(node, { disableClickToggle: true });
-
-		node.dispatchEvent(new MouseEvent('click'));
-		await flush();
-
-		expect(tweenCalls()).toHaveLength(0);
-		action.destroy();
-	});
-
 	it('keeps a tapped morph when an unrelated update arrives', async () => {
 		const action = morphHover(node, { enabled: true });
 

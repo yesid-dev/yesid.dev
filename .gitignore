@@ -1,66 +1,40 @@
-# Monorepo-wide ignores
+# Dependencies and build output
 node_modules/
 **/.svelte-kit/
 **/build/
-**/.output/
 **/.vercel/
-**/.netlify/
 **/.wrangler/
 **/dist/
 !apps/cms/extensions/noindex/dist/
-!apps/cms/extensions/noindex/dist/index.js
-**/test-results*/
 **/.turbo/
-/apps/cms/.asset-audit/
-/apps/web/.cache/cms-media/
-/apps/web/static/images/cms/
-# Vitest results cache — relocated from node_modules/.vite so CI can cache it
-# (apps/web/vite.config.ts cacheDir under VITEST; slice-28.4 audit #132)
 **/.vitest/
+**/test-results*/
+vite.config.ts.timestamp-*
+
+# Environment
 .env
 .env.*
 !.env.example
-!.env.test
 *.env.1password
 
+# OS and logs
 *.log
 .DS_Store
 Thumbs.db
-bun.lockb
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
-.remember/
-.worktrees/
-Weather_API_Key.txt
 
-# Migrated to Notion (Phase 2 — Notion is the single source of truth)
-/docs/project/
-/docs/roadmap/
-/docs/ops/
-/docs/README.md
-/docs/superpowers/specs/
-/docs/superpowers/research/
-/docs/superpowers/plans/
-/docs/slices/*
-!/docs/slices/*/
-!/docs/slices/*/research.md
-/docs/sessions/
-/docs/ARCHIVE.md
-/docs/_TEMPLATES/
-
-# superpowers brainstorm sessions
-.superpowers/
-
-# Ephemeral CMS exports; index.ts and content tests remain source-controlled.
+# Generated content. index.ts and the content tests are tracked.
 /apps/web/src/lib/content/*.ts
 !/apps/web/src/lib/content/index.ts
 !/apps/web/src/lib/content/*.test.ts
-/apps/web/src/lib/content/generated[.]manifest.json
 /apps/web/src/lib/content/.export-fingerprint.json
 /apps/web/src/lib/content/.cms-cache.json
+/apps/web/.cache/cms-media/
+/apps/web/static/images/cms/
+/apps/cms/.asset-audit/
 
-# Local agent tooling, never published
+# Local agent tooling
 AGENTS.local.md
 .mcp.json
 .codex/
 .claude/
+.worktrees/

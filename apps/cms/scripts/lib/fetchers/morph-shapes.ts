@@ -1,5 +1,5 @@
 /**
- * morph-shapes fetcher — reads the `morph_shapes` flat collection sorted by
+ * morph-shapes fetcher: reads the `morph_shapes` flat collection sorted by
  * `sort` ascending. Output replaces the derived-from-utils/shapes.ts fallback
  * in static.ts (per shape audit, becomes a new `morph-shapes.ts` content module).
  * This module owns the build-time MorphShape projection.

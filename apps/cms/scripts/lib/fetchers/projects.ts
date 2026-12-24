@@ -1,10 +1,8 @@
 /**
- * projects fetcher — reads `projects` with translations + sections + impact_metrics
+ * projects fetcher: reads `projects` with translations + sections + impact_metrics
  * + projects_services M2M. This module owns the build-time Project projection.
  *
- * Directus status (`draft`/`published`/`archived`) maps to legacy
- * `public`/`private`. CMS drafts are unpublished; the consumer's legacy WIP
- * presentation is not a publication state.
+ * Directus status (`draft`/`published`/`archived`) maps to `public`/`private`.
  */
 
 import { readItems } from '@directus/sdk';
@@ -29,7 +27,7 @@ import {
 import { ProjectSchema } from '@repo/shared/schemas';
 import type { FetcherContext } from './types';
 
-export interface DirectusProjectTranslation {
+interface DirectusProjectTranslation {
 	languages_code: string;
 	show_on_site?: boolean | null;
 	title?: string | null;
@@ -38,25 +36,25 @@ export interface DirectusProjectTranslation {
 	description?: BlockEditorDoc | null;
 }
 
-export interface DirectusProjectSectionTranslation {
+interface DirectusProjectSectionTranslation {
 	languages_code: string;
 	title?: string | null;
 	content?: BlockEditorDoc | null;
 	summary?: string | null;
 }
 
-export interface DirectusProjectSectionRow {
+interface DirectusProjectSectionRow {
 	id: number;
 	sort: number | null;
 	translations?: DirectusProjectSectionTranslation[];
 }
 
-export interface DirectusProjectImpactMetricTranslation {
+interface DirectusProjectImpactMetricTranslation {
 	languages_code: string;
 	label?: string | null;
 }
 
-export interface DirectusProjectImpactMetricRow {
+interface DirectusProjectImpactMetricRow {
 	id: number;
 	sort: number | null;
 	value: string;
@@ -66,7 +64,7 @@ export interface DirectusProjectImpactMetricRow {
 	translations?: DirectusProjectImpactMetricTranslation[];
 }
 
-export interface DirectusProjectsServicesRow {
+interface DirectusProjectsServicesRow {
 	id: number;
 	project_id: string;
 	service_id: string;
@@ -124,7 +122,7 @@ export function statusFromDirectus(s: 'draft' | 'published' | 'archived'): Proje
 }
 
 /** English switched off hides the project in every language. */
-export function isProjectShown(row: DirectusProject): boolean {
+function isProjectShown(row: DirectusProject): boolean {
 	return row.status === 'published' && !switchedOffLocales(row.translations).has('en');
 }
 

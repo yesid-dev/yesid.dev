@@ -12,7 +12,6 @@
 	import { ListingRail, PageSection, PageSections } from '@yesid/ui/layout';
 	import { Button } from '@yesid/ui/button';
 	import { Field, Input, Textarea } from '@yesid/ui/input';
-	import type { WeatherData } from '#lib/utils/weather-refresh.ts';
 	import { bookingHref } from '#lib/utils/high-intent-links.ts';
 	import { trackLinkActivation } from '#lib/analytics/site-events.ts';
 	import ContactInfoTerminal from './ContactInfoTerminal.svelte';
@@ -22,10 +21,8 @@
 
 	let {
 		contactPage,
-		weather = null,
 	}: {
 		contactPage: ContactContent;
-		weather?: WeatherData | null;
 	} = $props();
 
 	const contactEmail = siteMeta.links.email;
@@ -58,7 +55,7 @@
 			<ListingRail heading={pageTitle} titleId="contact-title" clipAtHeader={false} />
 			<div class="contact-content">
 				<div class="contact-panels">
-					<ContactInfoTerminal {contactPage} {weather} />
+					<ContactInfoTerminal {contactPage} />
 
 					<TerminalPanel
 						title={contactPage.formTerminal.title}

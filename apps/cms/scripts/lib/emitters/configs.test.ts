@@ -139,7 +139,7 @@ describe('export module registry', () => {
 		const nav = configs.find((entry) => basename(entry.filePath) === 'nav.ts');
 		const errors = configs.find((entry) => basename(entry.filePath) === 'error-pages.ts');
 		expect(nav?.imports).toContainEqual({
-			symbols: ['NavLink', 'MenuItem', 'ErrorPageContent'],
+			symbols: ['NavLink', 'ErrorPageContent'],
 			from: '@repo/shared/types',
 			typeOnly: true,
 		});

@@ -77,7 +77,7 @@ describe('nav fetcher transform', () => {
 });
 
 // ---------------------------------------------------------------------------
-// slice-26.1 cascade contract — nav_links.page M2O → site_pages
+// cascade contract: nav_links.page M2O → site_pages
 // ---------------------------------------------------------------------------
 
 const PUBLISHED_PAGE: DirectusSitePageRef = {
@@ -107,7 +107,7 @@ const PAGE_LINKED_ROW: DirectusNavLinkRow = {
 	translations: [],
 };
 
-describe('cascade contract — label + href resolution', () => {
+describe('cascade contract: label + href resolution', () => {
 	it('href comes from page.path when the link is page-linked (legacy href ignored)', () => {
 		const result = toNavLink(PAGE_LINKED_ROW);
 		expect(result.href).toBe('/services');
@@ -141,7 +141,7 @@ describe('cascade contract — label + href resolution', () => {
 	});
 });
 
-describe('cascade contract — visibility (isRenderableNavLink)', () => {
+describe('cascade contract: visibility (isRenderableNavLink)', () => {
 	it('published link with null page renders', () => {
 		expect(isRenderableNavLink({ ...MENU_ROW, page: null })).toBe(true);
 	});
@@ -159,12 +159,12 @@ describe('cascade contract — visibility (isRenderableNavLink)', () => {
 		expect(isRenderableNavLink({ ...PAGE_LINKED_ROW, status: 'archived', page: null })).toBe(false);
 	});
 
-	it('unexpanded page FK (bare uuid string) fails CLOSED — cannot verify page status', () => {
+	it('unexpanded page FK (bare uuid string) fails CLOSED, cannot verify page status', () => {
 		expect(isRenderableNavLink({ ...PAGE_LINKED_ROW, page: 'some-uuid' })).toBe(false);
 	});
 });
 
-describe('cascade contract — applyNavCascade (filter + sort order)', () => {
+describe('cascade contract: applyNavCascade (filter + sort order)', () => {
 	it('filters hidden links and orders by sort ascending (nulls last, id tiebreak)', () => {
 		const rows: DirectusNavLinkRow[] = [
 			{ ...PAGE_LINKED_ROW, id: 'b', sort: 2 },

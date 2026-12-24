@@ -8,8 +8,8 @@ import { gsap } from '@yesid/motion/utils/gsap';
 //
 // CJS interop: gsap/Flip ships as CommonJS, so static `import { Flip }` fails
 // in Node ESM SSR (Vercel) with "Named export 'Flip' not found". Use default
-// import + property access — compatible with both Vite dev and Node SSR.
-// @ts-ignore — Windows casing conflict between gsap/types/flip.d.ts and gsap/Flip.js
+// import + property access, compatible with both Vite dev and Node SSR.
+// @ts-ignore: Windows casing conflict between gsap/types/flip.d.ts and gsap/Flip.js
 import gsapFlipModule from 'gsap/Flip';
 import { durationSec } from '@yesid/motion/tokens';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

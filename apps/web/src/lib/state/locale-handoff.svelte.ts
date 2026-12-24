@@ -25,15 +25,6 @@ export function getNavigationCaptureY(): number | undefined {
 	return session.departureY();
 }
 
-// Mask flag: surfaces that flash on scroll restore hold their region while true.
-let restoringState = $state(false);
-
-export const localeHandoff = {
-	get restoring() {
-		return restoringState;
-	},
-};
-
 function normalizedIdentity(identity: string | undefined): string | undefined {
 	const normalized = identity?.trim();
 	return normalized || undefined;
@@ -144,9 +135,6 @@ const session = createReadingSession({
 	},
 	now: () => Date.now(),
 	stableIdentity: () => stableIdentity(),
-	setRestoring: (value) => {
-		restoringState = value;
-	},
 	routing: { key: localeHandoffKey, isHandoff: isLocaleHandoffNavigation, isSwitch: isLocaleSwitch },
 	initialScroll: () => takeEarlyLocalePosition(() => sessionStorage, window.location.href, Date.now()),
 });

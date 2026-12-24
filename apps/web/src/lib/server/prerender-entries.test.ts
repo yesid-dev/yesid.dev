@@ -1,20 +1,18 @@
-// Prerender entry builders — locale × slug expansion contract.
+// Prerender entry builders: locale × slug expansion contract.
 //
 // These entries are what makes `prerender = true` at the root layout actually
 // cover the site: every published locale variant and every content slug must
 // appear, and unpublished content (private projects, invisible services) must
-// not. Runs against the real generated content modules — the same arrays the
-// sitemap builder enumerates — so a content regen that breaks coverage fails
+// not. Runs against the real generated content modules, the same arrays the
+// sitemap builder enumerates, so a content regen that breaks coverage fails
 // here first.
 
 import { describe, expect, it } from 'vitest';
 import {
 	blogEntries,
-	blogEntriesFor,
 	localeEntries,
 	legalEntries,
 	ogBlogRows,
-	ogProjectSlugs,
 	projectEntries,
 	serviceEntries,
 } from './prerender-entries';
@@ -35,11 +33,10 @@ describe('prerender-entries', () => {
 
 	it('does not enumerate archived listings, detail pages or their OG cards', () => {
 		const registry = sitePages.filter((page) => !['/blog', '/projects', '/services'].includes(page.path));
-		expect(blogEntriesFor(blogPosts, { pages: registry })).toEqual([]);
+		expect(blogEntries({ posts: blogPosts, pages: registry })).toEqual([]);
 		expect(projectEntries({ pages: registry })).toEqual([]);
 		expect(serviceEntries({ pages: registry })).toEqual([]);
 		expect(ogBlogRows({ pages: registry })).toEqual([]);
-		expect(ogProjectSlugs({ projects, pages: registry })).toEqual([]);
 		expect(localeEntries('/blog/personal', { pages: registry })).toEqual([{ lang: '' }, { lang: 'fr' }, { lang: 'es' }]);
 	});
 
@@ -69,13 +66,13 @@ describe('prerender-entries', () => {
 		}
 	});
 
-	it('blogEntriesFor prerenders only the languages a post is available in', () => {
+	it('blogEntries prerenders only the languages a post is available in', () => {
 		const partial = [
 			{ translationKey: 'partial-article', slug: 'english-only', lang: 'en' },
 			{ translationKey: 'partial-article', slug: 'en-espanol', lang: 'es' },
 		] as BlogPost[];
 
-		expect(blogEntriesFor(partial)).toEqual([
+		expect(blogEntries({ posts: partial })).toEqual([
 			{ lang: '', slug: 'english-only' },
 			{ lang: 'es', slug: 'en-espanol' },
 		]);
@@ -101,15 +98,11 @@ describe('prerender-entries', () => {
 		}
 	});
 
-	it('ogProjectSlugs includes a WIP project while excluding a private project', () => {
+	it('projectEntries includes a WIP project while excluding a private project', () => {
 		const wip = { ...projects[0]!, slug: 'work-in-progress', status: 'wip' as const };
 		const hidden = { ...projects[0]!, slug: 'private-project', status: 'private' as const };
 
-		expect(ogProjectSlugs({ projects: [wip, hidden] })).toEqual(['work-in-progress']);
-	});
-
-	it('ogProjectSlugs binds generated projects by default', () => {
-		expect(ogProjectSlugs()).toEqual(['transit-data-pipeline', 'cafe-arona', 'vitreva', 'yesid-dev', 'yesid-design', 'yesid-login']);
+		expect(new Set(projectEntries({ projects: [wip, hidden] }).map((entry) => entry.slug))).toEqual(new Set(['work-in-progress']));
 	});
 
 	it('serviceEntries covers every visible service in every locale, and only those', () => {

@@ -5,7 +5,7 @@ import { catalog as defaultCatalog, type ContentCatalog } from '#lib/catalog/ind
 import { resolvePageSeo } from '#lib/seo/resolve.ts';
 import { localeFromParams, stripLocaleSegment, delocalizePath } from '#lib/utils/locale-routing.ts';
 import { orderServices } from '#lib/utils/station.ts';
-import { clientFaviconUrl } from '#lib/navigation/menu-groups.ts';
+import { clientFaviconUrl } from '#lib/navigation/menu.ts';
 
 export const prerender = true;
 

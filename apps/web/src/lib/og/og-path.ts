@@ -7,8 +7,8 @@ export interface ParsedOgSlugParam {
 }
 
 export const OG_BASE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const OG_PROJECT_PARAM_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.(fr|es))?$/;
-export const OG_BLOG_PARAM_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const OG_PROJECT_PARAM_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.(fr|es))?$/;
+const OG_BLOG_PARAM_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 const OG_PREFIX = '/og/';
 const PNG_EXTENSION = '.png';

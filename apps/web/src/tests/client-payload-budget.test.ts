@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const REPOSITORY_ROOT = resolve(process.cwd(), '../..');
-const CHECKER = resolve(REPOSITORY_ROOT, 'apps/web/scripts/check-client-payload.mjs');
+const CHECKER = resolve(REPOSITORY_ROOT, 'apps/web/scripts/check-client-payload.ts');
 
 const ROOT_KEY = '.svelte-kit/generated/build/client-optimized/nodes/0.js';
 const BUDGET_ENV = [
@@ -108,7 +108,7 @@ describe('manifest-backed client payload budgets', () => {
 
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 		expect(result.stderr).toBe('');
-		expect(result.stdout).toContain(`root layout payload: 3 files (2 static imports) — ${expectedRaw} bytes raw`);
+		expect(result.stdout).toContain(`root layout payload: 3 files (2 static imports): ${expectedRaw} bytes raw`);
 		expect(result.stdout).toContain('OK: client payload budgets pass');
 	});
 

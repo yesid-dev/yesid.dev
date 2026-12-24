@@ -10,7 +10,7 @@ import { mediaVariants } from '#lib/content/media-variants.ts';
 import type { MediaVariantEntry } from '#lib/types.ts';
 import { variantImage } from '#lib/utils/variant-image.ts';
 
-export type AssetPreset =
+type AssetPreset =
 	| 'hero-1200'
 	| 'card-600'
 	| 'thumb-240'
@@ -101,7 +101,7 @@ function defaultAssets(): AssetHelpers {
 export const asset: AssetHelpers['asset'] = (id, preset) =>
 	defaultAssets().asset(id, preset);
 
-export const buildSrcSet: AssetHelpers['buildSrcSet'] = (id, presets) =>
+const buildSrcSet: AssetHelpers['buildSrcSet'] = (id, presets) =>
 	defaultAssets().buildSrcSet(id, presets);
 
 export const assetImage: AssetHelpers['assetImage'] = (id, preset) =>

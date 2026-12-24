@@ -11,13 +11,13 @@ import { MOON_MIN_FRACTION, MOONRISE_ALTITUDE, SUNSET_ALTITUDE, moonAt, sunAt } 
 
 export type SkyPhase = 'night' | 'deep-twilight' | 'civil-twilight' | 'golden' | 'day';
 export type CloudBand = 'clear' | 'few' | 'scattered' | 'broken' | 'overcast';
-export type CloudTint = 'day' | 'golden' | 'twilight' | 'moonlit' | 'night';
+type CloudTint = 'day' | 'golden' | 'twilight' | 'moonlit' | 'night';
 export type PrecipKind = 'none' | 'drizzle' | 'rain' | 'freezing' | 'sleet' | 'snow';
 export type Intensity = 'light' | 'moderate' | 'heavy';
-export type AtmosphereKind = 'clear' | 'mist' | 'fog' | 'haze' | 'smoke' | 'dust' | 'ash';
+type AtmosphereKind = 'clear' | 'mist' | 'fog' | 'haze' | 'smoke' | 'dust' | 'ash';
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 export type Foliage = 'bare' | 'spring' | 'summer' | 'autumn';
-export type WordKey =
+type WordKey =
 	| 'clear'
 	| 'partly'
 	| 'cloudy'
@@ -35,7 +35,7 @@ export type WordKey =
 	| 'dust'
 	| 'sleet';
 
-export interface SkyColours {
+interface SkyColours {
 	top: string;
 	horizon: string;
 	/** Warm glow on the horizon (twilight) or city glow at night, with its strength. */
@@ -115,7 +115,7 @@ function mix(a: string, b: string, t: number): string {
 	return `#${c(r1, r2)}${c(g1, g2)}${c(b1, b2)}`;
 }
 
-export function skyColours(sunAltitude: number, cover: number, precipDark: number): SkyColours {
+function skyColours(sunAltitude: number, cover: number, precipDark: number): SkyColours {
 	let i = SKY_ROWS.findIndex((row) => sunAltitude < row[0]);
 	if (i === -1) i = SKY_ROWS.length - 1;
 	if (i === 0) i = 1;
@@ -238,7 +238,7 @@ const FALL_SPEED: Record<PrecipKind, number> = { none: 9, drizzle: 4, rain: 9, f
 
 // ── Season (Montréal calendar) ───────────────────────────────────────────────
 const MONTREAL_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', month: 'numeric', day: 'numeric' });
-export function montrealMonthDay(ms: number): { month: number; day: number } {
+function montrealMonthDay(ms: number): { month: number; day: number } {
 	const parts = Object.fromEntries(MONTREAL_DATE.formatToParts(new Date(ms)).map((p) => [p.type, p.value]));
 	return { month: Number(parts.month), day: Number(parts.day) };
 }

@@ -89,7 +89,7 @@ describe('pickVariantWidths', () => {
 		expect(pickVariantWidths(2482)).toEqual([240, 600, 1200, 1600]);
 	});
 
-	it('never upscales — only rungs below the intrinsic width, plus the intrinsic itself', () => {
+	it('never upscales, only rungs below the intrinsic width, plus the intrinsic itself', () => {
 		expect(pickVariantWidths(600)).toEqual([240, 600]);
 		expect(pickVariantWidths(1222)).toEqual([240, 600, 1200, 1222]);
 	});

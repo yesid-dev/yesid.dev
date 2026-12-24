@@ -35,7 +35,7 @@ function expectCleanLocalizedString(value: unknown): void {
 const slugWithBody = Object.keys(blogBodies)[0]!;
 const postWithFallbackSvg = blogPosts.find((p) => p.svg && p.svg !== '__custom__');
 
-describe('catalog.blog.bodyBySlug — exported body contract', () => {
+describe('catalog.blog.bodyBySlug: exported body contract', () => {
 	it('returns a valid non-null BlockEditorDoc for a real slug', async () => {
 		const body = await catalog.blog.bodyBySlug(slugWithBody);
 		expect(body).not.toBeNull();
@@ -51,7 +51,7 @@ describe('catalog.blog.bodyBySlug — exported body contract', () => {
 	});
 });
 
-describe('catalog.blog.svgContent / svgContentsForPosts — non-empty SVG markup', () => {
+describe('catalog.blog.svgContent / svgContentsForPosts: non-empty SVG markup', () => {
 	it('returns non-empty SVG markup for a post with a fallback illustration', async () => {
 		expect(postWithFallbackSvg).toBeDefined();
 		const svg = await catalog.blog.svgContent(postWithFallbackSvg!);
@@ -70,7 +70,7 @@ describe('catalog.blog.svgContent / svgContentsForPosts — non-empty SVG markup
 	});
 });
 
-describe('catalog.content.blogPage — full schema shape, clean intro (slice-27.1 T4)', () => {
+describe('catalog.content.blogPage: full schema shape, clean intro', () => {
 	it('returns the full schema shape', async () => {
 		const page = await catalog.content.blogPage();
 		expect(() => BlogPageContentSchema.parse(page)).not.toThrow();
@@ -86,7 +86,7 @@ describe('catalog.content.blogPage — full schema shape, clean intro (slice-27.
 	});
 });
 
-describe('catalog.content.projectsPage — full schema shape, clean intro (slice-27.1 T4)', () => {
+describe('catalog.content.projectsPage: full schema shape, clean intro', () => {
 	it('returns the schema shape and a clean (non-JSON-string) intro', async () => {
 		const page = await catalog.content.projectsPage();
 		expect(() => ProjectsPageContentSchema.parse(page)).not.toThrow();
@@ -96,7 +96,7 @@ describe('catalog.content.projectsPage — full schema shape, clean intro (slice
 	});
 });
 
-describe('catalog.nav.byPlacement — footer matches generated module (slice-27.1 T7)', () => {
+describe('catalog.nav.byPlacement: footer matches generated module', () => {
 	// Network-free: catalog reads from the generated nav.ts content module.
 	// These confirm that footer no longer silently returns [] and that the
 	// generated arrays are the exact source of truth the catalog passes through.

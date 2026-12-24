@@ -20,7 +20,7 @@ export const PLACES = [
 export type WeatherPlaceId = (typeof PLACES)[number];
 
 /** The place changes on every clock minute, the same for every visitor. */
-export const ROTATION_MS = 60_000;
+const ROTATION_MS = 60_000;
 
 export function placeAt(ms: number): WeatherPlaceId {
 	const slot = Math.floor(ms / ROTATION_MS);

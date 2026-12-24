@@ -287,14 +287,12 @@ describe('OpenWeather response mapping', () => {
 	it('keeps every scene input from the /weather response', () => {
 		expect(
 			toWeatherData({
-				main: { temp: -4.6, feels_like: -11.2, humidity: 81 },
+				main: { temp: -4.6 },
 				weather: [{ id: 601, description: 'snow', icon: '13n' }],
 				clouds: { all: 100 },
 				wind: { speed: 7.2, deg: 250, gust: 12.4 },
 				snow: { '1h': 1.3 },
 				visibility: 2400,
-				sys: { sunrise: 1794657000, sunset: 1794691800 },
-				dt: 1794700000,
 			})
 		).toEqual({
 			temp: -5,
@@ -308,11 +306,6 @@ describe('OpenWeather response mapping', () => {
 			rain1h: undefined,
 			snow1h: 1.3,
 			visibility: 2400,
-			feelsLike: -11.2,
-			humidity: 81,
-			sunrise: 1794657000,
-			sunset: 1794691800,
-			dt: 1794700000,
 		});
 	});
 });

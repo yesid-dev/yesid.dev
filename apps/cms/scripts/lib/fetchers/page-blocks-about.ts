@@ -14,7 +14,7 @@ import { AboutContentSchema, type LocalizedString, type AboutContent } from '@re
 import { fetchBlockSingleton, type BlockRow } from './singleton';
 import type { FetcherContext } from './types';
 
-export interface DirectusAboutLanguageTranslation {
+interface DirectusAboutLanguageTranslation {
 	languages_code: string;
 	label?: string | null;
 }

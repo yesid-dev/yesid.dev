@@ -9,7 +9,7 @@ import {
 import {
 	extractText,
 	sanitizeDocTables,
-	serializeBlocksToHtml,
+	sanitizeTableCell,
 } from './blocks';
 import { BlockEditorDocSchema } from '../schemas/blocks';
 import type { BlockEditorDoc } from '../types/blocks';
@@ -160,11 +160,11 @@ describe('extractText', () => {
 				{
 					id: 'a',
 					type: 'quote',
-					data: { text: 'Quoted.', caption: '— Author', alignment: 'left' },
+					data: { text: 'Quoted.', caption: '· Author', alignment: 'left' },
 				},
 			],
 		};
-		expect(extractText(doc)).toBe('Quoted. — Author');
+		expect(extractText(doc)).toBe('Quoted. · Author');
 	});
 
 	it('skips delimiters; extracts image caption', () => {
@@ -374,8 +374,7 @@ describe('extractHeadings', () => {
 			],
 		};
 		const headings = extractHeadings(doc);
-		expect(headings[0].level).toBe(1);
-		expect(headings[1].level).toBe(6);
+		expect(headings.map((heading) => heading.level)).toEqual([1, 6]);
 	});
 });
 
@@ -430,177 +429,9 @@ describe('sanitizeDocTables', () => {
 	});
 });
 
-// ---- serializeBlocksToHtml ----
-
-describe('serializeBlocksToHtml', () => {
-	it('serializes paragraphs to <p> with HTML marks intact', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{ id: 'a', type: 'paragraph', data: { text: '<b>bold</b> and <i>italic</i>.' } },
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe('<p><b>bold</b> and <i>italic</i>.</p>');
-	});
-
-	it('serializes headers with deterministic ids', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{ id: 'a', type: 'header', data: { text: 'Section', level: 2 } },
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe(
-			'<h2 id="section">Section<a class="heading-anchor" href="#section" aria-labelledby="section">#</a></h2>',
-		);
-	});
-
-	it('appends -2 / -3 to duplicate header slugs', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{ id: 'a', type: 'header', data: { text: 'Setup', level: 2 } },
-				{ id: 'b', type: 'header', data: { text: 'Setup', level: 2 } },
-			],
-		};
-		const html = serializeBlocksToHtml(doc);
-		expect(html).toContain('id="setup"');
-		expect(html).toContain('id="setup-2"');
-	});
-
-	it('escapes HTML entities in code blocks', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{ id: 'a', type: 'code', data: { code: 'a < b & c > d' } },
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe('<pre><code>a &lt; b &amp; c &gt; d</code></pre>');
-	});
-
-	it('serializes quote with caption', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{
-					id: 'a',
-					type: 'quote',
-					data: { text: 'Quoted.', caption: '— Author', alignment: 'left' },
-				},
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe(
-			'<blockquote><p>Quoted.</p><cite>— Author</cite></blockquote>',
-		);
-	});
-
-	it('serializes quote without caption', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{
-					id: 'a',
-					type: 'quote',
-					data: { text: 'Quoted.', caption: '', alignment: 'left' },
-				},
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe(
-			'<blockquote><p>Quoted.</p></blockquote>',
-		);
-	});
-
-	it('serializes delimiters as <hr>', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [{ id: 'a', type: 'delimiter', data: {} }],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe('<hr>');
-	});
-
-	it('serializes images using file.url + escaped caption', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{
-					id: 'a',
-					type: 'image',
-					data: {
-						file: { fileId: 'u1', fileURL: '/files/u1', url: '/assets/u1' },
-						caption: 'has "quotes"',
-						withBorder: false,
-						withBackground: false,
-						stretched: false,
-					},
-				},
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe(
-			'<img src="/assets/u1" alt="has &quot;quotes&quot;">',
-		);
-	});
-
-	it('serializes unordered nestedlist with nested children', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{
-					id: 'l',
-					type: 'nestedlist',
-					data: {
-						style: 'unordered',
-						items: [
-							{
-								content: 'outer A',
-								items: [{ content: 'inner', items: [] }],
-							},
-							{ content: 'outer B', items: [] },
-						],
-					},
-				},
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe(
-			'<ul><li>outer A<ul><li>inner</li></ul></li><li>outer B</li></ul>',
-		);
-	});
-
-	it('serializes ordered nestedlist', () => {
-		const doc: BlockEditorDoc = {
-			time: 1,
-			version: '2.31.2',
-			blocks: [
-				{
-					id: 'l',
-					type: 'nestedlist',
-					data: {
-						style: 'ordered',
-						items: [
-							{ content: 'one', items: [] },
-							{ content: 'two', items: [] },
-						],
-					},
-				},
-			],
-		};
-		expect(serializeBlocksToHtml(doc)).toBe(
-			'<ol><li>one</li><li>two</li></ol>',
-		);
-	});
-});
-
 // ---- BlockEditorDocSchema parse round-trip (Task 16) ----
 
-describe('BlockEditorDocSchema.parse — full round-trip', () => {
+describe('BlockEditorDocSchema.parse: full round-trip', () => {
 	it('accepts a valid full-shape doc with all 7 block types', () => {
 		const doc: unknown = {
 			time: 1777164417419,
@@ -695,7 +526,6 @@ describe('BlockEditorDocSchema.parse — full round-trip', () => {
 	});
 });
 
-
 describe('table blocks', () => {
 	const tableDoc: BlockEditorDoc = {
 		time: 0, version: '2.31.2', blocks: [{ id: 'table', type: 'table', data: {
@@ -710,21 +540,16 @@ describe('table blocks', () => {
 		expect(extractText(tableDoc)).toBe('Tool Use Bun Runtime');
 		expect(extractHeadings(tableDoc)).toEqual([]);
 	});
-	it('serializes a semantic header and body with inline marks', () => {
-		expect(serializeBlocksToHtml(tableDoc)).toBe('<table><thead><tr><th scope="col"><b>Tool</b></th><th scope="col">Use</th></tr></thead><tbody><tr><td>Bun</td><td><a href="https://bun.sh">Runtime</a></td></tr></tbody></table>');
-	});
 	it('accepts omitted stretch, empty and ragged rows, but rejects non-string cells', () => {
 		const doc = (content: unknown) => ({ ...tableDoc, blocks: [{ id: 't', type: 'table', data: { withHeadings: false, content } }] });
 		expect(BlockEditorDocSchema.safeParse(doc([[], ['One']])).success).toBe(true);
 		expect(BlockEditorDocSchema.safeParse(doc([[1]])).success).toBe(false);
-		expect(serializeBlocksToHtml(BlockEditorDocSchema.parse(doc([])))).toBe('<table><tbody></tbody></table>');
-		expect(serializeBlocksToHtml(BlockEditorDocSchema.parse(doc([['One']])))).toBe('<table><tbody><tr><td>One</td></tr></tbody></table>');
+		expect(BlockEditorDocSchema.safeParse(doc([])).success).toBe(true);
 	});
-	it('removes scripts, event handlers and unsafe URLs from serialized cells', () => {
-		const doc: BlockEditorDoc = { ...tableDoc, blocks: [{ id: 'unsafe', type: 'table', data: {
-			withHeadings: false, content: [['<script>alert(1)</script><b onclick="evil()">Safe</b><a href="javascript:evil()">Link</a><i>Italic</i>']],
-		} }] };
-		expect(serializeBlocksToHtml(doc)).toBe('<table><tbody><tr><td><b>Safe</b><a>Link</a><i>Italic</i></td></tr></tbody></table>');
+	it('removes scripts, event handlers and unsafe URLs from cells', () => {
+		expect(
+			sanitizeTableCell('<script>alert(1)</script><b onclick="evil()">Safe</b><a href="javascript:evil()">Link</a><i>Italic</i>'),
+		).toBe('<b>Safe</b><a>Link</a><i>Italic</i>');
 	});
 });
 
@@ -733,7 +558,7 @@ describe('optional image presentation fields', () => {
 	it.each([{}, { layout: 'row' }, { layout: 'beside', showBothThemes: true }, { showBothThemes: false }])('retains valid fields %j', fields => {
 		const result = parse(fields);
 		expect(result.success).toBe(true);
-		if (result.success) expect(result.data.blocks[0].data).toMatchObject(fields);
+		if (result.success) expect(result.data.blocks[0]?.data).toMatchObject(fields);
 	});
 	it.each([{ layout: 'grid' }, { layout: null }, { showBothThemes: 'true' }, { showBothThemes: 1 }])('rejects invalid fields %j', fields => expect(parse(fields).success).toBe(false));
 });

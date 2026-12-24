@@ -50,7 +50,7 @@ export function parseBlob(raw: string | null, expectedPath: string): HandoffBlob
 	return blob as HandoffBlob;
 }
 
-export const READING_LINE = 0.25;
+const READING_LINE = 0.25;
 
 export interface SectionBox {
 	top: number;
@@ -314,7 +314,6 @@ export interface SessionPorts {
 	afterPaint(): Promise<void>;
 	now(): number;
 	stableIdentity(): string | undefined;
-	setRestoring(value: boolean): void;
 	initialScroll?(): unknown | null;
 	/** Application routing policy stays in the browser adapter. */
 	routing: {
@@ -398,10 +397,6 @@ class Session implements ReadingSession {
 			if (this.context === context) this.context = null;
 		};
 	}
-	private setRestoring(value: boolean): void {
-		this.restoringState = value;
-		this.ports.setRestoring(value);
-	}
 	private identity(): string | undefined {
 		return this.ports.stableIdentity()?.trim() || undefined;
 	}
@@ -443,7 +438,7 @@ class Session implements ReadingSession {
 				ts: now,
 			}),
 		);
-		this.setRestoring(true);
+		this.restoringState = true;
 	}
 	async after(nav: NavigationIntent): Promise<void> {
 		this.historyLease?.after();
@@ -456,7 +451,7 @@ class Session implements ReadingSession {
 		}
 		if (nav.fromPath === undefined || nav.toPath === undefined) return;
 		if (!this.activeSwitchKey && !this.ports.routing.isSwitch(nav.fromPath, nav.toPath)) {
-			if (this.restoringState) this.setRestoring(false);
+			if (this.restoringState) this.restoringState = false;
 			return;
 		}
 		const scope = this.activeSwitchKey ?? this.ports.routing.key(nav.toPath);
@@ -491,7 +486,7 @@ class Session implements ReadingSession {
 			this.finish();
 		};
 		this.cancelInitial = cancel;
-		this.setRestoring(true);
+		this.restoringState = true;
 		try {
 			await this.ports.afterPaint();
 			if (active) await this.restoreScroll(initial);
@@ -502,7 +497,7 @@ class Session implements ReadingSession {
 	private finish(): void {
 		this.activeSwitchKey = null;
 		this.activeStableIdentity = null;
-		this.setRestoring(false);
+		this.restoringState = false;
 	}
 	private async restoreScroll(snapshot: unknown): Promise<void> {
 		if (this.context) {

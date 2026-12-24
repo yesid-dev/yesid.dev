@@ -130,7 +130,7 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 	});
 
 	it('does NOT write the URL from the IntersectionObserver scroll-spy', () => {
-		// The IO is stubbed to a no-op in setup.dom.ts, so it never fires here — but
+		// The IO is stubbed to a no-op in setup.dom.ts, so it never fires here, but
 		// the contract is that ONLY handleTabSelect writes. A bare mount (no click)
 		// must leave goto untouched even though the IO has observed the viewports.
 		renderPage();
@@ -140,7 +140,7 @@ describe('ServiceListingPage station (slice-34.5)', () => {
 	it('deep-link: a present ?station=<id> scrolls to that station on mount', async () => {
 		mocks.url = new URL('http://localhost/services?station=web-development');
 		renderPage();
-		// onMount awaits a tick before scrolling — flush the microtask queue.
+		// onMount awaits a tick before scrolling, flush the microtask queue.
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);

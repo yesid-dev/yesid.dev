@@ -13,8 +13,6 @@ export interface MorphHoverParams {
 	enabled?: boolean;
 	/** Hover owned by a parent surface, such as the card around an icon. */
 	hovered?: boolean;
-	/** Skip tap-to-toggle where taps belong to a clickable parent. Default: false. */
-	disableClickToggle?: boolean;
 }
 
 export function morphHover(node: HTMLElement, params: MorphHoverParams = {}) {
@@ -74,7 +72,7 @@ export function morphHover(node: HTMLElement, params: MorphHoverParams = {}) {
 		pointerOver = hovering;
 		syncHover();
 	});
-	if (!params.disableClickToggle) node.addEventListener('click', handleTap);
+	node.addEventListener('click', handleTap);
 	syncHover();
 
 	return {

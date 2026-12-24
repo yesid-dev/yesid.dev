@@ -7,7 +7,7 @@ import tokens from '@yesid/tokens/tokens.json';
 import { WORDMARK_DOT_PATH, WORDMARK_LETTERS_PATH } from './wordmark';
 
 export const OG_CARD_WIDTH = 1200;
-export const OG_CARD_HEIGHT = 630;
+const OG_CARD_HEIGHT = 630;
 
 const MARGIN = 80;
 const { background: BG, foreground: TEXT, muted: MUTED, accent: ORANGE, accentText: YELLOW } = OG_PALETTE;
@@ -39,7 +39,7 @@ export interface OgCard {
 	art?: OgCardArt;
 }
 
-export interface OgFontSpec {
+interface OgFontSpec {
 	family: 'Inter' | 'JetBrains Mono';
 	weight: 500 | 900;
 	/** Tracking in em. */
@@ -196,8 +196,8 @@ function subtitleFits(lines: string[], width: number, size: number, measure: Mea
 	});
 }
 
-/** Shared by export validation and rendering; never truncates CMS copy. */
-export function fitFullSubtitle(subtitle: string, width: number, measure: MeasureText): TextBlock {
+/** Never truncates CMS copy: an unrenderable one-liner fails the prerender. */
+function fitFullSubtitle(subtitle: string, width: number, measure: MeasureText): TextBlock {
 	// CMS whitespace is not an authored layout. Never clip a full subtitle.
 	if (/\p{M}{3}/u.test(subtitle.normalize('NFC'))) throw new Error('Remove stacked combining marks from one_liner.');
 	const text = subtitle.normalize('NFC').replace(/\s+/gu, ' ').trim();
