@@ -30,7 +30,7 @@ describe('seo site constants', () => {
 
 	it('serves all of Canada, and the Sherbrooke to Gatineau corridor in person', () => {
 		expect(SERVICE_COUNTRY).toBe('Canada');
-		expect(SERVICE_CITIES).toEqual(expect.arrayContaining(['Gatineau', 'Ottawa', 'Montréal', 'Sherbrooke', 'Québec']));
+		expect(SERVICE_CITIES).toEqual(expect.arrayContaining(['Gatineau', 'Ottawa', 'Montréal', 'Sherbrooke', 'Québec City']));
 	});
 
 	it('AVAILABLE_LOCALES is a non-empty subset of SUPPORTED_LOCALES and includes en', () => {
