@@ -134,10 +134,13 @@ describe('ServiceSchema', () => {
 		expect(ServiceSchema.safeParse(bad).success).toBe(false);
 	});
 
-	it('accepts optional areaServed field (array of City nodes)', () => {
+	it('accepts optional areaServed field (City and Country nodes)', () => {
 		const withArea = {
 			...validService,
-			areaServed: [{ '@type': 'City' as const, name: 'Montréal' }],
+			areaServed: [
+				{ '@type': 'Country' as const, name: 'Canada' },
+				{ '@type': 'City' as const, name: 'Montréal' },
+			],
 		};
 		expect(ServiceSchema.safeParse(withArea).success).toBe(true);
 	});

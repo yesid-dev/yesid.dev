@@ -1,6 +1,6 @@
 // Generate crawler text from the same build-time content as pages; this module stays server-only.
 import { catalog, type ContentCatalog } from '#lib/catalog/index.ts';
-import { SITE_HOST, SERVICE_AREAS, canonicalFor } from '#lib/seo/site.ts';
+import { SITE_HOST, canonicalFor } from '#lib/seo/site.ts';
 import { resolveLocale } from '#lib/utils/locale.ts';
 import { orderServices } from '#lib/utils/station.ts';
 import type { BlogPost, ImpactMetric, Locale, LocalizedString } from '#lib/types.ts';
@@ -22,12 +22,6 @@ function metricText(metric: ImpactMetric, locale: Locale): string {
 	return `${resolveLocale(metric.value, locale)} (${resolveLocale(metric.label, locale)})${metric.before ? `, before: ${metric.before}` : ''}`;
 }
 
-function serviceAreaList(): string {
-	const areas = [...SERVICE_AREAS];
-	if (areas.length <= 1) return areas[0] ?? '';
-	return `${areas.slice(0, -1).join(', ')}, and ${areas[areas.length - 1]}`;
-}
-
 function serviceList(content: ContentCatalog, locale: Locale, and: string): string {
 	const titles = availableServices(content, locale).map((service) => resolveLocale(service.title, locale));
 	if (titles.length <= 1) return titles[0] ?? '';
@@ -42,8 +36,8 @@ function header(content: ContentCatalog): string {
 		: `Available site languages: ${locales.map((locale) => `${locale} (${canonicalFor('/', locale)})`).join(', ')}.`;
 	return [
 		`# ${siteMeta.name} (yesid.dev)`, '', `> ${en(siteMeta.description)}`, '',
-		`${en(siteMeta.tagline)} Yesid O. works as a Freelance Digital Infrastructure Developer in Montréal. The services cover ${serviceList(content, 'en', 'and')}.`, '',
-		`Available for remote and on-site work across ${serviceAreaList()}.`, '', languages,
+		`${en(siteMeta.tagline)} Yesid O. works as a Freelance Digital Infrastructure Developer, serving all Canadians. The services cover ${serviceList(content, 'en', 'and')}.`, '',
+		'Based in Gatineau. On site from Sherbrooke to Gatineau and in Québec City when needed, and remote for all of Canada.', '', languages,
 	].join('\n');
 }
 
@@ -58,8 +52,8 @@ function spanishSection(content: ContentCatalog): string {
 		`- [${es(service.title)}](${canonicalFor(`/services/${service.id}`, 'es')}): ${es(service.description)}`,
 	);
 	return [
-		'## Español: infraestructura digital en Montreal, Québec',
-		`Yesid O. trabaja como Desarrollador freelance de infraestructura digital en Montreal y atiende en español, francés e inglés. Ayuda a las pymes de Quebec y Canadá a ser más competitivas, más productivas y a generar más valor por empleado: ${serviceList(content, 'es', 'y')}. Todo el sitio existe en español bajo ${SITE_HOST}/es.`,
+		'## Español: infraestructura digital para todo Canadá',
+		`Yesid O. trabaja como Desarrollador freelance de infraestructura digital para todo Canadá, desde Gatineau, y atiende en español, francés e inglés. Trabaja para pymes, y todo le pertenece al cliente. Servicios: ${serviceList(content, 'es', 'y')}. Todo el sitio existe en español bajo ${SITE_HOST}/es.`,
 		...serviceLines,
 		...(content.isPathPublished('/contact') ? [`Contacto en español: ${canonicalFor('/contact', 'es')}`] : []),
 	].join('\n');

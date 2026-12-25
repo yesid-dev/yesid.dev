@@ -8,8 +8,10 @@ import { delocalizePath, localizeHref, localizeUrl } from '#lib/utils/locale-rou
 
 export const SITE_HOST = 'https://yesid.dev';
 
-// Public service areas matching the Google Business Profile listing.
-export const SERVICE_AREAS = ['Montréal', 'Laval', 'Longueuil', 'Gatineau', 'Ottawa'] as const;
+// Cities served in person. Everywhere else in SERVICE_COUNTRY is served remotely.
+// The Google Business Profile stays local: Google limits its area to about two hours of driving.
+export const SERVICE_CITIES = ['Gatineau', 'Ottawa', 'Montréal', 'Laval', 'Longueuil', 'Sherbrooke', 'Québec City'] as const;
+export const SERVICE_COUNTRY = 'Canada';
 
 export const GBP_PROFILE_URL = 'https://www.google.com/maps?cid=5599969099190130938';
 export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@yesid-dev';

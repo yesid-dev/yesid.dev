@@ -16,7 +16,7 @@
 	{"path": "images/about/languages/canada.svg", "id": "f1d1046b-d08a-4eca-8347-4b7d21c68c15", "sha256": "34db93052944b720b860d3ccc9721f758e655d167b39bbbc49462f79cd2f80f2"},
 	{"path": "images/about/languages/colombia.svg", "id": "dd23a610-b9fc-4cd3-bfa4-4cc09af4ea84", "sha256": "ab5ec075ea6fcbb08b9503dd4581e53dc93482fcc8c1b3a597378a75d12e59f6"},
 	{"path": "og/routes/services.png", "id": "dcf6e0a2-7da6-44fe-9324-4a98a4d0aaa7", "sha256": "224a68f7882fad86a3833b6ba86fe70c6319aa0238141cab30552b1665083142"},
-	{"path": "og/routes/contact.png", "id": "a781a5a4-1abc-4be4-a75e-ee6000419a53", "sha256": "b25421d844ba8c31edc2412e27f140d939c9a7318e786ba340b4730e8456d098"},
+	{"path": "og/routes/contact.png", "id": "a781a5a4-1abc-4be4-a75e-ee6000419a53", "sha256": "1e625b496060c15c31aa9bf8726097276d1909d5a809f2dc71a81ab56611bed9"},
 	{"path": "og/routes/about.png", "id": "48bb90b1-0934-4cc9-a935-bc5ab719a71d", "sha256": "a20a507dd2d4ce02acd8e029a738899e9cf0b5ace7a3a51036b9a5a8c1109306"},
 	{"path": "og/routes/projects.png", "id": "864b5ad1-3dac-47ea-ad96-f175cad1b515", "sha256": "5417892fc336c19c3f5a67267f6783f35e3e8a96a94fe6685ae941332ee18de9"},
 	{"path": "images/work/transit-20261030/stm-map-desktop-light.png", "id": "252ab4b5-5129-4aba-8d95-479b4fbb52c9", "sha256": "ee20eed19412bc9332a0ddb2d481b3ece815e4c7d78ec3210aab3e8eb67054ca"},

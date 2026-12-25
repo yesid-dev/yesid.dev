@@ -12,7 +12,7 @@ describe('aboutPageContent', () => {
 			expect(aboutPageContent.identity.valueProp.en.toLowerCase()).not.toContain('mom');
 			expect(aboutPageContent.identity.valueProp.en).not.toContain('2005');
 			expect(aboutPageContent.identity.valueProp.en).toBe(
-				"I'm Yesid, a Montreal builder who likes clear systems and plain explanations. This page reflects a bit of me, feel free to explore :)",
+				"I'm Yesid, a builder based in Gatineau who likes clear systems and plain explanations. I serve all Canadians. This page reflects a bit of me, feel free to explore :)",
 			);
 			expect(aboutPageContent.identity.valueProp.en).not.toContain('take advantage');
 			const valuePropFr = aboutPageContent.identity.valueProp.fr;

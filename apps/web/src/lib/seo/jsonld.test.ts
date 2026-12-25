@@ -88,11 +88,11 @@ describe('buildProfessionalServiceNode', () => {
 		expect(business.knowsLanguage).toEqual(person.knowsLanguage);
 	});
 
-	it('publishes the Google Business Profile service areas', () => {
+	it('publishes Canada and the cities served in person', () => {
 		const business = buildProfessionalServiceNode(siteMeta);
-		expect(business.areaServed).toEqual(
-			['Montréal', 'Laval', 'Longueuil', 'Gatineau', 'Ottawa'].map((name) => ({ '@type': 'City', name })),
-		);
+		expect(business.areaServed).toContainEqual({ '@type': 'Country', name: 'Canada' });
+		expect(business.areaServed).toContainEqual({ '@type': 'City', name: 'Gatineau' });
+		expect(business.areaServed).toContainEqual({ '@type': 'City', name: 'Sherbrooke' });
 	});
 
 	it('links the business to its Google Business Profile and YouTube channel', () => {

@@ -3,7 +3,8 @@ import {
 	SITE_HOST,
 	DEFAULT_OG_IMAGE,
 	SITE_NAME,
-	SERVICE_AREAS,
+	SERVICE_CITIES,
+	SERVICE_COUNTRY,
 	AVAILABLE_LOCALES,
 	canonicalFor,
 	localizeOgCard,
@@ -27,8 +28,9 @@ describe('seo site constants', () => {
 		expect(SITE_NAME).toBe('yesid.');
 	});
 
-	it('advertises the Google Business Profile service areas', () => {
-		expect(SERVICE_AREAS).toEqual(['Montréal', 'Laval', 'Longueuil', 'Gatineau', 'Ottawa']);
+	it('serves all of Canada, and the Sherbrooke to Gatineau corridor in person', () => {
+		expect(SERVICE_COUNTRY).toBe('Canada');
+		expect(SERVICE_CITIES).toEqual(expect.arrayContaining(['Gatineau', 'Ottawa', 'Montréal', 'Sherbrooke', 'Québec City']));
 	});
 
 	it('AVAILABLE_LOCALES is a non-empty subset of SUPPORTED_LOCALES and includes en', () => {

@@ -27,7 +27,7 @@ describe('llms.txt Spanish section', () => {
 		const registry = sitePages.filter((page) => !['/blog', '/projects', '/services', '/contact'].includes(page.path));
 		const body = render(createContentCatalog({ pages: registry }));
 		expect(body).not.toMatch(/https:\/\/yesid\.dev\/(?:es\/)?(?:blog|projects|services|contact)(?:\/|\b)/);
-		expect(body).toContain('Available for remote and on-site work');
+		expect(body).toContain('remote for all of Canada');
 	});
 	for (const [name, body] of [
 		['llmsTxt', llmsTxt()],
@@ -36,14 +36,14 @@ describe('llms.txt Spanish section', () => {
 		it(`${name} declares the site trilingual and carries the Español section`, () => {
 			expect(body).toContain('The site is trilingual');
 			expect(body).toContain('https://yesid.dev/es');
-			expect(body).toContain('## Español: infraestructura digital en Montreal, Québec');
+			expect(body).toContain('## Español: infraestructura digital para todo Canadá');
 			expect(body).toContain('Freelance Digital Infrastructure Developer');
 			expect(body).toContain('Desarrollador freelance de infraestructura digital');
 			expect(body).toContain('en español, francés e inglés');
 			expect(body).toContain('https://yesid.dev/es/contact');
-			expect(body).toContain('Available for remote and on-site work across Montréal, Laval, Longueuil, Gatineau, and Ottawa.');
+			expect(body).toContain('On site from Sherbrooke to Gatineau and in Québec City when needed, and remote for all of Canada.');
 			// Service geography belongs to the header; case studies can name their actual locations.
-			expect(body.split('## Services')[0]).not.toMatch(/Brossard|Sherbrooke/);
+			expect(body.split('## Services')[0]).not.toMatch(/Brossard/);
 		});
 
 		it(`${name} lists every visible service under /es with Spanish copy`, () => {

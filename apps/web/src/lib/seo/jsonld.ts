@@ -22,7 +22,7 @@ import {
 	buildProfilePageJsonLd,
 	buildWebSiteJsonLd,
 } from '@yesid/seo-kit/jsonld';
-import { canonicalFor, GBP_PROFILE_URL, SERVICE_AREAS, SITE_HOST, YOUTUBE_CHANNEL_URL } from './site';
+import { canonicalFor, GBP_PROFILE_URL, SERVICE_CITIES, SERVICE_COUNTRY, SITE_HOST, YOUTUBE_CHANNEL_URL } from './site';
 
 export const PERSON_ID = `${SITE_HOST}/#person`;
 export const WEBSITE_ID = `${SITE_HOST}/#website`;
@@ -32,7 +32,10 @@ export const BRAND_LOGO = `${SITE_HOST}/brand/mark-512.png`;
 export const PERSON_IMAGE = `${SITE_HOST}/images/about/headshot.webp`;
 
 function serviceAreaNodes() {
-	return SERVICE_AREAS.map((name) => ({ '@type': 'City' as const, name }));
+	return [
+		{ '@type': 'Country' as const, name: SERVICE_COUNTRY },
+		...SERVICE_CITIES.map((name) => ({ '@type': 'City' as const, name })),
+	];
 }
 
 function knowsLanguage(): string[] {
