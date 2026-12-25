@@ -58,14 +58,14 @@ function innerSvg(raw: string): string {
 	return raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 }
 
-/** A service icon (48x48, var(--primary) tokens) recolored for cards. */
+/** A service icon (48x48) recolored for cards. Its tokens carry fallbacks: var(--primary, #E07800). */
 function serviceArt(name: string): OgCardArt {
 	const size = 300;
 	const inner = innerSvg(readFileSync(resolve(WEB_ROOT, `static/svg/services/${name}`), 'utf8'))
-		.replaceAll('var(--primary)', ORANGE)
-		.replaceAll('var(--accent)', YELLOW);
+		.replace(/var\(--primary\b[^)]*\)/g, ORANGE)
+		.replace(/var\(--accent\b[^)]*\)/g, YELLOW);
 	return {
-		svg: `<g transform="translate(820,146) scale(${size / 48})" opacity="0.28">${inner}</g>`,
+		svg: `<g transform="translate(820,146) scale(${size / 48})" opacity="0.28" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`,
 		contentWidth: 700,
 	};
 }
@@ -112,9 +112,9 @@ const SERVICES: ReadonlyArray<{ id: string; icon: string; title: L; subtitle: L 
 			es: 'Sitios web y\ntiendas en línea',
 		},
 		subtitle: {
-			en: 'Sharp, fast and found on Google.',
-			fr: 'Beaux, rapides et trouvables sur Google.',
-			es: 'Bonitos, rápidos y visibles en Google.',
+			en: 'Sharp, fast and easy for Google to read.',
+			fr: 'Beaux, rapides et faciles à lire pour Google.',
+			es: 'Bonitos, rápidos y fáciles de leer para Google.',
 		},
 	},
 	{
@@ -157,7 +157,7 @@ const SERVICES: ReadonlyArray<{ id: string; icon: string; title: L; subtitle: L 
 	},
 ];
 
-const SERVICE_EYEBROW: L = { en: 'SERVICE · MONTRÉAL', fr: 'SERVICE · MONTRÉAL', es: 'SERVICIO · MONTREAL' };
+const SERVICE_EYEBROW: L = { en: 'SERVICE · ALL OF CANADA', fr: 'SERVICE · PARTOUT AU CANADA', es: 'SERVICIO · TODO CANADÁ' };
 
 const SERVICE_LIST: Record<Locale, readonly string[]> = {
 	en: ['WEBSITES & STORES', 'AUTOMATION & AI', 'REPORTS & DASHBOARDS', 'SOFTWARE & DATABASES'],
@@ -195,9 +195,9 @@ const ROUTES = {
 		eyebrow: { en: 'CONTACT', fr: 'CONTACT', es: 'CONTACTO' } satisfies L,
 		title: { en: 'Let’s talk', fr: 'Parlons', es: 'Hablemos' } satisfies L,
 		subtitle: {
-			en: 'Tell me what’s stuck. I reply in about 24 hours.',
-			fr: 'Dis-moi ce qui accroche. Je réponds en 24 h environ.',
-			es: 'Cuéntame qué está atascado. Respondo en unas 24 h.',
+			en: 'Tell me what’s stuck. I usually reply within one business day.',
+			fr: 'Dites-moi ce qui accroche. Je réponds habituellement en un jour ouvrable.',
+			es: 'Cuéntame qué está atascado. Normalmente respondo en un día hábil.',
 		} satisfies L,
 	},
 } as const;
@@ -214,9 +214,9 @@ const HOME = {
 		es: 'Sistemas que\nno se rompen',
 	} satisfies L,
 	subtitle: {
-		en: 'More productivity for Canadian businesses, without downtime.',
-		fr: 'Plus de productivité pour les entreprises canadiennes, sans pannes.',
-		es: 'Más productividad para las empresas canadienses, sin caídas.',
+		en: 'For small businesses all across Canada.',
+		fr: 'Pour les PME de partout au Canada.',
+		es: 'Para pymes de todo Canadá.',
 	} satisfies L,
 } as const;
 

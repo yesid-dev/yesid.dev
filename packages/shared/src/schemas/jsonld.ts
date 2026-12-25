@@ -19,10 +19,10 @@ const PostalAddress = z.object({
 	addressCountry: z.string().min(1),
 });
 
-// A served place. `areaServed` accepts an array of these on Service +
-// ProfessionalService nodes so the local-pack geography is machine-legible.
-const City = z.object({
-	'@type': z.literal('City'),
+// A served place: a city served in person, or a whole country served remotely.
+// `areaServed` accepts an array of these on Service + ProfessionalService nodes.
+const ServedPlace = z.object({
+	'@type': z.enum(['City', 'Country']),
 	name: z.string().min(1),
 });
 
@@ -82,13 +82,12 @@ export const ServiceSchema = z.object({
 	// Use a stable service category across locales; availableLanguage is not a Service property.
 	serviceType: z.string().min(1),
 	provider: IdRef,
-	areaServed: z.array(City).optional(),
+	areaServed: z.array(ServedPlace).optional(),
 });
 
 // LocalBusiness-family entity for the practice itself, the node Google's local
 // pack keys on (Person is not a LocalBusiness). `founder` links it to the
-// Person of record; `areaServed` mirrors the GBP service areas so the site and
-// the listing describe the same business over the same geography.
+// Person of record; `areaServed` names the country and the cities served in person.
 export const ProfessionalServiceSchema = z.object({
 	'@type': z.literal('ProfessionalService'),
 	'@id': z.string().url(),
@@ -97,7 +96,7 @@ export const ProfessionalServiceSchema = z.object({
 	description: z.string().min(1),
 	telephone: z.string().min(1).optional(),
 	address: PostalAddress,
-	areaServed: z.array(City).min(1),
+	areaServed: z.array(ServedPlace).min(1),
 	founder: IdRef,
 	sameAs: z.array(z.string().url()),
 	knowsAbout: z.array(z.string().min(1)),

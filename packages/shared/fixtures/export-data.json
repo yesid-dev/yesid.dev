@@ -5,7 +5,7 @@
 		"siteMeta": {
 			"name": "yesid.",
 			"tagline": {"en":"Digital infrastructure that moves.","fr":"Une infrastructure numérique qui bouge.","es":"Infraestructura digital que se mueve."},
-			"description": {"en":"Digital Infrastructure Developer. I help Québec and Canadian SMEs become more competitive, more productive and generate more value per employee.","fr":"Développeur d'infrastructure numérique. J'aide les PME du Québec et du Canada à devenir plus compétitives, plus productives et à générer plus de valeur par employé.","es":"Desarrollador de infraestructura digital. Ayudo a las pymes de Quebec y Canadá a ser más competitivas, más productivas y a generar más valor por empleado."},
+			"description": {"en":"Digital Infrastructure Developer. I serve all Canadians: websites, automation, dashboards and software for small businesses, and the client owns it all.","fr":"Développeur d'infrastructure numérique. Je suis là pour tout le Canada : sites web, automatisation, tableaux de bord et logiciels pour les PME, et tout appartient au client.","es":"Desarrollador de infraestructura digital para todo Canadá: sitios web, automatización, tableros y software para pymes, y todo le pertenece al cliente."},
 			"links": {
 				"email": "contact@yesid.dev",
 				"github": "https://github.com/mgkdante",
@@ -40,32 +40,32 @@
 		"siteSeoDefaults": {
 			"defaultOgImage": null,
 			"themeColor": "#141414",
-			"defaultDescription": {"en":"More productivity for Canadian businesses, without downtime. Web, automation, data, software. Book a call.","fr":"Plus de productivité pour les PME d’ici, sans pannes. Web, automatisation, données, logiciels. Réserver un appel.","es":"Más productividad para pymes canadienses, sin caídas. Web, automatización, datos, software. Agenda una llamada."}
+			"defaultDescription": {"en":"Websites, automation, dashboards and software for small businesses all across Canada. In English, French and Spanish. Book a call.","fr":"Sites web, automatisation, tableaux de bord et logiciels pour les PME de partout au Canada. En français, anglais et espagnol. Réserver un appel.","es":"Sitios web, automatización, tableros y software para pymes de todo Canadá. En español, inglés y francés. Agenda una llamada."}
 		},
 		"routeSeo": [
 			{
 				"path": "/",
 				"ogImage": null,
-				"title": {"en":"Websites, Automation, Data & Software in Montréal | yesid.","fr":"Sites web, automatisation, données et logiciels à Montréal | yesid.","es":"Sitios web, automatización, datos y software en Montreal | yesid."},
-				"description": {"en":"More productivity for Canadian businesses, without downtime. Web, automation, data, software. Book a call.","fr":"Plus de productivité pour les PME d’ici, sans pannes. Web, automatisation, données, logiciels. Réserver un appel.","es":"Más productividad para pymes canadienses, sin caídas. Web, automatización, datos, software. Agenda una llamada."}
+				"title": {"en":"Websites, Automation, Data & Software in Canada | yesid.","fr":"Sites web, automatisation, données et logiciels au Canada | yesid.","es":"Sitios web, automatización, datos y software en Canadá | yesid."},
+				"description": {"en":"Websites, automation, dashboards and software for small businesses all across Canada. In English, French and Spanish. Book a call.","fr":"Sites web, automatisation, tableaux de bord et logiciels pour les PME de partout au Canada. En français, anglais et espagnol. Réserver un appel.","es":"Sitios web, automatización, tableros y software para pymes de todo Canadá. En español, inglés y francés. Agenda una llamada."}
 			},
 			{
 				"path": "/about",
 				"ogImage": "48bb90b1-0934-4cc9-a935-bc5ab719a71d",
 				"title": {"en":"Freelance Digital Infrastructure Developer","fr":"Développeur d'infrastructure numérique à la pige","es":"Desarrollador freelance de infraestructura digital"},
-				"description": {"en":"Freelance digital infrastructure developer in Montréal. English, French, Spanish. Meet Yesid.","fr":"Développeur d’infrastructure numérique à la pige à Montréal. Français, anglais, espagnol. Rencontre Yesid.","es":"Desarrollador freelance de infraestructura digital en Montreal. Español, inglés, francés. Conoce a Yesid."}
+				"description": {"en":"Freelance digital infrastructure developer in Gatineau, serving all Canadians. English, French, Spanish. Meet Yesid.","fr":"Développeur d’infrastructure numérique à la pige, basé à Gatineau, pour tout le Canada. Français, anglais, espagnol. Rencontrez Yesid.","es":"Desarrollador freelance de infraestructura digital en Gatineau, para todo Canadá. Español, inglés, francés. Conoce a Yesid."}
 			},
 			{
 				"path": "/contact",
 				"ogImage": "a781a5a4-1abc-4be4-a75e-ee6000419a53",
-				"title": {"en":"Hire a Digital Infrastructure Freelancer in Montreal","fr":"Engager un pigiste en infrastructure numérique à Montréal","es":"Contrata un freelancer de infraestructura digital en Montreal"},
-				"description": {"en":"Got a website, automation or dashboard that’s stuck? Get in touch. I reply in about 24 hours.","fr":"Site, automatisation, tableau de bord ou base de données qui accroche? Écris-moi. Je réponds en 24 h environ.","es":"¿Sitio, automatización, tablero o base de datos atascados? Escríbeme. Respondo en unas 24 h."}
+				"title": {"en":"Digital Infrastructure Freelancer, All of Canada","fr":"Pigiste en infrastructure numérique, partout au Canada","es":"Freelancer de infraestructura digital, en todo Canadá"},
+				"description": {"en":"Got a website, automation or dashboard that’s stuck? Get in touch from anywhere in Canada. I usually reply within one business day.","fr":"Site, automatisation ou tableau de bord qui accroche? Écrivez-moi de partout au Canada. Je réponds habituellement en un jour ouvrable.","es":"¿Un sitio, una automatización o un tablero que no avanza? Escríbeme desde cualquier lugar de Canadá. Normalmente respondo en un día hábil."}
 			},
 			{
 				"path": "/services",
 				"ogImage": "dcf6e0a2-7da6-44fe-9324-4a98a4d0aaa7",
 				"title": {"en":"Websites, Automation & AI, Dashboards, Software","fr":"Sites web, automatisation et IA, rapports, logiciels","es":"Sitios web, automatización e IA, reportes, software"},
-				"description": {"en":"Websites, automation and AI, dashboards, custom software. Freelance in Montréal. See the services.","fr":"Sites web, automatisation et IA, tableaux de bord, logiciels. Pigiste à Montréal. Voir les services.","es":"Sitios web, automatización e IA, tableros, software. Freelance en Montreal. Ver los servicios."}
+				"description": {"en":"Websites, automation and AI, dashboards, custom software. One freelancer, all of Canada. See the services.","fr":"Sites web, automatisation et IA, tableaux de bord, logiciels. Un pigiste, partout au Canada. Voir les services.","es":"Sitios web, automatización e IA, tableros, software. Un freelancer, todo Canadá. Ver los servicios."}
 			},
 			{
 				"path": "/projects",
@@ -90,7 +90,7 @@
 			"identity": {
 				"name": {"en":"Yesid","fr":"Yesid","es":"Yesid"},
 				"title": {"en":"Curious builder, lifelong tinkerer","fr":"Bâtisseur curieux, bricoleur depuis toujours","es":"Constructor curioso, cacharreador eterno"},
-				"valueProp": {"en":"I'm Yesid, a Montreal builder who likes clear systems and plain explanations. This page reflects a bit of me, feel free to explore :)","fr":"Moi, c'est Yesid : un gars de Montréal qui aime les systèmes clairs et les explications simples. Cette page reflète un peu qui je suis, explorez à votre guise :)","es":"Soy Yesid, una persona de Montreal a la que le gustan los sistemas claros y las explicaciones sencillas. Esta página refleja un poco de mí, explora con calma :)"},
+				"valueProp": {"en":"I'm Yesid, a builder based in Gatineau who likes clear systems and plain explanations. I serve all Canadians. This page reflects a bit of me, feel free to explore :)","fr":"Moi, c'est Yesid, de Gatineau. J'aime les systèmes clairs et les explications simples, et je suis là pour tout le Canada. Cette page reflète un peu qui je suis, explorez à votre guise :)","es":"Soy Yesid, trabajo desde Gatineau y me gustan los sistemas claros y las explicaciones sencillas. Trabajo para todo Canadá. Esta página refleja un poco de mí, explora con calma :)"},
 				"headshot": "/images/about/headshot.webp",
 				"polaroids": [
 					{
@@ -328,7 +328,7 @@
 			"infoTerminal": {
 				"title": "yesid@mtl ~ /info",
 				"command": "$ yesid --info",
-				"location": {"en":"Based in Gatineau. Serving Québec, including Montréal, remotely.","fr":"Basé à Gatineau. Services à distance au Québec, y compris à Montréal.","es":"Con base en Gatineau. Servicios a distancia en Quebec, incluido Montreal."},
+				"location": {"en":"Based in Gatineau. I serve all Canadians: in person from Sherbrooke to Gatineau, in Québec City when needed, and remotely everywhere else.","fr":"Basé à Gatineau, je suis là pour tout le Canada : en personne de Sherbrooke à Gatineau, à Québec au besoin, et à distance partout ailleurs.","es":"Con base en Gatineau, para todo Canadá: en persona de Sherbrooke a Gatineau, en la ciudad de Quebec si hace falta, y a distancia en el resto del país."},
 				"responseTime": {"en":"I usually reply within one business day.","fr":"Je réponds habituellement dans un délai d’un jour ouvrable.","es":"Normalmente respondo en un día hábil."},
 				"languages": {"en":"EN · FR · ES","fr":"EN · FR · ES","es":"EN · FR · ES"},
 				"bestFit": [
@@ -7195,7 +7195,7 @@
 			{
 				"id": "web-development",
 				"title": {"en":"Websites & E-commerce","fr":"Sites web et commerce en ligne","es":"Sitios web y e-commerce"},
-				"description": {"en":"Websites and e-commerce, designed to look sharp, load fast and get found on Google.","fr":"Des sites web et du commerce en ligne bien designés, rapides et faciles à trouver sur Google.","es":"Sitios web y e-commerce con buen diseño, rápidos y fáciles de encontrar en Google."},
+				"description": {"en":"Websites and e-commerce, designed to look sharp, load fast and be easy for Google to read.","fr":"Des sites web et du commerce en ligne bien conçus, rapides et faciles à lire pour Google.","es":"Sitios web y e-commerce con buen diseño, rápidos y fáciles de leer para Google."},
 				"station": 1,
 				"svg": "service-web.svg",
 				"visible": true,
@@ -7208,16 +7208,16 @@
 					"vitreva"
 				],
 				"valueProposition": {"en":"First stop on the line: your business reaches people. I design and build websites and e-commerce solutions that look sharp on every screen, load fast, and are easy to find on Google. The basics of getting noticed are set up properly: search, analytics, your Google listing, a way to capture leads. And you can update your own content without calling a developer.","fr":"Premier arrêt sur la ligne : ta business rejoint le monde. Je conçois et je bâtis des sites web et des solutions de commerce en ligne qui sont beaux sur tous les écrans, qui chargent vite et qu'on trouve facilement sur Google. Les bases pour te faire remarquer sont bien en place : référencement, statistiques, ta fiche Google, une façon de récolter des contacts. Pis tu peux modifier ton contenu toi-même sans appeler un développeur.","es":"Primera parada de la línea: tu negocio llega a la gente. Diseño y construyo sitios web y soluciones de e-commerce que se ven bien en cualquier pantalla, cargan rápido y se encuentran fácil en Google. Dejo bien montado lo básico para que te noten: posicionamiento, estadísticas, tu ficha de Google y una forma de captar contactos. Y puedes actualizar tu contenido tú mismo sin llamar a un desarrollador."},
-				"seoDescription": {"en":"Sharp, fast websites and Shopify e-commerce that get found on Google. In Montréal. See what’s included.","fr":"Sites web et commerce en ligne Shopify, beaux, rapides et trouvables sur Google. À Montréal. Voir ce qui est inclus.","es":"Sitios web y e-commerce Shopify, bonitos, rápidos y visibles en Google. Freelance en Montreal. Ver qué incluye."},
+				"seoDescription": {"en":"Sharp, fast websites and Shopify e-commerce, easy for Google to read. For businesses all across Canada. See what’s included.","fr":"Sites web et commerce en ligne Shopify, beaux, rapides et faciles à lire pour Google. Partout au Canada. Voir ce qui est inclus.","es":"Sitios web y e-commerce Shopify, bonitos, rápidos y fáciles de leer para Google. En todo Canadá. Ver qué incluye."},
 				"deliverables": [
-					{"en":"A custom website built to load fast","fr":"Un site web sur mesure qui charge vite","es":"Un sitio web a la medida que carga rápido"},
+					{"en":"A website made for your business, built to load fast","fr":"Un site web fait pour votre entreprise, qui charge vite","es":"Un sitio web hecho para tu negocio, que carga rápido"},
 					{"en":"An online store that takes orders and payments (Shopify)","fr":"Une boutique en ligne qui prend les commandes et les paiements (Shopify)","es":"Una tienda en línea que recibe pedidos y pagos (Shopify)"},
 					{"en":"Content you can edit yourself, no developer needed","fr":"Du contenu que tu modifies toi-même, sans développeur","es":"Contenido que editas tú mismo, sin necesitar un desarrollador"},
 					{"en":"Looks right on phones, tablets and desktops","fr":"Beau sur cellulaire, tablette et ordinateur","es":"Se ve bien en celular, tableta y computadora"},
 					{"en":"Connected to the tools you already use (store, CRM, bookings)","fr":"Branché sur les outils que tu utilises déjà (boutique, CRM, réservations)","es":"Conectado a las herramientas que ya usas (tienda, CRM, reservas)"},
 					{"en":"Secure logins for your staff and customers","fr":"Connexions sécurisées pour ton équipe et tes clients","es":"Inicios de sesión seguros para tu equipo y tus clientes"},
 					{"en":"Launched and hosted, with safe updates anytime","fr":"Mis en ligne et hébergé, avec des mises à jour sans risque","es":"Publicado y alojado, con actualizaciones seguras cuando quieras"},
-					{"en":"Fast pages that rank well on Google","fr":"Des pages rapides qui se classent bien sur Google","es":"Páginas rápidas que posicionan bien en Google"}
+					{"en":"Fast pages, set up so Google can find and read them","fr":"Des pages rapides, configurées pour que Google les trouve et les lise","es":"Páginas rápidas, configuradas para que Google las encuentre y las lea"}
 				],
 				"stack": [
 					"SvelteKit",
@@ -7262,7 +7262,7 @@
 					"transit-data-pipeline"
 				],
 				"valueProposition": {"en":"Next stop: your work moves on its own. Right now someone on your team probably copies information between tools by hand, chases approvals by email, or rebuilds the same file every week. I map how the work actually flows, then automate it: tools connected, data synced every morning, forms and approvals that route themselves, and AI steps that sort requests, summarize documents and draft replies, with a person approving. Everything comes explained in plain words so your team knows how it works.","fr":"Prochain arrêt : votre travail avance tout seul. En ce moment, quelqu’un dans votre équipe recopie probablement de l’information d’un outil à l’autre à la main, court après des approbations par courriel ou refait le même fichier chaque semaine. Je cartographie comment le travail circule vraiment, puis je l’automatise : des outils connectés, des données synchronisées chaque matin, des formulaires et des approbations qui se rendent tout seuls à la bonne personne, et des étapes d’IA qui trient les demandes, résument les documents et préparent les réponses, avec une personne qui approuve. Le tout expliqué en mots simples pour que votre équipe comprenne comment ça marche.","es":"Próxima parada: tu trabajo avanza solo. Ahora mismo alguien en tu equipo seguramente copia información de una herramienta a otra a mano, persigue aprobaciones por correo o rehace el mismo archivo cada semana. Mapeo cómo fluye el trabajo de verdad y luego lo automatizo: herramientas conectadas, datos sincronizados cada mañana, formularios y aprobaciones que llegan solos a la persona correcta, y pasos con IA que clasifican solicitudes, resumen documentos y redactan respuestas, con una persona que aprueba. Todo explicado en palabras sencillas para que tu equipo entienda cómo funciona."},
-				"seoDescription": {"en":"No more copying data by hand. Automation and AI, freelance in Montréal. See what’s included.","fr":"Fini le copier-coller. Automatisation et IA, pigiste à Montréal. Voir ce qui est inclus.","es":"Se acabó copiar a mano. Automatización e IA, freelance en Montreal. Ver qué incluye."},
+				"seoDescription": {"en":"No more copying data by hand. Automation and AI for small businesses all across Canada. See what’s included.","fr":"Fini le copier-coller. Automatisation et IA pour les PME de partout au Canada. Voir ce qui est inclus.","es":"Se acabó copiar a mano. Automatización e IA para pymes de todo Canadá. Ver qué incluye."},
 				"deliverables": [
 					{"en":"A clear map of where your data comes from and where it needs to go","fr":"Un plan clair d’où viennent vos données et où elles doivent aller","es":"Un mapa claro de dónde vienen tus datos y a dónde deben ir"},
 					{"en":"Data moved between your systems automatically","fr":"Vos données transférées automatiquement d’un système à l’autre","es":"Datos que pasan de un sistema a otro solos"},
@@ -7308,7 +7308,7 @@
 					"cafe-arona"
 				],
 				"valueProposition": {"en":"Third stop: your data starts talking. I take numbers scattered across your tools, spreadsheets and systems and turn them into one set of reports and dashboards that agree with each other, delivered to your inbox or open on your screen. Your team stops arguing about whose number is right and just decides.","fr":"Troisième arrêt : tes données se mettent à parler. Je prends les chiffres éparpillés dans tes outils, tes fichiers Excel et tes systèmes, et j'en fais une seule série de rapports et de tableaux de bord qui s'accordent entre eux, livrés dans ta boîte courriel ou ouverts sur ton écran. Ton équipe arrête de se chicaner sur quel chiffre est le bon et prend ses décisions, point.","es":"Tercera parada: tus datos empiezan a hablar. Tomo los números regados en tus herramientas, hojas de cálculo y sistemas, y los convierto en un solo juego de reportes y tableros que cuadran entre sí, enviados a tu correo o abiertos en tu pantalla. Tu equipo deja de pelear por cuál número es el bueno y simplemente decide."},
-				"seoDescription": {"en":"One set of numbers your team trusts. Reports and Power BI dashboards in Montréal. See what’s included.","fr":"Des chiffres fiables pour toute l’équipe. Rapports et tableaux Power BI à Montréal. Voir ce qui est inclus.","es":"Números en los que tu equipo confía. Reportes y tableros Power BI en Montreal. Ver qué incluye."},
+				"seoDescription": {"en":"One set of numbers your team trusts. Reports and Power BI dashboards, all across Canada. See what’s included.","fr":"Des chiffres fiables pour toute l’équipe. Rapports et tableaux Power BI, partout au Canada. Voir ce qui est inclus.","es":"Números en los que tu equipo confía. Reportes y tableros Power BI, en todo Canadá. Ver qué incluye."},
 				"deliverables": [
 					{"en":"One source of truth for every number","fr":"Une seule source de vérité pour chaque chiffre","es":"Una sola fuente de verdad para cada número"},
 					{"en":"Power BI dashboards your team actually opens","fr":"Des tableaux de bord Power BI que ton équipe ouvre vraiment","es":"Tableros en Power BI que tu equipo sí abre"},
@@ -7353,7 +7353,7 @@
 					"yesid-login"
 				],
 				"valueProposition": {"en":"Last stop on the line: the foundation. When a business outgrows spreadsheets, paper forms and patched-together tools, I build the software it actually needs: internal tools, admin panels, client portals and custom apps, on a database designed to stay fast and safe as you grow. If you already have a database, I tune it, clean it up and move it safely. This is where going digital stops being a project and becomes how you run.","fr":"Dernier arrêt sur la ligne : la fondation. Quand ta business a dépassé les fichiers Excel, les formulaires papier et les outils rafistolés, je bâtis le logiciel dont elle a vraiment besoin : outils internes, panneaux d'administration, portails clients et applications sur mesure, sur une base de données conçue pour rester rapide et sécuritaire en grandissant. Si t'as déjà une base de données, je l'optimise, j'y fais le ménage et je la déménage sans risque. C'est là que le virage numérique arrête d'être un projet et devient ta façon de fonctionner.","es":"Última parada de la línea: la base. Cuando tu negocio ya no cabe en hojas de cálculo, formularios en papel y herramientas parchadas, construyo el software que de verdad necesita: herramientas internas, paneles de administración, portales para clientes y aplicaciones a la medida, sobre una base de datos diseñada para seguir rápida y segura mientras creces. Si ya tienes una base de datos, la afino, la ordeno y la migro sin riesgo. Ahí es donde la transformación digital deja de ser un proyecto y se vuelve tu forma de trabajar."},
-				"seoDescription": {"en":"Off the spreadsheets, onto a real system. Custom software and databases in Montréal. See what’s included.","fr":"Fini les fichiers Excel. Logiciels sur mesure et bases de données à Montréal. Voir ce qui est inclus.","es":"Adiós al Excel. Software a la medida y bases de datos en Montreal. Ver qué incluye."},
+				"seoDescription": {"en":"Off the spreadsheets, onto a real system. Custom software and databases, all across Canada. See what’s included.","fr":"Fini les fichiers Excel. Logiciels sur mesure et bases de données, partout au Canada. Voir ce qui est inclus.","es":"Adiós al Excel. Software a la medida y bases de datos, en todo Canadá. Ver qué incluye."},
 				"deliverables": [
 					{"en":"Internal tools and admin panels that replace spreadsheets","fr":"Des outils internes et des panneaux d'administration qui remplacent les fichiers Excel","es":"Herramientas internas y paneles de administración que reemplazan las hojas de cálculo"},
 					{"en":"Client portals and custom apps built around how you work","fr":"Des portails clients et des applications sur mesure bâtis selon ta façon de travailler","es":"Portales para clientes y aplicaciones a la medida según cómo trabajas"},
@@ -20737,7 +20737,7 @@
 			"footerChrome": {
 				"footer": {
 					"tagline": {"en":"// digital infrastructure","fr":"// infrastructure numérique","es":"// infraestructura digital"},
-					"location": {"en":"Gatineau, QC · Remote","fr":"Gatineau, QC · À distance","es":"Gatineau, QC · Remoto"},
+					"location": {"en":"Gatineau, QC · All of Canada","fr":"Gatineau, QC · Partout au Canada","es":"Gatineau, QC · Todo Canadá"},
 					"exploreLabel": {"en":"EXPLORE","fr":"EXPLORER","es":"EXPLORA"},
 					"legalLabel": {"en":"LEGAL","fr":"LÉGAL","es":"LEGAL"},
 					"connectLabel": {"en":"Elsewhere","fr":"Ailleurs","es":"En otros lugares"}
