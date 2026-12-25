@@ -7207,7 +7207,7 @@
 					"yesid-login",
 					"vitreva"
 				],
-				"valueProposition": {"en":"First stop on the line: your business reaches people. I design and build websites and e-commerce solutions that look sharp on every screen, load fast, and are easy to find on Google. The basics of getting noticed are set up properly: search, analytics, your Google listing, a way to capture leads. And you can update your own content without calling a developer.","fr":"Premier arrêt sur la ligne : ta business rejoint le monde. Je conçois et je bâtis des sites web et des solutions de commerce en ligne qui sont beaux sur tous les écrans, qui chargent vite et qu'on trouve facilement sur Google. Les bases pour te faire remarquer sont bien en place : référencement, statistiques, ta fiche Google, une façon de récolter des contacts. Pis tu peux modifier ton contenu toi-même sans appeler un développeur.","es":"Primera parada de la línea: tu negocio llega a la gente. Diseño y construyo sitios web y soluciones de e-commerce que se ven bien en cualquier pantalla, cargan rápido y se encuentran fácil en Google. Dejo bien montado lo básico para que te noten: posicionamiento, estadísticas, tu ficha de Google y una forma de captar contactos. Y puedes actualizar tu contenido tú mismo sin llamar a un desarrollador."},
+				"valueProposition": {"en":"First stop on the line: your business reaches people. I design and build websites and e-commerce solutions that look sharp on every screen, load fast, and are set up so Google can read them. The basics of getting noticed are set up properly: search, analytics, your Google listing, a way to capture leads. And you can update your own content without calling a developer.","fr":"Premier arrêt sur la ligne : ta business rejoint le monde. Je conçois et je bâtis des sites web et des solutions de commerce en ligne qui sont beaux sur tous les écrans, qui chargent vite et qui sont faciles à lire pour Google. Les bases pour te faire remarquer sont bien en place : référencement, statistiques, ta fiche Google, une façon de récolter des contacts. Pis tu peux modifier ton contenu toi-même sans appeler un développeur.","es":"Primera parada de la línea: tu negocio llega a la gente. Diseño y construyo sitios web y soluciones de e-commerce que se ven bien en cualquier pantalla, cargan rápido y están listos para que Google los lea. Dejo bien montado lo básico para que te noten: posicionamiento, estadísticas, tu ficha de Google y una forma de captar contactos. Y puedes actualizar tu contenido tú mismo sin llamar a un desarrollador."},
 				"seoDescription": {"en":"Sharp, fast websites and Shopify e-commerce, easy for Google to read. For businesses all across Canada. See what’s included.","fr":"Sites web et commerce en ligne Shopify, beaux, rapides et faciles à lire pour Google. Partout au Canada. Voir ce qui est inclus.","es":"Sitios web y e-commerce Shopify, bonitos, rápidos y fáciles de leer para Google. En todo Canadá. Ver qué incluye."},
 				"deliverables": [
 					{"en":"A website made for your business, built to load fast","fr":"Un site web fait pour votre entreprise, qui charge vite","es":"Un sitio web hecho para tu negocio, que carga rápido"},
@@ -7245,7 +7245,7 @@
 						"content": {"en":"Fixture copy (en, content, 62543ef3).","fr":"Fixture copy (fr, content, 5cd29bd9).","es":"Fixture copy (es, content, af9d3b63)."}
 					}
 				],
-				"benefitHeadline": {"en":"A site that looks good, loads fast and gets found","fr":"Un site beau, rapide et facile à trouver","es":"Un sitio bonito, rápido y fácil de encontrar"},
+				"benefitHeadline": {"en":"A site that looks good, loads fast and is yours","fr":"Un beau site, rapide et à vous","es":"Un sitio web bonito, rápido y tuyo"},
 				"impactMetric": {
 					"value": {"en":"Bilingual","fr":"Bilingue","es":"Bilingüe"},
 					"label": {"en":"included from day one","fr":"inclus dès le départ","es":"incluido desde el inicio"}
@@ -9069,7 +9069,7 @@
 												[
 													"Cloudflare Workers, GitHub Actions, domain",
 													"US$0",
-													"Free plans; Transit uses a yesid.dev subdomain, and R2 reads stay within the free allowance"
+													"Transit has its own domain, transitstats.ca (billed yearly); R2 reads stay within the free allowance"
 												]
 											]
 										}
@@ -9111,7 +9111,7 @@
 												[
 													"Cloudflare Workers, GitHub Actions, domaine",
 													"0 $ US",
-													"Forfaits gratuits; Transit utilise un sous-domaine de yesid.dev, et les lectures dans R2 restent dans le quota gratuit"
+													"Transit a son propre domaine, transitstats.ca (facturé à l'année), et les lectures dans R2 restent dans le quota gratuit"
 												]
 											]
 										}
@@ -9153,7 +9153,7 @@
 												[
 													"Cloudflare Workers, GitHub Actions, dominio",
 													"US$0",
-													"Planes gratuitos; Transit usa un subdominio de yesid.dev, y las lecturas de R2 quedan dentro de la cuota gratuita"
+													"Transit tiene su propio dominio, transitstats.ca (con pago anual), y las lecturas de R2 quedan dentro de la cuota gratuita"
 												]
 											]
 										}
@@ -20576,7 +20576,7 @@
 			},
 			"shareCard": {
 				"home": {"en":"Book a call","fr":"Réserver un appel","es":"Agenda una llamada"},
-				"contact": {"en":"Get in touch","fr":"Écris-moi","es":"Escríbeme"},
+				"contact": {"en":"Get in touch","fr":"Écrivez-moi","es":"Escríbeme"},
 				"about": {"en":"Meet Yesid","fr":"Rencontre Yesid","es":"Conoce a Yesid"},
 				"services": {"en":"See the services","fr":"Voir les services","es":"Ver los servicios"},
 				"service": {"en":"See what’s included","fr":"Voir ce qui est inclus","es":"Ver qué incluye"},
