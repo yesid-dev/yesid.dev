@@ -319,15 +319,19 @@ test.describe('Contact layout, rail, and responsive geometry', () => {
 			expect(circles).toEqual([4, 4]);
 		}
 
-		// Short desktop viewport (1280x600): panels grow with document, no internal scroll clipping.
+		// Short desktop viewport (1280x600): the title stays on the first screen in every locale.
 		await page.setViewportSize({ width: 1280, height: 600 });
-		await page.goto('/contact');
-		const terminal = visibleContactTerminal(page);
-		await expect(terminal.getByTestId('contact-submit')).toBeEnabled();
-		const pill = (await page.getByTestId('nav-pill').boundingBox())!;
-		const titleBox = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-		expect(titleBox.y).toBeGreaterThanOrEqual(pill.y + pill.height);
-		expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(600);
+		for (const path of ['/fr/contact', '/es/contact', '/contact']) {
+			await page.goto(path);
+			await expect(visibleContactTerminal(page).getByTestId('contact-submit')).toBeEnabled();
+			await page.evaluate(() => document.fonts.ready);
+			const pill = (await page.getByTestId('nav-pill').boundingBox())!;
+			const titleBox = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+			expect(titleBox.y, path).toBeGreaterThanOrEqual(pill.y + pill.height);
+			expect(titleBox.y + titleBox.height, path).toBeLessThanOrEqual(600);
+		}
+
+		// Panels grow with the document, no internal scroll clipping.
 		await page
 			.getByTestId('contact-info-terminal')
 			.filter({ visible: true })

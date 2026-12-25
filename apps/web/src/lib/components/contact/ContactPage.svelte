@@ -248,8 +248,10 @@
 			display: grid;
 			grid-template-columns: auto 2px minmax(0, 1fr);
 		}
+		/* The title sits halfway down the rail, so cap the rail where a short window would cut the title off. */
 		.contact-page :global([data-slot='listing-edge-title']) {
 			block-size: auto;
+			max-block-size: calc(200dvh - 18rem);
 		}
 		.contact-content {
 			padding-block-start: calc(var(--chrome-offset, 0px) + var(--space-card-gap));
