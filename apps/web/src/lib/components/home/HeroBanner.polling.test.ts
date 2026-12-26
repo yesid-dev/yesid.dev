@@ -274,7 +274,7 @@ describe('HeroBanner Refresh', () => {
 		await fireEvent.click(view.getByTestId('hero-refresh'));
 		await settle();
 		await vi.advanceTimersByTimeAsync(100);
-		const words = 'Actualisation impossible. Les données en direct sont toujours indisponibles; la démonstration reste affichée. Réessayez.';
+		const words = 'Actualisation impossible. Les données en direct sont toujours indisponibles; la démonstration reste affichée. Réessaie.';
 		expect(stateLine(view)).toHaveTextContent(words);
 		expect(view.getByTestId('hero-transit-announcement')).toHaveTextContent(words);
 	});

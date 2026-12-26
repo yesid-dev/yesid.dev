@@ -7,6 +7,23 @@ const ServiceSectionSchema = z.object({
 	content: LocalizedStringSchema,
 });
 
+/** One option a client can buy, with one price in whole Canadian dollars, before tax. */
+const ServicePriceSchema = z.object({
+	/** Stable name, unique within a service. */
+	key: z.string().min(1),
+	amount: z.number().int().min(1).max(100_000),
+	/** Bought on top of an option; listed after them, under Extras. */
+	extra: z.boolean(),
+	/** The amount is where the price starts, not the final price. */
+	starting: z.boolean(),
+	monthly: z.boolean(),
+	label: LocalizedStringSchema,
+	/** What the client gets, one short point a line. */
+	details: LocalizedStringSchema,
+	/** What the price leaves out, such as the web address the client pays another company for. */
+	notIncluded: LocalizedStringSchema.optional(),
+});
+
 export const ServiceSchema = z.object({
 	/** Stable kebab-case identifier used by project service links. */
 	id: z.string().min(1),
@@ -28,6 +45,8 @@ export const ServiceSchema = z.object({
 	deliverables: z.array(LocalizedStringSchema).optional(),
 	stack: z.array(z.string()).optional(),
 	sections: z.array(ServiceSectionSchema).optional(),
+	/** Only the options shown on the site, in order. */
+	prices: z.array(ServicePriceSchema).optional(),
 
 	// Home page Services Grid fields
 	benefitHeadline: LocalizedStringSchema.optional(),
@@ -35,4 +54,5 @@ export const ServiceSchema = z.object({
 });
 
 export type ServiceSection = z.infer<typeof ServiceSectionSchema>;
+export type ServicePrice = z.infer<typeof ServicePriceSchema>;
 export type Service = z.infer<typeof ServiceSchema>;

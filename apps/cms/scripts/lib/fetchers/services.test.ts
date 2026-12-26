@@ -39,6 +39,54 @@ const FIXTURE: DirectusService = {
 	],
 };
 
+const PRICE = { sort: 1, visible: true, amount: 1500, extra: false, starting: false, monthly: false };
+
+describe('service prices', () => {
+	it('exports the prices on the site in order, with their words', () => {
+		const service = toService({
+			...FIXTURE,
+			prices: [
+				{ ...PRICE, id: 8, sort: 2, amount: 79, extra: true, monthly: true, translations: [{ languages_code: 'en', label: 'Small changes', details: 'Up to 5 a month' }] },
+				{
+					...PRICE,
+					id: 7,
+					translations: [
+						{ languages_code: 'en', label: 'Website', details: 'Three languages\nNo monthly fee', not_included: 'an online store.' },
+						{ languages_code: 'fr', label: 'Site web', details: 'Trois langues', not_included: null },
+					],
+				},
+			],
+		});
+		expect(service.prices).toEqual([
+			{
+				key: '7',
+				amount: 1500,
+				extra: false,
+				starting: false,
+				monthly: false,
+				label: { en: 'Website', fr: 'Site web' },
+				details: { en: 'Three languages\nNo monthly fee', fr: 'Trois langues' },
+				notIncluded: { en: 'an online store.' },
+			},
+			{
+				key: '8',
+				amount: 79,
+				extra: true,
+				starting: false,
+				monthly: true,
+				label: { en: 'Small changes' },
+				details: { en: 'Up to 5 a month' },
+			},
+		]);
+		expect(() => ServiceSchema.parse(service)).not.toThrow();
+	});
+
+	it('keeps a price that is not on the site out of the export', () => {
+		const hidden = { ...PRICE, id: 9, visible: false, translations: [{ languages_code: 'en', label: 'Store', details: 'Soon' }] };
+		expect(toService({ ...FIXTURE, prices: [hidden] })).not.toHaveProperty('prices');
+	});
+});
+
 describe('services fetcher transform', () => {
 	it('exports independent optional proof and preserves localized values', async () => {
 		const row = Object.assign({}, FIXTURE, { impact_metric_source_url: 'https://example.org/evidence', impact_metric_as_of: '2026-11-04' });

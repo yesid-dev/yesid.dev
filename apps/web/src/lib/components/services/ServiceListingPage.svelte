@@ -120,7 +120,7 @@
 			>
 				<ul class="service-list">
 					{#each sorted as service (service.id)}
-						<ServiceCard {service} svgContent={serviceSvgContents[service.id] ?? ''} />
+						<ServiceCard {service} svgContent={serviceSvgContents[service.id] ?? ''} showPrices />
 					{/each}
 				</ul>
 			</RailTitle>

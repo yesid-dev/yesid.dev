@@ -4,7 +4,7 @@ export type {
 	MediaVariantSource,
 	MediaVariantEntry,
 } from '../schemas/shared';
-export type { ServiceSection, Service } from '../schemas/service';
+export type { ServiceSection, ServicePrice, Service } from '../schemas/service';
 export type {
 	ProjectSection,
 	ProjectStatus,

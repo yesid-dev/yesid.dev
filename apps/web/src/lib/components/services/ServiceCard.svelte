@@ -5,8 +5,9 @@
 -->
 <script lang="ts">
 	import type { Service } from '#lib/types.ts';
-	import { resolveLocale } from '#lib/utils/locale.ts';
+	import { resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
+	import { priceParts } from '#lib/utils/price.ts';
 	import { getLocale } from '#lib/utils/locale-context.ts';
 	import { servicesGridContent } from '#lib/content/site-content.ts';
 	import { prefersReducedMotion } from '@yesid/motion/stores/reducedMotion';
@@ -27,6 +28,8 @@
 		headingLevel?: 2 | 3;
 		/** Adapt the shared card to a narrower grid column (home 2-up grid). */
 		responsive?: boolean;
+		/** Name the service's first options with their prices, in one line. */
+		showPrices?: boolean;
 		class?: string;
 		[key: string]: unknown;
 	}
@@ -36,6 +39,7 @@
 		svgContent,
 		headingLevel = 2,
 		responsive = false,
+		showPrices = false,
 		class: className = '',
 		...rest
 	}: ServiceCardProps = $props();
@@ -52,6 +56,12 @@
 	);
 	let metricLabel = $derived(
 		service.impactMetric ? resolveLocale(service.impactMetric.label, locale) : null,
+	);
+
+	const priceLabels = $derived(resolveLabels(sitePageLabels.servicesChrome.prices, locale));
+	const PRICES_ON_CARD = 3;
+	let cardPrices = $derived(
+		showPrices ? (service.prices ?? []).filter((price) => !price.extra).slice(0, PRICES_ON_CARD) : [],
 	);
 
 	const drawingAttributes = $derived(
@@ -114,6 +124,15 @@
 				{/if}
 
 				<p class="service-description">{description}</p>
+
+				{#if cardPrices.length > 0}
+					<ul class="service-prices" data-testid="service-prices">
+						{#each cardPrices as price (price.key)}
+							{@const { before, figure, after } = priceParts(price, locale, priceLabels)}
+							<li>{resolveLocale(price.label, locale)} <strong>{before.toLowerCase()}{figure}{after}</strong></li>
+						{/each}
+					</ul>
+				{/if}
 
 				<div class="service-foot">
 					<Separator
@@ -211,6 +230,30 @@
 		margin: 0 0 1.5rem;
 	}
 
+	/* The prices close the description, so they stay together. */
+	.service-description:has(+ .service-prices) {
+		margin-bottom: 0.5rem;
+	}
+
+	/* The line breaks between two prices, never inside one. */
+	.service-prices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.125rem 1.5rem;
+		padding: 0;
+		list-style: none;
+		margin: 0 0 1.5rem;
+		font-size: var(--text-body);
+		font-weight: 500;
+		line-height: 1.5;
+		color: var(--foreground);
+	}
+
+	.service-prices strong {
+		font-weight: 700;
+		color: var(--primary);
+	}
+
 	.service-foot {
 		position: relative;
 		display: flex;
@@ -284,7 +327,8 @@
 			padding: 0.5rem;
 		}
 
-		.service-description {
+		.service-description,
+		.service-prices {
 			margin-bottom: 1rem;
 		}
 

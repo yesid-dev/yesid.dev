@@ -5,6 +5,24 @@ import { canonicalFor } from '#lib/seo/site.ts';
 import { sitePages } from '#lib/content/site-pages.ts';
 import { createContentCatalog } from '#lib/catalog/index.ts';
 
+describe('llms-full.txt prices', () => {
+	it('says what each price buys and what it leaves out, in the language of the row', () => {
+		const price = {
+			key: '1',
+			amount: 1500,
+			extra: false,
+			starting: true,
+			monthly: false,
+			label: { en: 'Website', fr: 'Site web' },
+			details: { en: 'Three languages\nNo monthly fee', fr: 'Trois langues' },
+			notIncluded: { en: 'an online store.', fr: 'une boutique.' },
+		};
+		const body = llmsFullTxt(createContentCatalog({ locales: ['en', 'fr'], services: [{ ...services[0]!, prices: [price] }] }));
+		expect(body).toContain('- Website: From $1,500. Three languages, No monthly fee. Not included: an online store.');
+		expect(body).toContain('- Site web: À partir de 1\u00a0500\u00a0$. Trois langues. Non inclus\u00a0: une boutique.');
+	});
+});
+
 describe('llms.txt Spanish section', () => {
 	it('keeps service and project metric values but omits source and date proof', () => {
 		const metric = { value: { en: '30 s' }, label: { en: 'synthetic test claim' }, sourceUrl: 'https://example.org/evidence', asOf: '2026-11-04' };
