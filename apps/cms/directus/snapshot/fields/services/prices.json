@@ -1,0 +1,35 @@
+{
+  "collection": "services",
+  "field": "prices",
+  "type": "alias",
+  "meta": {
+    "collection": "services",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "prices",
+    "group": "grp_content",
+    "hidden": false,
+    "interface": "list-o2m",
+    "note": "The Prices card on the service page, in this order. The first three that are not extras also show on /services.",
+    "options": {
+      "template": "{{translations}} · ${{amount}}"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 4,
+    "special": [
+      "o2m"
+    ],
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Prices"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  }
+}

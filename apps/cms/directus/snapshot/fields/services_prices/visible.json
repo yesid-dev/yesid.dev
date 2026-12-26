@@ -1,0 +1,51 @@
+{
+  "collection": "services_prices",
+  "field": "visible",
+  "type": "boolean",
+  "meta": {
+    "collection": "services_prices",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "visible",
+    "group": null,
+    "hidden": false,
+    "interface": "boolean",
+    "note": "Off keeps this price private. Turn it on when it is ready to sell, then use Publish site.",
+    "options": {
+      "label": "Show on the site"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 4,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Show on the site"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "visible",
+    "table": "services_prices",
+    "data_type": "boolean",
+    "default_value": false,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": false,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

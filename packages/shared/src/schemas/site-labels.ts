@@ -275,6 +275,21 @@ export const SiteLabelsSchema = z.object({
 			/** Accessible name of the previous/next links at the end of a service page. */
 			otherServicesAria: LocalizedStringSchema,
 		}),
+		/** The Prices card. Optional until Directus holds these words. */
+		prices: z.object({
+			heading: LocalizedStringSchema.optional(),
+			intro: LocalizedStringSchema.optional(),
+			notIncludedLabel: LocalizedStringSchema.optional(),
+			extrasHeading: LocalizedStringSchema.optional(),
+			/** Contains `{price}`. */
+			fromPrice: LocalizedStringSchema.optional(),
+			/** Contains `{price}`. */
+			monthlyPrice: LocalizedStringSchema.optional(),
+			/** The currency, the tax and when the price is confirmed. */
+			note: LocalizedStringSchema.optional(),
+			/** The link to the contact page that closes the card. */
+			contactLink: LocalizedStringSchema.optional(),
+		}),
 	}),
 	navChrome: z.object({
 		/** Menu headings and links; Explore and Connect reuse the footer labels. */
