@@ -11,9 +11,9 @@ const transit = '/projects/transit-data-pipeline';
 const cafe = '/projects/cafe-arona';
 
 const developerSummaries = {
-	en: 'The tools behind each part of Transit, then the tests and the size of the code, dated.',
-	fr: 'Les outils derrière chaque partie de Transit, puis les tests et la taille du code, datés.',
-	es: 'Las herramientas detrás de cada parte de Transit, y luego las pruebas y el tamaño del código, con fecha.',
+	en: 'The tools behind each part of transitstats.ca, then the tests and the size of the code, dated.',
+	fr: 'Les outils derrière chaque partie de transitstats.ca, puis les tests et la taille du code, datés.',
+	es: 'Las herramientas detrás de cada parte de transitstats.ca, y luego las pruebas y el tamaño del código, con fecha.',
 } as const;
 const developersTitle = { en: 'For developers', fr: 'Pour les développeurs', es: 'Para desarrolladores' } as const;
 

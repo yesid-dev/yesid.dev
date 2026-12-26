@@ -64,7 +64,7 @@ test.describe('Home opening and Transit states', () => {
 		const announcement = page.getByTestId('hero-transit-announcement');
 		const refresh = page.getByTestId('hero-refresh');
 		await expect(proof).toHaveAttribute('data-state', 'live');
-		await expect(refresh).toHaveAccessibleName('Refresh Transit data');
+		await expect(refresh).toHaveAccessibleName('Refresh transitstats.ca data');
 		await expect(announcement).toHaveAttribute('aria-live', 'polite');
 		expect((await refresh.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
@@ -77,7 +77,7 @@ test.describe('Home opening and Transit states', () => {
 			await page.keyboard.press('Enter');
 		}
 		await expect(refresh).toHaveAttribute('aria-disabled', 'true');
-		await expect(refresh).toHaveAccessibleName('Refreshing Transit data');
+		await expect(refresh).toHaveAccessibleName('Refreshing transitstats.ca data');
 		await expect(proof).toHaveAttribute('aria-busy', 'true');
 		if (!isMobile) await expect(refresh).toBeFocused();
 		transit.release();
@@ -93,7 +93,7 @@ test.describe('Home opening and Transit states', () => {
 		else await page.keyboard.press('Enter');
 		await expect(proof).toHaveAttribute('data-state', 'live');
 		await expect(state).toHaveText('Live · updated just now');
-		await expect(announcement).toHaveText('Transit data refreshed, updated just now.');
+		await expect(announcement).toHaveText('transitstats.ca data refreshed, updated just now.');
 		await expect(refresh).not.toHaveAttribute('aria-disabled', 'true');
 	});
 

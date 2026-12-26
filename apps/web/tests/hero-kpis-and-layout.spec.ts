@@ -106,14 +106,14 @@ test.describe('Hero annotation geometry, anchors, and links', () => {
 
 	test('Transit card links its case study here and opens site and repo in new tabs', async ({ page, context }, testInfo) => {
 		test.skip(testInfo.project.name !== 'desktop', 'Link popup check runs once on desktop.');
-		await context.route('https://transit.yesid.dev/**', (route) => route.fulfill({ body: '<title>Transit</title>' }));
+		await context.route('https://transitstats.ca/**', (route) => route.fulfill({ body: '<title>transitstats.ca</title>' }));
 		await context.route('https://github.com/**', (route) => route.fulfill({ body: '<title>Repo</title>' }));
 		await page.goto('/');
 		const links = page.getByTestId('hero-transit-card').getByTestId('home-project-links');
-		await expect(links.getByRole('link', { name: 'Transit case study' })).toHaveAttribute('href', '/projects/transit-data-pipeline');
+		await expect(links.getByRole('link', { name: 'transitstats.ca case study' })).toHaveAttribute('href', '/projects/transit-data-pipeline');
 		for (const [name, url] of [
-			['Transit website (opens in a new tab)', 'https://transit.yesid.dev/'],
-			['Transit repo (opens in a new tab)', /github\.com/],
+			['transitstats.ca website (opens in a new tab)', 'https://transitstats.ca/'],
+			['transitstats.ca repo (opens in a new tab)', /github\.com/],
 		] as const) {
 			const link = links.getByRole('link', { name });
 			await expect(link).toHaveAttribute('rel', /noopener/);

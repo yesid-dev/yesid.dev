@@ -268,7 +268,7 @@ test.describe('Home projects carousel navigation and continuity', () => {
 		const reel = page.getByTestId('proof-reel-section');
 		const titles = await reel.getByTestId('proof-card-title').allTextContents();
 		expect(titles.map((title) => title.trim())).toEqual(['Café Arona', 'Vitreva', 'yesid.dev']);
-		await expect(reel).not.toContainText('Transit');
+		await expect(reel).not.toContainText('transitstats.ca');
 		await expect(page.getByTestId('hero-transit-card')).toHaveCount(1);
 
 		await reel.scrollIntoViewIfNeeded();
