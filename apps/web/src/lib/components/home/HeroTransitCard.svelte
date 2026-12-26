@@ -48,7 +48,7 @@
 	const dashboard = sitePageLabels.heroDashboard;
 	const cardLine = $derived(project?.cardLine ? resolveLocale(project.cardLine, locale) : '');
 	const titleId = $props.id();
-	const title = $derived(project ? resolveLocale(project.title, locale) : 'Transit');
+	const title = $derived(project ? resolveLocale(project.title, locale) : 'transitstats.ca');
 
 	function figure(metric: HeroMetric): { label: string; value: string; unit?: string } {
 		if (metric.key === 'vehicles') {

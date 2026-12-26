@@ -224,12 +224,12 @@ describe('HeroBanner Refresh', () => {
 		let finish!: (response: Response) => void;
 		fetchKpis.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
 		const button = view.getByTestId('hero-refresh');
-		expect(button).toHaveAccessibleName('Refresh Transit data');
+		expect(button).toHaveAccessibleName('Refresh transitstats.ca data');
 		button.focus();
 		await fireEvent.click(button);
 		await tick();
 		expect(button).toHaveAttribute('aria-disabled', 'true');
-		expect(button).toHaveAccessibleName('Refreshing Transit data');
+		expect(button).toHaveAccessibleName('Refreshing transitstats.ca data');
 		expect(button).toHaveTextContent('Refreshing');
 		expect(proof(view)).toHaveAttribute('aria-busy', 'true');
 		expect(document.activeElement).toBe(button);
@@ -245,7 +245,7 @@ describe('HeroBanner Refresh', () => {
 		expect(document.activeElement).toBe(button);
 		const region = view.getByTestId('hero-transit-announcement');
 		expect(region).toHaveAttribute('aria-live', 'polite');
-		expect(region).toHaveTextContent('Transit data refreshed, updated just now.');
+		expect(region).toHaveTextContent('transitstats.ca data refreshed, updated just now.');
 		expect(stateLine(view)).toHaveTextContent('Live · updated just now');
 	});
 

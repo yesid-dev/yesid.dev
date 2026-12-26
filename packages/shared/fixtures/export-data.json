@@ -1065,7 +1065,7 @@
 									"Pagos, inventario y canales ya resueltos"
 								],
 								[
-									"<a href=\"https://transit.yesid.dev\">Transit</a>",
+									"<a href=\"https://transitstats.ca\">transitstats.ca</a>",
 									"Python + PostgreSQL + SvelteKit en Cloudflare",
 									"Un pipeline de datos real con flujos en vivo"
 								]
@@ -1107,7 +1107,7 @@
 						"id": "e2c3a7c2d3e4f503-12",
 						"type": "header",
 						"data": {
-							"text": "Transit: Python, PostgreSQL y SvelteKit en Cloudflare",
+							"text": "transitstats.ca: Python, PostgreSQL y SvelteKit en Cloudflare",
 							"level": 2
 						}
 					},
@@ -1144,7 +1144,7 @@
 						"id": "e2c3a7c2d3e4f503-16",
 						"type": "code",
 						"data": {
-							"code": "```mermaid\nflowchart LR\n  A[Flujos de la STM y OC Transpo] -->|cada 30 s| B[(Historial crudo en R2)]\n  B --> C[(Plata: datos limpios)]\n  C --> D[(Oro: indicadores y métricas)]\n  D --> E[Instantáneas publicadas]\n  E --> F[Tablero de Transit]\n```"
+							"code": "```mermaid\nflowchart LR\n  A[Flujos de la STM y OC Transpo] -->|cada 30 s| B[(Historial crudo en R2)]\n  B --> C[(Plata: datos limpios)]\n  C --> D[(Oro: indicadores y métricas)]\n  D --> E[Instantáneas publicadas]\n  E --> F[Tablero de transitstats.ca]\n```"
 						}
 					},
 					{
@@ -1224,7 +1224,7 @@
 									"Payments, inventory and channels already solved"
 								],
 								[
-									"<a href=\"https://transit.yesid.dev\">Transit</a>",
+									"<a href=\"https://transitstats.ca\">transitstats.ca</a>",
 									"Python + PostgreSQL + SvelteKit on Cloudflare",
 									"A real data pipeline with live feeds"
 								]
@@ -1266,7 +1266,7 @@
 						"id": "e2c3a7c2d3e4f501-12",
 						"type": "header",
 						"data": {
-							"text": "Transit: Python, PostgreSQL and SvelteKit on Cloudflare",
+							"text": "transitstats.ca: Python, PostgreSQL and SvelteKit on Cloudflare",
 							"level": 2
 						}
 					},
@@ -1303,7 +1303,7 @@
 						"id": "e2c3a7c2d3e4f501-16",
 						"type": "code",
 						"data": {
-							"code": "```mermaid\nflowchart LR\n  A[STM and OC Transpo feeds] -->|every 30 s| B[(Raw history in R2)]\n  B --> C[(Silver: cleaned data)]\n  C --> D[(Gold: KPIs and metrics)]\n  D --> E[Published snapshots]\n  E --> F[Transit dashboard]\n```"
+							"code": "```mermaid\nflowchart LR\n  A[STM and OC Transpo feeds] -->|every 30 s| B[(Raw history in R2)]\n  B --> C[(Silver: cleaned data)]\n  C --> D[(Gold: KPIs and metrics)]\n  D --> E[Published snapshots]\n  E --> F[transitstats.ca dashboard]\n```"
 						}
 					},
 					{
@@ -1383,7 +1383,7 @@
 									"Paiements, inventaire et canaux déjà réglés"
 								],
 								[
-									"<a href=\"https://transit.yesid.dev\">Transit</a>",
+									"<a href=\"https://transitstats.ca\">transitstats.ca</a>",
 									"Python + PostgreSQL + SvelteKit sur Cloudflare",
 									"Un vrai pipeline de données avec des flux en direct"
 								]
@@ -1425,7 +1425,7 @@
 						"id": "e2c3a7c2d3e4f502-12",
 						"type": "header",
 						"data": {
-							"text": "Transit : Python, PostgreSQL et SvelteKit sur Cloudflare",
+							"text": "transitstats.ca : Python, PostgreSQL et SvelteKit sur Cloudflare",
 							"level": 2
 						}
 					},
@@ -1462,7 +1462,7 @@
 						"id": "e2c3a7c2d3e4f502-16",
 						"type": "code",
 						"data": {
-							"code": "```mermaid\nflowchart LR\n  A[Flux de la STM et d'OC Transpo] -->|aux 30 s| B[(Historique brut dans R2)]\n  B --> C[(Argent : données nettoyées)]\n  C --> D[(Or : indicateurs et métriques)]\n  D --> E[Instantanés publiés]\n  E --> F[Tableau de bord Transit]\n```"
+							"code": "```mermaid\nflowchart LR\n  A[Flux de la STM et d'OC Transpo] -->|aux 30 s| B[(Historique brut dans R2)]\n  B --> C[(Argent : données nettoyées)]\n  C --> D[(Or : indicateurs et métriques)]\n  D --> E[Instantanés publiés]\n  E --> F[Tableau de bord transitstats.ca]\n```"
 						}
 					},
 					{
@@ -6468,7 +6468,7 @@
 											"items": []
 										},
 										{
-											"content": "The site is built on the yesid design standard, the shared packages behind yesid.dev and Transit. Each release checks every page with axe in both themes, at phone, tablet and desktop widths.",
+											"content": "The site is built on the yesid design standard, the shared packages behind yesid.dev and transitstats.ca. Each release checks every page with axe in both themes, at phone, tablet and desktop widths.",
 											"items": []
 										}
 									]
@@ -7395,7 +7395,7 @@
 		"projects": [
 			{
 				"slug": "transit-data-pipeline",
-				"title": {"en":"Transit","fr":"Transit","es":"Transit"},
+				"title": {"en":"transitstats.ca","fr":"transitstats.ca","es":"transitstats.ca"},
 				"oneLiner": {"en":"Is my bus line reliable? A citizen dashboard built on open data.","fr":"Ma ligne d'autobus est-elle fiable? Un tableau de bord citoyen bâti sur des données ouvertes.","es":"¿Mi ruta de bus es confiable? Un tablero ciudadano hecho con datos abiertos."},
 				"description": {
 					"en": {
@@ -7405,7 +7405,7 @@
 								"id": "ov-en-p1",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://transit.yesid.dev\">Fixture copy (en, text, 05f47717).</a>Fixture copy (en, text, 05f47717)."
+									"text": "<a href=\"https://transitstats.ca\">Fixture copy (en, text, 05f47717).</a>Fixture copy (en, text, 05f47717)."
 								}
 							},
 							{
@@ -7471,7 +7471,7 @@
 								"id": "ov-fr-p1",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://transit.yesid.dev/fr\">Fixture copy (fr, text, 56044f35).</a>Fixture copy (fr, text, 56044f35)."
+									"text": "<a href=\"https://transitstats.ca/fr\">Fixture copy (fr, text, 56044f35).</a>Fixture copy (fr, text, 56044f35)."
 								}
 							},
 							{
@@ -7537,7 +7537,7 @@
 								"id": "ov-es-p1",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://transit.yesid.dev\">Fixture copy (es, text, 9e057233).</a>Fixture copy (es, text, 9e057233)."
+									"text": "<a href=\"https://transitstats.ca\">Fixture copy (es, text, 9e057233).</a>Fixture copy (es, text, 9e057233)."
 								}
 							},
 							{
@@ -7625,7 +7625,7 @@
 				"kind": "own",
 				"featured": true,
 				"repoUrl": "https://github.com/yesid-dev/transit",
-				"liveUrl": "https://transit.yesid.dev/",
+				"liveUrl": "https://transitstats.ca/",
 				"docsUrl": "https://yesid-dev.notion.site/3663e8630690815b927dea4888252234?v=4093e8630690803dbdba000c6dfd9439",
 				"image": "29cf75aa-ed75-4d15-b8f1-ba2b465d6aa5",
 				"imageLight": "252ab4b5-5129-4aba-8d95-479b4fbb52c9",
@@ -9069,7 +9069,7 @@
 												[
 													"Cloudflare Workers, GitHub Actions, domain",
 													"US$0",
-													"Transit has its own domain, transitstats.ca (billed yearly); R2 reads stay within the free allowance"
+													"The transitstats.ca domain is billed yearly; R2 reads stay within the free allowance"
 												]
 											]
 										}
@@ -9111,7 +9111,7 @@
 												[
 													"Cloudflare Workers, GitHub Actions, domaine",
 													"0 $ US",
-													"Transit a son propre domaine, transitstats.ca (facturé à l'année), et les lectures dans R2 restent dans le quota gratuit"
+													"Le domaine transitstats.ca est facturé à l'année, et les lectures dans R2 restent dans le quota gratuit"
 												]
 											]
 										}
@@ -9153,7 +9153,7 @@
 												[
 													"Cloudflare Workers, GitHub Actions, dominio",
 													"US$0",
-													"Transit tiene su propio dominio, transitstats.ca (con pago anual), y las lecturas de R2 quedan dentro de la cuota gratuita"
+													"El dominio transitstats.ca se paga cada año, y las lecturas de R2 quedan dentro de la cuota gratuita"
 												]
 											]
 										}
@@ -9502,11 +9502,11 @@
 												],
 												[
 													"Accessible on purpose",
-													"Transit aims for WCAG 2.2 level AA, and its accessibility page says plainly what doesn't work yet"
+													"transitstats.ca aims for WCAG 2.2 level AA, and its accessibility page says plainly what doesn't work yet"
 												],
 												[
 													"Share cards and search engines",
-													"Share a Transit link and it unfolds into a card made for that page, in its language"
+													"Share a transitstats.ca link and it unfolds into a card made for that page, in its language"
 												],
 												[
 													"Size",
@@ -9553,11 +9553,11 @@
 												],
 												[
 													"Accessible, par choix",
-													"Transit vise les WCAG 2.2, niveau AA, et sa page Accessibilité dit clairement ce qui ne fonctionne pas encore"
+													"transitstats.ca vise les WCAG 2.2, niveau AA, et sa page Accessibilité dit clairement ce qui ne fonctionne pas encore"
 												],
 												[
 													"Cartes de partage et moteurs de recherche",
-													"Partagez un lien Transit et il se déplie en une carte faite pour cette page, dans sa langue"
+													"Partagez un lien transitstats.ca et il se déplie en une carte faite pour cette page, dans sa langue"
 												],
 												[
 													"Taille",
@@ -9604,11 +9604,11 @@
 												],
 												[
 													"Accesible a propósito",
-													"Transit apunta a las WCAG 2.2, nivel AA, y su página de accesibilidad dice claramente lo que todavía no funciona"
+													"transitstats.ca apunta a las WCAG 2.2, nivel AA, y su página de accesibilidad dice claramente lo que todavía no funciona"
 												],
 												[
 													"Tarjetas para compartir y buscadores",
-													"Comparte un enlace de Transit y se despliega como una tarjeta hecha para esa página, en su idioma"
+													"Comparte un enlace de transitstats.ca y se despliega como una tarjeta hecha para esa página, en su idioma"
 												],
 												[
 													"Tamaño",
@@ -9621,7 +9621,7 @@
 								"version": "2.31.2"
 							}
 						},
-						"summary": {"en":"The tools behind each part of Transit, then the tests and the size of the code, dated.","fr":"Les outils derrière chaque partie de Transit, puis les tests et la taille du code, datés.","es":"Las herramientas detrás de cada parte de Transit, y luego las pruebas y el tamaño del código, con fecha."}
+						"summary": {"en":"The tools behind each part of transitstats.ca, then the tests and the size of the code, dated.","fr":"Les outils derrière chaque partie de transitstats.ca, puis les tests et la taille du code, datés.","es":"Las herramientas detrás de cada parte de transitstats.ca, y luego las pruebas y el tamaño del código, con fecha."}
 					},
 					{
 						"title": {"en":"Links","fr":"Liens","es":"Enlaces"},
@@ -9637,19 +9637,19 @@
 											"content": [
 												[
 													"Live site",
-													"<a href=\"https://transit.yesid.dev\">transit.yesid.dev</a>"
+													"<a href=\"https://transitstats.ca\">transitstats.ca</a>"
 												],
 												[
 													"Ottawa map",
-													"<a href=\"https://transit.yesid.dev/map?provider=octranspo\">transit.yesid.dev/map?provider=octranspo</a>"
+													"<a href=\"https://transitstats.ca/map?provider=octranspo\">transitstats.ca/map?provider=octranspo</a>"
 												],
 												[
 													"Data health",
-													"<a href=\"https://transit.yesid.dev/status\">transit.yesid.dev/status</a>"
+													"<a href=\"https://transitstats.ca/status\">transitstats.ca/status</a>"
 												],
 												[
 													"Raw manifest",
-													"<a href=\"https://transit.yesid.dev/data/v1/stm/manifest.json\">transit.yesid.dev/data/v1/stm/manifest.json</a>"
+													"<a href=\"https://transitstats.ca/data/v1/stm/manifest.json\">transitstats.ca/data/v1/stm/manifest.json</a>"
 												],
 												[
 													"Code",
@@ -9676,19 +9676,19 @@
 											"content": [
 												[
 													"Site en ligne",
-													"<a href=\"https://transit.yesid.dev/fr\">transit.yesid.dev/fr</a>"
+													"<a href=\"https://transitstats.ca/fr\">transitstats.ca/fr</a>"
 												],
 												[
 													"Carte d'Ottawa",
-													"<a href=\"https://transit.yesid.dev/fr/map?provider=octranspo\">transit.yesid.dev/fr/map?provider=octranspo</a>"
+													"<a href=\"https://transitstats.ca/fr/map?provider=octranspo\">transitstats.ca/fr/map?provider=octranspo</a>"
 												],
 												[
 													"Santé des données",
-													"<a href=\"https://transit.yesid.dev/fr/status\">transit.yesid.dev/fr/status</a>"
+													"<a href=\"https://transitstats.ca/fr/status\">transitstats.ca/fr/status</a>"
 												],
 												[
 													"Manifeste brut",
-													"<a href=\"https://transit.yesid.dev/data/v1/stm/manifest.json\">transit.yesid.dev/data/v1/stm/manifest.json</a>"
+													"<a href=\"https://transitstats.ca/data/v1/stm/manifest.json\">transitstats.ca/data/v1/stm/manifest.json</a>"
 												],
 												[
 													"Code",
@@ -9715,19 +9715,19 @@
 											"content": [
 												[
 													"Sitio en vivo",
-													"<a href=\"https://transit.yesid.dev\">transit.yesid.dev</a>"
+													"<a href=\"https://transitstats.ca\">transitstats.ca</a>"
 												],
 												[
 													"Mapa de Ottawa",
-													"<a href=\"https://transit.yesid.dev/map?provider=octranspo\">transit.yesid.dev/map?provider=octranspo</a>"
+													"<a href=\"https://transitstats.ca/map?provider=octranspo\">transitstats.ca/map?provider=octranspo</a>"
 												],
 												[
 													"Salud de los datos",
-													"<a href=\"https://transit.yesid.dev/status\">transit.yesid.dev/status</a>"
+													"<a href=\"https://transitstats.ca/status\">transitstats.ca/status</a>"
 												],
 												[
 													"Manifiesto crudo",
-													"<a href=\"https://transit.yesid.dev/data/v1/stm/manifest.json\">transit.yesid.dev/data/v1/stm/manifest.json</a>"
+													"<a href=\"https://transitstats.ca/data/v1/stm/manifest.json\">transitstats.ca/data/v1/stm/manifest.json</a>"
 												],
 												[
 													"Código",
@@ -9750,19 +9750,19 @@
 					{
 						"value": {"en":"20 s","fr":"20 s","es":"20 s"},
 						"label": {"en":"live refresh","fr":"de rafraîchissement en direct","es":"de actualización en vivo"},
-						"sourceUrl": "https://transit.yesid.dev/map",
+						"sourceUrl": "https://transitstats.ca/map",
 						"asOf": "2026-11-09"
 					},
 					{
 						"value": {"en":"STM + OC Transpo","fr":"STM + OC Transpo","es":"STM + OC Transpo"},
 						"label": {"en":"every live bus in Montréal and Ottawa","fr":"chaque autobus en direct à Montréal et à Ottawa","es":"cada autobús en vivo en Montréal y Ottawa"},
-						"sourceUrl": "https://transit.yesid.dev/map",
+						"sourceUrl": "https://transitstats.ca/map",
 						"asOf": "2026-11-09"
 					},
 					{
 						"value": {"en":"SHA-256","fr":"SHA-256","es":"SHA-256"},
 						"label": {"en":"checked on every history file","fr":"vérifié sur chaque fichier d'historique","es":"verificado en cada archivo del historial"},
-						"sourceUrl": "https://transit.yesid.dev/data/v1/stm/status/data_health.json",
+						"sourceUrl": "https://transitstats.ca/data/v1/stm/status/data_health.json",
 						"asOf": "2026-11-09"
 					},
 					{
@@ -14936,7 +14936,7 @@
 												],
 												[
 													"Send or fetch data",
-													"Only the site itself, Web3Forms (the contact form) and Transit (the live numbers)"
+													"Only the site itself, Web3Forms (the contact form) and transitstats.ca (the live numbers, from transit.yesid.dev)"
 												],
 												[
 													"Show embedded video",
@@ -15018,7 +15018,7 @@
 												],
 												[
 													"Envoyer ou récupérer des données",
-													"Seulement le site lui-même, Web3Forms (le formulaire de contact) et Transit (les chiffres en direct)"
+													"Seulement le site lui-même, Web3Forms (le formulaire de contact) et transitstats.ca (les chiffres en direct, depuis transit.yesid.dev)"
 												],
 												[
 													"Afficher une vidéo intégrée",
@@ -15100,7 +15100,7 @@
 												],
 												[
 													"Enviar o traer datos",
-													"Solo el propio sitio, Web3Forms (el formulario de contacto) y Transit (las cifras en vivo)"
+													"Solo el propio sitio, Web3Forms (el formulario de contacto) y transitstats.ca (las cifras en vivo, desde transit.yesid.dev)"
 												],
 												[
 													"Mostrar video incrustado",
@@ -15438,7 +15438,7 @@
 												],
 												[
 													"Pages",
-													"Home with live Transit numbers, Services, Projects, Blog, About, Contact, Legal and a translated 404, in dark or light theme"
+													"Home with live transitstats.ca numbers, Services, Projects, Blog, About, Contact, Legal and a translated 404, in dark or light theme"
 												],
 												[
 													"Search and AI",
@@ -15497,7 +15497,7 @@
 												],
 												[
 													"Pages",
-													"Accueil avec les chiffres en direct de Transit, Services, Projets, Blogue, À propos, Contact, pages juridiques et une page 404 traduite, en thème sombre ou clair"
+													"Accueil avec les chiffres en direct de transitstats.ca, Services, Projets, Blogue, À propos, Contact, pages juridiques et une page 404 traduite, en thème sombre ou clair"
 												],
 												[
 													"Recherche et IA",
@@ -15556,7 +15556,7 @@
 												],
 												[
 													"Páginas",
-													"Inicio con las cifras en vivo de Transit, Servicios, Proyectos, Blog, Sobre mí, Contacto, Legales y una página 404 traducida, en tema oscuro o claro"
+													"Inicio con las cifras en vivo de transitstats.ca, Servicios, Proyectos, Blog, Sobre mí, Contacto, Legales y una página 404 traducida, en tema oscuro o claro"
 												],
 												[
 													"Búsqueda e IA",
@@ -15744,7 +15744,7 @@
 								"id": "yd-en-n000",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13).<a href=\"https://yesid.dev\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13).<a href=\"https://transit.yesid.dev\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13).<a href=\"https://login.yesid.dev\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13)."
+									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13).<a href=\"https://yesid.dev\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13).<a href=\"https://transitstats.ca\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13).<a href=\"https://login.yesid.dev\">Fixture copy (en, text, bd751e13).</a>Fixture copy (en, text, bd751e13)."
 								}
 							},
 							{
@@ -15763,7 +15763,7 @@
 										],
 										[
 											"Who uses it",
-											"My sites, such as <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transit.yesid.dev\">transit.yesid.dev</a> and <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+											"My sites, such as <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transitstats.ca\">transitstats.ca</a> and <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 										],
 										[
 											"What's inside",
@@ -15798,7 +15798,7 @@
 								"id": "yd-fr-n000",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://transit.yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://login.yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c)."
+									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://transitstats.ca/fr\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://login.yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c)."
 								}
 							},
 							{
@@ -15817,7 +15817,7 @@
 										],
 										[
 											"Qui l'utilise",
-											"Mes sites, comme <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transit.yesid.dev\">transit.yesid.dev</a> et <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+											"Mes sites, comme <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transitstats.ca/fr\">transitstats.ca</a> et <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 										],
 										[
 											"Ce qu'il contient",
@@ -15852,7 +15852,7 @@
 								"id": "yd-es-n000",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307).<a href=\"https://yesid.dev\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307).<a href=\"https://transit.yesid.dev\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307).<a href=\"https://login.yesid.dev\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307)."
+									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307).<a href=\"https://yesid.dev\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307).<a href=\"https://transitstats.ca\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307).<a href=\"https://login.yesid.dev\">Fixture copy (es, text, aea62307).</a>Fixture copy (es, text, aea62307)."
 								}
 							},
 							{
@@ -15871,7 +15871,7 @@
 										],
 										[
 											"Quién lo usa",
-											"Mis sitios, como <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transit.yesid.dev\">transit.yesid.dev</a> y <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+											"Mis sitios, como <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transitstats.ca\">transitstats.ca</a> y <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 										],
 										[
 											"Qué contiene",
@@ -15940,7 +15940,7 @@
 										"id": "yd-en-n001",
 										"type": "paragraph",
 										"data": {
-											"text": "It started while I was building Transit and yesid.dev at the same time: \"How about if I recycle the same look across things that I work on?\""
+											"text": "It started while I was building transitstats.ca and yesid.dev at the same time: \"How about if I recycle the same look across things that I work on?\""
 										}
 									}
 								],
@@ -15953,7 +15953,7 @@
 										"id": "yd-fr-n001",
 										"type": "paragraph",
 										"data": {
-											"text": "Tout a commencé pendant que je construisais Transit et yesid.dev en même temps : « Et si je réutilisais la même apparence pour tout ce sur quoi je travaille? »"
+											"text": "Tout a commencé pendant que je construisais transitstats.ca et yesid.dev en même temps : « Et si je réutilisais la même apparence pour tout ce sur quoi je travaille? »"
 										}
 									}
 								],
@@ -15966,7 +15966,7 @@
 										"id": "yd-es-n001",
 										"type": "paragraph",
 										"data": {
-											"text": "Todo empezó mientras construía Transit y yesid.dev al mismo tiempo: “¿Y si reutilizo la misma apariencia en todo lo que hago?”"
+											"text": "Todo empezó mientras construía transitstats.ca y yesid.dev al mismo tiempo: “¿Y si reutilizo la misma apariencia en todo lo que hago?”"
 										}
 									}
 								],
@@ -16043,7 +16043,7 @@
 												],
 												[
 													"Light and dark themes",
-													"Data: Transit's buses, yesid.dev's projects"
+													"Data: the buses on transitstats.ca, yesid.dev's projects"
 												],
 												[
 													"Motion rules, including reduced motion",
@@ -16212,7 +16212,7 @@
 												],
 												[
 													"Thèmes clair et sombre",
-													"Données : les autobus de Transit, les projets de yesid.dev"
+													"Données : les autobus de transitstats.ca, les projets de yesid.dev"
 												],
 												[
 													"Règles de mouvement, y compris la réduction des animations",
@@ -16381,7 +16381,7 @@
 												],
 												[
 													"Temas claro y oscuro",
-													"Datos: los buses de Transit, los proyectos de yesid.dev"
+													"Datos: los buses de transitstats.ca, los proyectos de yesid.dev"
 												],
 												[
 													"Reglas de movimiento, incluido el movimiento reducido",
@@ -17790,7 +17790,7 @@
 												],
 												[
 													"Some sites that use it",
-													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transit.yesid.dev\">transit.yesid.dev</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transitstats.ca\">transitstats.ca</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 												]
 											]
 										}
@@ -17817,7 +17817,7 @@
 												],
 												[
 													"Quelques sites qui l'utilisent",
-													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transit.yesid.dev\">transit.yesid.dev</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transitstats.ca/fr\">transitstats.ca</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 												]
 											]
 										}
@@ -17844,7 +17844,7 @@
 												],
 												[
 													"Algunos sitios que lo usan",
-													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transit.yesid.dev\">transit.yesid.dev</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transitstats.ca\">transitstats.ca</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 												]
 											]
 										}
@@ -20554,17 +20554,17 @@
 				"updatedAgo": {"en":"updated {age} ago","fr":"mis à jour il y a {age}","es":"actualizado hace {age}"},
 				"stateHeld": {"en":"Last received {age} ago. New readings are not arriving.","fr":"Dernières données reçues il y a {age}. Les nouvelles lectures n'arrivent pas.","es":"Últimos datos recibidos hace {age}. No llegan lecturas nuevas."},
 				"refresh": {"en":"Refresh","fr":"Actualiser","es":"Actualizar"},
-				"refreshName": {"en":"Refresh Transit data","fr":"Actualiser les données de Transit","es":"Actualizar los datos de Transit"},
+				"refreshName": {"en":"Refresh transitstats.ca data","fr":"Actualiser les données de transitstats.ca","es":"Actualizar los datos de transitstats.ca"},
 				"refreshing": {"en":"Refreshing","fr":"Actualisation","es":"Actualizando"},
-				"refreshingName": {"en":"Refreshing Transit data","fr":"Actualisation des données de Transit","es":"Actualizando los datos de Transit"},
-				"refreshed": {"en":"Transit data refreshed, updated just now.","fr":"Données de Transit actualisées à l'instant.","es":"Datos de Transit actualizados hace un momento."},
+				"refreshingName": {"en":"Refreshing transitstats.ca data","fr":"Actualisation des données de transitstats.ca","es":"Actualizando los datos de transitstats.ca"},
+				"refreshed": {"en":"transitstats.ca data refreshed, updated just now.","fr":"Données de transitstats.ca actualisées à l'instant.","es":"Datos de transitstats.ca actualizados hace un momento."},
 				"refreshFailedKept": {"en":"Could not refresh. Still showing the reading from {age} ago. Try again.","fr":"Actualisation impossible. La lecture d'il y a {age} reste affichée. Réessayez.","es":"No se pudo actualizar. Sigue la lectura de hace {age}. Inténtalo de nuevo."},
 				"refreshFailedDemo": {"en":"Could not refresh. Live data is still unavailable; the demonstration stays. Try again.","fr":"Actualisation impossible. Les données en direct sont toujours indisponibles; la démonstration reste affichée. Réessayez.","es":"No se pudo actualizar. Los datos en vivo siguen sin estar disponibles; se mantiene la demostración. Inténtalo de nuevo."},
 				"seconds": {"en":"{n} seconds","fr":"{n} secondes","es":"{n} segundos"},
 				"second": {"en":"1 second","fr":"1 seconde","es":"1 segundo"},
 				"minutes": {"en":"{n} minutes","fr":"{n} minutes","es":"{n} minutos"},
 				"minute": {"en":"1 minute","fr":"1 minute","es":"1 minuto"},
-				"shotAlt": {"en":"Transit's live map of Montréal","fr":"La carte en direct de Transit pour Montréal","es":"El mapa en vivo de Transit para Montreal"},
+				"shotAlt": {"en":"The live map of Montréal on transitstats.ca","fr":"La carte en direct de transitstats.ca pour Montréal","es":"El mapa en vivo de transitstats.ca para Montreal"},
 				"networksAll": {"en":"{n} networks","fr":"{n} réseaux","es":"{n} redes"},
 				"networksPartial": {"en":"{live} of {total} networks","fr":"{live} sur {total} réseaux","es":"{live} de {total} redes"}
 			},

@@ -20,7 +20,7 @@ A project that is available but still in progress, and is always labelled as suc
 _Avoid_: draft, unfinished
 
 **LIVE hero reading**:
-The hero's last complete reading from Transit, with its age still advancing. One failed check may retain that reading; a second consecutive failure switches to DEMO.
+The hero's last complete reading from transitstats.ca, with its age still advancing. One failed check may retain that reading; a second consecutive failure switches to DEMO.
 _Avoid_: real-time guarantee, fresh on every check
 
 **DEMO hero reading**:
