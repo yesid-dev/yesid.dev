@@ -14936,7 +14936,7 @@
 												],
 												[
 													"Send or fetch data",
-													"Only the site itself, Web3Forms (the contact form) and transitstats.ca (the live numbers)"
+													"Only the site itself, Web3Forms (the contact form) and transitstats.ca (the live numbers, from transit.yesid.dev)"
 												],
 												[
 													"Show embedded video",
@@ -15018,7 +15018,7 @@
 												],
 												[
 													"Envoyer ou récupérer des données",
-													"Seulement le site lui-même, Web3Forms (le formulaire de contact) et transitstats.ca (les chiffres en direct)"
+													"Seulement le site lui-même, Web3Forms (le formulaire de contact) et transitstats.ca (les chiffres en direct, depuis transit.yesid.dev)"
 												],
 												[
 													"Afficher une vidéo intégrée",
@@ -15100,7 +15100,7 @@
 												],
 												[
 													"Enviar o traer datos",
-													"Solo el propio sitio, Web3Forms (el formulario de contacto) y transitstats.ca (las cifras en vivo)"
+													"Solo el propio sitio, Web3Forms (el formulario de contacto) y transitstats.ca (las cifras en vivo, desde transit.yesid.dev)"
 												],
 												[
 													"Mostrar video incrustado",
@@ -15798,7 +15798,7 @@
 								"id": "yd-fr-n000",
 								"type": "paragraph",
 								"data": {
-									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://transitstats.ca\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://login.yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c)."
+									"text": "<a href=\"https://github.com/yesid-dev/yesid.design\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://transitstats.ca/fr\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c).<a href=\"https://login.yesid.dev\">Fixture copy (fr, text, 2871ae7c).</a>Fixture copy (fr, text, 2871ae7c)."
 								}
 							},
 							{
@@ -15817,7 +15817,7 @@
 										],
 										[
 											"Qui l'utilise",
-											"Mes sites, comme <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transitstats.ca\">transitstats.ca</a> et <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+											"Mes sites, comme <a href=\"https://yesid.dev\">yesid.dev</a>, <a href=\"https://transitstats.ca/fr\">transitstats.ca</a> et <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 										],
 										[
 											"Ce qu'il contient",
@@ -16043,7 +16043,7 @@
 												],
 												[
 													"Light and dark themes",
-													"Data: transitstats.ca's buses, yesid.dev's projects"
+													"Data: the buses on transitstats.ca, yesid.dev's projects"
 												],
 												[
 													"Motion rules, including reduced motion",
@@ -17817,7 +17817,7 @@
 												],
 												[
 													"Quelques sites qui l'utilisent",
-													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transitstats.ca\">transitstats.ca</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
+													"<a href=\"https://yesid.dev\">yesid.dev</a> · <a href=\"https://transitstats.ca/fr\">transitstats.ca</a> · <a href=\"https://login.yesid.dev\">login.yesid.dev</a>"
 												]
 											]
 										}
@@ -20564,7 +20564,7 @@
 				"second": {"en":"1 second","fr":"1 seconde","es":"1 segundo"},
 				"minutes": {"en":"{n} minutes","fr":"{n} minutes","es":"{n} minutos"},
 				"minute": {"en":"1 minute","fr":"1 minute","es":"1 minuto"},
-				"shotAlt": {"en":"transitstats.ca's live map of Montréal","fr":"La carte en direct de transitstats.ca pour Montréal","es":"El mapa en vivo de transitstats.ca para Montreal"},
+				"shotAlt": {"en":"The live map of Montréal on transitstats.ca","fr":"La carte en direct de transitstats.ca pour Montréal","es":"El mapa en vivo de transitstats.ca para Montreal"},
 				"networksAll": {"en":"{n} networks","fr":"{n} réseaux","es":"{n} redes"},
 				"networksPartial": {"en":"{live} of {total} networks","fr":"{live} sur {total} réseaux","es":"{live} de {total} redes"}
 			},
