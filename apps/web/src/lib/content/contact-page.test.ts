@@ -34,7 +34,7 @@ describe('contactContent', () => {
 		it('has the published field-recovery guidance in every locale', () => {
 			expect(contactContent.validation.errorSummary).toEqual({
 				en: 'Check the indicated fields.',
-				fr: 'Vérifie les champs indiqués.',
+				fr: 'Vérifiez les champs indiqués.',
 				es: 'Hay campos que corregir.',
 			});
 		});

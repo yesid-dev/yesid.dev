@@ -196,7 +196,7 @@ const ROUTES = {
 		title: { en: 'Let’s talk', fr: 'Parlons', es: 'Hablemos' } satisfies L,
 		subtitle: {
 			en: 'Tell me what’s stuck. I usually reply within one business day.',
-			fr: 'Dis-moi ce qui accroche. Je réponds habituellement en un jour ouvrable.',
+			fr: 'Dites-moi ce qui accroche. Je réponds habituellement en un jour ouvrable.',
 			es: 'Cuéntame qué está atascado. Normalmente respondo en un día hábil.',
 		} satisfies L,
 	},
