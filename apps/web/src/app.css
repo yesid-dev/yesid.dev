@@ -16,6 +16,9 @@
   }
 }
 
+/* Every text inherits this, so a paragraph does not end on a single word. */
+body { text-wrap: pretty; }
+
 /* App-owned page geometry. */
 :root {
   --chrome-offset: var(--nav-clearance);
