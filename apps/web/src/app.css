@@ -16,8 +16,10 @@
   }
 }
 
-/* Every text inherits this, so a paragraph does not end on a single word. */
+/* Every text inherits this, so a paragraph does not end on a single word.
+   A text box keeps its lines still while someone types. */
 body { text-wrap: pretty; }
+textarea { text-wrap: stable; }
 
 /* App-owned page geometry. */
 :root {

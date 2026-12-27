@@ -66,6 +66,7 @@ test.describe('Contact form validation and submission', () => {
 		// Malformed email rejects submission and focuses error summary.
 		await form.getByLabel(fieldRegex('name')).fill('Test User');
 		await form.getByLabel(fieldRegex('message')).fill('Test message');
+		await expect(form.getByLabel(fieldRegex('message')), 'lines stay still while typing').toHaveCSS('text-wrap', 'stable');
 		const email = form.getByLabel(fieldRegex('email'));
 		await email.fill('not-an-email');
 		await form.getByTestId('contact-submit').click();
