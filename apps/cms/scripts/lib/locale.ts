@@ -55,17 +55,15 @@ export function withoutLocales<T extends { languages_code: string }>(
 	return (rows ?? []).filter((row) => !hidden.has(row.languages_code));
 }
 
-/** LocalizedString or undefined, for optional fields. */
+/** LocalizedString or undefined, for optional fields. English is the fallback, so without it the field is absent. */
 export function toLocalizedStringOrUndef<T extends { languages_code: string }>(
 	translations: ReadonlyArray<T> | null | undefined,
 	field: string,
 ): LocalizedString | undefined {
 	const rows = translations ?? [];
-	const hasAny = rows.some((t) => {
-		const v = (t as Record<string, unknown>)[field];
-		return typeof v === 'string' && v.length > 0;
-	});
-	return hasAny ? toLocalizedString(rows, field) : undefined;
+	const english = rows.find((t) => t.languages_code === 'en') as Record<string, unknown> | undefined;
+	const value = english?.[field];
+	return typeof value === 'string' && value.trim() ? toLocalizedString(rows, field) : undefined;
 }
 
 /** LocalizedString or null, for fields whose null carries semantic meaning. */

@@ -1,0 +1,49 @@
+{
+  "collection": "services_prices_translations",
+  "field": "details",
+  "type": "text",
+  "meta": {
+    "collection": "services_prices_translations",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "details",
+    "group": null,
+    "hidden": false,
+    "interface": "input-multiline",
+    "note": "One short point per line. At most 6 lines of about 8 words.",
+    "options": null,
+    "readonly": false,
+    "required": true,
+    "searchable": true,
+    "sort": 5,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "What the client gets"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "name": "details",
+    "table": "services_prices_translations",
+    "data_type": "text",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": false,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

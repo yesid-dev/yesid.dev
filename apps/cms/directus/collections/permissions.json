@@ -9135,5 +9135,139 @@
     ],
     "policy": "_sync_human_editor_policy",
     "_syncId": "he-services-impact-proof-update"
+  },
+  {
+    "collection": "services_prices",
+    "action": "create",
+    "permissions": {},
+    "validation": {
+      "_and": [
+        {
+          "visible": {
+            "_neq": true
+          }
+        }
+      ]
+    },
+    "presets": {
+      "visible": false
+    },
+    "fields": ["*"],
+    "policy": "_sync_ai_editor_policy",
+    "_syncId": "_sync_perm_services_prices_ai_create"
+  },
+  {
+    "collection": "services_prices",
+    "action": "read",
+    "permissions": {},
+    "validation": null,
+    "presets": null,
+    "fields": ["*"],
+    "policy": "_sync_ai_editor_policy",
+    "_syncId": "_sync_perm_services_prices_ai_read"
+  },
+  {
+    "collection": "services_prices",
+    "action": "update",
+    "permissions": {
+      "_and": [
+        {
+          "visible": {
+            "_neq": true
+          }
+        }
+      ]
+    },
+    "validation": {
+      "_and": [
+        {
+          "visible": {
+            "_neq": true
+          }
+        }
+      ]
+    },
+    "presets": null,
+    "fields": ["*"],
+    "policy": "_sync_ai_editor_policy",
+    "_syncId": "_sync_perm_services_prices_ai_update"
+  },
+  {
+    "collection": "services_prices_translations",
+    "action": "create",
+    "permissions": {},
+    "validation": null,
+    "presets": null,
+    "fields": ["*"],
+    "policy": "_sync_ai_editor_policy",
+    "_syncId": "_sync_perm_services_prices_translations_ai_create"
+  },
+  {
+    "collection": "services_prices_translations",
+    "action": "read",
+    "permissions": {},
+    "validation": null,
+    "presets": null,
+    "fields": ["*"],
+    "policy": "_sync_ai_editor_policy",
+    "_syncId": "_sync_perm_services_prices_translations_ai_read"
+  },
+  {
+    "collection": "services_prices_translations",
+    "action": "update",
+    "permissions": {
+      "_and": [
+        {
+          "services_prices_id": {
+            "visible": {
+              "_neq": true
+            }
+          }
+        }
+      ]
+    },
+    "validation": null,
+    "presets": null,
+    "fields": ["*"],
+    "policy": "_sync_ai_editor_policy",
+    "_syncId": "_sync_perm_services_prices_translations_ai_update"
+  },
+  {
+    "collection": "services_prices",
+    "action": "read",
+    "permissions": {
+      "_and": [
+        {
+          "visible": {
+            "_eq": true
+          }
+        }
+      ]
+    },
+    "validation": null,
+    "presets": null,
+    "fields": ["*"],
+    "policy": "8a69d5ef-e94b-44ec-ac4d-736fb4d328f1",
+    "_syncId": "_sync_perm_services_prices_build_read"
+  },
+  {
+    "collection": "services_prices_translations",
+    "action": "read",
+    "permissions": {
+      "_and": [
+        {
+          "services_prices_id": {
+            "visible": {
+              "_eq": true
+            }
+          }
+        }
+      ]
+    },
+    "validation": null,
+    "presets": null,
+    "fields": ["*"],
+    "policy": "8a69d5ef-e94b-44ec-ac4d-736fb4d328f1",
+    "_syncId": "_sync_perm_services_prices_translations_build_read"
   }
 ]

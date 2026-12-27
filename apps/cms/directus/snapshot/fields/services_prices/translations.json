@@ -1,0 +1,38 @@
+{
+  "collection": "services_prices",
+  "field": "translations",
+  "type": "alias",
+  "meta": {
+    "collection": "services_prices",
+    "conditions": null,
+    "display": "translations",
+    "display_options": {
+      "template": "{{label}}",
+      "languageField": "name",
+      "defaultLanguage": "en",
+      "userLanguage": false
+    },
+    "field": "translations",
+    "group": null,
+    "hidden": false,
+    "interface": "translations",
+    "note": "Pick a language at the top. English is required; empty French or Spanish falls back to English.",
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 99,
+    "special": [
+      "translations"
+    ],
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Text (EN / FR / ES)"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  }
+}

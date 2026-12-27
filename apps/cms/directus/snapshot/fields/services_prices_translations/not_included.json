@@ -1,0 +1,49 @@
+{
+  "collection": "services_prices_translations",
+  "field": "not_included",
+  "type": "text",
+  "meta": {
+    "collection": "services_prices_translations",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "not_included",
+    "group": null,
+    "hidden": false,
+    "interface": "input-multiline",
+    "note": "Shown after the words Not included. Say what costs extra. Leave empty to hide the line.",
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 6,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Not included"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "name": "not_included",
+    "table": "services_prices_translations",
+    "data_type": "text",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

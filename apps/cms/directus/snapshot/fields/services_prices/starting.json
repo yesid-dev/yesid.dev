@@ -1,0 +1,51 @@
+{
+  "collection": "services_prices",
+  "field": "starting",
+  "type": "boolean",
+  "meta": {
+    "collection": "services_prices",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "starting",
+    "group": null,
+    "hidden": false,
+    "interface": "boolean",
+    "note": "On writes From before the amount, for work that needs a quote.",
+    "options": {
+      "label": "Starting price"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 7,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Starting price"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "starting",
+    "table": "services_prices",
+    "data_type": "boolean",
+    "default_value": false,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": false,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

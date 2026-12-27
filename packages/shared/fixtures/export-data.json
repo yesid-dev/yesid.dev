@@ -20706,7 +20706,8 @@
 					"serviceNavAria": {"en":"Service navigation","fr":"Navigation des services","es":"Navegación de servicios"},
 					"stackHeading": {"en":"Stack","fr":"Stack","es":"Stack"},
 					"otherServicesAria": {"en":"Other services","fr":"Autres services","es":"Otros servicios"}
-				}
+				},
+				"prices": {}
 			},
 			"navChrome": {
 				"directions": {

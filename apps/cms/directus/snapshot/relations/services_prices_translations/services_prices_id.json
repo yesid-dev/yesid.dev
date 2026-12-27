@@ -1,0 +1,25 @@
+{
+  "collection": "services_prices_translations",
+  "field": "services_prices_id",
+  "related_collection": "services_prices",
+  "meta": {
+    "junction_field": "languages_code",
+    "many_collection": "services_prices_translations",
+    "many_field": "services_prices_id",
+    "one_allowed_collections": null,
+    "one_collection": "services_prices",
+    "one_collection_field": null,
+    "one_deselect_action": "nullify",
+    "one_field": "translations",
+    "sort_field": null
+  },
+  "schema": {
+    "table": "services_prices_translations",
+    "column": "services_prices_id",
+    "foreign_key_table": "services_prices",
+    "foreign_key_column": "id",
+    "constraint_name": "services_prices_translations_services_prices_id_foreign",
+    "on_update": "NO ACTION",
+    "on_delete": "CASCADE"
+  }
+}

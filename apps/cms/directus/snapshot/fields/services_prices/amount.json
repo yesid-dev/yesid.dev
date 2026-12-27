@@ -1,0 +1,62 @@
+{
+  "collection": "services_prices",
+  "field": "amount",
+  "type": "integer",
+  "meta": {
+    "collection": "services_prices",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "amount",
+    "group": null,
+    "hidden": false,
+    "interface": "input",
+    "note": "Whole Canadian dollars, before tax, digits only: 1500. The site adds the $ and the spacing of each language.",
+    "options": null,
+    "readonly": false,
+    "required": true,
+    "searchable": true,
+    "sort": 5,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Amount"
+      }
+    ],
+    "validation": {
+      "_and": [
+        {
+          "amount": {
+            "_gte": 1
+          }
+        },
+        {
+          "amount": {
+            "_lte": 100000
+          }
+        }
+      ]
+    },
+    "validation_message": "Enter whole dollars between 1 and 100000.",
+    "width": "half"
+  },
+  "schema": {
+    "name": "amount",
+    "table": "services_prices",
+    "data_type": "integer",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": 32,
+    "numeric_scale": 0,
+    "is_nullable": false,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

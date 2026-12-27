@@ -1,0 +1,30 @@
+{
+  "collection": "services_prices",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "autosave_revision_interval": null,
+    "collapse": "open",
+    "collection": "services_prices",
+    "color": null,
+    "display_template": "{{translations}} · ${{amount}}",
+    "group": null,
+    "hidden": true,
+    "icon": "sell",
+    "item_duplication_fields": null,
+    "note": "Prices per service, shown in the Prices card of the service page. O2M from services.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": null,
+    "sort_field": "sort",
+    "status": "active",
+    "translations": null,
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "services_prices"
+  }
+}

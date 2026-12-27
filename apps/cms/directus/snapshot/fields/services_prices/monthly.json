@@ -1,0 +1,51 @@
+{
+  "collection": "services_prices",
+  "field": "monthly",
+  "type": "boolean",
+  "meta": {
+    "collection": "services_prices",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "monthly",
+    "group": null,
+    "hidden": false,
+    "interface": "boolean",
+    "note": "On writes a month after the amount.",
+    "options": {
+      "label": "Paid every month"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 8,
+    "special": null,
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Paid every month"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "monthly",
+    "table": "services_prices",
+    "data_type": "boolean",
+    "default_value": false,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": false,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

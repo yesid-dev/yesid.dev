@@ -19,6 +19,9 @@ describe('ordered extra-locale transforms', () => {
 
 		expect(JSON.stringify(toLocalizedString(rows, 'label'))).toBe('{"en":"Hello","es":"Hola"}');
 		expect(toLocalizedStringOrUndef(rows, 'missing')).toBeUndefined();
+		expect(
+			toLocalizedStringOrUndef([{ languages_code: 'en', title: ' ' }, { languages_code: 'fr', title: 'Titre' }], 'title'),
+		).toBeUndefined();
 		expect(toLocalizedStringNullable(rows, 'missing')).toBeNull();
 	});
 
