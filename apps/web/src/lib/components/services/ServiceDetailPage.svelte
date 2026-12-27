@@ -22,6 +22,7 @@
 	import ServiceSvgPanel from './ServiceSvgPanel.svelte';
 	import HeroDotAnnotation from '#lib/components/shared/HeroDotAnnotation.svelte';
 	import { getLettering } from '#lib/components/shared/annotation-lettering.ts';
+	import ServicePricesCard from './ServicePricesCard.svelte';
 	import ServiceStackPanel from './ServiceStackPanel.svelte';
 	import {
 		CollapsibleSection,
@@ -100,6 +101,7 @@
 	let deliverablesHeading = $derived(
 		resolveLocale(siteLabels.servicesChrome.detail.deliverablesHeading, locale),
 	);
+	let prices = $derived(service.prices ?? []);
 	let relatedProjectsHeading = $derived(
 		resolveLocale(siteLabels.servicesChrome.detail.relatedProjectsHeading, locale),
 	);
@@ -156,7 +158,8 @@
 
 	const reading = createReadingSurface({ pill: false });
 	const hasImpact = $derived(Boolean(metricValue) || tocEntries.length > 0);
-	const hasSidePanel = $derived(hasStack || relatedProjects.length > 0);
+	const hasWork = $derived(hasStack || relatedProjects.length > 0);
+	const hasSidePanel = $derived(prices.length > 0 || hasWork);
 </script>
 
 {#snippet approachIcon()}
@@ -213,6 +216,7 @@
 	<div class="projects-panel reading-support">
 		<ServiceStackPanel
 			variant="desktop"
+			{prices}
 			stack={service.stack ?? []}
 			{relatedProjects}
 			{locale}
@@ -225,7 +229,7 @@
 {/snippet}
 
 {#snippet after()}
-	{#if hasSidePanel}
+	{#if hasWork}
 		<div class="projects-mobile reading-support">
 			<ServiceStackPanel
 				variant="mobile"
@@ -361,6 +365,13 @@
 								{/snippet}
 								{@render sectionBody(fitSection.content)}
 							</CollapsibleSection>
+						</div>
+					{/if}
+
+					<!-- Phones and tablets: the prices follow "Is this you?"; on desktop they sit beside it. -->
+					{#if prices.length > 0}
+						<div class="prices-inline reading-support">
+							<ServicePricesCard {prices} {locale} />
 						</div>
 					{/if}
 
@@ -613,7 +624,8 @@
 	}
 
 	@media (--desktop-min) {
-		.metric-inline {
+		.metric-inline,
+		.prices-inline {
 			display: none;
 		}
 

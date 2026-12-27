@@ -236,14 +236,14 @@ describe('AboutPage', () => {
 		expect(interactive).toEqual(['about-cta']);
 	});
 
-	it('speaks to French visitors as "vous" in the introduction', () => {
+	it('speaks to French visitors as "tu" in the introduction', () => {
 		render(AboutPage, {
 			props: { aboutPage: aboutPageContent },
 			context: new Map([[Symbol.for('@yesid/ui/locale'), () => 'fr']]),
 		});
 		const intro = screen.getByTestId('about-identity');
-		expect(intro).toHaveTextContent('explorez à votre guise');
-		expect(intro).not.toHaveTextContent('explore à ta guise');
+		expect(intro).toHaveTextContent('explore à ta guise');
+		expect(intro).not.toHaveTextContent('explorez à votre guise');
 	});
 
 	for (const testimonials of [[], fixture.testimonials.slice(0, 1)])

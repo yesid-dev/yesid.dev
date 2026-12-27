@@ -1,9 +1,11 @@
 // Generate crawler text from the same build-time content as pages; this module stays server-only.
 import { catalog, type ContentCatalog } from '#lib/catalog/index.ts';
+import { siteLabels } from '#lib/content/site-labels.ts';
 import { SITE_HOST, canonicalFor } from '#lib/seo/site.ts';
-import { resolveLocale } from '#lib/utils/locale.ts';
+import { resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
+import { priceParts, pricePoints } from '#lib/utils/price.ts';
 import { orderServices } from '#lib/utils/station.ts';
-import type { BlogPost, ImpactMetric, Locale, LocalizedString } from '#lib/types.ts';
+import type { BlogPost, ImpactMetric, Locale, LocalizedString, ServicePrice } from '#lib/types.ts';
 
 const en = (value: LocalizedString): string => resolveLocale(value, 'en');
 const es = (value: LocalizedString): string => resolveLocale(value, 'es');
@@ -17,6 +19,14 @@ const availableBlogPosts = (content: ContentCatalog) => content.blog.all();
 const absolute = (path: string): string => path.startsWith('http') ? path : `${SITE_HOST}${path}`;
 const blogUrl = (post: BlogPost): string => post.external ? absolute(post.url ?? '') : canonicalFor(`/blog/${post.slug}`, post.lang);
 const progress = (status: string) => status === 'wip' ? ' (in progress)' : '';
+
+function priceText(price: ServicePrice, locale: Locale): string {
+	const labels = resolveLabels(siteLabels.servicesChrome.prices, locale);
+	const { before, figure, after } = priceParts(price, locale, labels);
+	const points = pricePoints(resolveLocale(price.details, locale)).join(', ');
+	const left = price.notIncluded ? ` ${labels.notIncludedLabel} ${resolveLocale(price.notIncluded, locale)}` : '';
+	return `${resolveLocale(price.label, locale)}: ${before}${figure}${after}. ${points}.${left}`;
+}
 
 function metricText(metric: ImpactMetric, locale: Locale): string {
 	return `${resolveLocale(metric.value, locale)} (${resolveLocale(metric.label, locale)})${metric.before ? `, before: ${metric.before}` : ''}`;
@@ -81,6 +91,9 @@ export function llmsFullTxt(content: ContentCatalog = catalog): string {
 		if (service.benefitHeadline) lines.push('', `Benefit: ${value(service.benefitHeadline)}`);
 		if (service.impactMetric) lines.push(`Impact: ${metricText(service.impactMetric, locale)}`);
 		if (service.deliverables?.length) lines.push('', 'Deliverables:', ...service.deliverables.map((item) => `- ${value(item)}`));
+		if (service.prices?.length) {
+			lines.push('', 'Prices in Canadian dollars, before tax:', ...service.prices.map((price) => `- ${priceText(price, locale)}`));
+		}
 		if (service.stack?.length) lines.push('', `Stack: ${service.stack.join(', ')}`);
 		return lines.join('\n');
 	});

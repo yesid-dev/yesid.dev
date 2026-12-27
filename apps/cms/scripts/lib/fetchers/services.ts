@@ -1,5 +1,5 @@
 /**
- * services fetcher: reads `services` with translations, deliverables, sections,
+ * services fetcher: reads `services` with translations, deliverables, sections, prices,
  * tech stack, and expanded `projects` junction links in a single request.
  */
 
@@ -14,7 +14,7 @@ import {
 	withoutLocales,
 } from '../locale';
 import { ServiceSchema } from '@repo/shared/schemas';
-import type { Service, ServiceSection } from '@repo/shared';
+import type { Service, ServicePrice, ServiceSection } from '@repo/shared';
 import type { FetcherContext } from './types';
 import { stackFromTechM2M, type DirectusTechStackJunctionRow } from './projects';
 
@@ -54,6 +54,24 @@ interface DirectusServiceSectionRow {
 	translations?: DirectusServiceSectionTranslation[];
 }
 
+interface DirectusServicePriceTranslation {
+	languages_code: string;
+	label?: string | null;
+	details?: string | null;
+	not_included?: string | null;
+}
+
+interface DirectusServicePrice {
+	id: number;
+	sort: number | null;
+	visible: boolean;
+	amount: number;
+	extra: boolean;
+	starting: boolean;
+	monthly: boolean;
+	translations?: DirectusServicePriceTranslation[];
+}
+
 interface DirectusServiceProjectJunctionRow {
 	project_id?: string | { id?: string | null } | null;
 }
@@ -69,6 +87,7 @@ export interface DirectusService {
 	translations?: DirectusServiceTranslation[];
 	deliverables?: DirectusServiceDeliverable[];
 	sections?: DirectusServiceSectionRow[];
+	prices?: DirectusServicePrice[];
 	/** Normalized tech stack: M2M to tech_stack, ordered by junction `sort`. */
 	tech_stack?: DirectusTechStackJunctionRow[];
 	/** Expanded O2M alias over projects_services (`service_id` -> `projects`). */
@@ -132,6 +151,24 @@ export function toService(row: DirectusService): Service {
 	);
 	if (sections.length > 0) service.sections = sections;
 
+	// A price that is not on the site stays out of the export, so it never reaches the built pages.
+	const prices = mapLocalizedRepeater(
+		(row.prices ?? []).filter((price) => price.visible),
+		(price): ServicePrice => ({
+			key: String(price.id),
+			amount: price.amount,
+			extra: price.extra,
+			starting: price.starting,
+			monthly: price.monthly,
+			...toLocalizedFields(withoutLocales(price.translations, hidden), [
+				'label',
+				'details',
+				['notIncluded', 'not_included', 'optional'],
+			]),
+		}),
+	);
+	if (prices.length > 0) service.prices = prices;
+
 	return service;
 }
 
@@ -144,6 +181,7 @@ export async function fetchServices({ client }: FetcherContext): Promise<readonl
 				{ translations: ['*'] } as unknown as string,
 				{ deliverables: ['id', 'sort', { translations: ['*'] }] } as unknown as string,
 				{ sections: ['id', 'sort', { translations: ['*'] }] } as unknown as string,
+				{ prices: ['*', { translations: ['*'] }] } as unknown as string,
 				{ tech_stack: ['sort', { tech_stack_id: ['id', 'name'] }] } as unknown as string,
 				{ projects: ['project_id'] } as unknown as string,
 			],

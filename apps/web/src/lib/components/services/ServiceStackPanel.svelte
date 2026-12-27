@@ -1,19 +1,21 @@
 <!--
-  Related-projects + stack fragment shared by the service detail desktop rail
-  and mobile block.
+  Related-projects + stack fragment shared by the service detail desktop rail and mobile block.
+  The rail also opens with the prices; below desktop the page places that card itself.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Locale, ProjectSummary } from '#lib/types.ts';
+	import type { Locale, ProjectSummary, ServicePrice } from '#lib/types.ts';
 	import { resolveLocale } from '#lib/utils/locale.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
 	import { boop, pressBounce } from '@yesid/motion/actions';
 	import { CollapsibleSection, SectionIcon } from '@yesid/ui/brand';
-	import { Separator } from '@yesid/ui/separator';
 	import TechStackSlabs from '#lib/components/shared/TechStackSlabs.svelte';
+	import RailCardLink from './RailCardLink.svelte';
+	import ServicePricesCard from './ServicePricesCard.svelte';
 
 	let {
 		variant,
+		prices = [],
 		stack,
 		relatedProjects,
 		locale,
@@ -23,6 +25,7 @@
 		seeAllProjectsLabel,
 	}: {
 		variant: 'desktop' | 'mobile';
+		prices?: readonly ServicePrice[];
 		stack: readonly string[];
 		relatedProjects: readonly ProjectSummary[];
 		locale: Locale;
@@ -36,6 +39,10 @@
 	const stackAnchor = mountVariant === 'mobile' ? 'svc-stack' : undefined;
 	const relatedAnchor = mountVariant === 'mobile' ? 'svc-related' : undefined;
 </script>
+
+{#if prices.length}
+	<ServicePricesCard {prices} {locale} />
+{/if}
 
 {#if relatedProjects.length}
 	<CollapsibleSection
@@ -59,14 +66,7 @@
 				</a>
 			{/each}
 		</nav>
-		<a href={localizeHref('/projects', locale)} class="projects-all tap-feedback">
-			<Separator
-				variant="hand-drawn"
-				class="absolute inset-x-0 -top-[4px]"
-				data-testid="content-divider"
-			/>
-			{seeAllProjectsLabel}
-		</a>
+		<RailCardLink href={localizeHref('/projects', locale)} label={seeAllProjectsLabel} />
 	</CollapsibleSection>
 {/if}
 
@@ -111,22 +111,5 @@
 
 	.project-name {
 		transition: color var(--duration-fast);
-	}
-
-	.projects-all {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		min-block-size: var(--size-tap-min);
-		font-family: var(--font-mono);
-		font-size: var(--text-caption);
-		color: var(--primary);
-		text-decoration: none;
-		margin-top: 0.5rem;
-		padding-top: 0.75rem;
-		transition: opacity var(--duration-fast);
-	}
-	.projects-all:hover {
-		text-decoration: underline;
 	}
 </style>
