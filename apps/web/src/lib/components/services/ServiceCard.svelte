@@ -58,7 +58,8 @@
 		service.impactMetric ? resolveLocale(service.impactMetric.label, locale) : null,
 	);
 
-	const priceLabels = $derived(resolveLabels(sitePageLabels.servicesChrome.prices, locale));
+	const { fromPrice, monthlyPrice } = sitePageLabels.servicesChrome.prices;
+	const priceLabels = $derived(resolveLabels({ fromPrice, monthlyPrice }, locale));
 	const PRICES_ON_CARD = 3;
 	let cardPrices = $derived(
 		showPrices ? (service.prices ?? []).filter((price) => !price.extra).slice(0, PRICES_ON_CARD) : [],

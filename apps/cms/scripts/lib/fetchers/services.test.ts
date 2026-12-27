@@ -51,7 +51,7 @@ describe('service prices', () => {
 					...PRICE,
 					id: 7,
 					translations: [
-						{ languages_code: 'en', label: 'Website', details: 'Three languages\nNo monthly fee', not_included: 'an online store.' },
+						{ languages_code: 'en', label: 'Website', details: 'Three languages\nNo monthly fee', not_included: 'an online store.', paid_to_others: 'a web address.' },
 						{ languages_code: 'fr', label: 'Site web', details: 'Trois langues', not_included: null },
 					],
 				},
@@ -67,6 +67,7 @@ describe('service prices', () => {
 				label: { en: 'Website', fr: 'Site web' },
 				details: { en: 'Three languages\nNo monthly fee', fr: 'Trois langues' },
 				notIncluded: { en: 'an online store.' },
+				paidToOthers: { en: 'a web address.' },
 			},
 			{
 				key: '8',

@@ -59,6 +59,7 @@ interface DirectusServicePriceTranslation {
 	label?: string | null;
 	details?: string | null;
 	not_included?: string | null;
+	paid_to_others?: string | null;
 }
 
 interface DirectusServicePrice {
@@ -164,6 +165,7 @@ export function toService(row: DirectusService): Service {
 				'label',
 				'details',
 				['notIncluded', 'not_included', 'optional'],
+				['paidToOthers', 'paid_to_others', 'optional'],
 			]),
 		}),
 	);

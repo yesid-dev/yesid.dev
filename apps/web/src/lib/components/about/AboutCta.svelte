@@ -39,6 +39,7 @@
 							<span class="contact-label">{line.label}</span>
 							<a
 								href={line.href}
+								class="text-link terminal-link"
 								target={line.external ? '_blank' : undefined}
 								rel={line.external ? 'noopener noreferrer' : undefined}
 								data-testid="about-contact-link"
@@ -74,12 +75,13 @@
 		color: var(--terminal-ink-muted);
 	}
 
-	/* Each link occupies its own row space; keep the anchor classless for kit text-link styles. */
-	.contact-lines :global(a) {
+	/* Each link occupies its own row space; its outline sits just outside the words. */
+	.contact-lines a {
 		display: inline-block;
 		box-sizing: border-box;
 		min-height: 44px;
-		padding-block: 10px;
+		margin-inline: -0.25rem;
+		padding: 9px calc(0.25rem - 1px);
 		overflow-wrap: normal;
 		word-break: normal;
 	}

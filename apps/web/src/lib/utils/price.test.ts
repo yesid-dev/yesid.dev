@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceParts, pricePoints } from './price.ts';
+import { linkParts, priceParts, pricePoints } from './price.ts';
 
 const labels = { fromPrice: 'From {price}', monthlyPrice: '{price} a month' };
 const website = { amount: 1500, starting: false, monthly: false };
@@ -7,6 +7,20 @@ const website = { amount: 1500, starting: false, monthly: false };
 describe('pricePoints', () => {
 	it('reads one point a line and skips the empty ones', () => {
 		expect(pricePoints('Three languages\r\n\n No monthly fee \n')).toEqual(['Three languages', 'No monthly fee']);
+	});
+});
+
+describe('linkParts', () => {
+	it('turns a written link into a link and leaves the words around it', () => {
+		expect(linkParts('Pay [Shopify](https://www.shopify.com/ca/pricing), $49 a month.')).toEqual([
+			{ text: 'Pay ' },
+			{ text: 'Shopify', href: 'https://www.shopify.com/ca/pricing' },
+			{ text: ', $49 a month.' },
+		]);
+	});
+
+	it('links only to https addresses', () => {
+		for (const text of ['[here](javascript:alert(1))', '[here](https:not a link)']) expect(linkParts(text)).toEqual([{ text }]);
 	});
 });
 

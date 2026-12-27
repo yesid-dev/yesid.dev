@@ -7253,13 +7253,25 @@
 				"prices": [
 					{
 						"key": "website",
-						"amount": 1500,
+						"amount": 1000,
 						"extra": false,
 						"starting": false,
 						"monthly": false,
 						"label": {"en":"Website","fr":"Site web","es":"Sitio web"},
-						"details": {"en":"The pages we agree on first\nEnglish, French, Spanish\nI polish or write your text\nYou can edit text and photos\n3 big changes after launch\nNo monthly fee","fr":"Les pages qu'on choisit d'abord\nFrançais, anglais, espagnol\nJ'améliore ou j'écris vos textes\nVous pouvez modifier vos textes et photos\n3 grands changements après le lancement\nSans frais mensuels","es":"Las páginas que acordemos primero\nEspañol, inglés y francés\nMejoro o escribo tus textos\nPuedes cambiar textos y fotos\n3 cambios grandes después del lanzamiento\nSin pago mensual"},
-						"notIncluded": {"en":"an online store (separate price) and business email. Your web address costs $15 to $25 a year.","fr":"boutique en ligne (prix à part) et courriel d'entreprise. Votre adresse web coûte de 15 à 25 $ par année.","es":"tienda en línea (precio aparte) ni correo del negocio. Tu dirección web cuesta de $15 a $25 al año."}
+						"details": {"en":"The pages we agree on first\nEnglish, French, Spanish\nI polish or write your text\nYou can edit text and photos\nNo monthly fee\nMy mistakes fixed free for 3 months","fr":"Les pages qu'on choisit d'abord\nFrançais, anglais, espagnol\nJ'améliore ou j'écris vos textes\nVous pouvez modifier vos textes et photos\nSans frais mensuels\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Las páginas que acordemos primero\nEspañol, inglés y francés\nMejoro o escribo tus textos\nPuedes cambiar textos y fotos\nSin pago mensual\nCorrijo mis errores gratis por 3 meses"},
+						"notIncluded": {"en":"an online store. It has its own price.","fr":"une boutique en ligne. Elle a son propre prix.","es":"una tienda en línea. Tiene su propio precio."},
+						"paidToOthers": {"en":"your web address, about $15 a year at [Cloudflare](https://www.cloudflare.com/domains/). Business email, if you want it.","fr":"votre adresse web, environ 15 $ par année chez [Cloudflare](https://www.cloudflare.com/domains/). Un courriel d'entreprise, si vous en voulez un.","es":"tu dirección web, unos $15 al año en [Cloudflare](https://www.cloudflare.com/domains/). Correo de empresa, si lo quieres."}
+					},
+					{
+						"key": "store",
+						"amount": 1500,
+						"extra": false,
+						"starting": false,
+						"monthly": false,
+						"label": {"en":"Online store","fr":"Boutique en ligne","es":"Tienda en línea"},
+						"details": {"en":"A website and store on Shopify, in your name\nUp to 25 products, with your photos and text\nEnglish and French, plus Spanish if you want it\nTaxes and shipping set up with you\nOne online session to learn it\nMy mistakes fixed free for 3 months","fr":"Un site et une boutique sur Shopify, à votre nom\nJusqu'à 25 produits, avec vos photos et vos textes\nFrançais et anglais, plus l'espagnol si vous le voulez\nTaxes et livraison réglées avec vous\nUne séance en ligne pour apprendre à vous en servir\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Un sitio y una tienda en Shopify, a tu nombre\nHasta 25 productos, con tus fotos y textos\nInglés y francés, más español si lo quieres\nImpuestos y envíos configurados contigo\nUna sesión en línea para aprender a usarla\nCorrijo mis errores gratis por 3 meses"},
+						"notIncluded": {"en":"more than 25 products, or moving a store you already have. I give you a price first.","fr":"plus de 25 produits, ou le transfert d'une boutique que vous avez déjà. Je vous fais d'abord un prix.","es":"más de 25 productos, o pasar a Shopify una tienda que ya tienes. Primero te doy un precio."},
+						"paidToOthers": {"en":"[Shopify](https://www.shopify.com/ca/pricing), about $49 a month plus card fees. Your web address, about $15 a year at [Cloudflare](https://www.cloudflare.com/domains/). Paid apps, if you want any.","fr":"[Shopify](https://www.shopify.com/ca-fr/tarifs), environ 49 $ par mois plus les frais de carte. Votre adresse web, environ 15 $ par année chez [Cloudflare](https://www.cloudflare.com/domains/). Des applications payantes, si vous en voulez.","es":"[Shopify](https://www.shopify.com/ca/pricing), unos $49 al mes más comisiones de tarjeta. Tu dirección web, unos $15 al año en [Cloudflare](https://www.cloudflare.com/domains/). Apps de pago, si quieres alguna."}
 					},
 					{
 						"key": "problem",
@@ -7279,7 +7291,7 @@
 						"monthly": true,
 						"label": {"en":"Small changes","fr":"Petits changements","es":"Cambios pequeños"},
 						"details": {"en":"I do them, on a website I built\nUp to 5 a month: text, photos, opening times\nUnused ones do not carry over\nCancel with 30 days' notice","fr":"Je m'en occupe, sur un site que j'ai bâti\nJusqu'à 5 par mois : textes, photos, horaire\nAucun report au mois suivant\nPréavis de 30 jours pour annuler","es":"Yo los hago, en un sitio que hice yo\nHasta 5 al mes: textos, fotos, horarios\nNo se acumulan al mes siguiente\nCancelas con 30 días de aviso"},
-						"notIncluded": {"en":"changes to the design or the code, like a new section.","fr":"changements au design ou au code, comme une nouvelle section.","es":"cambios de diseño o de código, como una sección nueva."}
+						"notIncluded": {"en":"online stores, and changes to the design or the code, like a new section.","fr":"boutiques en ligne, et changements au design ou au code, comme une nouvelle section.","es":"tiendas en línea, ni cambios de diseño o de código, como una sección nueva."}
 					},
 					{
 						"key": "wishes",
@@ -7287,8 +7299,9 @@
 						"extra": true,
 						"starting": false,
 						"monthly": false,
-						"label": {"en":"3 more big changes","fr":"3 autres grands changements","es":"3 cambios grandes más"},
-						"details": {"en":"When your first 3 are used\nEach one like a new section\nNo end date while I run this business","fr":"Quand vos 3 premiers sont utilisés\nChacun comme une nouvelle section\nSans date limite tant que je suis en affaires","es":"Cuando uses los 3 primeros\nCada uno como una sección nueva\nSin fecha límite mientras tenga este negocio"}
+						"label": {"en":"3 big changes","fr":"3 grands changements","es":"3 cambios grandes"},
+						"details": {"en":"For a website I built\nEach one like a new section\nNo end date while I run this business","fr":"Pour un site que j'ai bâti\nChacun comme une nouvelle section\nSans date limite tant que je suis en affaires","es":"Para un sitio que hice yo\nCada uno como una sección nueva\nSin fecha límite mientras tenga este negocio"},
+						"notIncluded": {"en":"online stores.","fr":"boutiques en ligne.","es":"tiendas en línea."}
 					}
 				]
 			},
@@ -7411,7 +7424,8 @@
 						"monthly": false,
 						"label": {"en":"One dashboard","fr":"Un tableau de bord","es":"Un tablero de datos"},
 						"details": {"en":"Your 10 key numbers on 3 pages\nUp to 3 files or tools, in clean columns\nEveryone sees the same view\nOne online session for your team\nMy mistakes fixed free for 3 months","fr":"Vos 10 chiffres clés sur 3 pages\nJusqu'à 3 fichiers ou outils, en colonnes propres\nTout le monde voit la même chose\nUne séance en ligne pour votre équipe\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Tus 10 números clave en 3 páginas\nHasta 3 archivos o herramientas, en columnas limpias\nTodos ven lo mismo\nUna sesión en línea para tu equipo\nCorrijo mis errores gratis por 3 meses"},
-						"notIncluded": {"en":"Power BI (one licence per person, or we use a free tool). If your columns change, that is a new job.","fr":"Power BI (une licence par personne, ou un outil gratuit). Si vos colonnes changent, c'est un nouveau projet.","es":"Power BI (una licencia por persona, o usamos algo gratis). Si cambian tus columnas, es un trabajo nuevo."}
+						"notIncluded": {"en":"fixes when your columns change. That is a new job.","fr":"les réparations quand vos colonnes changent. C'est un nouveau projet.","es":"arreglos cuando cambian tus columnas. Es un proyecto nuevo."},
+						"paidToOthers": {"en":"Power BI, about $19 a month per person, paid yearly, if we use it. Or we use a free tool.","fr":"Power BI, environ 19 $ par mois par personne, payé à l'année, si on s'en sert. Sinon, un outil gratuit.","es":"Power BI, unos $19 al mes por persona, con pago anual, si lo usamos. Si no, una herramienta gratis."}
 					},
 					{
 						"key": "check-up",
@@ -20812,7 +20826,8 @@
 					"monthlyPrice": {"en":"{price} a month","fr":"{price} par mois","es":"{price} al mes"},
 					"note": {"en":"Canadian dollars, plus tax. You get the price in writing first.","fr":"Dollars canadiens, plus taxes. Vous recevez d'abord le prix par écrit.","es":"Dólares canadienses, más impuestos. Primero recibes el precio por escrito."},
 					"intro": {"en":"I design, check and answer for everything I deliver. AI saves me work, so it saves you money. My prices count that.","fr":"Je conçois, je vérifie et je réponds de tout ce que je livre. L'IA m'épargne du travail, alors vous économisez. Mes prix en tiennent compte.","es":"Yo diseño, reviso y respondo por todo lo que entrego. La IA me ahorra trabajo, así que a ti te ahorra dinero. Mis precios lo tienen en cuenta."},
-					"contactLink": {"en":"Need more? Tell me about it →","fr":"Besoin de plus? Parlez-m'en →","es":"¿Necesitas más? Cuéntame →"}
+					"contactLink": {"en":"Need more? Tell me about it →","fr":"Besoin de plus? Parlez-m'en →","es":"¿Necesitas más? Cuéntame →"},
+					"paidToOthersLabel": {"en":"Paid to other companies, who set their own prices:","fr":"Payé à d'autres entreprises, qui fixent leurs prix :","es":"Pagas a otras empresas, que fijan sus precios:"}
 				}
 			},
 			"navChrome": {

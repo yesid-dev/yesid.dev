@@ -185,7 +185,7 @@
 												target="_blank"
 												rel="noopener"
 												data-testid="contact-booking-link"
-												class="contact-lift"
+												class="terminal-link"
 												onclick={(event) => trackLinkActivation(event, 'booking_click', { placement: 'contact' })}
 												onauxclick={(event) => trackLinkActivation(event, 'booking_click', { placement: 'contact' })}
 											>
@@ -384,27 +384,6 @@
 		padding: calc(0.125rem - 1px) calc(0.25rem - 1px);
 		color: var(--primary);
 		text-decoration: none;
-	}
-	.contact-lift {
-		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
-		transition:
-			border-color var(--duration-fast) var(--ease-default),
-			translate var(--duration-fast) var(--ease-default);
-	}
-	.contact-lift:hover {
-		border-color: var(--border-brand-active);
-		translate: 0 -1px;
-	}
-	.contact-lift:active {
-		translate: none;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.contact-lift,
-		.contact-lift:hover {
-			transition: none;
-			translate: none;
-		}
 	}
 	.contact-sent {
 		display: flex;

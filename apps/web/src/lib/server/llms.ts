@@ -21,11 +21,15 @@ const blogUrl = (post: BlogPost): string => post.external ? absolute(post.url ??
 const progress = (status: string) => status === 'wip' ? ' (in progress)' : '';
 
 function priceText(price: ServicePrice, locale: Locale): string {
-	const labels = resolveLabels(siteLabels.servicesChrome.prices, locale);
+	const { paidToOthersLabel, ...words } = siteLabels.servicesChrome.prices;
+	const labels = resolveLabels(words, locale);
 	const { before, figure, after } = priceParts(price, locale, labels);
 	const points = pricePoints(resolveLocale(price.details, locale)).join(', ');
 	const left = price.notIncluded ? ` ${labels.notIncludedLabel} ${resolveLocale(price.notIncluded, locale)}` : '';
-	return `${resolveLocale(price.label, locale)}: ${before}${figure}${after}. ${points}.${left}`;
+	const others = price.paidToOthers && paidToOthersLabel
+		? ` ${resolveLocale(paidToOthersLabel, locale)} ${resolveLocale(price.paidToOthers, locale)}`
+		: '';
+	return `${resolveLocale(price.label, locale)}: ${before}${figure}${after}. ${points}.${left}${others}`;
 }
 
 function metricText(metric: ImpactMetric, locale: Locale): string {

@@ -16,9 +16,10 @@ describe('llms-full.txt prices', () => {
 			label: { en: 'Website', fr: 'Site web' },
 			details: { en: 'Three languages\nNo monthly fee', fr: 'Trois langues' },
 			notIncluded: { en: 'an online store.', fr: 'une boutique.' },
+			paidToOthers: { en: '[Shopify](https://www.shopify.com/ca/pricing).' },
 		};
 		const body = llmsFullTxt(createContentCatalog({ locales: ['en', 'fr'], services: [{ ...services[0]!, prices: [price] }] }));
-		expect(body).toContain('- Website: From $1,500. Three languages, No monthly fee. Not included: an online store.');
+		expect(body).toContain('- Website: From $1,500. Three languages, No monthly fee. Not included: an online store. Paid to other companies, who set their own prices: [Shopify](https://www.shopify.com/ca/pricing).');
 		expect(body).toContain('- Site web: À partir de 1\u00a0500\u00a0$. Trois langues. Non inclus\u00a0: une boutique.');
 	});
 });

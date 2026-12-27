@@ -17,6 +17,16 @@ export function pricePoints(details: string): string[] {
 		.filter(Boolean);
 }
 
+/** Splits a text whose links are written `[Shopify](https://...)` into plain parts and links. */
+export function linkParts(text: string): { text: string; href?: string }[] {
+	// The groups stay in the result: words, label, address, words, label, address, words.
+	const pieces = text.split(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/);
+	return pieces.flatMap((piece, i) => {
+		if (i % 3 === 0) return piece ? [{ text: piece }] : [];
+		return i % 3 === 1 ? [{ text: piece, href: pieces[i + 1]! }] : [];
+	});
+}
+
 /** The figure and the words around it, so a narrow row can set the words smaller. */
 export function priceParts(
 	price: Pick<ServicePrice, 'amount' | 'starting' | 'monthly'>,

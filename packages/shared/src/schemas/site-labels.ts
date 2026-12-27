@@ -279,6 +279,8 @@ export const SiteLabelsSchema = z.object({
 			heading: LocalizedStringSchema,
 			intro: LocalizedStringSchema,
 			notIncludedLabel: LocalizedStringSchema,
+			/** Introduces what the client pays another company. Without it, that line is hidden. */
+			paidToOthersLabel: LocalizedStringSchema.optional(),
 			extrasHeading: LocalizedStringSchema,
 			/** Contains `{price}`. */
 			fromPrice: LocalizedStringSchema,

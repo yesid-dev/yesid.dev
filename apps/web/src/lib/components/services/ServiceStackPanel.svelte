@@ -90,26 +90,24 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.625rem;
-		padding: 0.625rem 0.75rem;
+		padding: calc(0.625rem - 1px) calc(0.75rem - 1px);
+		border: 1px solid transparent;
 		text-decoration: none;
 		color: var(--foreground);
 		font-size: var(--text-body);
 		font-weight: 500;
 		border-radius: var(--radius-md);
-		transition: background var(--duration-fast), color var(--duration-fast);
+		transition: border-color var(--duration-fast) var(--ease-default);
 	}
-	.project-link:hover {
-		background: color-mix(in srgb, var(--primary) 8%, transparent);
-	}
-	.project-link:hover .project-name {
-		color: var(--primary);
+	/* The same outline as the prices above. */
+	@media (hover: hover) {
+		.project-link:hover {
+			border-color: var(--border-brand-active);
+		}
 	}
 
 	.project-dot {
 		background: var(--primary);
 	}
 
-	.project-name {
-		transition: color var(--duration-fast);
-	}
 </style>

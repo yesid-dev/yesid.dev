@@ -99,7 +99,7 @@
 							data-testid="contact-social-{social.icon}"
 							onclick={(event) => handleContactChannelClick(event, social)}
 							onauxclick={(event) => handleContactChannelClick(event, social)}
-							class="contact-lift"
+							class="terminal-link"
 							{...social.icon === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' }}
 						>
 							<span class="contact-arrow" aria-hidden="true">→</span>
@@ -178,26 +178,5 @@
 	.contact-connect-suffix {
 		font-size: var(--text-small);
 		color: var(--muted-foreground);
-	}
-	.contact-lift {
-		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
-		transition:
-			border-color var(--duration-fast) var(--ease-default),
-			translate var(--duration-fast) var(--ease-default);
-	}
-	.contact-lift:hover {
-		border-color: var(--border-brand-active);
-		translate: 0 -1px;
-	}
-	.contact-lift:active {
-		translate: none;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.contact-lift,
-		.contact-lift:hover {
-			transition: none;
-			translate: none;
-		}
 	}
 </style>
