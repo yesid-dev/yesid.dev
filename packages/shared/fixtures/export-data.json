@@ -53,13 +53,13 @@
 				"path": "/about",
 				"ogImage": "48bb90b1-0934-4cc9-a935-bc5ab719a71d",
 				"title": {"en":"Freelance Digital Infrastructure Developer","fr":"Développeur d'infrastructure numérique à la pige","es":"Desarrollador freelance de infraestructura digital"},
-				"description": {"en":"Freelance digital infrastructure developer in Gatineau, serving all Canadians. English, French, Spanish. Meet Yesid.","fr":"Développeur d’infrastructure numérique à la pige, basé à Gatineau, pour tout le Canada. Français, anglais, espagnol. Rencontre Yesid.","es":"Desarrollador freelance de infraestructura digital en Gatineau, para todo Canadá. Español, inglés, francés. Conoce a Yesid."}
+				"description": {"en":"Freelance digital infrastructure developer in Gatineau, serving all Canadians. English, French, Spanish. Meet Yesid.","fr":"Développeur d’infrastructure numérique à la pige, basé à Gatineau, pour tout le Canada. Français, anglais, espagnol. Rencontrez Yesid.","es":"Desarrollador freelance de infraestructura digital en Gatineau, para todo Canadá. Español, inglés, francés. Conoce a Yesid."}
 			},
 			{
 				"path": "/contact",
 				"ogImage": "a781a5a4-1abc-4be4-a75e-ee6000419a53",
 				"title": {"en":"Digital Infrastructure Freelancer, All of Canada","fr":"Pigiste en infrastructure numérique, partout au Canada","es":"Freelancer de infraestructura digital, en todo Canadá"},
-				"description": {"en":"Got a website, automation or dashboard that’s stuck? Get in touch from anywhere in Canada. I usually reply within one business day.","fr":"Site, automatisation ou tableau de bord qui accroche? Écris-moi de partout au Canada. Je réponds habituellement en un jour ouvrable.","es":"¿Un sitio, una automatización o un tablero que no avanza? Escríbeme desde cualquier lugar de Canadá. Normalmente respondo en un día hábil."}
+				"description": {"en":"Got a website, automation or dashboard that’s stuck? Get in touch from anywhere in Canada. I usually reply within one business day.","fr":"Site, automatisation ou tableau de bord qui accroche? Écrivez-moi de partout au Canada. Je réponds habituellement en un jour ouvrable.","es":"¿Un sitio, una automatización o un tablero que no avanza? Escríbeme desde cualquier lugar de Canadá. Normalmente respondo en un día hábil."}
 			},
 			{
 				"path": "/services",
@@ -71,26 +71,26 @@
 				"path": "/projects",
 				"ogImage": "864b5ad1-3dac-47ea-ad96-f175cad1b515",
 				"title": {"en":"Projects","fr":"Projets","es":"Proyectos"},
-				"description": {"en":"Websites, online stores, automation and a live transit platform. See how I build.","fr":"Sites web, boutiques, automatisation et une plateforme de transport en direct. Vois comment je bâtis.","es":"Sitios web, tiendas, automatización y una plataforma de transporte en vivo. Mira cómo construyo."}
+				"description": {"en":"Websites, online stores, automation and a live transit platform. See how I build.","fr":"Sites web, boutiques, automatisation et une plateforme de transport en direct. Voyez comment je bâtis.","es":"Sitios web, tiendas, automatización y una plataforma de transporte en vivo. Mira cómo construyo."}
 			},
 			{
 				"path": "/blog",
 				"ogImage": null,
 				"title": {"en":"Blog","fr":"Blog","es":"Blog"},
-				"description": {"en":"Field notes on websites, automation, dashboards and databases for growing businesses. Start reading.","fr":"Notes de terrain sur les sites web, l’automatisation, les tableaux de bord et les données. Commence à lire.","es":"Notas de campo sobre sitios web, automatización, tableros y bases de datos. Empieza a leer."}
+				"description": {"en":"Field notes on websites, automation, dashboards and databases for growing businesses. Start reading.","fr":"Notes de terrain sur les sites web, l’automatisation, les tableaux de bord et les données. Commencez à lire.","es":"Notas de campo sobre sitios web, automatización, tableros y bases de datos. Empieza a leer."}
 			},
 			{
 				"path": "/blog/personal",
 				"ogImage": null,
 				"title": {"en":"Personal Blog","fr":"Blogue perso","es":"Blog personal"},
-				"description": {"en":"Off-work notes on tools, reading, experiments and side projects. Start reading.","fr":"Notes hors travail sur les outils, les lectures, les expériences et les projets. Commence à lire.","es":"Notas fuera del trabajo sobre herramientas, lecturas, experimentos y proyectos. Empieza a leer."}
+				"description": {"en":"Off-work notes on tools, reading, experiments and side projects. Start reading.","fr":"Notes hors travail sur les outils, les lectures, les expériences et les projets. Commencez à lire.","es":"Notas fuera del trabajo sobre herramientas, lecturas, experimentos y proyectos. Empieza a leer."}
 			}
 		],
 		"aboutPage": {
 			"identity": {
 				"name": {"en":"Yesid","fr":"Yesid","es":"Yesid"},
 				"title": {"en":"Curious builder, lifelong tinkerer","fr":"Bâtisseur curieux, bricoleur depuis toujours","es":"Constructor curioso, cacharreador eterno"},
-				"valueProp": {"en":"I'm Yesid, a builder based in Gatineau who likes clear systems and plain explanations. I serve all Canadians. This page reflects a bit of me, feel free to explore :)","fr":"Moi, c'est Yesid, de Gatineau. J'aime les systèmes clairs et les explications simples, et je suis là pour tout le Canada. Cette page reflète un peu qui je suis, explore à ta guise :)","es":"Soy Yesid, trabajo desde Gatineau y me gustan los sistemas claros y las explicaciones sencillas. Trabajo para todo Canadá. Esta página refleja un poco de mí, explora con calma :)"},
+				"valueProp": {"en":"I'm Yesid, a builder based in Gatineau who likes clear systems and plain explanations. I serve all Canadians. This page reflects a bit of me, feel free to explore :)","fr":"Moi, c'est Yesid, de Gatineau. J'aime les systèmes clairs et les explications simples, et je suis là pour tout le Canada. Cette page reflète un peu qui je suis, explorez à votre guise :)","es":"Soy Yesid, trabajo desde Gatineau y me gustan los sistemas claros y las explicaciones sencillas. Trabajo para todo Canadá. Esta página refleja un poco de mí, explora con calma :)"},
 				"headshot": "/images/about/headshot.webp",
 				"polaroids": [
 					{
@@ -324,7 +324,7 @@
 		},
 		"contactPage": {
 			"pageTitle": {"en":"Contact","fr":"Contact","es":"Contacto"},
-			"sendErrorMessage": {"en":"Your message was not sent. Your draft is still here. Try again or email contact@yesid.dev.","fr":"Ton message n'a pas été envoyé. Ton brouillon est conservé. Réessaie ou écris à contact@yesid.dev.","es":"Tu mensaje no se envió. Tu borrador sigue aquí. Inténtalo de nuevo o escribe a contact@yesid.dev."},
+			"sendErrorMessage": {"en":"Your message was not sent. Your draft is still here. Try again or email contact@yesid.dev.","fr":"Votre message n'a pas été envoyé. Votre brouillon est conservé. Réessayez ou écrivez à contact@yesid.dev.","es":"Tu mensaje no se envió. Tu borrador sigue aquí. Inténtalo de nuevo o escribe a contact@yesid.dev."},
 			"infoTerminal": {
 				"title": "yesid@mtl ~ /info",
 				"command": "$ yesid --info",
@@ -348,11 +348,11 @@
 				"command": "$ yesid --contact",
 				"heading": {"en":"Send a message","fr":"Envoyer un message","es":"Enviar un mensaje"},
 				"requiredGuidance": {"en":"All fields are required.","fr":"Tous les champs sont obligatoires.","es":"Todos los campos son obligatorios."},
-				"noScript": {"en":"This form needs JavaScript. You can also email","fr":"Ce formulaire nécessite JavaScript. Tu peux aussi écrire à","es":"Este formulario necesita JavaScript. También puedes escribir a"},
+				"noScript": {"en":"This form needs JavaScript. You can also email","fr":"Ce formulaire nécessite JavaScript. Vous pouvez aussi écrire à","es":"Este formulario necesita JavaScript. También puedes escribir a"},
 				"fields": {
 					"name": {
 						"label": {"en":"Name","fr":"Nom","es":"Nombre"},
-						"placeholder": {"en":"Your name","fr":"Ton nom","es":"Tu nombre"}
+						"placeholder": {"en":"Your name","fr":"Votre nom","es":"Tu nombre"}
 					},
 					"email": {
 						"label": {"en":"Email","fr":"Courriel","es":"Correo electrónico"},
@@ -360,24 +360,24 @@
 					},
 					"message": {
 						"label": {"en":"Message","fr":"Message","es":"Mensaje"},
-						"placeholder": {"en":"What would you like to build or improve?","fr":"Que souhaites-tu créer ou améliorer?","es":"¿Qué te gustaría crear o mejorar?"}
+						"placeholder": {"en":"What would you like to build or improve?","fr":"Que souhaitez-vous créer ou améliorer?","es":"¿Qué te gustaría crear o mejorar?"}
 					}
 				},
 				"submitLabel": {"en":"Send message","fr":"Envoyer le message","es":"Enviar mensaje"},
-				"bookingPrompt": {"en":"Prefer to talk?","fr":"Tu préfères en parler?","es":"¿Prefieres hablar del proyecto?"},
+				"bookingPrompt": {"en":"Prefer to talk?","fr":"Vous préférez en parler?","es":"¿Prefieres hablar del proyecto?"},
 				"bookingButtonLabel": {"en":"Book a call","fr":"Réserver un appel","es":"Reservar una llamada"}
 			},
 			"validation": {
-				"required": {"en":"Enter a value for {field}.","fr":"Remplis le champ {field}.","es":"Completa el campo {field}."},
-				"invalidEmail": {"en":"Enter an email address like name@example.com.","fr":"Indique une adresse courriel comme nom@exemple.com.","es":"El correo debe tener un formato como nombre@ejemplo.com."},
-				"errorSummary": {"en":"Check the indicated fields.","fr":"Vérifie les champs indiqués.","es":"Hay campos que corregir."}
+				"required": {"en":"Enter a value for {field}.","fr":"Remplissez le champ {field}.","es":"Completa el campo {field}."},
+				"invalidEmail": {"en":"Enter an email address like name@example.com.","fr":"Indiquez une adresse courriel comme nom@exemple.com.","es":"El correo debe tener un formato como nombre@ejemplo.com."},
+				"errorSummary": {"en":"Check the indicated fields.","fr":"Vérifiez les champs indiqués.","es":"Hay campos que corregir."}
 			},
 			"success": {
 				"command": {"en":"~ $ send --message","fr":"~ $ send --message","es":"~ $ send --message"},
 				"sending": {"en":"Sending your message…","fr":"Envoi du message…","es":"Enviando el mensaje…"},
 				"sent": {"en":"Message sent. Thank you for getting in touch.","fr":"Message envoyé. Merci de m'avoir écrit.","es":"Mensaje enviado. Gracias por escribir."},
 				"responseTime": {"en":"I usually reply within one business day.","fr":"Je réponds habituellement dans un délai d’un jour ouvrable.","es":"Normalmente respondo en un día hábil."},
-				"meanwhile": {"en":"Meanwhile, check out my {work} or {blog}","fr":"En attendant, jette un œil à mes {work} ou à mon {blog}","es":"Mientras tanto, échale un ojo a mis {work} o a mi {blog}"},
+				"meanwhile": {"en":"Meanwhile, check out my {work} or {blog}","fr":"En attendant, jetez un œil à mes {work} ou à mon {blog}","es":"Mientras tanto, échale un ojo a mis {work} o a mi {blog}"},
 				"resetLabel": {"en":"Send another message","fr":"Envoyer un autre message","es":"Enviar otro mensaje"},
 				"workLinkLabel": {"en":"work","fr":"services","es":"servicios"},
 				"blogLinkLabel": {"en":"blog","fr":"blogue","es":"blog"}
@@ -409,9 +409,9 @@
 		"hero": {
 			"ctaContact": {"en":"Book a call","fr":"Réserver un appel","es":"Agenda una llamada"},
 			"opening": {
-				"sentence": {"en":"Websites and data tools for your business","fr":"Des sites web et des outils de données pour ton entreprise","es":"Sitios web y herramientas de datos para empresas"},
+				"sentence": {"en":"Websites and data tools for your business","fr":"Des sites web et des outils de données pour votre entreprise","es":"Sitios web y herramientas de datos para empresas"},
 				"lead": {"en":"I build websites, automate repetitive work and make data easier to use.","fr":"Je crée des sites web, j'automatise les tâches répétitives et je rends les données plus faciles à utiliser.","es":"Creo sitios web, automatizo tareas repetitivas y hago que los datos sean más fáciles de usar."},
-				"ctaProject": {"en":"Tell me about your project","fr":"Parle-moi de ton projet","es":"Hablar de un proyecto"}
+				"ctaProject": {"en":"Tell me about your project","fr":"Parlez-moi de votre projet","es":"Hablar de un proyecto"}
 			},
 			"scene": {
 				"name": {"en":"Montréal metro scene","fr":"Scène du métro de Montréal","es":"Escena del metro de Montreal"},
@@ -427,7 +427,7 @@
 				"helper": {"en":"This is a demonstration.","fr":"Ceci est une démonstration.","es":"Esta es una demostración."}
 			},
 			"heroAnim": {
-				"scrollDown": {"en":"NEXT STOP: SCROLL DOWN","fr":"PROCHAIN ARRÊT : FAIS DÉFILER","es":"PRÓXIMA PARADA: SIGUE BAJANDO"}
+				"scrollDown": {"en":"NEXT STOP: SCROLL DOWN","fr":"PROCHAIN ARRÊT : FAITES DÉFILER","es":"PRÓXIMA PARADA: SIGUE BAJANDO"}
 			}
 		},
 		"manifesto": {
@@ -435,7 +435,7 @@
 				"line1": {"en":"I BUILD THE","fr":"JE BÂTIS L'","es":"CONSTRUYO LA"},
 				"lineHuge": {"en":"INFRASTRUCTURE","fr":"INFRASTRUCTURE","es":"INFRAESTRUCTURA"},
 				"line3Part1": {"en":"YOUR","fr":"DONT","es":"QUE"},
-				"line3Highlight": {"en":"OPERATIONS","fr":"TES OPÉRATIONS","es":"TUS OPERACIONES"},
+				"line3Highlight": {"en":"OPERATIONS","fr":"VOS OPÉRATIONS","es":"TUS OPERACIONES"},
 				"line3Part2": {"en":"RUN ON","fr":"ONT BESOIN","es":"NECESITAN"}
 			},
 			"terminal": {
@@ -7207,15 +7207,15 @@
 					"yesid-login",
 					"vitreva"
 				],
-				"valueProposition": {"en":"First stop on the line: your business reaches people. I design and build websites and e-commerce solutions that look sharp on every screen, load fast, and are set up so Google can read them. The basics of getting noticed are set up properly: search, analytics, your Google listing, a way to capture leads. And you can update your own content without calling a developer.","fr":"Premier arrêt sur la ligne : ta business rejoint le monde. Je conçois et je bâtis des sites web et des solutions de commerce en ligne qui sont beaux sur tous les écrans, qui chargent vite et qui sont faciles à lire pour Google. Les bases pour te faire remarquer sont bien en place : référencement, statistiques, ta fiche Google, une façon de récolter des contacts. Pis tu peux modifier ton contenu toi-même sans appeler un développeur.","es":"Primera parada de la línea: tu negocio llega a la gente. Diseño y construyo sitios web y soluciones de e-commerce que se ven bien en cualquier pantalla, cargan rápido y están listos para que Google los lea. Dejo bien montado lo básico para que te noten: posicionamiento, estadísticas, tu ficha de Google y una forma de captar contactos. Y puedes actualizar tu contenido tú mismo sin llamar a un desarrollador."},
+				"valueProposition": {"en":"First stop on the line: your business reaches people. I design and build websites and e-commerce solutions that look sharp on every screen, load fast, and are set up so Google can read them. The basics of getting noticed are set up properly: search, analytics, your Google listing, a way to capture leads. And you can update your own content without calling a developer.","fr":"Premier arrêt sur la ligne : votre business rejoint le monde. Je conçois et je bâtis des sites web et des solutions de commerce en ligne qui sont beaux sur tous les écrans, qui chargent vite et qui sont faciles à lire pour Google. Les bases pour vous faire remarquer sont bien en place : référencement, statistiques, votre fiche Google, une façon de récolter des contacts. Pis vous pouvez modifier votre contenu vous-même sans appeler un développeur.","es":"Primera parada de la línea: tu negocio llega a la gente. Diseño y construyo sitios web y soluciones de e-commerce que se ven bien en cualquier pantalla, cargan rápido y están listos para que Google los lea. Dejo bien montado lo básico para que te noten: posicionamiento, estadísticas, tu ficha de Google y una forma de captar contactos. Y puedes actualizar tu contenido tú mismo sin llamar a un desarrollador."},
 				"seoDescription": {"en":"Sharp, fast websites and Shopify e-commerce, easy for Google to read. For businesses all across Canada. See what’s included.","fr":"Sites web et commerce en ligne Shopify, beaux, rapides et faciles à lire pour Google. Partout au Canada. Voir ce qui est inclus.","es":"Sitios web y e-commerce Shopify, bonitos, rápidos y fáciles de leer para Google. En todo Canadá. Ver qué incluye."},
 				"deliverables": [
-					{"en":"A website made for your business, built to load fast","fr":"Un site web fait pour ton entreprise, qui charge vite","es":"Un sitio web hecho para tu negocio, que carga rápido"},
+					{"en":"A website made for your business, built to load fast","fr":"Un site web fait pour votre entreprise, qui charge vite","es":"Un sitio web hecho para tu negocio, que carga rápido"},
 					{"en":"An online store that takes orders and payments (Shopify)","fr":"Une boutique en ligne qui prend les commandes et les paiements (Shopify)","es":"Una tienda en línea que recibe pedidos y pagos (Shopify)"},
-					{"en":"Content you can edit yourself, no developer needed","fr":"Du contenu que tu modifies toi-même, sans développeur","es":"Contenido que editas tú mismo, sin necesitar un desarrollador"},
+					{"en":"Content you can edit yourself, no developer needed","fr":"Du contenu que vous modifiez vous-même, sans développeur","es":"Contenido que editas tú mismo, sin necesitar un desarrollador"},
 					{"en":"Looks right on phones, tablets and desktops","fr":"Beau sur cellulaire, tablette et ordinateur","es":"Se ve bien en celular, tableta y computadora"},
-					{"en":"Connected to the tools you already use (store, CRM, bookings)","fr":"Branché sur les outils que tu utilises déjà (boutique, CRM, réservations)","es":"Conectado a las herramientas que ya usas (tienda, CRM, reservas)"},
-					{"en":"Secure logins for your staff and customers","fr":"Connexions sécurisées pour ton équipe et tes clients","es":"Inicios de sesión seguros para tu equipo y tus clientes"},
+					{"en":"Connected to the tools you already use (store, CRM, bookings)","fr":"Branché sur les outils que vous utilisez déjà (boutique, CRM, réservations)","es":"Conectado a las herramientas que ya usas (tienda, CRM, reservas)"},
+					{"en":"Secure logins for your staff and customers","fr":"Connexions sécurisées pour votre équipe et vos clients","es":"Inicios de sesión seguros para tu equipo y tus clientes"},
 					{"en":"Launched and hosted, with safe updates anytime","fr":"Mis en ligne et hébergé, avec des mises à jour sans risque","es":"Publicado y alojado, con actualizaciones seguras cuando quieras"},
 					{"en":"Fast pages, set up so Google can find and read them","fr":"Des pages rapides, configurées pour que Google les trouve et les lise","es":"Páginas rápidas, configuradas para que Google las encuentre y las lea"}
 				],
@@ -7237,7 +7237,7 @@
 				],
 				"sections": [
 					{
-						"title": {"en":"Is this you?","fr":"Ça te ressemble?","es":"¿Te suena?"},
+						"title": {"en":"Is this you?","fr":"Ça vous ressemble?","es":"¿Te suena?"},
 						"content": {"en":"Fixture copy (en, content, 393aef01).\nFixture copy (en, content, 393aef01).\nFixture copy (en, content, 393aef01).\nFixture copy (en, content, 393aef01).\nFixture copy (en, content, 393aef01).","fr":"Fixture copy (fr, content, 1561e439).\nFixture copy (fr, content, 1561e439).\nFixture copy (fr, content, 1561e439).\nFixture copy (fr, content, 1561e439).\nFixture copy (fr, content, 1561e439).","es":"Fixture copy (es, content, 1f6163ed).\nFixture copy (es, content, 1f6163ed).\nFixture copy (es, content, 1f6163ed).\nFixture copy (es, content, 1f6163ed).\nFixture copy (es, content, 1f6163ed)."}
 					},
 					{
@@ -7245,7 +7245,7 @@
 						"content": {"en":"Fixture copy (en, content, 62543ef3).","fr":"Fixture copy (fr, content, 5cd29bd9).","es":"Fixture copy (es, content, af9d3b63)."}
 					}
 				],
-				"benefitHeadline": {"en":"A site that looks good, loads fast and is yours","fr":"Un beau site, rapide et à toi","es":"Un sitio web bonito, rápido y tuyo"},
+				"benefitHeadline": {"en":"A site that looks good, loads fast and is yours","fr":"Un beau site, rapide et à vous","es":"Un sitio web bonito, rápido y tuyo"},
 				"impactMetric": {
 					"value": {"en":"Trilingual","fr":"Trilingue","es":"Trilingüe"},
 					"label": {"en":"included from day one","fr":"inclus dès le départ","es":"incluido desde el inicio"}
@@ -7258,8 +7258,8 @@
 						"starting": false,
 						"monthly": false,
 						"label": {"en":"Website","fr":"Site web","es":"Sitio web"},
-						"details": {"en":"The pages we agree on first\nEnglish, French, Spanish\nI polish or write your text\nYou can edit text and photos\n3 big changes after launch\nNo monthly fee","fr":"Les pages qu'on choisit d'abord\nFrançais, anglais, espagnol\nJ'améliore ou j'écris tes textes\nTu peux modifier tes textes et photos\n3 grands changements après le lancement\nSans frais mensuels","es":"Las páginas que acordemos primero\nEspañol, inglés y francés\nMejoro o escribo tus textos\nPuedes cambiar textos y fotos\n3 cambios grandes después del lanzamiento\nSin pago mensual"},
-						"notIncluded": {"en":"an online store (separate price) and business email. Your web address costs $15 to $25 a year.","fr":"boutique en ligne (prix à part) et courriel d'entreprise. Ton adresse web coûte de 15 à 25 $ par année.","es":"tienda en línea (precio aparte) ni correo del negocio. Tu dirección web cuesta de $15 a $25 al año."}
+						"details": {"en":"The pages we agree on first\nEnglish, French, Spanish\nI polish or write your text\nYou can edit text and photos\n3 big changes after launch\nNo monthly fee","fr":"Les pages qu'on choisit d'abord\nFrançais, anglais, espagnol\nJ'améliore ou j'écris vos textes\nVous pouvez modifier vos textes et photos\n3 grands changements après le lancement\nSans frais mensuels","es":"Las páginas que acordemos primero\nEspañol, inglés y francés\nMejoro o escribo tus textos\nPuedes cambiar textos y fotos\n3 cambios grandes después del lanzamiento\nSin pago mensual"},
+						"notIncluded": {"en":"an online store (separate price) and business email. Your web address costs $15 to $25 a year.","fr":"boutique en ligne (prix à part) et courriel d'entreprise. Votre adresse web coûte de 15 à 25 $ par année.","es":"tienda en línea (precio aparte) ni correo del negocio. Tu dirección web cuesta de $15 a $25 al año."}
 					},
 					{
 						"key": "problem",
@@ -7268,7 +7268,7 @@
 						"starting": false,
 						"monthly": false,
 						"label": {"en":"One problem fixed","fr":"Un problème réglé","es":"Un problema resuelto"},
-						"details": {"en":"One broken thing on your site or store\nI confirm it is covered before I start\nMy mistakes fixed free for 3 months","fr":"Une chose brisée sur ton site ou ta boutique\nJe confirme d'abord que c'est couvert\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Una cosa dañada en tu sitio o tienda\nPrimero confirmo que aplica\nCorrijo mis errores gratis por 3 meses"},
+						"details": {"en":"One broken thing on your site or store\nI confirm it is covered before I start\nMy mistakes fixed free for 3 months","fr":"Une chose brisée sur votre site ou votre boutique\nJe confirme d'abord que c'est couvert\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Una cosa dañada en tu sitio o tienda\nPrimero confirmo que aplica\nCorrijo mis errores gratis por 3 meses"},
 						"notIncluded": {"en":"hacked sites, rebuilds and new features.","fr":"sites piratés, refontes et nouveautés.","es":"sitios hackeados, rehacer todo ni cosas nuevas."}
 					},
 					{
@@ -7288,28 +7288,28 @@
 						"starting": false,
 						"monthly": false,
 						"label": {"en":"3 more big changes","fr":"3 autres grands changements","es":"3 cambios grandes más"},
-						"details": {"en":"When your first 3 are used\nEach one like a new section\nNo end date while I run this business","fr":"Quand tes 3 premiers sont utilisés\nChacun comme une nouvelle section\nSans date limite tant que je suis en affaires","es":"Cuando uses los 3 primeros\nCada uno como una sección nueva\nSin fecha límite mientras tenga este negocio"}
+						"details": {"en":"When your first 3 are used\nEach one like a new section\nNo end date while I run this business","fr":"Quand vos 3 premiers sont utilisés\nChacun comme une nouvelle section\nSans date limite tant que je suis en affaires","es":"Cuando uses los 3 primeros\nCada uno como una sección nueva\nSin fecha límite mientras tenga este negocio"}
 					}
 				]
 			},
 			{
 				"id": "data-pipeline",
 				"title": {"en":"Automation & AI","fr":"Automatisation et IA","es":"Automatización e IA"},
-				"description": {"en":"Business processes that run themselves: your tools connected, data moving on its own, and AI handling the busywork.","fr":"Des processus d’affaires qui roulent tout seuls : tes outils connectés, tes données qui circulent et l’IA qui s’occupe des tâches répétitives.","es":"Procesos de negocio que corren solos: tus herramientas conectadas, tus datos moviéndose y la IA haciendo el trabajo repetitivo."},
+				"description": {"en":"Business processes that run themselves: your tools connected, data moving on its own, and AI handling the busywork.","fr":"Des processus d’affaires qui roulent tout seuls : vos outils connectés, vos données qui circulent et l’IA qui s’occupe des tâches répétitives.","es":"Procesos de negocio que corren solos: tus herramientas conectadas, tus datos moviéndose y la IA haciendo el trabajo repetitivo."},
 				"station": 2,
 				"svg": "service-pipeline.svg",
 				"visible": true,
 				"relatedProjects": [
 					"transit-data-pipeline"
 				],
-				"valueProposition": {"en":"Next stop: your work moves on its own. Right now someone on your team probably copies information between tools by hand, chases approvals by email, or rebuilds the same file every week. I map how the work actually flows, then automate it: tools connected, data synced every morning, forms and approvals that route themselves, and AI steps that sort requests, summarize documents and draft replies, with a person approving. Everything comes explained in plain words so your team knows how it works.","fr":"Prochain arrêt : ton travail avance tout seul. En ce moment, quelqu’un dans ton équipe recopie probablement de l’information d’un outil à l’autre à la main, court après des approbations par courriel ou refait le même fichier chaque semaine. Je cartographie comment le travail circule vraiment, puis je l’automatise : des outils connectés, des données synchronisées chaque matin, des formulaires et des approbations qui se rendent tout seuls à la bonne personne, et des étapes d’IA qui trient les demandes, résument les documents et préparent les réponses, avec une personne qui approuve. Le tout expliqué en mots simples pour que ton équipe comprenne comment ça marche.","es":"Próxima parada: tu trabajo avanza solo. Ahora mismo alguien en tu equipo seguramente copia información de una herramienta a otra a mano, persigue aprobaciones por correo o rehace el mismo archivo cada semana. Mapeo cómo fluye el trabajo de verdad y luego lo automatizo: herramientas conectadas, datos sincronizados cada mañana, formularios y aprobaciones que llegan solos a la persona correcta, y pasos con IA que clasifican solicitudes, resumen documentos y redactan respuestas, con una persona que aprueba. Todo explicado en palabras sencillas para que tu equipo entienda cómo funciona."},
+				"valueProposition": {"en":"Next stop: your work moves on its own. Right now someone on your team probably copies information between tools by hand, chases approvals by email, or rebuilds the same file every week. I map how the work actually flows, then automate it: tools connected, data synced every morning, forms and approvals that route themselves, and AI steps that sort requests, summarize documents and draft replies, with a person approving. Everything comes explained in plain words so your team knows how it works.","fr":"Prochain arrêt : votre travail avance tout seul. En ce moment, quelqu’un dans votre équipe recopie probablement de l’information d’un outil à l’autre à la main, court après des approbations par courriel ou refait le même fichier chaque semaine. Je cartographie comment le travail circule vraiment, puis je l’automatise : des outils connectés, des données synchronisées chaque matin, des formulaires et des approbations qui se rendent tout seuls à la bonne personne, et des étapes d’IA qui trient les demandes, résument les documents et préparent les réponses, avec une personne qui approuve. Le tout expliqué en mots simples pour que votre équipe comprenne comment ça marche.","es":"Próxima parada: tu trabajo avanza solo. Ahora mismo alguien en tu equipo seguramente copia información de una herramienta a otra a mano, persigue aprobaciones por correo o rehace el mismo archivo cada semana. Mapeo cómo fluye el trabajo de verdad y luego lo automatizo: herramientas conectadas, datos sincronizados cada mañana, formularios y aprobaciones que llegan solos a la persona correcta, y pasos con IA que clasifican solicitudes, resumen documentos y redactan respuestas, con una persona que aprueba. Todo explicado en palabras sencillas para que tu equipo entienda cómo funciona."},
 				"seoDescription": {"en":"No more copying data by hand. Automation and AI for small businesses all across Canada. See what’s included.","fr":"Fini le copier-coller. Automatisation et IA pour les PME de partout au Canada. Voir ce qui est inclus.","es":"Se acabó copiar a mano. Automatización e IA para pymes de todo Canadá. Ver qué incluye."},
 				"deliverables": [
-					{"en":"A clear map of where your data comes from and where it needs to go","fr":"Un plan clair d’où viennent tes données et où elles doivent aller","es":"Un mapa claro de dónde vienen tus datos y a dónde deben ir"},
-					{"en":"Data moved between your systems automatically","fr":"Tes données transférées automatiquement d’un système à l’autre","es":"Datos que pasan de un sistema a otro solos"},
+					{"en":"A clear map of where your data comes from and where it needs to go","fr":"Un plan clair d’où viennent vos données et où elles doivent aller","es":"Un mapa claro de dónde vienen tus datos y a dónde deben ir"},
+					{"en":"Data moved between your systems automatically","fr":"Vos données transférées automatiquement d’un système à l’autre","es":"Datos que pasan de un sistema a otro solos"},
 					{"en":"Jobs that run on schedule, without anyone clicking","fr":"Des tâches qui roulent à l'heure prévue, sans que personne clique","es":"Tareas que corren a la hora programada, sin que nadie haga clic"},
 					{"en":"Checks that catch bad data before it spreads","fr":"Des vérifications qui bloquent les mauvaises données avant qu'elles se propagent","es":"Validaciones que atrapan datos malos antes de que se propaguen"},
-					{"en":"An alert when something breaks, before your team notices","fr":"Une alerte quand ça brise, avant que ton équipe s’en rende compte","es":"Una alerta cuando algo falla, antes de que tu equipo lo note"},
+					{"en":"An alert when something breaks, before your team notices","fr":"Une alerte quand ça brise, avant que votre équipe s’en rende compte","es":"Una alerta cuando algo falla, antes de que tu equipo lo note"},
 					{"en":"A simple guide and status page so you know it's working","fr":"Un guide simple et une page d'état pour savoir que tout roule","es":"Una guía sencilla y una página de estado para saber que todo funciona"},
 					{"en":"Approvals, forms and reminders that run themselves","fr":"Approbations, formulaires et rappels qui se gèrent tout seuls","es":"Aprobaciones, formularios y recordatorios que se manejan solos"},
 					{"en":"AI steps that sort, summarize and draft, with a person approving","fr":"Des étapes d'IA qui trient, résument et rédigent, avec une personne qui approuve","es":"Pasos con IA que clasifican, resumen y redactan, con una persona que aprueba"}
@@ -7323,7 +7323,7 @@
 				],
 				"sections": [
 					{
-						"title": {"en":"Is this you?","fr":"Ça te ressemble?","es":"¿Te suena?"},
+						"title": {"en":"Is this you?","fr":"Ça vous ressemble?","es":"¿Te suena?"},
 						"content": {"en":"Fixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).\nFixture copy (en, content, 2121d5f0).","fr":"Fixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).\nFixture copy (fr, content, 17362e21).","es":"Fixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9).\nFixture copy (es, content, 1ef77bc9)."}
 					},
 					{
@@ -7345,14 +7345,14 @@
 						"monthly": false,
 						"label": {"en":"A check-up","fr":"Un diagnostic","es":"Un diagnóstico"},
 						"details": {"en":"One process, one database or one set of reports\nA plan with prices, yours to keep\nCustom job within 60 days: $200 off","fr":"Un processus, une base de données ou un ensemble de rapports\nUn plan avec des prix, à garder\nProjet sur mesure d'ici 60 jours : 200 $ de moins","es":"Un proceso, una base de datos o un grupo de reportes\nUn plan con precios. Es tuyo\nSi empiezas un proyecto a medida en 60 días: $200 menos"},
-						"notIncluded": {"en":"the work itself. Your plan gives its price.","fr":"le travail lui-même. Son prix est dans ton plan.","es":"el trabajo en sí. Su precio va en tu plan."}
+						"notIncluded": {"en":"the work itself. Your plan gives its price.","fr":"le travail lui-même. Son prix est dans votre plan.","es":"el trabajo en sí. Su precio va en tu plan."}
 					}
 				]
 			},
 			{
 				"id": "analytics-reporting",
 				"title": {"en":"Reports & Dashboards","fr":"Rapports et tableaux de bord","es":"Reportes y tableros"},
-				"description": {"en":"Numbers scattered across your tools turned into clear reports and dashboards your team trusts.","fr":"Tes chiffres éparpillés dans tes outils transformés en rapports et tableaux de bord clairs, fiables pour ton équipe.","es":"Los números regados en tus herramientas convertidos en reportes y tableros claros en los que tu equipo confía."},
+				"description": {"en":"Numbers scattered across your tools turned into clear reports and dashboards your team trusts.","fr":"Vos chiffres éparpillés dans vos outils transformés en rapports et tableaux de bord clairs, fiables pour votre équipe.","es":"Los números regados en tus herramientas convertidos en reportes y tableros claros en los que tu equipo confía."},
 				"station": 3,
 				"svg": "service-reporting.svg",
 				"visible": true,
@@ -7360,14 +7360,14 @@
 					"transit-data-pipeline",
 					"cafe-arona"
 				],
-				"valueProposition": {"en":"Third stop: your data starts talking. I take numbers scattered across your tools, spreadsheets and systems and turn them into one set of reports and dashboards that agree with each other, delivered to your inbox or open on your screen. Your team stops arguing about whose number is right and just decides.","fr":"Troisième arrêt : tes données se mettent à parler. Je prends les chiffres éparpillés dans tes outils, tes fichiers Excel et tes systèmes, et j'en fais une seule série de rapports et de tableaux de bord qui s'accordent entre eux, livrés dans ta boîte courriel ou ouverts sur ton écran. Ton équipe arrête de se chicaner sur quel chiffre est le bon et prend ses décisions, point.","es":"Tercera parada: tus datos empiezan a hablar. Tomo los números regados en tus herramientas, hojas de cálculo y sistemas, y los convierto en un solo juego de reportes y tableros que cuadran entre sí, enviados a tu correo o abiertos en tu pantalla. Tu equipo deja de pelear por cuál número es el bueno y simplemente decide."},
+				"valueProposition": {"en":"Third stop: your data starts talking. I take numbers scattered across your tools, spreadsheets and systems and turn them into one set of reports and dashboards that agree with each other, delivered to your inbox or open on your screen. Your team stops arguing about whose number is right and just decides.","fr":"Troisième arrêt : vos données se mettent à parler. Je prends les chiffres éparpillés dans vos outils, vos fichiers Excel et vos systèmes, et j'en fais une seule série de rapports et de tableaux de bord qui s'accordent entre eux, livrés dans votre boîte courriel ou ouverts sur votre écran. Votre équipe arrête de se chicaner sur quel chiffre est le bon et prend ses décisions, point.","es":"Tercera parada: tus datos empiezan a hablar. Tomo los números regados en tus herramientas, hojas de cálculo y sistemas, y los convierto en un solo juego de reportes y tableros que cuadran entre sí, enviados a tu correo o abiertos en tu pantalla. Tu equipo deja de pelear por cuál número es el bueno y simplemente decide."},
 				"seoDescription": {"en":"One set of numbers your team trusts. Reports and Power BI dashboards, all across Canada. See what’s included.","fr":"Des chiffres fiables pour toute l’équipe. Rapports et tableaux Power BI, partout au Canada. Voir ce qui est inclus.","es":"Números en los que tu equipo confía. Reportes y tableros Power BI, en todo Canadá. Ver qué incluye."},
 				"deliverables": [
 					{"en":"One source of truth for every number","fr":"Une seule source de vérité pour chaque chiffre","es":"Una sola fuente de verdad para cada número"},
-					{"en":"Power BI dashboards your team actually opens","fr":"Des tableaux de bord Power BI que ton équipe ouvre vraiment","es":"Tableros en Power BI que tu equipo sí abre"},
+					{"en":"Power BI dashboards your team actually opens","fr":"Des tableaux de bord Power BI que votre équipe ouvre vraiment","es":"Tableros en Power BI que tu equipo sí abre"},
 					{"en":"Clear definitions for the numbers that matter","fr":"Des définitions claires pour les chiffres qui comptent","es":"Definiciones claras para los números que importan"},
-					{"en":"Reports in your inbox every morning, no exporting","fr":"Des rapports dans ta boîte courriel chaque matin, sans exporter","es":"Reportes en tu correo cada mañana, sin exportar nada"},
-					{"en":"Training so your team can use them on their own","fr":"Une formation pour que ton équipe s'en serve toute seule","es":"Capacitación para que tu equipo los use por su cuenta"},
+					{"en":"Reports in your inbox every morning, no exporting","fr":"Des rapports dans votre boîte courriel chaque matin, sans exporter","es":"Reportes en tu correo cada mañana, sin exportar nada"},
+					{"en":"Training so your team can use them on their own","fr":"Une formation pour que votre équipe s'en serve toute seule","es":"Capacitación para que tu equipo los use por su cuenta"},
 					{"en":"Fast, even with years of data","fr":"Rapides, même avec des années de données","es":"Rápidos, incluso con años de datos"}
 				],
 				"stack": [
@@ -7379,7 +7379,7 @@
 				],
 				"sections": [
 					{
-						"title": {"en":"Is this you?","fr":"Ça te ressemble?","es":"¿Te suena?"},
+						"title": {"en":"Is this you?","fr":"Ça vous ressemble?","es":"¿Te suena?"},
 						"content": {"en":"Fixture copy (en, content, 700faa56).\nFixture copy (en, content, 700faa56).\nFixture copy (en, content, 700faa56).\nFixture copy (en, content, 700faa56).","fr":"Fixture copy (fr, content, c31a0b9e).\nFixture copy (fr, content, c31a0b9e).\nFixture copy (fr, content, c31a0b9e).\nFixture copy (fr, content, c31a0b9e).","es":"Fixture copy (es, content, 2f6a3187).\nFixture copy (es, content, 2f6a3187).\nFixture copy (es, content, 2f6a3187).\nFixture copy (es, content, 2f6a3187)."}
 					},
 					{
@@ -7400,8 +7400,8 @@
 						"starting": false,
 						"monthly": false,
 						"label": {"en":"One report fixed","fr":"Un rapport corrigé","es":"Un reporte corregido"},
-						"details": {"en":"One wrong number, or one slow report\nI confirm the cause before I start\nI show you it matches your source\nMy mistakes fixed free for 3 months","fr":"Un chiffre faux, ou un rapport lent\nJe confirme la cause avant de commencer\nJe te montre que ça concorde avec la source\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Un número equivocado, o un reporte lento\nConfirmo la causa antes de empezar\nTe muestro que cuadra con la fuente\nCorrijo mis errores gratis por 3 meses"},
-						"notIncluded": {"en":"fixes when the columns in your files change. That is a new job.","fr":"réparer quand les colonnes de tes fichiers changent. C'est un nouveau projet.","es":"arreglos si cambian las columnas de tus archivos. Es un trabajo nuevo."}
+						"details": {"en":"One wrong number, or one slow report\nI confirm the cause before I start\nI show you it matches your source\nMy mistakes fixed free for 3 months","fr":"Un chiffre faux, ou un rapport lent\nJe confirme la cause avant de commencer\nJe vous montre que ça concorde avec la source\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Un número equivocado, o un reporte lento\nConfirmo la causa antes de empezar\nTe muestro que cuadra con la fuente\nCorrijo mis errores gratis por 3 meses"},
+						"notIncluded": {"en":"fixes when the columns in your files change. That is a new job.","fr":"réparer quand les colonnes de vos fichiers changent. C'est un nouveau projet.","es":"arreglos si cambian las columnas de tus archivos. Es un trabajo nuevo."}
 					},
 					{
 						"key": "dashboard",
@@ -7410,8 +7410,8 @@
 						"starting": false,
 						"monthly": false,
 						"label": {"en":"One dashboard","fr":"Un tableau de bord","es":"Un tablero de datos"},
-						"details": {"en":"Your 10 key numbers on 3 pages\nUp to 3 files or tools, in clean columns\nEveryone sees the same view\nOne online session for your team\nMy mistakes fixed free for 3 months","fr":"Tes 10 chiffres clés sur 3 pages\nJusqu'à 3 fichiers ou outils, en colonnes propres\nTout le monde voit la même chose\nUne séance en ligne pour ton équipe\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Tus 10 números clave en 3 páginas\nHasta 3 archivos o herramientas, en columnas limpias\nTodos ven lo mismo\nUna sesión en línea para tu equipo\nCorrijo mis errores gratis por 3 meses"},
-						"notIncluded": {"en":"Power BI (one licence per person, or we use a free tool). If your columns change, that is a new job.","fr":"Power BI (une licence par personne, ou un outil gratuit). Si tes colonnes changent, c'est un nouveau projet.","es":"Power BI (una licencia por persona, o usamos algo gratis). Si cambian tus columnas, es un trabajo nuevo."}
+						"details": {"en":"Your 10 key numbers on 3 pages\nUp to 3 files or tools, in clean columns\nEveryone sees the same view\nOne online session for your team\nMy mistakes fixed free for 3 months","fr":"Vos 10 chiffres clés sur 3 pages\nJusqu'à 3 fichiers ou outils, en colonnes propres\nTout le monde voit la même chose\nUne séance en ligne pour votre équipe\nJe corrige mes erreurs sans frais pendant 3 mois","es":"Tus 10 números clave en 3 páginas\nHasta 3 archivos o herramientas, en columnas limpias\nTodos ven lo mismo\nUna sesión en línea para tu equipo\nCorrijo mis errores gratis por 3 meses"},
+						"notIncluded": {"en":"Power BI (one licence per person, or we use a free tool). If your columns change, that is a new job.","fr":"Power BI (une licence par personne, ou un outil gratuit). Si vos colonnes changent, c'est un nouveau projet.","es":"Power BI (una licencia por persona, o usamos algo gratis). Si cambian tus columnas, es un trabajo nuevo."}
 					},
 					{
 						"key": "check-up",
@@ -7421,7 +7421,7 @@
 						"monthly": false,
 						"label": {"en":"A check-up","fr":"Un diagnostic","es":"Un diagnóstico"},
 						"details": {"en":"One process, one database or one set of reports\nA plan with prices, yours to keep\nCustom job within 60 days: $200 off","fr":"Un processus, une base de données ou un ensemble de rapports\nUn plan avec des prix, à garder\nProjet sur mesure d'ici 60 jours : 200 $ de moins","es":"Un proceso, una base de datos o un grupo de reportes\nUn plan con precios. Es tuyo\nSi empiezas un proyecto a medida en 60 días: $200 menos"},
-						"notIncluded": {"en":"the work itself. Your plan gives its price.","fr":"le travail lui-même. Son prix est dans ton plan.","es":"el trabajo en sí. Su precio va en tu plan."}
+						"notIncluded": {"en":"the work itself. Your plan gives its price.","fr":"le travail lui-même. Son prix est dans votre plan.","es":"el trabajo en sí. Su precio va en tu plan."}
 					}
 				]
 			},
@@ -7437,17 +7437,17 @@
 					"yesid-dev",
 					"yesid-login"
 				],
-				"valueProposition": {"en":"Last stop on the line: the foundation. When a business outgrows spreadsheets, paper forms and patched-together tools, I build the software it actually needs: internal tools, admin panels, client portals and custom apps, on a database designed to stay fast and safe as you grow. If you already have a database, I tune it, clean it up and move it safely. This is where going digital stops being a project and becomes how you run.","fr":"Dernier arrêt sur la ligne : la fondation. Quand ta business a dépassé les fichiers Excel, les formulaires papier et les outils rafistolés, je bâtis le logiciel dont elle a vraiment besoin : outils internes, panneaux d'administration, portails clients et applications sur mesure, sur une base de données conçue pour rester rapide et sécuritaire en grandissant. Si t'as déjà une base de données, je l'optimise, j'y fais le ménage et je la déménage sans risque. C'est là que le virage numérique arrête d'être un projet et devient ta façon de fonctionner.","es":"Última parada de la línea: la base. Cuando tu negocio ya no cabe en hojas de cálculo, formularios en papel y herramientas parchadas, construyo el software que de verdad necesita: herramientas internas, paneles de administración, portales para clientes y aplicaciones a la medida, sobre una base de datos diseñada para seguir rápida y segura mientras creces. Si ya tienes una base de datos, la afino, la ordeno y la migro sin riesgo. Ahí es donde la transformación digital deja de ser un proyecto y se vuelve tu forma de trabajar."},
+				"valueProposition": {"en":"Last stop on the line: the foundation. When a business outgrows spreadsheets, paper forms and patched-together tools, I build the software it actually needs: internal tools, admin panels, client portals and custom apps, on a database designed to stay fast and safe as you grow. If you already have a database, I tune it, clean it up and move it safely. This is where going digital stops being a project and becomes how you run.","fr":"Dernier arrêt sur la ligne : la fondation. Quand votre business a dépassé les fichiers Excel, les formulaires papier et les outils rafistolés, je bâtis le logiciel dont elle a vraiment besoin : outils internes, panneaux d'administration, portails clients et applications sur mesure, sur une base de données conçue pour rester rapide et sécuritaire en grandissant. Si vous avez déjà une base de données, je l'optimise, j'y fais le ménage et je la déménage sans risque. C'est là que le virage numérique arrête d'être un projet et devient votre façon de fonctionner.","es":"Última parada de la línea: la base. Cuando tu negocio ya no cabe en hojas de cálculo, formularios en papel y herramientas parchadas, construyo el software que de verdad necesita: herramientas internas, paneles de administración, portales para clientes y aplicaciones a la medida, sobre una base de datos diseñada para seguir rápida y segura mientras creces. Si ya tienes una base de datos, la afino, la ordeno y la migro sin riesgo. Ahí es donde la transformación digital deja de ser un proyecto y se vuelve tu forma de trabajar."},
 				"seoDescription": {"en":"Off the spreadsheets, onto a real system. Custom software and databases, all across Canada. See what’s included.","fr":"Fini les fichiers Excel. Logiciels sur mesure et bases de données, partout au Canada. Voir ce qui est inclus.","es":"Adiós al Excel. Software a la medida y bases de datos, en todo Canadá. Ver qué incluye."},
 				"deliverables": [
 					{"en":"Internal tools and admin panels that replace spreadsheets","fr":"Des outils internes et des panneaux d'administration qui remplacent les fichiers Excel","es":"Herramientas internas y paneles de administración que reemplazan las hojas de cálculo"},
-					{"en":"Client portals and custom apps built around how you work","fr":"Des portails clients et des applications sur mesure bâtis selon ta façon de travailler","es":"Portales para clientes y aplicaciones a la medida según cómo trabajas"},
-					{"en":"A check-up that finds what's slowing you down","fr":"Un bilan qui trouve ce qui te ralentit","es":"Un chequeo que encuentra lo que te frena"},
+					{"en":"Client portals and custom apps built around how you work","fr":"Des portails clients et des applications sur mesure bâtis selon votre façon de travailler","es":"Portales para clientes y aplicaciones a la medida según cómo trabajas"},
+					{"en":"A check-up that finds what's slowing you down","fr":"Un bilan qui trouve ce qui vous ralentit","es":"Un chequeo que encuentra lo que te frena"},
 					{"en":"Faster reports and screens from tuned queries","fr":"Des rapports et des écrans plus rapides grâce à des requêtes optimisées","es":"Reportes y pantallas más rápidos con consultas afinadas"},
 					{"en":"A structure that stays clean as you grow","fr":"Une structure qui reste propre en grandissant","es":"Una estructura que se mantiene ordenada al crecer"},
 					{"en":"Searches that answer in seconds, not minutes","fr":"Des recherches qui répondent en secondes, pas en minutes","es":"Búsquedas que responden en segundos, no en minutos"},
 					{"en":"Moves to a new system, with an undo button","fr":"Un déménagement vers un nouveau système, avec bouton d'annulation","es":"Mudanzas a un sistema nuevo, con botón de deshacer"},
-					{"en":"Backups and a plan to get your data back","fr":"Des sauvegardes et un plan pour récupérer tes données","es":"Respaldos y un plan para recuperar tus datos"},
+					{"en":"Backups and a plan to get your data back","fr":"Des sauvegardes et un plan pour récupérer vos données","es":"Respaldos y un plan para recuperar tus datos"},
 					{"en":"Before-and-after numbers so you see the gain","fr":"Des chiffres avant-après pour voir le gain","es":"Números de antes y después para ver la mejora"},
 					{"en":"Plain-language docs and a diagram of how it all fits","fr":"Une documentation claire et un schéma de comment tout s'emboîte","es":"Documentación clara y un diagrama de cómo encaja todo"}
 				],
@@ -7462,7 +7462,7 @@
 				],
 				"sections": [
 					{
-						"title": {"en":"Is this you?","fr":"Ça te ressemble?","es":"¿Te suena?"},
+						"title": {"en":"Is this you?","fr":"Ça vous ressemble?","es":"¿Te suena?"},
 						"content": {"en":"Fixture copy (en, content, c9b97a25).\nFixture copy (en, content, c9b97a25).\nFixture copy (en, content, c9b97a25).\nFixture copy (en, content, c9b97a25).\nFixture copy (en, content, c9b97a25).","fr":"Fixture copy (fr, content, a2e1b5f4).\nFixture copy (fr, content, a2e1b5f4).\nFixture copy (fr, content, a2e1b5f4).\nFixture copy (fr, content, a2e1b5f4).\nFixture copy (fr, content, a2e1b5f4).","es":"Fixture copy (es, content, 251695fe).\nFixture copy (es, content, 251695fe).\nFixture copy (es, content, 251695fe).\nFixture copy (es, content, 251695fe).\nFixture copy (es, content, 251695fe)."}
 					},
 					{
@@ -7470,7 +7470,7 @@
 						"content": {"en":"Fixture copy (en, content, cef82833).","fr":"Fixture copy (fr, content, 5e07ad9d).","es":"Fixture copy (es, content, 64e98081)."}
 					}
 				],
-				"benefitHeadline": {"en":"Off the spreadsheets, onto a system that scales","fr":"Fini les fichiers Excel, place à un système qui grandit avec toi","es":"Adiós a las hojas de cálculo, hola a un sistema que crece contigo"},
+				"benefitHeadline": {"en":"Off the spreadsheets, onto a system that scales","fr":"Fini les fichiers Excel, place à un système qui grandit avec vous","es":"Adiós a las hojas de cálculo, hola a un sistema que crece contigo"},
 				"impactMetric": {
 					"value": {"en":"$50–60/mo → $0","fr":"50–60 $/mois → 0 $","es":"$50–60/mes → $0"},
 					"label": {"en":"hosting cost","fr":"coût d’hébergement","es":"costo de alojamiento"}
@@ -7484,7 +7484,7 @@
 						"monthly": false,
 						"label": {"en":"A check-up","fr":"Un diagnostic","es":"Un diagnóstico"},
 						"details": {"en":"One process, one database or one set of reports\nA plan with prices, yours to keep\nCustom job within 60 days: $200 off","fr":"Un processus, une base de données ou un ensemble de rapports\nUn plan avec des prix, à garder\nProjet sur mesure d'ici 60 jours : 200 $ de moins","es":"Un proceso, una base de datos o un grupo de reportes\nUn plan con precios. Es tuyo\nSi empiezas un proyecto a medida en 60 días: $200 menos"},
-						"notIncluded": {"en":"the work itself. Your plan gives its price.","fr":"le travail lui-même. Son prix est dans ton plan.","es":"el trabajo en sí. Su precio va en tu plan."}
+						"notIncluded": {"en":"the work itself. Your plan gives its price.","fr":"le travail lui-même. Son prix est dans votre plan.","es":"el trabajo en sí. Su precio va en tu plan."}
 					}
 				]
 			}
@@ -8750,7 +8750,7 @@
 						}
 					},
 					{
-						"title": {"en":"How a bus position reaches your screen","fr":"Comment une position d'autobus se rend jusqu'à ton écran","es":"Cómo llega la posición de un autobús a tu pantalla"},
+						"title": {"en":"How a bus position reaches your screen","fr":"Comment une position d'autobus se rend jusqu'à votre écran","es":"Cómo llega la posición de un autobús a tu pantalla"},
 						"content": {
 							"en": {
 								"time": 1794225600000,
@@ -17956,7 +17956,7 @@
 			{
 				"slug": "yesid-login",
 				"title": {"en":"yesid.login","fr":"yesid.login","es":"yesid.login"},
-				"oneLiner": {"en":"Sign in with a code, edit your own website.","fr":"Connecte-toi avec un code, modifie ton propre site.","es":"Entra con un código, edita tu propio sitio web."},
+				"oneLiner": {"en":"Sign in with a code, edit your own website.","fr":"Connectez-vous avec un code, modifiez votre propre site.","es":"Entra con un código, edita tu propio sitio web."},
 				"description": {
 					"en": {
 						"time": 1794312000000,
@@ -19371,7 +19371,7 @@
 						}
 					},
 					{
-						"title": {"en":"In your language","fr":"Dans ta langue","es":"En tu idioma"},
+						"title": {"en":"In your language","fr":"Dans votre langue","es":"En tu idioma"},
 						"content": {
 							"en": {
 								"time": 1794312000000,
@@ -19880,7 +19880,7 @@
 						}
 					},
 					{
-						"title": {"en":"When you share the link","fr":"Quand tu partages le lien","es":"Cuando compartes el enlace"},
+						"title": {"en":"When you share the link","fr":"Quand vous partagez le lien","es":"Cuando compartes el enlace"},
 						"content": {
 							"en": {
 								"time": 1794312000000,
@@ -20358,7 +20358,7 @@
 				{
 					"label": {"en":"Client login","fr":"Espace client","es":"Acceso de clientes"},
 					"href": "https://login.yesid.dev",
-					"subtitle": {"en":"Sign in to edit your site","fr":"Connecte-toi pour modifier ton site","es":"Inicia sesión para editar tu sitio"}
+					"subtitle": {"en":"Sign in to edit your site","fr":"Connectez-vous pour modifier votre site","es":"Inicia sesión para editar tu sitio"}
 				},
 				{
 					"label": {"en":"Contact","fr":"Contact","es":"Contacto"},
@@ -20420,7 +20420,7 @@
 		"errorPageFallback": {
 			"label": {"en":"PAGE NOT FOUND","fr":"PAGE INTROUVABLE","es":"PÁGINA NO ENCONTRADA"},
 			"heading": {"en":"This page isn't available","fr":"Cette page n'est pas disponible","es":"Esta página no está disponible"},
-			"description": {"en":"The page you were looking for could not be found.","fr":"La page que tu cherchais est introuvable.","es":"No se encontró la página que buscabas."},
+			"description": {"en":"The page you were looking for could not be found.","fr":"La page que vous cherchiez est introuvable.","es":"No se encontró la página que buscabas."},
 			"browserTitle": {"en":"This page isn't available","fr":"Cette page n'est pas disponible","es":"Esta página no está disponible"},
 			"suggestions": [
 				{
@@ -20437,7 +20437,7 @@
 			"0": {
 				"label": {"en":"PAGE NOT FOUND","fr":"PAGE INTROUVABLE","es":"PÁGINA NO ENCONTRADA"},
 				"heading": {"en":"This page isn't available","fr":"Cette page n'est pas disponible","es":"Esta página no está disponible"},
-				"description": {"en":"The page you were looking for could not be found.","fr":"La page que tu cherchais est introuvable.","es":"No se encontró la página que buscabas."},
+				"description": {"en":"The page you were looking for could not be found.","fr":"La page que vous cherchiez est introuvable.","es":"No se encontró la página que buscabas."},
 				"browserTitle": {"en":"This page isn't available","fr":"Cette page n'est pas disponible","es":"Esta página no está disponible"},
 				"suggestions": [
 					{
@@ -20473,7 +20473,7 @@
 			"500": {
 				"label": {"en":"SYSTEM ERROR","fr":"ERREUR SYSTÈME","es":"ERROR DE SISTEMA"},
 				"heading": {"en":"Something went wrong","fr":"Quelque chose a mal tourné","es":"Algo salió mal"},
-				"description": {"en":"The server encountered an unexpected error. Please try again later.","fr":"Le serveur a rencontré une erreur inattendue. Réessaie plus tard.","es":"El servidor encontró un error inesperado. Intenta de nuevo más tarde."},
+				"description": {"en":"The server encountered an unexpected error. Please try again later.","fr":"Le serveur a rencontré une erreur inattendue. Réessayez plus tard.","es":"El servidor encontró un error inesperado. Intenta de nuevo más tarde."},
 				"browserTitle": {"en":"Something went wrong","fr":"Quelque chose a mal tourné","es":"Algo salió mal"},
 				"suggestions": [
 					{
@@ -20561,8 +20561,8 @@
 				"projectImageClose": {"en":"Close image","fr":"Fermer l'image","es":"Cerrar imagen"},
 				"architectureDiagram": {"en":"Architecture diagram","fr":"Diagramme d'architecture","es":"Diagrama de arquitectura"},
 				"photoCredit": {"en":"Photo credit","fr":"Crédit photo","es":"Crédito de la foto"},
-				"trainRocket": {"en":"Rocket · tap to land it back into a train","fr":"Fusée · clique pour la reposer en train","es":"Cohete · toca para aterrizarlo de vuelta en tren"},
-				"trainLaunch": {"en":"Train · tap to launch it into a rocket","fr":"Train · clique pour le lancer en fusée","es":"Tren · toca para lanzarlo como cohete"},
+				"trainRocket": {"en":"Rocket · tap to land it back into a train","fr":"Fusée · cliquez pour la reposer en train","es":"Cohete · toca para aterrizarlo de vuelta en tren"},
+				"trainLaunch": {"en":"Train · tap to launch it into a rocket","fr":"Train · cliquez pour le lancer en fusée","es":"Tren · toca para lanzarlo como cohete"},
 				"opensNewTab": {"en":"(opens in a new tab)","fr":"(s'ouvre dans un nouvel onglet)","es":"(se abre en una pestaña nueva)"},
 				"projectLinkCaseStudy": {"en":"{project} case study","fr":"Étude de cas de {project}","es":"Caso de estudio de {project}"},
 				"projectLinkWebsite": {"en":"{project} website","fr":"Site web de {project}","es":"Sitio web de {project}"},
@@ -20642,7 +20642,7 @@
 				"imagesAndVideos": {"en":"Images and videos","fr":"Images et vidéos","es":"Imágenes y videos"}
 			},
 			"annotation": {
-				"clickMe": {"en":"click me","fr":"clique ici","es":"haz clic"}
+				"clickMe": {"en":"click me","fr":"cliquez ici","es":"haz clic"}
 			},
 			"transit": {
 				"routesOf": {"en":"{value} of {total}","fr":"{value} sur {total}","es":"{value} de {total}"},
@@ -20655,8 +20655,8 @@
 				"refreshing": {"en":"Refreshing","fr":"Actualisation","es":"Actualizando"},
 				"refreshingName": {"en":"Refreshing transitstats.ca data","fr":"Actualisation des données de transitstats.ca","es":"Actualizando los datos de transitstats.ca"},
 				"refreshed": {"en":"transitstats.ca data refreshed, updated just now.","fr":"Données de transitstats.ca actualisées à l'instant.","es":"Datos de transitstats.ca actualizados hace un momento."},
-				"refreshFailedKept": {"en":"Could not refresh. Still showing the reading from {age} ago. Try again.","fr":"Actualisation impossible. La lecture d'il y a {age} reste affichée. Réessaie.","es":"No se pudo actualizar. Sigue la lectura de hace {age}. Inténtalo de nuevo."},
-				"refreshFailedDemo": {"en":"Could not refresh. Live data is still unavailable; the demonstration stays. Try again.","fr":"Actualisation impossible. Les données en direct sont toujours indisponibles; la démonstration reste affichée. Réessaie.","es":"No se pudo actualizar. Los datos en vivo siguen sin estar disponibles; se mantiene la demostración. Inténtalo de nuevo."},
+				"refreshFailedKept": {"en":"Could not refresh. Still showing the reading from {age} ago. Try again.","fr":"Actualisation impossible. La lecture d'il y a {age} reste affichée. Réessayez.","es":"No se pudo actualizar. Sigue la lectura de hace {age}. Inténtalo de nuevo."},
+				"refreshFailedDemo": {"en":"Could not refresh. Live data is still unavailable; the demonstration stays. Try again.","fr":"Actualisation impossible. Les données en direct sont toujours indisponibles; la démonstration reste affichée. Réessayez.","es":"No se pudo actualizar. Los datos en vivo siguen sin estar disponibles; se mantiene la demostración. Inténtalo de nuevo."},
 				"seconds": {"en":"{n} seconds","fr":"{n} secondes","es":"{n} segundos"},
 				"second": {"en":"1 second","fr":"1 seconde","es":"1 segundo"},
 				"minutes": {"en":"{n} minutes","fr":"{n} minutes","es":"{n} minutos"},
@@ -20673,11 +20673,11 @@
 			},
 			"shareCard": {
 				"home": {"en":"Book a call","fr":"Réserver un appel","es":"Agenda una llamada"},
-				"contact": {"en":"Get in touch","fr":"Écris-moi","es":"Escríbeme"},
-				"about": {"en":"Meet Yesid","fr":"Rencontre Yesid","es":"Conoce a Yesid"},
+				"contact": {"en":"Get in touch","fr":"Écrivez-moi","es":"Escríbeme"},
+				"about": {"en":"Meet Yesid","fr":"Rencontrez Yesid","es":"Conoce a Yesid"},
 				"services": {"en":"See the services","fr":"Voir les services","es":"Ver los servicios"},
 				"service": {"en":"See what’s included","fr":"Voir ce qui est inclus","es":"Ver qué incluye"},
-				"projects": {"en":"See how I build","fr":"Vois comment je bâtis","es":"Mira cómo construyo"},
+				"projects": {"en":"See how I build","fr":"Voyez comment je bâtis","es":"Mira cómo construyo"},
 				"project": {"en":"See the case study","fr":"Voir l’étude de cas","es":"Ver el caso de estudio"},
 				"blog": {"en":"Read the article","fr":"Lire l’article","es":"Leer el artículo"},
 				"projectEyebrow": {"en":"PROJECT","fr":"PROJET","es":"PROYECTO"}
@@ -20796,7 +20796,7 @@
 				},
 				"detail": {
 					"backToServicesLabel": {"en":"← All services","fr":"← Tous les services","es":"← Todos los servicios"},
-					"valuePropositionHeading": {"en":"How this helps you","fr":"Comment ça t'aide","es":"Cómo te ayuda esto"},
+					"valuePropositionHeading": {"en":"How this helps you","fr":"Comment ça vous aide","es":"Cómo te ayuda esto"},
 					"deliverablesHeading": {"en":"Typical deliverables","fr":"Livrables typiques","es":"Entregables típicos"},
 					"relatedProjectsHeading": {"en":"Related projects","fr":"Projets liés","es":"Proyectos relacionados"},
 					"relatedProjectsNavAria": {"en":"Related projects","fr":"Projets liés","es":"Proyectos relacionados"},
@@ -20810,9 +20810,9 @@
 					"extrasHeading": {"en":"Extras","fr":"En option","es":"Extras"},
 					"fromPrice": {"en":"From {price}","fr":"À partir de {price}","es":"Desde {price}"},
 					"monthlyPrice": {"en":"{price} a month","fr":"{price} par mois","es":"{price} al mes"},
-					"note": {"en":"Canadian dollars, plus tax. You get the price in writing first.","fr":"Dollars canadiens, plus taxes. Tu reçois d'abord le prix par écrit.","es":"Dólares canadienses, más impuestos. Primero recibes el precio por escrito."},
-					"intro": {"en":"I design, check and answer for everything I deliver. AI saves me work, so it saves you money. My prices count that.","fr":"Je conçois, je vérifie et je réponds de tout ce que je livre. L'IA m'épargne du travail, alors tu économises. Mes prix en tiennent compte.","es":"Yo diseño, reviso y respondo por todo lo que entrego. La IA me ahorra trabajo, así que a ti te ahorra dinero. Mis precios lo tienen en cuenta."},
-					"contactLink": {"en":"Need more? Tell me about it →","fr":"Besoin de plus? Parle-m'en →","es":"¿Necesitas más? Cuéntame →"}
+					"note": {"en":"Canadian dollars, plus tax. You get the price in writing first.","fr":"Dollars canadiens, plus taxes. Vous recevez d'abord le prix par écrit.","es":"Dólares canadienses, más impuestos. Primero recibes el precio por escrito."},
+					"intro": {"en":"I design, check and answer for everything I deliver. AI saves me work, so it saves you money. My prices count that.","fr":"Je conçois, je vérifie et je réponds de tout ce que je livre. L'IA m'épargne du travail, alors vous économisez. Mes prix en tiennent compte.","es":"Yo diseño, reviso y respondo por todo lo que entrego. La IA me ahorra trabajo, así que a ti te ahorra dinero. Mis precios lo tienen en cuenta."},
+					"contactLink": {"en":"Need more? Tell me about it →","fr":"Besoin de plus? Parlez-m'en →","es":"¿Necesitas más? Cuéntame →"}
 				}
 			},
 			"navChrome": {
@@ -20861,7 +20861,7 @@
 			"intro": {"en":"Notes on digital infrastructure, databases, and building reliable systems.","fr":"Des notes sur l'infrastructure numérique, les bases de données et la construction de systèmes fiables.","es":"Notas sobre infraestructura digital, bases de datos y cómo construir sistemas confiables."},
 			"personalHeading": {"en":"Personal Corner","fr":"Coin perso","es":"Rincón personal"},
 			"personalIntro": {"en":"Trains, space, tools, and the off-work notes that still shape how I build.","fr":"Trains, espace, outils, et les notes hors mandat qui influencent encore ma façon de bâtir.","es":"Trenes, espacio, herramientas y esas notas por fuera del trabajo que todavía moldean mi manera de construir."},
-			"emptyState": {"en":"No posts found. Try adjusting your filters.","fr":"Aucun article trouvé. Essaie d’ajuster tes filtres.","es":"No se encontraron artículos. Intenta ajustar tus filtros."},
+			"emptyState": {"en":"No posts found. Try adjusting your filters.","fr":"Aucun article trouvé. Essayez d’ajuster vos filtres.","es":"No se encontraron artículos. Intenta ajustar tus filtros."},
 			"emptyStateNoPosts": {"en":"Nothing here yet. New posts are in transit.","fr":"Rien ici pour le moment. Les prochains articles sont en transit.","es":"Nada por aquí todavía. Los nuevos artículos están en tránsito."}
 		},
 		"projectsPage": {
