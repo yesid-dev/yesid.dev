@@ -20,8 +20,10 @@ const ServicePriceSchema = z.object({
 	label: LocalizedStringSchema,
 	/** What the client gets, one short point a line. */
 	details: LocalizedStringSchema,
-	/** What the price leaves out, such as the web address the client pays another company for. */
+	/** What the price leaves out. */
 	notIncluded: LocalizedStringSchema.optional(),
+	/** What the client pays another company, such as Shopify. Links are written `[Shopify](https://...)`. */
+	paidToOthers: LocalizedStringSchema.optional(),
 });
 
 export const ServiceSchema = z.object({

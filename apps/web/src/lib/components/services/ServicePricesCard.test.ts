@@ -95,6 +95,14 @@ describe('service prices', () => {
 		expect(story[fit + 1]?.querySelector('[data-testid="price-website"]')).not.toBeNull();
 	});
 
+	it('says what the client pays other companies, with a link to their page', () => {
+		const store = price({ key: 'store', paidToOthers: text('[Shopify](https://www.shopify.com/ca/pricing), about $49 a month.') });
+		render(ServicePricesCard, { prices: [store], locale: 'en' });
+		const line = within(screen.getByTestId('price-store')).getByText(/about \$49 a month/);
+		expect(line.textContent?.replace(/\s+/g, ' ').trim()).toBe('Paid to other companies, who set their own prices: Shopify (opens in a new tab), about $49 a month.');
+		expect(within(line).getByRole('link', { name: /^Shopify/ })).toHaveAttribute('href', 'https://www.shopify.com/ca/pricing');
+	});
+
 	it('lists extras alone without an empty list above them', () => {
 		const { container } = render(ServicePricesCard, { prices: [prices[2]!, { ...prices[2]!, key: 'more' }], locale: 'en' });
 		expect(container.querySelectorAll('.price-rows')).toHaveLength(1);

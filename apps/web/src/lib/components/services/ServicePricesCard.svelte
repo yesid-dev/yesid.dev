@@ -1,21 +1,24 @@
 <!--
   ServicePricesCard: the first card of the service rail; below desktop it follows "Is this you?".
   Each option is one row with its price; opening a row shows what the client gets in short points,
-  and what is not included.
+  what is not included, and what the client pays other companies.
 -->
 <script lang="ts">
 	import Tag from '@lucide/svelte/icons/tag';
 	import type { Locale, ServicePrice } from '#lib/types.ts';
 	import { siteLabels } from '#lib/content/site-labels.ts';
+	import { sitePageLabels } from '#lib/content/site-page-labels.ts';
 	import { resolveLabels, resolveLocale } from '#lib/utils/locale.ts';
 	import { localizeHref } from '#lib/utils/locale-routing.ts';
-	import { priceParts, pricePoints } from '#lib/utils/price.ts';
+	import { linkParts, priceParts, pricePoints } from '#lib/utils/price.ts';
 	import { ChevronToggle, CollapsibleSection } from '@yesid/ui/brand';
 	import RailCardLink from './RailCardLink.svelte';
 
 	let { prices, locale }: { prices: readonly ServicePrice[]; locale: Locale } = $props();
 
-	const labels = $derived(resolveLabels(siteLabels.servicesChrome.prices, locale));
+	const { paidToOthersLabel, ...words } = siteLabels.servicesChrome.prices;
+	const labels = $derived(resolveLabels(words, locale));
+	const newTab = $derived(` ${resolveLocale(sitePageLabels.a11y.opensNewTab, locale)}`);
 	const options = $derived(prices.filter((price) => !price.extra));
 	const extras = $derived(prices.filter((price) => price.extra));
 </script>
@@ -25,7 +28,7 @@
 	<li>
 		<!-- A single price starts open. Otherwise `open` is never set, so a row opened while the page loads stays open. -->
 		<details class="price-item" {...prices.length === 1 ? { open: true } : {}} data-testid="price-{price.key}">
-			<summary class="price-row tap-press">
+			<summary class="price-row">
 				<ChevronToggle open={false} size="sm" class="text-primary" />
 				<span class="price-name">{resolveLocale(price.label, locale)}</span>
 				<span class="price-amount">
@@ -45,6 +48,12 @@
 				</ul>
 				{#if price.notIncluded}
 					<p><strong>{labels.notIncludedLabel}</strong> {resolveLocale(price.notIncluded, locale)}</p>
+				{/if}
+				{#if price.paidToOthers && paidToOthersLabel}
+					<p>
+						<strong>{resolveLocale(paidToOthersLabel, locale)}</strong>
+						{#each linkParts(resolveLocale(price.paidToOthers, locale)) as { text, href }}{#if href}<a {href} target="_blank" rel="noopener">{text}<span class="sr-only">{newTab}</span></a>{:else}{text}{/if}{/each}
+					</p>
 				{/if}
 			</div>
 		</details>
@@ -110,6 +119,14 @@
 		background: color-mix(in srgb, var(--primary) 5%, transparent);
 		border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
 		border-radius: var(--radius-md);
+		transition: border-color var(--duration-fast) var(--ease-default);
+	}
+
+	/* The pointer firms up the frame, as in the terminals; nothing inside it moves or fills. */
+	@media (hover: hover) {
+		.price-item:has(> .price-row:hover) {
+			border-color: var(--border-brand-active);
+		}
 	}
 
 	/* The rows match the type of the related-project links below them. */
@@ -126,7 +143,6 @@
 		list-style: none;
 		cursor: pointer;
 		border-radius: inherit;
-		transition: background var(--duration-fast), color var(--duration-fast);
 	}
 
 	/* The arrow follows the native open state, so it is right before the page's script loads too. */
@@ -136,14 +152,6 @@
 
 	.price-row::-webkit-details-marker {
 		display: none;
-	}
-
-	.price-row:hover {
-		background: color-mix(in srgb, var(--primary) 12%, transparent);
-	}
-
-	.price-row:hover .price-name {
-		color: var(--primary);
 	}
 
 	.price-name {
