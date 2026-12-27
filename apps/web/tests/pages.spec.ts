@@ -17,6 +17,7 @@ test('home page renders hero and mobile-shaped viewport meta on every device pro
 	expect(viewportMeta).toContain('width=device-width');
 	expect(viewportMeta).toContain('initial-scale=1');
 	expect(viewportMeta).toContain('viewport-fit=cover');
+	await expect(page.getByTestId('footer')).toHaveCSS('text-wrap', 'pretty');
 });
 
 test.describe('Core routes, redirects, and localized 404s', () => {
