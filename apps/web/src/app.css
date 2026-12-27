@@ -21,6 +21,27 @@
 body { text-wrap: pretty; }
 textarea { text-wrap: stable; }
 
+/* A link in a terminal answers the pointer with an outline and a small lift, never a fill. */
+.terminal-link {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition:
+    border-color var(--duration-fast) var(--ease-default),
+    translate var(--duration-fast) var(--ease-default);
+}
+/* A tap on a phone would leave the hover look behind. */
+@media (hover: hover) {
+  .terminal-link:hover {
+    border-color: var(--border-brand-active);
+    translate: 0 -1px;
+  }
+  .terminal-link:active { translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terminal-link,
+  .terminal-link:hover { transition: none; translate: none; }
+}
+
 /* App-owned page geometry. */
 :root {
   --chrome-offset: var(--nav-clearance);

@@ -54,7 +54,7 @@
 			href={localizeHref(row.href, locale)}
 			data-testid="closer-row"
 			data-closer-row
-			class="terminal-row tap-press"
+			class="terminal-row terminal-link"
 			class:terminal-row-primary={row.primary}
 			target={row.href.startsWith('http') ? '_blank' : undefined}
 			rel={row.href.startsWith('http') ? 'noopener noreferrer' : undefined}
@@ -89,19 +89,13 @@
 	.terminal-row {
 		display: grid;
 		grid-template-columns: 36px 120px 1fr 80px;
-		padding: 16px 24px;
+		/* The outline stays clear of the terminal's own frame. */
+		margin-inline: 8px;
+		padding: 15px;
 		align-items: center;
 		text-decoration: none;
 		cursor: pointer;
-		transition: background-color var(--duration-normal);
 		position: relative;
-	}
-	.terminal-row:hover {
-		background-color: color-mix(in srgb, var(--primary) 5%, transparent);
-	}
-
-	.terminal-row:hover .terminal-row-action {
-		color: var(--accent-text);
 	}
 
 	.terminal-line-num {
@@ -131,7 +125,6 @@
 		text-align: right;
 		font-size: var(--text-caption);
 		color: var(--terminal-ink-muted);
-		transition: color var(--duration-normal);
 	}
 	.terminal-row-action-primary {
 		color: var(--accent-text);
@@ -162,7 +155,7 @@
 			column-gap: 10px;
 			row-gap: 4px;
 			align-items: start;
-			padding: 14px 20px;
+			padding: 13px 11px;
 		}
 		.terminal-row .terminal-line-num {
 			grid-area: num;
