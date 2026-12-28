@@ -151,6 +151,7 @@
 			clientProjects: visibleMenuItems(menuClientProjects, locale),
 			ownProjects: visibleMenuItems(menuOwnProjects, locale),
 		}).map((group) => ({
+			id: group.key,
 			label: group.label,
 			mobileCollapse: group.mobileCollapse,
 			items: group.items.map((item) => ({
