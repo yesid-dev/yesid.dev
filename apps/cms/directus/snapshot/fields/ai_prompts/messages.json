@@ -1,0 +1,87 @@
+{
+  "collection": "ai_prompts",
+  "field": "messages",
+  "type": "json",
+  "meta": {
+    "collection": "ai_prompts",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "messages",
+    "group": null,
+    "hidden": false,
+    "interface": "list",
+    "note": "The messages of the prompt. Write {{name}} where the tool fills in a value.",
+    "options": {
+      "fields": [
+        {
+          "field": "role",
+          "name": "role",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "options": {
+              "choices": [
+                {
+                  "text": "User",
+                  "value": "user"
+                },
+                {
+                  "text": "Assistant",
+                  "value": "assistant"
+                }
+              ]
+            },
+            "required": true,
+            "width": "full"
+          }
+        },
+        {
+          "field": "text",
+          "name": "text",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "required": true,
+            "width": "full"
+          }
+        }
+      ],
+      "template": "{{role}}: {{text}}"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 5,
+    "special": [
+      "cast-json"
+    ],
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "Messages"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "name": "messages",
+    "table": "ai_prompts",
+    "data_type": "json",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

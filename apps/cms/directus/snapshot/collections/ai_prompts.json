@@ -1,0 +1,37 @@
+{
+  "collection": "ai_prompts",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": false,
+    "archive_field": null,
+    "archive_value": null,
+    "autosave_revision_interval": null,
+    "collapse": "open",
+    "collection": "ai_prompts",
+    "color": null,
+    "display_template": "{{name}}",
+    "group": null,
+    "hidden": true,
+    "icon": "smart_toy",
+    "item_duplication_fields": null,
+    "note": "Ready-made prompts that an AI tool can load through the MCP server. Directus answers a request for prompts with an error when this collection is missing. It may stay empty.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 13,
+    "sort_field": null,
+    "status": "active",
+    "translations": [
+      {
+        "language": "en-US",
+        "translation": "AI prompts",
+        "singular": "AI prompt",
+        "plural": "AI prompts"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "ai_prompts"
+  }
+}
